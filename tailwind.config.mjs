@@ -68,27 +68,19 @@ export default {
         // ----------------------------------------------------------------
         // 预留给印刷感区块 / 拉丁学名等；站点 Footer 现随 data-theme。
         // ============================================================
-        paper: '#F2EDE4',
+        paper: '#F2EDE4', // 店内「米白」实物色（/how/senses 色卡标注此值，勿改）
         'nature-green': '#2D6A4F',
         'earth-brown': '#8B6F47',
         'mineral-purple': '#7B68AE',
         'ink-text': '#2C2C2C',
       },
+      // VIS3 第 05 页字族（值与 global.css 的 --font-* 同源）：
+      // serif = 品牌宋（标题 / 品牌名）· sans = 人文黑（正文）· serif-en = 拉丁衬线（学名 / 英文）· mono = 等宽（数字 / 编号 / 眉题）
       fontFamily: {
-        serif: [
-          '"Source Han Serif SC"',
-          '"思源宋体"',
-          '"Songti SC"',
-          '"宋体"',
-          'serif',
-        ],
-        'serif-en': [
-          '"Cormorant Garamond"',
-          '"Lyon Text"',
-          'Georgia',
-          'serif',
-        ],
-        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['var(--font-brand)'],
+        'serif-en': ['var(--font-latin)'],
+        sans: ['var(--font-body)'],
+        mono: ['var(--font-mono)'],
       },
       fontSize: {
         'display-lg': ['clamp(3rem, 6vw, 5rem)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],
@@ -105,6 +97,14 @@ export default {
       },
       letterSpacing: {
         'cn': '0.02em',
+      },
+      // VIS3 圆角融合（容器与控件圆，物件方，线条细）
+      borderRadius: {
+        object: 'var(--r-object)',
+        control: 'var(--r-control)',
+        card: 'var(--r-card)',
+        hero: 'var(--r-hero)',
+        pill: 'var(--r-pill)',
       },
     },
   },

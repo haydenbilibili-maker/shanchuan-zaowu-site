@@ -1,4 +1,6 @@
 ---
+import BrandSeal from './BrandSeal.astro';
+
 const navItems = [
   { href: '/what', label: '我们做什么' },
   { href: '/who', label: '我们是谁' },
@@ -19,13 +21,16 @@ function isNavActive(href: string): boolean {
 
 <header class="site-header sticky top-0 z-50 bg-ink/85 backdrop-blur-md border-b border-brass-mid/15">
   <nav class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
-    <!-- Logo · 品牌级信号 -->
-    <a href="/" class="group flex items-baseline gap-3">
-      <span class="font-serif text-xl text-cream tracking-cn transition-colors duration-200 group-hover:text-brass-mid">
-        山海造物
-      </span>
-      <span class="font-serif-en text-sm text-brass-mid italic hidden sm:inline transition-opacity duration-200 group-hover:opacity-80">
-        Nature&rsquo;s Creations
+    <!-- Logo · 方寸篆印（顶栏用朱文描边版）+ 中文名 / 英文名分两行（VIS3 纪律 04） -->
+    <a href="/" class="group flex items-center gap-3" aria-label="山海造物 · 回到首页">
+      <BrandSeal variant="outline" size={34} class="shrink-0 text-brass-mid" />
+      <span class="flex flex-col leading-none">
+        <span class="font-serif text-xl text-cream tracking-cn transition-colors duration-200 group-hover:text-brass-mid">
+          山海造物
+        </span>
+        <span class="font-serif-en text-xs text-brass-mid italic hidden sm:block mt-1 transition-opacity duration-200 group-hover:opacity-80">
+          Nature&rsquo;s Creations
+        </span>
       </span>
     </a>
 

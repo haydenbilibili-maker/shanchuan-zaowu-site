@@ -1,0 +1,85 @@
+---
+/**
+ * 山海造物 · 方寸篆印（方案 B）
+ * 矢量原稿：docs/品牌专项/vis3/seal-standard-*.svg、seal-outline-brass.svg（与小程序同源）
+ * 颜色随 currentColor：夜览黄铜 #C4A76C、日视黄铜 700 #6B5A24（由 text-brass-mid 跟随主题）。
+ * 用法规范（规范第 03 页 + docs/品牌专项 Logo README）：
+ *  - outline（朱文描边）：小尺寸与顶栏（≤ 40px）
+ *  - standard（实心印面阴刻）：页脚、关于页等常规尺寸
+ *  - 安全区四周 ≥ 印径 1/4；不加投影、发光、金属质感，不拉伸、不旋转
+ */
+interface Props {
+  variant?: 'outline' | 'standard';
+  size?: number;
+  class?: string;
+  /** 装饰性使用时留空（旁边已有「山海造物」文字） */
+  label?: string;
+}
+
+const { variant = 'standard', size = 40, class: className, label } = Astro.props;
+const maskId = `seal-cut-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+{variant === 'outline' ? (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 200 200"
+    width={size}
+    height={size}
+    class={className}
+    role={label ? 'img' : undefined}
+    aria-label={label}
+    aria-hidden={label ? undefined : 'true'}
+    focusable="false"
+  >
+    <rect x="14" y="14" width="172" height="172" rx="8" fill="none" stroke="currentColor" stroke-width="10" />
+    <g fill="currentColor" stroke="currentColor">
+      <rect x="30" y="80" width="12" height="50" stroke="none" />
+      <rect x="54" y="48" width="12" height="82" stroke="none" />
+      <rect x="78" y="80" width="12" height="50" stroke="none" />
+      <rect x="26" y="124" width="68" height="12" stroke="none" />
+      <circle cx="115" cy="60" r="7" stroke="none" />
+      <circle cx="113" cy="90" r="7" stroke="none" />
+      <path d="M107 140 L121 112" stroke-width="11" stroke-linecap="round" fill="none" />
+      <path d="M131 52 L172 52" stroke-width="10" fill="none" />
+      <path d="M131 44 L138 58" stroke-width="9" fill="none" />
+      <rect x="138" y="70" width="30" height="68" fill="none" stroke-width="10" />
+      <path d="M128 104 L178 104" stroke-width="10" fill="none" />
+    </g>
+  </svg>
+) : (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 200 200"
+    width={size}
+    height={size}
+    class={className}
+    role={label ? 'img' : undefined}
+    aria-label={label}
+    aria-hidden={label ? undefined : 'true'}
+    focusable="false"
+  >
+    <defs>
+      <mask id={maskId}>
+        <rect width="200" height="200" fill="#fff" />
+        <g fill="#000" stroke="#000">
+          <rect x="30" y="80" width="10" height="50" stroke="none" />
+          <rect x="54" y="48" width="10" height="82" stroke="none" />
+          <rect x="78" y="80" width="10" height="50" stroke="none" />
+          <rect x="26" y="124" width="66" height="10" stroke="none" />
+          <circle cx="115" cy="60" r="6" stroke="none" />
+          <circle cx="113" cy="90" r="6" stroke="none" />
+          <path d="M107 140 L121 112" stroke-width="9" stroke-linecap="round" fill="none" />
+          <path d="M131 52 L172 52" stroke-width="8" fill="none" />
+          <path d="M131 44 L138 58" stroke-width="7" fill="none" />
+          <rect x="138" y="70" width="30" height="68" fill="none" stroke-width="8" />
+          <path d="M128 104 L178 104" stroke-width="8" fill="none" />
+          <circle cx="153" cy="87" r="4" stroke="none" />
+          <circle cx="153" cy="121" r="4" stroke="none" />
+        </g>
+        <rect x="18" y="18" width="164" height="164" rx="4" fill="none" stroke="#000" stroke-width="1.2" />
+      </mask>
+    </defs>
+    <rect x="10" y="10" width="180" height="180" rx="8" fill="currentColor" mask={`url(#${maskId})`} />
+  </svg>
+)}

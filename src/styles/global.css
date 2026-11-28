@@ -1,13 +1,40 @@
 /* ================================================
-   山海造物 · 官网设计系统 v0.2
-   黄铜 + 暗调 + 米白 + 宋体 + Cormorant
+   山海造物 · 官网设计系统 v0.5 · 对齐 VIS 3.0
+   规范原文：docs/品牌专项/vis3/spec-v3（第 01 / 04 / 05 / 06 页）
+   与小程序 app.wxss 令牌同值；圆角 / 材质口径见
+   miniprogram/docs/圆角规范_直角圆角融合_2026-11-22.md、材质规范_纸与金属_2026-11-25.md
+   字族：品牌宋（标题）· 人文黑（正文）· EB Garamond（学名 / 英文）· JetBrains Mono（数字 / 眉题）
+   中文字体走系统字库（不加载 Google Fonts，国内可达）；拉丁两族自托管于 /fonts（OFL）
    ================================================ */
 
-@import '@fontsource/cormorant-garamond/400.css';
-@import '@fontsource/cormorant-garamond/500.css';
-@import '@fontsource/cormorant-garamond/600.css';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/eb-garamond-latin-400-normal.woff') format('woff');
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/eb-garamond-latin-400-italic.woff') format('woff');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-Medium.woff2') format('woff2');
+}
 
 @tailwind base;
 @tailwind components;
@@ -23,31 +50,33 @@
   :root[data-theme='dark'] {
     /* Backgrounds（hex 用于无 opacity 场景） */
     --color-ink: #1A1814;
-    --color-ink-elevated: #232020;
+    --color-ink-elevated: #1F1D1A;   /* VIS3 展柜 --color-bg-card */
     --color-ink-deep: #0F0D0B;
+    --color-ink-float: #262320;      /* VIS3 浮层 --color-bg-elevated */
     /* Backgrounds（RGB tuple 用于 bg-ink/40 这种 opacity 修饰） */
     --rgb-ink: 26, 24, 20;
-    --rgb-ink-elevated: 35, 32, 32;
+    --rgb-ink-elevated: 31, 29, 26;
     --rgb-ink-deep: 15, 13, 11;
 
     /* Text */
-    --color-cream: #F2EDE4;
-    --color-text: #F2EDE4;
-    --color-text-soft: #B8B0A4;
-    /* 略提亮 dim，保证暗底小字接近 WCAG AA */
-    --color-text-dim: #8A837A;
-    --rgb-cream: 242, 237, 228;
+    /* VIS3 文字层：标题用宣纸白、正文 #D5D1C8、说明下限 #A09A90（6.2:1）；#6B6560 只作装饰，不承载说明 */
+    --color-cream: #FAFAF5;
+    --color-text: #FAFAF5;
+    --color-text-soft: #D5D1C8;
+    --color-text-dim: #A09A90;
+    --color-text-muted: #6B6560;
+    --rgb-cream: 250, 250, 245;
 
-    /* Brass（hex） */
+    /* Brass（hex）· VIS3 黄铜 10 阶：deep=600 / mid=400（唯一品牌色）/ light=200 / bright=300 */
     --color-brass-deep: #8A7530;
     --color-brass-mid: #C4A76C;
-    --color-brass-light: #E8DDC2;
-    --color-brass-bright: #DDC890;
+    --color-brass-light: #E0CFA3;
+    --color-brass-bright: #D4BC85;
     /* Brass（RGB tuple，给 border-brass-mid/15 用） */
     --rgb-brass-deep: 138, 117, 48;
     --rgb-brass-mid: 196, 167, 108;
-    --rgb-brass-light: 232, 221, 194;
-    --rgb-brass-bright: 221, 200, 144;
+    --rgb-brass-light: 224, 207, 163;
+    --rgb-brass-bright: 212, 188, 133;
 
     /* Green（v0.2 双主题预定义 · 当前未使用，未来直接调用） */
     --color-green-deep: #1F4A38;
@@ -76,8 +105,9 @@
     /* 语义层：surface / border（供页面与组件统一引用） */
     --color-surface: var(--color-ink-elevated);
     --color-surface-deep: var(--color-ink-deep);
-    --color-border: rgb(var(--rgb-brass-mid) / 0.16);
-    --color-border-strong: rgb(var(--rgb-brass-mid) / 0.32);
+    /* VIS3 发丝金线 rgba(196,167,108,.22) */
+    --color-border: rgb(var(--rgb-brass-mid) / 0.22);
+    --color-border-strong: rgb(var(--rgb-brass-mid) / 0.36);
     --color-hover-wash: rgb(var(--rgb-brass-mid) / 0.06);
     --color-theme-meta: #1A1814;
   }
@@ -90,28 +120,30 @@
   :root[data-theme='light'] {
     /* Backgrounds */
     --color-ink: #FAFAF5;             /* VI 微暖白 */
-    --color-ink-elevated: #F2EDE4;
-    --color-ink-deep: #EBE5D7;
+    --color-ink-elevated: #F3ECDD;   /* 材质规范 标本签纸 --mat-paper-tone */
+    --color-ink-deep: #E8DFCB;       /* --mat-paper-tone-deep */
+    --color-ink-float: #FFFFFF;
     --rgb-ink: 250, 250, 245;
-    --rgb-ink-elevated: 242, 237, 228;
-    --rgb-ink-deep: 235, 229, 215;
+    --rgb-ink-elevated: 243, 236, 221;
+    --rgb-ink-deep: 232, 223, 203;
 
     /* Text */
-    --color-cream: #2C2C2C;           /* VI 墨绿黑作为浅底主文字 */
+    --color-cream: #2C2C2C;           /* VIS3 墨 · 纸本正文 */
     --color-text: #2C2C2C;
-    --color-text-soft: #5C5144;
-    --color-text-dim: #7A6E5A;
+    --color-text-soft: #4A3E28;       /* 材质规范 纸上的墨 --mat-ink-body */
+    --color-text-dim: #6B5A3E;        /* --mat-ink-soft */
+    --color-text-muted: #8A6F45;      /* --mat-ink-label，仅眉标 / 装饰 */
     --rgb-cream: 44, 44, 44;
 
-    /* Brass（向深平移一档） */
-    --color-brass-deep: #4A3A14;
-    --color-brass-mid: #6B5524;
+    /* Brass（宣纸底向深平移：deep=800 / mid=700 / light=600 / bright=500，均为 VIS3 黄铜阶） */
+    --color-brass-deep: #4D401A;
+    --color-brass-mid: #6B5A24;
     --color-brass-light: #8A7530;
-    --color-brass-bright: #A88B40;
-    --rgb-brass-deep: 74, 58, 20;
-    --rgb-brass-mid: 107, 85, 36;
+    --color-brass-bright: #A8903C;
+    --rgb-brass-deep: 77, 64, 26;
+    --rgb-brass-mid: 107, 90, 36;
     --rgb-brass-light: 138, 117, 48;
-    --rgb-brass-bright: 168, 139, 64;
+    --rgb-brass-bright: 168, 144, 60;
 
     /* Green */
     --color-green-deep: #0D2E1F;
@@ -139,10 +171,23 @@
 
     --color-surface: var(--color-ink-elevated);
     --color-surface-deep: var(--color-ink-deep);
-    --color-border: rgb(var(--rgb-brass-mid) / 0.2);
-    --color-border-strong: rgb(var(--rgb-brass-mid) / 0.38);
+    --color-border: rgb(var(--rgb-brass-mid) / 0.22);
+    --color-border-strong: rgb(var(--rgb-brass-mid) / 0.4);
     --color-hover-wash: rgb(var(--rgb-brass-mid) / 0.08);
     --color-theme-meta: #FAFAF5;
+  }
+
+  /* VIS3 字族 / 圆角语义令牌（双主题共用；圆角按小程序 rpx ÷ 2 折算为 px） */
+  :root {
+    --font-brand: 'Noto Serif SC', 'Source Han Serif SC', '思源宋体', 'Songti SC', 'STSong', serif;
+    --font-body: 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+    --font-latin: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --r-object: 2px;   /* 物件：印章 / 票根 / 证书 / 铭牌 */
+    --r-control: 8px;  /* 控件：按钮 / 输入框 */
+    --r-card: 8px;     /* 容器：内容卡 / 面板 */
+    --r-hero: 12px;    /* 主视觉大卡 */
+    --r-pill: 999px;   /* 标签 / 胶囊 */
   }
 
   :root[data-theme='dark'] {
@@ -178,7 +223,7 @@
   }
 
   body {
-    @apply font-serif antialiased;
+    @apply font-sans antialiased;
     font-feature-settings: 'kern', 'liga', 'calt';
     text-rendering: optimizeLegibility;
     background-color: var(--color-ink);
@@ -186,28 +231,19 @@
     /* 极轻氛围：顶部黄铜光晕 + 底部深沉，避免扁平单色又不抢戏 */
     background-image:
       url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.035 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-      radial-gradient(
-        ellipse 120% 55% at 50% -18%,
-        rgb(var(--rgb-brass-mid) / 0.07),
-        transparent 55%
-      ),
+      /* VIS3 纪律 02「克制的金」：撤掉顶部黄铜光晕，只留纸纹与底部压暗 */
       radial-gradient(
         ellipse 90% 40% at 80% 100%,
         rgb(var(--rgb-ink-deep) / 0.45),
         transparent 60%
       );
-    background-size: 220px 220px, auto, auto;
+    background-size: 220px 220px, auto;
     background-attachment: fixed;
   }
 
   :root[data-theme='light'] body {
     background-image:
       url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.028 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-      radial-gradient(
-        ellipse 120% 55% at 50% -18%,
-        rgb(var(--rgb-brass-mid) / 0.05),
-        transparent 55%
-      ),
       radial-gradient(
         ellipse 90% 40% at 100% 110%,
         rgb(var(--rgb-ink-deep) / 0.55),
@@ -221,6 +257,7 @@
   }
 
   /* 标题去掉默认粗体（serif 标题在中等字重最优雅） */
+  /* VIS3：宋体只用于标题与品牌名，正文段落用人文黑（body 已为 font-sans） */
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif font-medium;
     letter-spacing: -0.01em;
@@ -286,14 +323,16 @@
 
   /* 引文 */
   .pullquote {
-    @apply border-l-2 border-brass-mid pl-6 italic text-cream;
+    /* 中文不做伪斜体：引文用品牌宋正体 */
+    @apply border-l-2 border-brass-mid pl-6 font-serif text-cream;
     font-size: clamp(1.25rem, 2vw, 1.5rem);
     line-height: 1.5;
   }
 
   /* 正文 prose */
   .prose-cn {
-    @apply text-cream leading-[1.85] tracking-cn;
+    /* VIS3 正文 #D5D1C8（--color-text-soft），人文黑 */
+    @apply font-sans text-text-soft leading-[1.85] tracking-cn;
     font-size: clamp(1rem, 1.05vw, 1.0625rem);
   }
 
@@ -316,7 +355,8 @@
 
   /* 章节编号大字 */
   .section-number {
-    @apply font-serif-en text-brass-mid;
+    /* VIS3：数字一律等宽 */
+    @apply font-mono text-brass-mid;
     font-size: clamp(2.5rem, 4vw, 4rem);
     line-height: 1;
     letter-spacing: -0.02em;
@@ -341,11 +381,12 @@
     --border-quiet: var(--color-border);
     --border-mid: var(--color-border-strong);
     --hover-wash: var(--color-hover-wash);
-    --font-cn-serif: 'Source Han Serif SC', 'Noto Serif SC', '思源宋体', 'Songti SC', '宋体', serif;
-    --font-en-serif: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+    --font-cn-serif: var(--font-brand);
+    --font-cn-sans: var(--font-body);
+    --font-en-serif: var(--font-latin);
     background: var(--ink);
     color: var(--text-primary);
-    font-family: var(--font-cn-serif);
+    font-family: var(--font-cn-sans);
   }
 
   /* 摄影 Hero：始终「夜览可读」——图上叠层不随浅色主题反色
@@ -353,34 +394,34 @@
      避免 text-cream / text-brass-mid 在日览下变成深墨色叠在暗图上 */
   .museum-hero-night {
     /* 博物馆页本地变量（index / foundation 等） */
-    --cream-100: #F2EDE4;
-    --cream-200: #B8B0A4;
-    --text-primary: #F2EDE4;
-    --text-secondary: #B8B0A4;
-    --text-tertiary: #8A837A;
+    --cream-100: #FAFAF5;
+    --cream-200: #D5D1C8;
+    --text-primary: #FAFAF5;
+    --text-secondary: #D5D1C8;
+    --text-tertiary: #A09A90;
     --brass-deep: #8A7530;
     --brass-mid: #C4A76C;
-    --brass-light: #E8DDC2;
-    --brass-bright: #DDC890;
+    --brass-light: #E0CFA3;
+    --brass-bright: #D4BC85;
     --ink: #0e0e0e;
     --ink-deep: #0F0D0B;
 
     /* 全局 token · 供 Tailwind utilities（text-cream / text-brass-*）与继承色 */
-    --color-cream: #F2EDE4;
-    --color-text: #F2EDE4;
-    --color-text-soft: #B8B0A4;
-    --color-text-dim: #8A837A;
-    --rgb-cream: 242, 237, 228;
+    --color-cream: #FAFAF5;
+    --color-text: #FAFAF5;
+    --color-text-soft: #D5D1C8;
+    --color-text-dim: #A09A90;
+    --rgb-cream: 250, 250, 245;
     --color-brass-deep: #8A7530;
     --color-brass-mid: #C4A76C;
-    --color-brass-light: #E8DDC2;
-    --color-brass-bright: #DDC890;
+    --color-brass-light: #E0CFA3;
+    --color-brass-bright: #D4BC85;
     --rgb-brass-deep: 138, 117, 48;
     --rgb-brass-mid: 196, 167, 108;
-    --rgb-brass-light: 232, 221, 194;
-    --rgb-brass-bright: 221, 200, 144;
+    --rgb-brass-light: 224, 207, 163;
+    --rgb-brass-bright: 212, 188, 133;
 
-    color: #F2EDE4;
+    color: #FAFAF5;
   }
 
   /*
@@ -389,37 +430,39 @@
    * 滚出 hero（移除 .is-over-hero）后恢复日览深色字。
    */
   :root[data-theme='light'] .site-header.is-over-hero {
-    --color-cream: #F2EDE4;
-    --color-text: #F2EDE4;
-    --color-text-soft: #B8B0A4;
-    --color-text-dim: #8A837A;
-    --rgb-cream: 242, 237, 228;
+    --color-cream: #FAFAF5;
+    --color-text: #FAFAF5;
+    --color-text-soft: #D5D1C8;
+    --color-text-dim: #A09A90;
+    --rgb-cream: 250, 250, 245;
     --color-brass-deep: #8A7530;
     --color-brass-mid: #C4A76C;
-    --color-brass-light: #E8DDC2;
-    --color-brass-bright: #DDC890;
+    --color-brass-light: #E0CFA3;
+    --color-brass-bright: #D4BC85;
     --rgb-brass-deep: 138, 117, 48;
     --rgb-brass-mid: 196, 167, 108;
-    --rgb-brass-light: 232, 221, 194;
-    --rgb-brass-bright: 221, 200, 144;
+    --rgb-brass-light: 224, 207, 163;
+    --rgb-brass-bright: 212, 188, 133;
     --color-ink: #0F0D0B;
     --color-ink-elevated: #1A1814;
     --rgb-ink: 15, 13, 11;
     --rgb-ink-elevated: 26, 24, 20;
     --color-hover-wash: rgb(196 167 108 / 0.1);
     --color-border: rgb(196 167 108 / 0.22);
-    color: #F2EDE4;
+    color: #FAFAF5;
   }
 
-  /* 统一幽灵按钮 / 边框 CTA */
+  /* 统一幽灵按钮 / 边框 CTA —— VIS3 纪律 03：次要行动用描边；纪律 08：按钮不折行 */
   .btn-outline-brass {
     display: inline-block;
     padding: 0.875rem 2rem;
     border: 1px solid var(--color-brass-mid);
+    border-radius: var(--r-control);
     color: var(--color-brass-mid);
-    font-family: inherit;
+    font-family: var(--font-body);
     font-size: 0.875rem;
     letter-spacing: 0.12em;
+    white-space: nowrap;
     text-decoration: none;
     transition:
       background-color 0.35s ease,
@@ -435,6 +478,29 @@
   .btn-outline-brass:focus-visible {
     outline: 2px solid var(--color-brass-mid);
     outline-offset: 3px;
+  }
+
+  /* 实心金：一屏只给一个主行动（纪律 03）；深墨字，无发光（纪律 02） */
+  .btn-solid-brass {
+    display: inline-block;
+    padding: 0.875rem 2rem;
+    border: 1px solid var(--color-brass-mid);
+    border-radius: var(--r-control);
+    background: var(--color-brass-mid);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.24s ease, border-color 0.24s ease;
+  }
+
+  .btn-solid-brass:hover {
+    background: var(--color-brass-bright);
+    border-color: var(--color-brass-bright);
+    color: var(--color-ink);
   }
 
   /* 主题切换控件 */
@@ -551,6 +617,18 @@
     background-repeat: repeat;
   }
 
+}
+
+/* ===== VIS3 眉题（纪律 04：英文眉题一行 + 中文标题一行）=====
+   全站 247 处眉题沿用 `font-serif-en italic … uppercase tracking-*` 写法；
+   这里按「拉丁衬线 + 全大写」的组合统一改走等宽眉题，而不逐页改 class：
+   学名 / 英文名（不带 uppercase）仍是 EB Garamond 斜体。 */
+@layer utilities {
+  .font-serif-en.uppercase {
+    font-family: var(--font-mono);
+    font-style: normal;
+    letter-spacing: 0.2em;
+  }
 }
 
 /* ===== Print（编辑型 + 文档可打印；强制反色避免油墨） ===== */
