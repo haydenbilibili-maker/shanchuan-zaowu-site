@@ -34,7 +34,10 @@ const EVENTS = {
   product_add_cart: { module: MODULE.COMMERCE, desc: '加入购物车', targetType: 'product' },
   cart_view: { module: MODULE.COMMERCE, desc: '购物车页浏览', targetType: 'cart' },
   checkout_extra_add: { module: MODULE.COMMERCE, desc: '结账台加购（顺手件/凑单）', targetType: 'product' },
+  // 2026-11-30 审计 B：结算页曝光与支付结果（step: success/pending/cancel/unavailable/fail）；order_submit 自本日起由结算页真实上报
+  checkout_view: { module: MODULE.COMMERCE, desc: '结算页浏览', targetType: 'checkout' },
   order_submit: { module: MODULE.COMMERCE, desc: '提交订单', targetType: 'order' },
+  pay_result: { module: MODULE.COMMERCE, desc: '支付结果（step: success/pending/cancel/unavailable/fail）', targetType: 'order' },
 
   // —— 门店 ——
   store_tab_enter: { module: MODULE.STORE, desc: '进入这有店门店页', targetType: 'store_tab' },

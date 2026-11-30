@@ -58,6 +58,11 @@
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",
+  "preloadRule": {
+    "pages/index/index": { "network": "wifi", "packages": ["feature"] },
+    "pages/category/index": { "network": "wifi", "packages": ["feature"] },
+    "pages/cart/index": { "network": "all", "packages": ["business"] }
+  },
   "singlePage": {
     "navigationBarFit": "float"
   },

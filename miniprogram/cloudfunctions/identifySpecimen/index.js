@@ -18,6 +18,7 @@ const db = cloud.database()
 const _ = db.command
 const { checkImageBuffer, checkFileImage } = require('./contentSecurity')
 const { isIdentifyCall, writeIdentifyLog } = require('./identifyLog')
+const { checkIdentifyQuota, quotaExceededResult } = require('./identifyQuota')
 const { visionModels, textModels, isModelUnavailable, AI_SERVICE_ERROR } = require('./aiModels')
 const {
   fetchSpeciesKnowledge,
@@ -978,6 +979,12 @@ const identifyMain = async (event, context, trace = {}) => {
       } catch (e) {
         console.warn('identification_cache 查询失败，继续走识别', e.message)
       }
+    }
+
+    // 审计 C（2026-11-30）：同图复用之后、真正调用模型之前，按人按日限额（复用与 mock 不计）
+    if (!forceMock) {
+      const quota = await checkIdentifyQuota(db, _, wxContext.OPENID)
+      if (!quota.ok) return quotaExceededResult(quota.cap)
     }
 
     let tempUrl = ''
