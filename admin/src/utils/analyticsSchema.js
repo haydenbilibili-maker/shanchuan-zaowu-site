@@ -70,7 +70,10 @@ export const EVENTS = {
   product_add_cart: { module: MODULE.COMMERCE, desc: '加入购物车', targetType: 'product' },
   cart_view: { module: MODULE.COMMERCE, desc: '购物车浏览', targetType: 'cart' },
   checkout_extra_add: { module: MODULE.COMMERCE, desc: '结账台加购（顺手件/凑单）', targetType: 'product' },
+  // 2026-11-30 审计 B：结算页曝光与支付结果（与小程序 eventSchema 同构）
+  checkout_view: { module: MODULE.COMMERCE, desc: '结算页浏览', targetType: 'checkout' },
   order_submit: { module: MODULE.COMMERCE, desc: '提交订单', targetType: 'order' },
+  pay_result: { module: MODULE.COMMERCE, desc: '支付结果（step: success/pending/cancel/unavailable/fail）', targetType: 'order' },
   // 门店
   store_tab_enter: { module: MODULE.STORE, desc: '进入这有店 Tab', targetType: 'store_tab' },
   store_switch: { module: MODULE.STORE, desc: '切换门店', targetType: 'store' },
@@ -389,6 +392,7 @@ export const FUNNELS = [
       { action: 'product_view', label: '商详浏览' },
       { action: 'product_add_cart', label: '加入购物车' },
       { action: 'cart_view', label: '购物车页' },
+      { action: 'checkout_view', label: '结算页' },
       { action: 'order_submit', label: '提交订单', endpoint: true }
     ]
   },

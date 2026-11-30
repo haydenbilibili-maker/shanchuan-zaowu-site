@@ -40,6 +40,11 @@ const {
 } = require('../utils/memberPricing')
 const { resolveCheckoutCareNotice } = require('../utils/checkoutCareNotice')
 const { giftCheckoutMethods } = require('./giftCheckout')
+// 2026-11-30 审计 B：结算 → 提交 → 支付结果三段埋点（只上报，不影响下单与支付流程；失败静默）
+const { trackBehavior } = require('../../../utils/trackBehavior')
+const trackCheckout = (action, targetType, targetId, extra) => {
+  try { trackBehavior(action, targetType, targetId, extra) } catch (e) { /* 埋点不得打断结算 */ }
+}
 
 /**
  * 普通标本温馨提示：保留手工温度与「仅此一件」表述；
@@ -474,6 +479,7 @@ Page(withAppModal({
   },
 
   onLoad() {
+    trackCheckout('checkout_view', 'checkout', 'main')
     this.hydrateWalletSlotFromCache()
     ensureShippingRules().then(() => {
       this.recalculate(undefined, { silentDrop: true })
@@ -1746,6 +1752,10 @@ Page(withAppModal({
         return
       }
 
+      trackCheckout('order_submit', 'order', result.orderId, {
+        orderId: result.orderId,
+        source: this.data.isGiftOrder ? 'gift' : (this.data.storePickup ? 'store_pickup' : 'mall')
+      })
       wx.showLoading({ title: '支付中…', mask: true })
       try {
         // 订单已创建：作废本次幂等键，下次下单生成新键
@@ -1758,6 +1768,7 @@ Page(withAppModal({
         }
 
         const pending = !!(payResult && payResult.pendingConfirm)
+        trackCheckout('pay_result', 'order', result.orderId, { orderId: result.orderId, step: pending ? 'pending' : 'success' })
         // 仪式感：普通单支付成功 → 「已入藏」标本签 + 朱印（替代 toast，跳转去向不变）；
         // 支付确认中照旧 toast；礼赠单去礼赠成功页（那里有封缄信封），不叠两次仪式
         const paidRite = !pending && !this.data.isGiftOrder
@@ -1810,6 +1821,10 @@ Page(withAppModal({
       } catch (payErr) {
         wx.hideLoading()
         const msg = payErr.message || '支付失败'
+        const payStep = (payErr.cancelled || msg.indexOf('已取消支付') === 0)
+          ? 'cancel'
+          : (/支付未开通|暂不可用|支付服务不可用|钱包余额已退回/.test(msg) ? 'unavailable' : 'fail')
+        trackCheckout('pay_result', 'order', result.orderId, { orderId: result.orderId, step: payStep })
         if (payErr.cancelled || msg.indexOf('已取消支付') === 0) {
           this.modal({
             title: '待付款',
