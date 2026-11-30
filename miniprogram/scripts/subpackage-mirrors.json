@@ -283,5 +283,25 @@
     "source": "subpackages/manager/utils/workbench-nav.wxss",
     "mirror": "subpackages/b2bdesk/utils/workbench-nav.wxss",
     "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/CollectorJourney/index.js",
+    "mirror": "subpackages/extra/components/CollectorJourney/index.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/CollectorJourney/index.json",
+    "mirror": "subpackages/extra/components/CollectorJourney/index.json",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/CollectorJourney/index.wxml",
+    "mirror": "subpackages/extra/components/CollectorJourney/index.wxml",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/CollectorJourney/index.wxss",
+    "mirror": "subpackages/extra/components/CollectorJourney/index.wxss",
+    "identical": true
   }
 ]

@@ -595,3 +595,6 @@ page {
 .lit-toggle.is-on .lit-toggle-dot { background: var(--brass-400, #C4A76C); box-shadow: none; }
 .lit-toggle.is-on .lit-toggle-t,
 .lit-toggle.is-on .lit-toggle-n { color: var(--brass-200); }
+
+/* 藏家成长线一行（审计 J） */
+.journey-slot { margin-top: 32rpx; }

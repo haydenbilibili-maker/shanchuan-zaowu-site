@@ -217,6 +217,9 @@ export const EVENTS = {
 
   // —— 补登记（2026-09-16 与小程序 eventSchema 对齐）· USER ——
   member_card_flip: { module: MODULE.USER, desc: '会员卡翻面', targetType: 'member_card' },
+  // 藏家成长线（2026-11-30 审计 J，与小程序 eventSchema 同构）
+  user_journey_view: { module: MODULE.USER, desc: '藏家成长线曝光（step: full/compact；source: 所在页）', targetType: 'journey' },
+  user_journey_go: { module: MODULE.USER, desc: '藏家成长线去下一站（step: 站点 key；source: 所在页）', targetType: 'journey' },
   member_code_show: { module: MODULE.USER, desc: '展示会员码', targetType: 'member_card' },
   level_up: { module: MODULE.USER, desc: '会员等级提升', targetType: 'level' },
   birthday_gift_claimed: { module: MODULE.USER, desc: '领取生日礼', targetType: 'gift' },

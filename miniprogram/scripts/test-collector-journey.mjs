@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+/**
+ * test:collector-journey —— 藏家成长线（2026-11-30 全局扫描审计 J）
+ *
+ * 断言：
+ *   J1 六站顺序固定（鉴定 → 图鉴 → 博物君 → 成就 → 入藏 → 到店）；下一步 = 第一站没走完的；称号随完成比例单调不降
+ *   J2 AI 鉴定 / 博物君关闭时整站不下发，下一步永不指向已关闭的站；取数失败兜底（emptyJourney）按关处理
+ *   J3 六站走完 → 下一步引导继续点亮图鉴（剩余页数）；图鉴全亮 → complete
+ *   J4 每一站与下一步的地址都是 app.json 里真实存在的页面（tab 页用 switchTab）
+ *   J5 getUserAchievements：开关缺字段按关（!== true）、view=journey 只回 journey、完整出参与空出参都带 journey；
+ *      「探索」「社交」成就改数 product_view / identify_share_*（旧 action 现网无人上报）
+ *   J6 组件：无数据整块不渲染、只用描边按钮、无原生弹窗、feature 与 extra 两份逐字一致
+ *
+ * 用法：node miniprogram/scripts/test-collector-journey.mjs [--selftest]
+ * 自检：对真源做内存注入（不写盘），每条都必须被检出。
+ */
+import { readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import vm from 'node:vm'
+
+const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const P = {
+  journey: 'cloudfunctions/getUserAchievements/collectorJourney.js',
+  index: 'cloudfunctions/getUserAchievements/index.js',
+  appJson: 'app.json',
+  cjJs: 'subpackages/feature/components/CollectorJourney/index.js',
+  cjWxml: 'subpackages/feature/components/CollectorJourney/index.wxml',
+  cjWxss: 'subpackages/feature/components/CollectorJourney/index.wxss',
+  cjJsX: 'subpackages/extra/components/CollectorJourney/index.js',
+  cjWxmlX: 'subpackages/extra/components/CollectorJourney/index.wxml',
+  cjWxssX: 'subpackages/extra/components/CollectorJourney/index.wxss',
+}
+const SRC = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, readFileSync(join(MP, p), 'utf8')]))
+
+function load(src) {
+  const module = { exports: {} }
+  vm.runInNewContext(src, { module, exports: module.exports, require: () => ({}) })
+  return module.exports
+}
+
+function pagesOf(appJsonSrc) {
+  const j = JSON.parse(appJsonSrc)
+  const set = new Set(j.pages.map((p) => '/' + p))
+  ;(j.subpackages || j.subPackages || []).forEach((s) => s.pages.forEach((p) => set.add(`/${s.root}/${p}`)))
+  const tabs = new Set(((j.tabBar && j.tabBar.list) || []).map((t) => '/' + t.pagePath))
+  return { set, tabs }
+}
+
+function check(src) {
+  const e = []
+  let J
+  try { J = load(src.journey) } catch (err) { return [`collectorJourney.js 无法加载：${err.message}`] }
+  const order = ['identify', 'atlas', 'guide', 'badge', 'collect', 'visit']
+  const full = J.buildJourney({})
+  if (full.stages.map((s) => s.key).join() !== order.join()) e.push(`J1 站点顺序不对：${full.stages.map((s) => s.key).join()}`)
+  if (full.next.key !== 'identify') e.push('J1 全新用户的下一步应是鉴定')
+  const mid = J.buildJourney({ identifyCount: 3, atlasCount: 2, guideCount: 0, badgeCount: 5, orderCount: 1 })
+  if (mid.next.key !== 'guide') e.push(`J1 下一步应为第一站未走完的（博物君），实为 ${mid.next.key}`)
+  if (mid.doneCount !== 4) e.push(`J1 完成站数错误：${mid.doneCount}`)
+  let prev = -1
+  for (let k = 0; k <= 6; k++) {
+    const m = {}
+    ;['identifyCount', 'atlasCount', 'guideCount', 'badgeCount', 'orderCount', 'visitCount'].slice(0, k).forEach((f) => { m[f] = 99 })
+    const r = J.buildJourney(m)
+    const idx = J.RANKS.indexOf(r.rank)
+    if (idx < prev) e.push(`J1 称号随完成站数回退：${k} 站 → ${r.rank}`)
+    prev = idx
+  }
+  if (J.buildJourney({ badgeCount: 2, identifyCount: 1, atlasCount: 1, guideCount: 1 }).stages.find((s) => s.key === 'badge').done) e.push('J1 成就站门槛应为 3 枚')
+
+  const shut = J.buildJourney({ closed: { identify: true, guide: true } })
+  if (shut.stages.some((s) => s.key === 'identify' || s.key === 'guide')) e.push('J2 关闭的 AI 站仍被下发')
+  if (['identify', 'guide'].includes(shut.next.key)) e.push('J2 下一步指向已关闭的站')
+  const empty = J.emptyJourney()
+  if (empty.stages.some((s) => s.key === 'identify' || s.key === 'guide')) e.push('J2 兜底 journey 未按关处理 AI 两站')
+
+  const all = J.buildJourney({ identifyCount: 1, atlasCount: 12, guideCount: 1, badgeCount: 3, orderCount: 1, visitCount: 1 })
+  if (!(all.next.key === 'atlas_more' && /188/.test(all.next.hint))) e.push(`J3 六站走完后应引导继续点亮图鉴（剩 188 页），实为 ${all.next.key} / ${all.next.hint}`)
+  if (all.rank !== J.RANKS[J.RANKS.length - 1]) e.push('J3 六站走完应为最高称号')
+  const done = J.buildJourney({ identifyCount: 1, atlasCount: 200, guideCount: 1, badgeCount: 3, orderCount: 1, visitCount: 1 })
+  if (done.next.key !== 'complete') e.push('J3 图鉴全亮应为 complete')
+
+  const { set, tabs } = pagesOf(src.appJson)
+  const targets = full.stages.map((s) => [s.key, s.url, s.navType]).concat([[all.next.key, all.next.url, all.next.navType], [done.next.key, done.next.url, done.next.navType]])
+  for (const [k, url, nav] of targets) {
+    const path = String(url || '').split('?')[0]
+    if (!set.has(path)) e.push(`J4 ${k} 去往的页面不存在：${path}`)
+    if (tabs.has(path) !== (nav === 'tab')) e.push(`J4 ${k} 的跳转方式与页面类型不符（tab 页须 switchTab）`)
+  }
+
+  const idx = src.index
+  if (!/closed: \{ identify: flagDoc\.showAiIdentify !== true, guide: flagDoc\.museumGuideOpen !== true \}/.test(idx)) e.push('J5 开关须缺字段按关（!== true）')
+  if (!/if \(event && event\.view === 'journey'\) \{\s*return \{ success: true, data: \{ journey \} \};/.test(idx)) e.push('J5 view=journey 须只回 journey')
+  if (!/data: \{\s*journey,\s*achievements:/.test(idx)) e.push('J5 完整出参缺 journey')
+  if (!/function emptyPayload\(\) \{\s*return \{\s*journey: emptyJourney\(\),/.test(idx)) e.push('J5 空出参缺 journey')
+  if (!/stats\.viewCount = await safeCount\('user_behaviors', \{ userId, action: _\.in\(\['view', 'product_view'\]\) \}\)/.test(idx)) e.push('J5 浏览成就仍只数旧 action view')
+  if (!/stats\.shareCount = await safeCount\('user_behaviors', \{ userId, action: _\.in\(\['share', 'identify_share_poster', 'identify_share_link'\]\) \}\)/.test(idx)) e.push('J5 分享成就仍只数旧 action share')
+
+  if (!/^<!--[^\n]*-->\n<block wx:if="\{\{j && j\.stages && j\.stages\.length\}\}">/.test(src.cjWxml)) e.push('J6 无数据时须整块不渲染')
+  if (/\bprimary\b|is-primary/.test(src.cjWxml)) e.push('J6 组件内不得用实心主按钮（一屏一个主行动留给页面）')
+  if (/wx\.show(Modal|ActionSheet)/.test(src.cjJs)) e.push('J6 组件内不得用原生弹窗')
+  if (src.cjJs !== src.cjJsX || src.cjWxml !== src.cjWxmlX || src.cjWxss !== src.cjWxssX) e.push('J6 feature 与 extra 两份组件不一致')
+  return e
+}
+
+function main() {
+  if (process.argv.includes('--selftest')) {
+    const base = check(SRC)
+    if (base.length) { console.error('✗ 自检前提失败\n  - ' + base.join('\n  - ')); process.exit(1) }
+    const cases = [
+      ['站点顺序被调换', { journey: SRC.journey.replace("key: 'guide',", "key: 'guideX',") }],
+      ['下一步取最后一站未完成的', { journey: SRC.journey.replace('const firstOpen = stages.find((s) => !s.done) || null', 'const firstOpen = stages.slice().reverse().find((s) => !s.done) || null') }],
+      ['关闭的站仍下发', { journey: SRC.journey.replace("const openStages = STAGES.filter((s) => !(closed[s.key] === true))", 'const openStages = STAGES') }],
+      ['兜底不按关处理', { journey: SRC.journey.replace('return buildJourney({ closed: { identify: true, guide: true } })', 'return buildJourney({})') }],
+      ['成就门槛改成 1', { journey: SRC.journey.replace("unit: '枚',\n    target: 3,", "unit: '枚',\n    target: 1,") }],
+      ['入藏站去往不存在的页面', { journey: SRC.journey.replace("url: '/pages/category/index',", "url: '/pages/mall/index',") }],
+      ['tab 页改用 navigateTo', { journey: SRC.journey.replace("    type: 'tab'\n", '') }],
+      ['走完六站不再给下一步', { journey: SRC.journey.replace("key: 'atlas_more',", "key: 'complete',") }],
+      ['开关缺字段按开', { index: SRC.index.replace('flagDoc.showAiIdentify !== true', 'flagDoc.showAiIdentify === false') }],
+      ['完整出参漏了 journey', { index: SRC.index.replace(/data: \{\s*journey,\s*achievements:/, 'data: {\n        achievements:') }],
+      ['浏览成就回到只数 view', { index: SRC.index.replace("action: _.in(['view', 'product_view'])", "action: 'view'") }],
+      ['组件无数据也渲染', { cjWxml: SRC.cjWxml.replace('<block wx:if="{{j && j.stages && j.stages.length}}">', '<block>'), cjWxmlX: SRC.cjWxmlX.replace('<block wx:if="{{j && j.stages && j.stages.length}}">', '<block>') }],
+      ['组件用了实心主按钮', { cjWxml: SRC.cjWxml.replace('class="cj-btn"', 'class="cj-btn primary"'), cjWxmlX: SRC.cjWxmlX.replace('class="cj-btn"', 'class="cj-btn primary"') }],
+      ['extra 副本漂移', { cjWxssX: SRC.cjWxssX.replace('.cj-press { opacity: 0.72; }', '.cj-press { opacity: 0.6; }') }],
+    ]
+    let ok = true
+    for (const [name, patch] of cases) {
+      const mutated = { ...SRC, ...patch }
+      const changed = Object.keys(patch).some((k) => mutated[k] !== SRC[k])
+      const caught = changed && check(mutated).length > 0
+      console.log(`${caught ? '✓' : '✗'} 注入「${name}」${caught ? '被检出' : changed ? '未检出' : '未命中源码'}`)
+      if (!caught) ok = false
+    }
+    if (!ok) process.exit(1)
+    console.log(`✓ test:collector-journey 自检通过（${cases.length} 条内存注入全部检出，未写盘）`)
+    return
+  }
+  const errors = check(SRC)
+  if (errors.length) { console.error('✗ test:collector-journey\n  - ' + errors.join('\n  - ')); process.exit(1) }
+  console.log('✓ test:collector-journey：六站顺序与下一步、AI 关闭整站不出、走完引导继续点亮图鉴、去往页面真实存在、开关按关、成就计数用现行事件、组件空就隐藏且两份一致')
+}
+main()

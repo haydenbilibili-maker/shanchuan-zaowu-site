@@ -379,6 +379,8 @@ Page({
     const freshFirstId = (normalized.find((a) => freshLit.indexOf(a.id) >= 0) || {}).id || '';
 
     this.setData({
+      // 藏家成长线（审计 J）：云函数新增出参，旧云函数无此字段时整块不渲染
+      journey: (payload && payload.journey && Array.isArray(payload.journey.stages)) ? payload.journey : null,
       achievements: normalized,
       pendingRewards,
       freshFirstId,

@@ -690,6 +690,8 @@ Page({
       this.autoCollectPhoto(this.data.speciesInfo, this.data.recordId)
 
       this.setData({ bookmarked: true, saving: false })
+      // 藏家成长线：存进图鉴即走完「点亮图鉴」一站，刷新这一行的称号与下一步
+      try { const jc = this.selectComponent('#journey'); if (jc && jc.load) jc.load(true) } catch (e) { /* ignore */ }
       trackBehavior('identify_save_atlas', 'identification', this.data.recordId, {
         category: cat
       })
