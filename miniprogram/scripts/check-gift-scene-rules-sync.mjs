@@ -111,6 +111,8 @@ check('★ 规则需要价格档 → 客户端 payload 必须带 price',
 const DETAIL_WXML = 'miniprogram/subpackages/feature/detail/index.wxml'
 const DETAIL_JS = 'miniprogram/subpackages/feature/detail/index.js'
 const HUB_JS = 'miniprogram/subpackages/feature/gift/hub/index.js'
+const COMPOSE_JS = 'miniprogram/subpackages/feature/gift/compose/index.js'
+const COMPOSE_WXML = 'miniprogram/subpackages/feature/gift/compose/index.wxml'
 {
   const dw = read(DETAIL_WXML); const dj = stripComments(read(DETAIL_JS)); const hj = stripComments(read(HUB_JS))
   check('★ 详情页有礼赠面板（把场景标签暴露给顾客）', /class="gift-panel"/.test(dw))
@@ -129,6 +131,22 @@ const HUB_JS = 'miniprogram/subpackages/feature/gift/hub/index.js'
     /this\.openGiftCompose\(true\)/.test(dj) &&
     /skuId=\$\{encodeURIComponent\(/.test(dj) &&
     /this\.openGiftCompose\(false\)/.test(dj))
+  const cj = stripComments(read(COMPOSE_JS))
+  const cw = read(COMPOSE_WXML)
+  check('★ 工坊选场景后仍把 scene 带进写笺页（场景语向的原路径）',
+    /scene=\$\{encodeURIComponent\(scene\)\}/.test(hj))
+  check('★ 详情直达未带场景时，用藏品 giftScenes 补同一套场景语向，且不覆盖已选场景',
+    /function sceneStateForProduct\(product, activeScene\)/.test(cj) &&
+    /if \(activeScene\) return null/.test(cj) &&
+    /readGiftScenes\(product\)/.test(cj) &&
+    /sceneNoteHint: meta\.noteHint/.test(cj) &&
+    /sceneStateForProduct\(product, this\.data\.activeScene\)/.test(cj))
+  check('★ 写笺页仍用「用场景语向」落笔；多场景时可点选',
+    /用场景语向/.test(cw) &&
+    /bindtap="onSceneNoteTap"/.test(cw) &&
+    /bindtap="onPickProductScene"/.test(cw) &&
+    /onPickProductScene\(e\)/.test(cj) &&
+    /body: meta\.noteHint/.test(cj))
 }
 
 /* ── 输出 / 自检 ───────────────────────────────────────────────────────── */
@@ -192,6 +210,18 @@ function selftest() {
       file: DETAIL_JS,
       from: "skuAction: 'gift'",
       to: "skuAction: 'select'"
+    },
+    {
+      name: '详情直达不再用藏品场景补语向',
+      file: COMPOSE_JS,
+      from: 'sceneStateForProduct(product, this.data.activeScene)',
+      to: 'null'
+    },
+    {
+      name: '多场景不能点选语向',
+      file: COMPOSE_WXML,
+      from: 'bindtap="onPickProductScene"',
+      to: 'bindtap="onSceneNoteTap"'
     }
   ]
   let bad = 0
