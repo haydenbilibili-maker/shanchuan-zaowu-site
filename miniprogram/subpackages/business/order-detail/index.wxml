@@ -68,7 +68,8 @@
         <text class="sl-addr">{{order.addressLine || '地址待补充'}}</text>
       </view>
 
-      <!-- 标本旅程（2026-10-18，产品负责人点名）：入册 → 启程 → 在途 → 抵达；抵达站盖「已达」，亲手签收那一刻才播落印 -->
+      <!-- 标本旅程（2026-10-18，产品负责人点名）：入册 → 启程 → 在途 → 抵达；抵达站盖红色「已签收」（2026-11-30 由「已达」改，
+           并取代面单右上角的「已签收」圆戳，一单只盖一枚），亲手签收那一刻才播落印 -->
       <view class="sj" wx:if="{{journey.length}}">
         <text class="sj-head"><text class="en-label">SPECIMEN JOURNEY</text> 标本旅程</text>
         <view class="sj-step is-{{item.state}}" wx:for="{{journey}}" wx:key="key">
@@ -81,7 +82,7 @@
             </view>
             <text class="sj-sub">{{item.sub}}</text>
           </view>
-          <view class="sj-stamp {{arriveLive ? 'is-live' : ''}}" wx:if="{{item.key === 'arrive' && item.state === 'done'}}" aria-hidden="true">已达</view>
+          <view class="sj-stamp {{arriveLive ? 'is-live' : ''}}" wx:if="{{item.key === 'arrive' && item.state === 'done'}}" aria-hidden="true">已签收</view>
         </view>
       </view>
 
@@ -304,7 +305,7 @@
       </view>
     </view>
 
-    <view class="stamp-mark {{stampClass}} {{isDecrypted ? 'stamp-drop' : ''}}">
+    <view class="stamp-mark {{stampClass}} {{isDecrypted ? 'stamp-drop' : ''}}" wx:if="{{!(order.status === 'received' && journeyArrived)}}">
       <view class="s-inner">{{stampText}}</view>
     </view>
 
@@ -336,14 +337,15 @@
       <text>{{certRole === 'giver' ? '查看赠予凭证' : '查看收藏证书'}}</text>
     </view>
 
-    <!-- 礼赠待填址：主操作 = 分享礼笺；次 = 提醒 / 退款；联系专员仅留 aftercare -->
+    <!-- 礼赠待填址（2026-11-30 产品负责人点名「规范按钮样式与排版」）：与已签收底栏同一套 ——
+         上 = 唯一金底主操作（整行）；下 = 等宽描边次级行（代填地址 / 提醒 / 退款），一行放齐、不换行 -->
     <view class="gift-await-bar" wx:if="{{isGiftOrder && giftAwaitingAddress}}">
       <text class="gift-await-hint" wx:if="{{giftExpireHint}}">{{giftExpireHint}}</text>
       <button class="btn-gift-primary share-native" open-type="share" hover-class="tap-press-soft" hover-stay-time="80">把礼笺交给 TA</button>
-      <view class="btn-gift-secondary btn-gift-fill" hover-class="tap-press-soft" hover-stay-time="80" bindtap="goProxyFillAddress">已拿到地址或送给自己？我来填写收货地址</view>
       <view class="gift-await-row">
-        <view class="btn-gift-secondary" hover-class="tap-press-soft" hover-stay-time="80" bindtap="nudgeGift">再轻轻提醒一声</view>
-        <view class="btn-gift-ghost" hover-class="tap-press-soft" hover-stay-time="80" bindtap="requestRefund" wx:if="{{showRefundEntry}}">{{refundEntryLabel}}</view>
+        <view class="btn-text comment-after" hover-class="tap-press-soft" hover-stay-time="80" bindtap="goProxyFillAddress" aria-label="已拿到地址或送给自己，我来填写收货地址">我来填地址</view>
+        <view class="btn-text" hover-class="tap-press-soft" hover-stay-time="80" bindtap="nudgeGift">再提醒一声</view>
+        <view class="btn-text" hover-class="tap-press-soft" hover-stay-time="80" bindtap="requestRefund" wx:if="{{showRefundEntry}}">{{refundEntryLabel}}</view>
       </view>
     </view>
     <!-- 受礼人待填址 -->

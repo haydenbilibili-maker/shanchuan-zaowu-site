@@ -413,6 +413,8 @@
     "check:share-timeline:selftest": "node miniprogram/scripts/check-share-timeline.mjs --selftest",
     "check:a11y-icon-buttons": "node miniprogram/scripts/check-a11y-icon-buttons.mjs",
     "check:a11y-icon-buttons:selftest": "node miniprogram/scripts/check-a11y-icon-buttons.mjs --selftest",
+    "check:gift-stamp-coupon-sheet": "node miniprogram/scripts/check-gift-stamp-coupon-sheet.mjs",
+    "check:gift-stamp-coupon-sheet:selftest": "node miniprogram/scripts/check-gift-stamp-coupon-sheet.mjs --selftest",
     "check:mp-caption-color": "node miniprogram/scripts/check-mp-caption-color.mjs",
     "check:mp-caption-color:selftest": "node miniprogram/scripts/check-mp-caption-color.mjs --selftest",
     "check:radius-roles": "node miniprogram/scripts/check-radius-roles.mjs",

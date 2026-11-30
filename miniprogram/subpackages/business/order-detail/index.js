@@ -149,6 +149,7 @@ Page(withAppModal({
     /** 标本旅程四站（specimenJourney.js）；arriveLive 只在本页亲手签收那一刻为 true */
     journey: [],
     arriveLive: false,
+    journeyArrived: false,
     /** 签收入藏卡：亲手签收成功后出现一次 */
     archiveCard: { show: false, title: '', date: '', points: 0 },
     /** 受礼人待填址 */
@@ -471,9 +472,12 @@ Page(withAppModal({
         hasToken: !!waybillToken
       });
 
+      const journey = buildJourney({ ...data, logistics: data.logistics || {} })
       this.setData({ 
         order: orderPayload,
-        journey: buildJourney({ ...data, logistics: data.logistics || {} }),
+        journey,
+        // 2026-11-30 产品负责人点名「邮戳不重复」：标本旅程「抵达」站已盖红色「已签收」时，面单右上角圆戳不再重复盖
+        journeyArrived: journey.some((j) => j.key === 'arrive' && j.state === 'done'),
         hasTracking,
         waybillToken,
         canOpenWxTrack,

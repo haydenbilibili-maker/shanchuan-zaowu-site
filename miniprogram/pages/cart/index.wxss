@@ -790,9 +790,9 @@ page {
 
 /* 选券抽屉：形态 / 头部 / 行 / 单选全取 app.wxss 的 ui-pop-*（docs/弹层视觉规范_2026-10-13.md）；高度在 wxml 按条数给 */
 .sheet-list { width: 100%; box-sizing: border-box; }
-/* 礼券弹层贴底：全局 TabBar（z 9999）盖住了面板底部约 120rpx，列表末段（及其触摸区）落在 TabBar 下，
-   表现为「选择礼券滑不动」。面板底部让出 TabBar 高度，列表整段可触达。 */
-.coupon-mask .ui-pop-sheet { padding-bottom: var(--tabbar-offset); }
+/* 礼券弹层贴底：2026-11-30 起打开弹层时收起 TabBar（setTabBarHidden），面板直接贴底、只让出安全区；
+   原先给 TabBar 让 120rpx 会在底栏下方留一截被截断的面板。 */
+.coupon-mask .ui-pop-sheet { padding-bottom: calc(24rpx + env(safe-area-inset-bottom)); }
 
 /* === 需求 1：结账台「顺手带走一件」（吧台口香糖位） ===
  * 放在 .checkout-bar 内部 → 随结算栏一起固定在底部，不随清单滚走；
@@ -975,4 +975,44 @@ page {
   .gold-checkbox.checked {
     animation: none;
   }
+}
+
+/* ── 选择礼券（2026-11-30 产品负责人点名「交互视觉优化」；购物车与结算页同一套） ── */
+.coupon-sum {
+  display: block;
+  padding: 0 0 12rpx;
+  font-size: var(--fs-22);
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+.coupon-row-title { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
+.coupon-row-title .ui-pop-row-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coupon-best {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border: 1rpx solid var(--brass-400);
+  border-radius: 4rpx;
+  font-size: var(--fs-20);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--brass-400);
+}
+/* 本单不可用：面额与券名压暗（不再金色抢眼），原因保持可读；无单选圈 */
+.coupon-row.is-void .ui-pop-row-lead { color: var(--color-text-secondary); opacity: 0.55; }
+.coupon-row.is-void .ui-pop-row-t { color: var(--color-text-secondary); }
+.coupon-row.is-void .ui-pop-row-d { opacity: 0.7; }
+.coupon-divider {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 28rpx 0 8rpx;
+  font-size: var(--fs-22);
+  letter-spacing: 0.12em;
+  color: var(--color-text-secondary);
+}
+.coupon-divider::after {
+  content: '';
+  flex: 1;
+  height: 1rpx;
+  background: rgba(196, 167, 108, 0.16);
 }

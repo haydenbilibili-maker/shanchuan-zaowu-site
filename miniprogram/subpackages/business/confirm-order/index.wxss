@@ -1212,3 +1212,43 @@ view, text, scroll-view { box-sizing: border-box; }
 }
 .pb-btn.is-primary { background: var(--mat-brass); color: var(--mat-ink); box-shadow: none; }
 .pb-btn-press { opacity: 0.88; }
+
+/* ── 选择礼券（2026-11-30 产品负责人点名「交互视觉优化」；购物车与结算页同一套） ── */
+.coupon-sum {
+  display: block;
+  padding: 0 0 12rpx;
+  font-size: var(--fs-22);
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+.coupon-row-title { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
+.coupon-row-title .ui-pop-row-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coupon-best {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border: 1rpx solid var(--brass-400);
+  border-radius: 4rpx;
+  font-size: var(--fs-20);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--brass-400);
+}
+/* 本单不可用：面额与券名压暗（不再金色抢眼），原因保持可读；无单选圈 */
+.coupon-row.is-void .ui-pop-row-lead { color: var(--color-text-secondary); opacity: 0.55; }
+.coupon-row.is-void .ui-pop-row-t { color: var(--color-text-secondary); }
+.coupon-row.is-void .ui-pop-row-d { opacity: 0.7; }
+.coupon-divider {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 28rpx 0 8rpx;
+  font-size: var(--fs-22);
+  letter-spacing: 0.12em;
+  color: var(--color-text-secondary);
+}
+.coupon-divider::after {
+  content: '';
+  flex: 1;
+  height: 1rpx;
+  background: rgba(196, 167, 108, 0.16);
+}

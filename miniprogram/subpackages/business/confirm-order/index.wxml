@@ -579,38 +579,40 @@
       <text class="ui-pop-title">选择礼券</text>
       <text aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeCouponModal" hover-class="tap-press" hover-stay-time="80">✕</text>
     </view>
-    <!-- 列表区按条数定高（券行约 156rpx、「不使用」行 112rpx），满 4 张再封顶 50vh -->
-    <scroll-view scroll-y class="coupon-scroll" style="height: {{coupons.length >= 4 ? '50vh' : (coupons.length * 156 + 136) + 'rpx'}};" enhanced show-scrollbar="{{false}}">
+    <!-- 列表区按行估算定高（couponSheetView），满 4 张封顶 50vh -->
+    <scroll-view scroll-y class="coupon-scroll" style="height: {{couponListHeight}};" enhanced show-scrollbar="{{false}}">
       <view class="ui-pop-body">
-        <view
-          class="ui-pop-row {{!selectedCoupon ? 'is-on' : ''}}"
-          bindtap="selectCoupon"
-          data-index="-1"
-          hover-class="tap-press-soft"
-          hover-stay-time="80"
-        >
+        <text class="coupon-sum">{{couponSummary}}</text>
+        <view class="ui-pop-row {{!selectedCoupon ? 'is-on' : ''}}" bindtap="selectCoupon" data-index="-1" hover-class="tap-press-soft" hover-stay-time="80">
           <view class="ui-pop-row-main"><text class="ui-pop-row-t">不使用礼券</text></view>
           <view class="ui-pop-radio {{!selectedCoupon ? 'is-on' : ''}}"></view>
         </view>
-        <view
-          class="ui-pop-row {{item._disabled ? 'is-off is-locked' : ''}} {{selectedCoupon && selectedCoupon._id === item._id ? 'is-on' : ''}}"
-          wx:for="{{coupons}}"
-          wx:key="_id"
-          bindtap="selectCoupon"
-          data-index="{{index}}"
-          hover-class="tap-press-soft"
-          hover-stay-time="80"
-        >
-          <text class="ui-pop-row-lead">{{item.faceLabel || ('¥' + item.value)}}</text>
-          <view class="ui-pop-row-main">
-            <text class="ui-pop-row-t">{{item.title || item.name || '礼券'}}</text>
-            <text class="ui-pop-row-d">{{item.minSpend > 0 ? '满 ¥' + item.minSpend + ' 可用' : '无门槛'}}</text>
-            <!-- 关键：展示**本单实际可省**（由本单金额算出），而非券面额；面额与本单实减常常不等 -->
-            <text class="ui-pop-row-note" wx:if="{{item._save > 0}}">本单可省 ¥{{item._save}}</text>
-            <text class="ui-pop-row-note is-off" wx:elif="{{item._reason}}">{{item._reason}}</text>
+        <!-- 2026-11-30 产品负责人点名「选择礼券交互视觉优化」：可用在前按本单可省排序、最省一张打标；
+             不可用的沉到「本单不可用」分隔线下，不给单选圈、点了只说原因 -->
+        <block wx:for="{{couponRows}}" wx:key="_id">
+          <view class="coupon-divider" wx:if="{{index === couponOffStart && couponOffStart > 0}}"><text>本单不可用</text></view>
+          <view
+            class="ui-pop-row coupon-row {{item._off ? 'is-void' : ''}} {{selectedCoupon && selectedCoupon._id === item._id ? 'is-on' : ''}}"
+            bindtap="selectCoupon"
+            data-index="{{item._idx}}"
+            hover-class="{{item._off ? '' : 'tap-press-soft'}}"
+            hover-stay-time="80"
+            aria-disabled="{{item._off}}"
+          >
+            <text class="ui-pop-row-lead">{{item.faceLabel || ('¥' + item.value)}}</text>
+            <view class="ui-pop-row-main">
+              <view class="coupon-row-title">
+                <text class="ui-pop-row-t">{{item.title || item.name || '礼券'}}</text>
+                <text class="coupon-best" wx:if="{{item._best}}">最省</text>
+              </view>
+              <text class="ui-pop-row-d">{{item.minSpend > 0 ? '满 ¥' + item.minSpend + ' 可用' : '无门槛'}}</text>
+              <!-- 关键：展示**本单实际可省**（由本单金额算出），而非券面额；面额与本单实减常常不等 -->
+              <text class="ui-pop-row-note" wx:if="{{!item._off && item._save > 0}}">本单可省 ¥{{item._save}}</text>
+              <text class="ui-pop-row-note is-off" wx:elif="{{item._reason}}">{{item._reason}}</text>
+            </view>
+            <view class="ui-pop-radio {{selectedCoupon && selectedCoupon._id === item._id ? 'is-on' : ''}}" wx:if="{{!item._off}}"></view>
           </view>
-          <view class="ui-pop-radio {{selectedCoupon && selectedCoupon._id === item._id ? 'is-on' : ''}}"></view>
-        </view>
+        </block>
       </view>
     </scroll-view>
   </view>
