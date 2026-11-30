@@ -221,7 +221,7 @@ module.exports.saveLabel = saveLabel;
           hover-class="tap-press"
           hover-stay-time="80"
         >定制</text>
-        <!-- 「送给 TA」不在此重复：下方「作为礼物」面板是唯一送礼入口（场景 chip → 选礼 / 一键送礼 → 写笺） -->
+        <!-- 「送给 TA」不在此重复：下方「作为礼物」面板是唯一送礼入口（场景 chip → 选礼 / 一键送礼：多规格先选规格，再写笺） -->
       </view>
 
       <!-- 礼赠面板（坪效位）：把「这是什么」变成「适合送什么场合」+ 一键送礼 -->

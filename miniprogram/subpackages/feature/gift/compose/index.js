@@ -24,7 +24,31 @@ const {
   GIFT_PACKAGING_ITEMS
 } = require('../giftPackaging')
 const { decodeQueryText } = require('../decodeQueryText')
-const { getSceneByKey } = require('../../utils/giftScenes')
+const { getSceneByKey, readGiftScenes } = require('../../utils/giftScenes')
+
+/** 工坊入口先选场景，query 带 scene；详情页一键送礼不带。藏品自己的 giftScenes 用同一套场景语向补上。已选场景不覆盖。 */
+function sceneMetaPatch(meta) {
+  return {
+    activeScene: meta.key,
+    sceneLabel: meta.label,
+    sceneGuide: meta.guide || '',
+    sceneNoteHint: meta.noteHint || '',
+    scenePresetId: `scene_${meta.key}`
+  }
+}
+
+function sceneStateForProduct(product, activeScene) {
+  if (activeScene) return null
+  const metas = readGiftScenes(product).map((key) => getSceneByKey(key)).filter(Boolean)
+  if (!metas.length) return null
+  if (metas.length === 1) {
+    return Object.assign({ sceneChoices: [] }, sceneMetaPatch(metas[0]))
+  }
+  return {
+    sceneChoices: metas.map((s) => ({ key: s.key, label: s.label }))
+  }
+}
+
 const {
   MAX_DURATION_SEC,
   MIN_HOLD_MS,
@@ -114,12 +138,14 @@ Page({
     noteVariantIndex: 0,
     noteVariantTotal: 0,
     noteVariantLabel: '',
-    /** 来自 hub 的场景（仅影响导语/场景语向，不改交付与录音） */
+    /** 来自 hub 的场景，或详情直达时按藏品 giftScenes 补上（仅影响导语/场景语向，不改交付与录音） */
     activeScene: '',
     sceneLabel: '',
     sceneGuide: '',
     sceneNoteHint: '',
     scenePresetId: '',
+    /** 藏品挂了多个场景、入口又没指定时，先让人选一个，再复用上面的场景语向 */
+    sceneChoices: [],
     /** 礼笺落笔动画中 */
     noteWriting: false,
     showWriteCursor: false,
@@ -726,15 +752,20 @@ Page({
       const cover = getFirstImage(
         selectedSku && selectedSku.image ? [selectedSku.image] : (product.images || [])
       )
+      const scenePatch = sceneStateForProduct(product, this.data.activeScene) || {}
 
-      this.setData({
+      this.setData(Object.assign({
         loading: false,
         product,
         selectedSku,
         skuLabel: selectedSku ? (selectedSku.specLabel || '') : '',
         displayPrice: total,
         cover: cover || ''
-      })
+      }, scenePatch))
+      if (scenePatch.activeScene) {
+        this.data.activeScene = scenePatch.activeScene
+        this.data.sceneNoteHint = scenePatch.sceneNoteHint || ''
+      }
       // 主内容挂载后再量一次高度（allowed&&product 分支刚出现）
       setTimeout(() => this.syncScrollPane(), 40)
       // 场景选中后默认礼笺语向（正文为空时自动落笔；不碰录音）。题记另作叠加层，不占正文
@@ -1134,6 +1165,32 @@ Page({
       patch.recipientPlaceholder = 'TA 的名字（必填）'
     }
     this.setData(patch)
+  },
+
+  /** 详情直达且藏品有多个场景：点一个场景，语向与工坊选完场景后相同 */
+  onPickProductScene(e) {
+    const key = String((e.currentTarget.dataset && e.currentTarget.dataset.key) || '').trim()
+    const meta = getSceneByKey(key)
+    if (!meta) return
+    if (meta.key === this.data.activeScene) {
+      this.onSceneNoteTap()
+      return
+    }
+    const prevHint = String(this.data.sceneNoteHint || '').trim()
+    const body = this.data.noteWriting && this._noteWriteTarget != null
+      ? String(this._noteWriteTarget)
+      : String(this.data.cardBody || '')
+    const trimmed = body.trim()
+    this.setData(sceneMetaPatch(meta))
+    if (this.data.noteWriting) return
+    if (!trimmed || (prevHint && trimmed === prevHint)) {
+      if (!String(meta.noteHint || '').trim()) return
+      this.applyNotePreset({
+        id: `scene_${meta.key}`,
+        label: 'TA',
+        body: meta.noteHint
+      })
+    }
   },
 
   /** 场景语向：与关系预设并存，复用同一落笔路径，不改录音逻辑 */

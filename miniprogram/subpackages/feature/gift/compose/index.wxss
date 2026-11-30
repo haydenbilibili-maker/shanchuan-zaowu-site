@@ -497,6 +497,16 @@ page {
   margin-bottom: 16rpx;
 }
 
+.scene-note-choices {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 4rpx;
+}
+
+.scene-note-choices .scene-note-chip {
+  margin: 0 12rpx 12rpx 0;
+}
+
 .scene-note-chip {
   display: inline-flex;
   padding: 10rpx 22rpx;

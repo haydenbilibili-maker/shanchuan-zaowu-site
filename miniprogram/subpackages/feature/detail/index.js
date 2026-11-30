@@ -26,6 +26,7 @@ const { getShippingRuleText } = require('../utils/shipping');
 const { ensureShippingRules } = require('../../../utils/shippingRulesSync');
 const {
   hasSkus,
+  getSkuList,
   getTotalStock,
   getDisplayPrice,
   getFirstAvailableSku,
@@ -275,6 +276,12 @@ function uniqUrls(list) {
     out.push(url);
   });
   return out;
+}
+
+/** 有 id 的可售规格数。≥2 才算多规格，礼赠入口须先经规格弹层。 */
+function selectableSkuCount(product) {
+  if (!hasSkus(product)) return 0;
+  return getSkuList(product).length;
 }
 
 function skuImageList(sku) {
@@ -1551,6 +1558,7 @@ Page(withAppModal({
   skuConfirmLabel(action) {
     if (action === 'cart') return '加入购物车';
     if (action === 'buyNow') return '立即购买';
+    if (action === 'gift') return '去写礼笺';
     return '确定';
   },
 
@@ -1973,6 +1981,8 @@ Page(withAppModal({
       this.addToCartDirect();
     } else if (action === 'buyNow') {
       this.buyNowDirect();
+    } else if (action === 'gift') {
+      this.openGiftCompose(true);
     }
   },
 
@@ -2756,14 +2766,69 @@ Page(withAppModal({
     })
   },
 
-  /** 礼赠面板：一键送礼 → 直接进这件藏品的礼笺页 */
-  goGiftCompose() {
-    const id = String((this.data.product && this.data.product._id) || '').trim()
-    if (!id) return
+  /**
+   * 礼赠面板：一键送礼。
+   * 多规格先打开与加购/购买相同的规格弹层（预选详情页当前规格，可改），确认后才进写笺；
+   * 单规格 / 无规格仍直接进入，不增加步骤。
+   */
+  async goGiftCompose() {
+    if (blockIfSinglePage()) return;
+    if (this._giftEntryBusy) return;
+    this._giftEntryBusy = true;
+    try {
+      const before = this.data.product || {};
+      const id = String(before._id || before.id || this.data.productId || '').trim();
+      if (!id) return;
+      const priorSkuId = this.data.selectedSkuId || '';
+      if (isPartialPayload(before) || !this.data.commerceReady) {
+        await this.ensureFreshCommerce();
+        this.restoreSkuIfPresent(priorSkuId);
+      }
+      const product = this.data.product || {};
+      if (!product._id && !product.id) return;
+      if (selectableSkuCount(product) >= 2) {
+        this.setData({
+          showSkuSheet: true,
+          skuAction: 'gift',
+          skuConfirmText: this.skuConfirmLabel('gift'),
+          buyCount: 1
+        });
+        return;
+      }
+      this.openGiftCompose(false);
+    } finally {
+      this._giftEntryBusy = false;
+    }
+  },
+
+  /** 刷新档案后把用户已经选中的规格找回来（刷新会先落到首个有货规格） */
+  restoreSkuIfPresent(skuId) {
+    if (!skuId) return;
+    if (String(this.data.selectedSkuId || '') === String(skuId)) return;
+    const sku = ((this.data.product && this.data.product.skus) || []).find((s) => s && String(s.id) === String(skuId));
+    if (!sku) return;
+    this.selectSku({ currentTarget: { dataset: { id: sku.id } } });
+  },
+
+  /**
+   * passSku：多规格在规格弹层确认之后，把所选 skuId 与数量带进礼笺页。
+   * 单规格走 false，地址与改前一致，由写笺页按唯一规格承接。
+   */
+  openGiftCompose(passSku) {
+    const product = this.data.product || {};
+    const id = String(product._id || product.id || '').trim();
+    if (!id) return;
+    let url = `/subpackages/feature/gift/compose/index?productId=${encodeURIComponent(id)}&from=detail_gift`;
+    if (passSku) {
+      const sku = this.data.selectedSku;
+      if (!sku || !sku.id) return;
+      const count = Math.max(1, parseInt(this.data.buyCount, 10) || 1);
+      url += `&skuId=${encodeURIComponent(String(sku.id))}&count=${count}`;
+    }
     wx.navigateTo({
-      url: `/subpackages/feature/gift/compose/index?productId=${encodeURIComponent(id)}&from=detail_gift`,
+      url,
       fail: () => wx.showToast({ title: '礼赠暂不可用', icon: 'none' })
-    })
+    });
   },
 
   goToFramer(e) {
