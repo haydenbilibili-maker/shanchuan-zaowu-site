@@ -188,7 +188,8 @@ if (process.argv.includes('--selftest')) {
   const wcases = [
     ['已收紧写的集合重新可写', { ...wbase, [wApplied]: 'writable' }, 1],
     ['admin_users 匿名可写（提权）', { ...wbase, admin_users: 'writable' }, 1],
-    ['写对照组可写表被拒（探针失效）', { ...wbase, [wc.writable]: 'denied' }, 2],
+    // writable 为 null（2026-11-30 起已无匿名可写的表）时没有可写对照可注入；null 情形由下方 noCtl 自检覆盖
+    ...(wc.writable ? [['写对照组可写表被拒（探针失效）', { ...wbase, [wc.writable]: 'denied' }, 2]] : []),
     ['写对照组拒写表可写（探针失效）', { ...wbase, [wc.denied]: 'writable' }, 2],
     ['写探测出错不得当成通过', { ...wbase, [wApplied]: 'error' }, 1],
   ]

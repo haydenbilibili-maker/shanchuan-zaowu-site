@@ -287,6 +287,22 @@ function main() {
       ['serverOnly 集合放开 create', setRule(RULE_DIRS[0], 'ai_identify_logs', { create: 'auth != null' })],
       ['serverOnly 集合进 ERP 只读网关', (f) => ({ ...f, [CLIENT_PATH]: f[CLIENT_PATH].replace('PROXY_READ_COLLECTIONS = new Set([\n', "PROXY_READ_COLLECTIONS = new Set([\n  'ai_identify_logs',\n") })],
     ]
+    // 2026-11-30 第四轮整批应用后：pendingR1 / pendingWrite 已清零、staged 目录已删除。
+    // 依赖「仍有待收紧项 / staged 文件」才能构造的注入，在该前提不存在时跳过并点名（不是放水：
+    // 一旦有人重新加回 pending 或 staged 文件，这些注入会自动恢复执行）。
+    const hasStaged = Object.keys(files).some((k) => k.startsWith(`${STAGED_DIR}/`))
+    const needs = {
+      'pendingR1 已应用却未移除': !!pend,
+      '待应用规则顺手改了写权限': !!pend && hasStaged,
+      '待应用规则 read 仍匿名可读': !!pend && hasStaged,
+      'pendingWrite 已收紧却未移除': list.pendingWrite.includes('finance_settings'),
+      'liveWriteDrift 表离开 pendingWrite': list.pendingWrite.includes('refunds'),
+      '待应用规则写仍匿名可写': hasStaged,
+      '待应用 purchase_intents 放开 update': hasStaged,
+      '待应用规则顺手改非 R1 表的 read': hasStaged,
+    }
+    const skipped = cases.filter(([name]) => needs[name] === false).map(([name]) => name)
+    const runnable = cases.filter(([name]) => needs[name] !== false)
     const base = checkSensitiveRules(files)
     if (base.length) {
       console.error('✗ 自检前提失败：当前源码本身不通过')
@@ -294,7 +310,8 @@ function main() {
       process.exit(1)
     }
     let ok = true
-    for (const [name, inj] of cases) {
+    if (skipped.length) console.log(`· 已无待收紧项 / staged 文件，跳过 ${skipped.length} 条依赖它们的注入：${skipped.join('、')}`)
+    for (const [name, inj] of runnable) {
       const mutated = inj(files)
       const changed = Object.keys(mutated).some((k) => mutated[k] !== files[k])
       const caught = changed && checkSensitiveRules(mutated).length > 0
