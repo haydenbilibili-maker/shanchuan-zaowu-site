@@ -1,0 +1,87 @@
+name: 数据库安全规则 · 应用与匿名探针
+
+# 2026-11-30：把「订单隐私收紧」最后一步（应用 42 张集合的目标规则）做成可在 GitHub 上手动触发的流程。
+# 规则源码 = cloudbase/rules/*.json（本次已把 rules-staged/after-erp-release 并入）。
+# 只能手动触发（workflow_dispatch），不会随 push 自动改线上规则。
+#
+# 前置：仓库 Settings → Secrets and variables → Actions 添加
+#   TCB_SECRET_ID / TCB_SECRET_KEY（腾讯云 API 密钥，需有云开发环境 cloud1-8gnkty5bfff9f0bf 的权限）
+#
+# 三种模式：
+#   audit   —— 只跑公网匿名读 / 写探针（不需要密钥，不改任何东西）
+#   dry-run —— 只读：打印线上规则与仓库规则的差异（需要密钥，不改任何东西）
+#   apply   —— 写入 only 列出的集合规则，读回校验，20 秒后跑匿名探针
+# 回滚：把 cloudbase/rules/<集合>.json 改回旧值（见 docs/订单隐私收紧方案_2026-09-28.md §H），再以 apply + only=<集合> 运行。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '模式：audit / dry-run / apply'
+        required: true
+        default: dry-run
+        type: choice
+        options: [audit, dry-run, apply]
+      only:
+        description: '要应用的集合（逗号分隔；默认 = 本次收紧的 42 张）'
+        required: true
+        default: 'achievement_configs,admin_login_logs,admin_operation_logs,admin_roles,admin_users,benchmark_research_docs,booking_rules,bookings,content_analytics,content_assets,content_display_flags,content_pieces,content_reviews,content_topics,custom_drafts,custom_inquiries,feishu_inventory,feishu_purchases,feishu_shipments,feishu_sync_logs,finance_records,finance_settings,fulfillment_shipments,home_configs,marketing_rules_config,member_levels,orders,pet_craft_configs,pet_memorial_orders,purchase_intents,recommend_algorithm_config,refunds,search_blacklist,search_hot_keywords,stock_movements,store_ledger,store_zones,stores,support_configs,support_tickets,user_behavior_config,waitlist'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-rules
+  cancel-in-progress: false
+
+jobs:
+  rules:
+    name: ${{ inputs.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODE: ${{ inputs.mode }}
+      ONLY: ${{ inputs.only }}
+      TCB_SECRET_ID: ${{ secrets.TCB_SECRET_ID }}
+      TCB_SECRET_KEY: ${{ secrets.TCB_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: 校验输入
+        run: |
+          if ! printf '%s' "$ONLY" | grep -Eq '^[a-z0-9_]+(,[a-z0-9_]+)*$'; then
+            echo "::error::only 只能是逗号分隔的集合名（小写字母、数字、下划线）"; exit 1
+          fi
+          if [ "$MODE" != "audit" ] && { [ -z "$TCB_SECRET_ID" ] || [ -z "$TCB_SECRET_KEY" ]; }; then
+            echo "::error::缺少 TCB_SECRET_ID / TCB_SECRET_KEY：到仓库 Settings → Secrets and variables → Actions 添加后再运行"; exit 1
+          fi
+
+      - name: 安装依赖
+        if: env.MODE != 'audit'
+        run: npm ci --include=dev
+
+      - name: 仓库规则自检（26 张敏感集合两份一致、无待收紧项）
+        run: node miniprogram/scripts/check-sensitive-rules.mjs
+
+      - name: 预演（只读差异）
+        if: env.MODE == 'dry-run'
+        working-directory: admin
+        run: node scripts/apply-database-rules.mjs --dry-run --only "$ONLY"
+
+      - name: 应用规则并读回校验
+        if: env.MODE == 'apply'
+        working-directory: admin
+        run: node scripts/apply-database-rules.mjs --only "$ONLY"
+
+      - name: 等规则生效
+        if: env.MODE == 'apply'
+        run: sleep 20
+
+      - name: 公网匿名读 / 写探针
+        if: env.MODE != 'dry-run'
+        run: node miniprogram/scripts/audit-anon-exposure.mjs
