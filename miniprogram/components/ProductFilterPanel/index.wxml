@@ -4,7 +4,7 @@
   <view class="filter-sheet">
     <view class="filter-head">
       <text class="filter-title">全部筛选</text>
-      <view class="filter-close" bindtap="onClose" hover-class="filter-close-press" hover-stay-time="80">
+      <view aria-role="button" aria-label="关闭" class="filter-close" bindtap="onClose" hover-class="filter-close-press" hover-stay-time="80">
         <text>×</text>
       </view>
     </view>

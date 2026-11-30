@@ -26,7 +26,7 @@
       </view>
       <text class="onboard-banner-cta">领取</text>
     </view>
-    <view class="onboard-banner-close" catchtap="dismissOnboardingBanner" hover-class="tap-press" hover-stay-time="80">×</view>
+    <view aria-role="button" aria-label="关闭" class="onboard-banner-close" catchtap="dismissOnboardingBanner" hover-class="tap-press" hover-stay-time="80">×</view>
   </view>
 
   <!-- 注册礼包补领（完成注册但发放失败/未打标） -->
@@ -38,7 +38,7 @@
       </view>
       <text class="onboard-banner-cta">{{giftRepairing ? '补领中' : '补领'}}</text>
     </view>
-    <view class="onboard-banner-close" catchtap="dismissGiftRepairBanner" hover-class="tap-press" hover-stay-time="80">×</view>
+    <view aria-role="button" aria-label="关闭" class="onboard-banner-close" catchtap="dismissGiftRepairBanner" hover-class="tap-press" hover-stay-time="80">×</view>
   </view>
 
   <!-- 资料后补（注册只问手机号）：已注册而昵称仍为默认「藏家」或没头像时提示，可关 -->
@@ -50,7 +50,7 @@
       </view>
       <text class="onboard-banner-cta">去补</text>
     </view>
-    <view class="onboard-banner-close" catchtap="dismissProfileHint" hover-class="tap-press" hover-stay-time="80">×</view>
+    <view aria-role="button" aria-label="关闭" class="onboard-banner-close" catchtap="dismissProfileHint" hover-class="tap-press" hover-stay-time="80">×</view>
   </view>
   
   <!-- 会员卡在 plays 分包（分包异步化，2026-11-30 主包减重）：加载前由占位 view 撑住同样高度（卡槽 448 + 上下边距 80 = 528rpx），避免下方内容跳动 -->
@@ -419,7 +419,7 @@
         <text class="ui-pop-kicker">{{passState === 'redeemed' ? 'REDEEMED' : 'MEMBER PASS'}}</text>
         <text class="ui-pop-title">{{passState === 'redeemed' ? '核销成功' : '会员通行码'}}</text>
         <view class="qr-level-badge" wx:if="{{passState !== 'redeemed'}}">{{levelName}}</view>
-        <view class="ui-pop-close" bindtap="closeMemberCode" hover-class="tap-press" hover-stay-time="80">✕</view>
+        <view aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeMemberCode" hover-class="tap-press" hover-stay-time="80">✕</view>
       </view>
 
       <view class="pass-coupon-banner" wx:if="{{passState !== 'redeemed' && passCouponHint}}">
@@ -494,7 +494,7 @@
       <view class="ui-pop-head is-center group-header">
         <text class="ui-pop-kicker">COMMUNITY</text>
         <text class="ui-pop-title">官方社群</text>
-        <view class="ui-pop-close" catchtap="closeGroupModal" hover-class="tap-press" hover-stay-time="80">✕</view>
+        <view aria-role="button" aria-label="关闭" class="ui-pop-close" catchtap="closeGroupModal" hover-class="tap-press" hover-stay-time="80">✕</view>
       </view>
       
       <!-- 二维码区域 -->
@@ -531,7 +531,7 @@
       <view class="ui-pop-head is-center statistics-header">
         <text class="ui-pop-kicker">STATISTICS</text>
         <text class="ui-pop-title">我的数据</text>
-        <view class="ui-pop-close" catchtap="closeStatistics" hover-class="tap-press" hover-stay-time="80">✕</view>
+        <view aria-role="button" aria-label="关闭" class="ui-pop-close" catchtap="closeStatistics" hover-class="tap-press" hover-stay-time="80">✕</view>
       </view>
 
       <!-- 内容区域 -->

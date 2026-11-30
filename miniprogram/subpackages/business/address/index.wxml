@@ -47,7 +47,7 @@
       <view class="ui-pop-head">
         <text class="ui-pop-kicker">ADDRESS</text>
         <text class="ui-pop-title">手动填写地址</text>
-        <view class="ui-pop-close" bindtap="closeManualForm" hover-class="tap-press" hover-stay-time="80">✕</view>
+        <view aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeManualForm" hover-class="tap-press" hover-stay-time="80">✕</view>
       </view>
 
       <view class="form-body">

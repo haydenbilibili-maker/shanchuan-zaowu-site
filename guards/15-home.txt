@@ -28,3 +28,4 @@ npm run check:product-external-videos
 npm run test:museum-guide
 # 2026-11-23：首页「博物君口播」—— 昵称问候 / 馆内通知（超管配置）/ 今日开馆 / 博物一知 / 小提示；17 个内存注入
 npm run test:home-broadcast
+npm run check:share-timeline

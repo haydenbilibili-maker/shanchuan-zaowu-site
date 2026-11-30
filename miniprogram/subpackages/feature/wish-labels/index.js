@@ -26,6 +26,7 @@ const { getCustomNavLayout } = require('../utils/customNav')
 const { trackBehavior } = require('../../../utils/trackBehavior')
 const { fetchContentDisplayFlags, toastWishWallClosed } = require('../../../utils/contentDisplayFlags')
 const L = require('./labels')
+const { isSinglePageMode } = require('../../../utils/singlePageMode')
 // 录音 / 播放复用礼赠语音件（同在 feature 分包）；心愿签上限 15 秒（产品负责人拍板），全部人工试听后才公开
 const {
   ensureInnerAudioOption,
@@ -284,6 +285,7 @@ Page({
 
   switchView(e) {
     const mode = e.currentTarget.dataset.mode === 'mine' ? 'mine' : 'latest'
+    if (mode === 'mine' && this.blockSinglePage()) return
     if (mode === this.data.viewMode) return
     this.setData({ viewMode: mode })
     this.applyView()
@@ -296,6 +298,7 @@ Page({
   /* ------------------------------ 写签 ------------------------------ */
 
   async openCompose() {
+    if (this.blockSinglePage()) return
     if (!this.data.allowed) { toastWishWallClosed(); return }
     if (this.data.quota.exhausted) {
       this.toast(`今天已写 ${this.data.quota.cap} 张，明天再来`)
@@ -604,6 +607,7 @@ Page({
   },
 
   async toggleEcho() {
+    if (this.blockSinglePage()) return
     const card = this.data.card
     if (!card || card.echoed || card.isMine || this.data.echoBusy) return
     if (card._id.indexOf('local-') === 0) return
@@ -635,13 +639,32 @@ Page({
   /* ------------------------------ 其它入口 ------------------------------ */
 
   goQian() {
+    if (this.blockSinglePage()) return
     wx.navigateTo({ url: `${QIAN_PATH}?from=wish_labels` })
   },
 
   onNavBack() {
+    if (this.blockSinglePage()) return
     const pages = getCurrentPages()
     if (pages.length > 1) wx.navigateBack()
     else wx.switchTab({ url: '/pages/index/index' })
+  },
+
+  /** 朋友圈单页预览（scene 1154）：无登录态、不能跳页 —— 写签 / 我也想要 / 我的 / 跳页一律提示去完整小程序（AppToast，不用原生 toast） */
+  blockSinglePage() {
+    if (!isSinglePageMode()) return false
+    this.toast('点下方「前往小程序」再写签')
+    return true
+  },
+
+  // 分享到朋友圈（2026-11-30 审计 L）：单页预览只看墙，互动见 blockSinglePage
+  onShareTimeline() {
+    const card = this.data.card
+    const ex = this.data.exhibit
+    return {
+      title: card && card.text ? `「${card.text}」· 马上有 · 心愿签` : (ex && ex.line) || '马上有 · 心愿签',
+      query: `productKey=${encodeURIComponent(this.data.productKey || '')}&from=timeline`
+    }
   },
 
   onShareAppMessage() {

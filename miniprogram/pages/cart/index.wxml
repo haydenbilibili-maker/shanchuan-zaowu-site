@@ -228,7 +228,7 @@
   <view class="checkout-bar safe-area" wx:if="{{!loading && cartList.length > 0}}">
     <!-- 需求 1：结账台「顺手带走一件」——像吧台口香糖，一次点按带走（¥10 以下优先，其次 ¥50 以下） -->
     <view class="addon-strip" wx:if="{{addonPick && addonText}}">
-      <view class="addon-thumb-wrap" bindtap="goToDetail" data-id="{{addonPick.id}}" hover-class="tap-press" hover-stay-time="80">
+      <view aria-role="button" aria-label="查看商品详情" class="addon-thumb-wrap" bindtap="goToDetail" data-id="{{addonPick.id}}" hover-class="tap-press" hover-stay-time="80">
         <shan-img ext-class="addon-thumb" wx:if="{{addonPick.image}}" src="{{addonPick.image}}" mode="aspectFill" mark="{{false}}" />
         <view class="addon-thumb-ph" wx:else>
           <image class="addon-thumb-ph-icon" src="/assets/icons/box.png" mode="aspectFit"></image>
@@ -242,7 +242,7 @@
       <view class="addon-cta" catchtap="takeCheckoutAddon" hover-class="tap-press" hover-stay-time="80">
         <text>{{addonText.cta}}</text>
       </view>
-      <view class="addon-close" catchtap="dismissCheckoutAddon" hover-class="tap-press" hover-stay-time="80">×</view>
+      <view aria-role="button" aria-label="关闭" class="addon-close" catchtap="dismissCheckoutAddon" hover-class="tap-press" hover-stay-time="80">×</view>
     </view>
     <view class="coupon-chip" bindtap="openCouponModal" hover-class="tap-press" hover-stay-time="80">
       <image class="coupon-icon" src="/assets/icons/coupon.png" mode="aspectFit"></image>
@@ -308,7 +308,7 @@
       <view class="ui-pop-head">
         <text class="ui-pop-kicker">COUPONS</text>
         <text class="ui-pop-title">选择礼券</text>
-        <text class="ui-pop-close" bindtap="closeCouponModal" hover-class="tap-press" hover-stay-time="80">✕</text>
+        <text aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeCouponModal" hover-class="tap-press" hover-stay-time="80">✕</text>
       </view>
       <!-- 列表区按条数定高（券行约 156rpx、「不使用」行 112rpx），满 4 张再封顶 56vh：券少时不再空出半屏 -->
       <scroll-view scroll-y class="sheet-list" style="height: {{coupons.length >= 4 ? '56vh' : (coupons.length * 156 + 136) + 'rpx'}};" enhanced show-scrollbar="{{false}}">

@@ -577,7 +577,7 @@
     <view class="ui-pop-head">
       <text class="ui-pop-kicker">COUPONS</text>
       <text class="ui-pop-title">选择礼券</text>
-      <text class="ui-pop-close" bindtap="closeCouponModal" hover-class="tap-press" hover-stay-time="80">✕</text>
+      <text aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeCouponModal" hover-class="tap-press" hover-stay-time="80">✕</text>
     </view>
     <!-- 列表区按条数定高（券行约 156rpx、「不使用」行 112rpx），满 4 张再封顶 50vh -->
     <scroll-view scroll-y class="coupon-scroll" style="height: {{coupons.length >= 4 ? '50vh' : (coupons.length * 156 + 136) + 'rpx'}};" enhanced show-scrollbar="{{false}}">

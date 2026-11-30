@@ -8,6 +8,7 @@ const { cdnPath } = require('../../../../config/cloudEnv')
 const { openAppModal } = require('../../../../utils/appModal')
 const { estimateReadMinutes, progressOf } = require('./readingMeta')
 const videoResume = require('./videoResume')
+const { blockIfSinglePage } = require('../../../../utils/singlePageMode')
 
 const FALLBACK_COVER = cdnPath('stores/store_shanhaizaowu.png')
 
@@ -223,6 +224,7 @@ Page({
 
   // 收藏/取消收藏（经 toggleCollection，避免直写）
   async toggleCollect() {
+    if (blockIfSinglePage()) return // 朋友圈单页预览：无登录态，先去完整小程序
     try {
       const user = app.globalData.userInfo
       if (!user) {
@@ -266,6 +268,7 @@ Page({
 
   // 点赞/取消点赞（经云函数；articles.write:false 不可客户端改 stats）
   async toggleLike() {
+    if (blockIfSinglePage()) return // 朋友圈单页预览：无登录态，先去完整小程序
     try {
       const user = app.globalData.userInfo
       if (!user) {
@@ -307,6 +310,7 @@ Page({
 
   async saveShareCard() {
     if (this.data.savingCard) return
+    if (blockIfSinglePage()) return
     const src = (this.data.article && this.data.article.coverImage) || FALLBACK_COVER
     if (!src) {
       wx.showToast({ title: '暂无可保存的封面', icon: 'none' })
@@ -384,8 +388,20 @@ Page({
     }
   },
 
+  // 分享到朋友圈（2026-11-30 审计 L）：打开为单页预览，上面的互动都已拦截并提示「前往小程序」
+  onShareTimeline() {
+    const a = this.data.article || {}
+    const id = a._id || this.data.articleId || ''
+    return {
+      title: `${a.title || '山海笔记'} | 山海造物`,
+      query: id ? `id=${encodeURIComponent(id)}` : '',
+      imageUrl: this.data.shareImageUrl || undefined
+    }
+  },
+
   // 跳转相关文章
   goToRelatedArticle(e) {
+    if (blockIfSinglePage()) return // 单页预览不支持页面跳转
     const id = e.currentTarget.dataset.id
     if (!id) {
       wx.showToast({ title: '内容不存在', icon: 'none' })
@@ -486,6 +502,7 @@ Page({
 
   // 返回
   goBack() {
+    if (blockIfSinglePage()) return
     wx.navigateBack({
       fail: () => wx.redirectTo({
         url: '/subpackages/feature/articles/index',
