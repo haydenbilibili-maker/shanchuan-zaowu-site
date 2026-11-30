@@ -268,5 +268,20 @@
     "source": "subpackages/feature/utils/brandSeal.js",
     "mirror": "subpackages/manager/utils/brandSeal.js",
     "identical": true
+  },
+  {
+    "source": "subpackages/manager/utils/staffAuth.js",
+    "mirror": "subpackages/b2bdesk/utils/staffAuth.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/utils/workspaceRoles.js",
+    "mirror": "subpackages/b2bdesk/utils/workspaceRoles.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/utils/workbench-nav.wxss",
+    "mirror": "subpackages/b2bdesk/utils/workbench-nav.wxss",
+    "identical": true
   }
 ]

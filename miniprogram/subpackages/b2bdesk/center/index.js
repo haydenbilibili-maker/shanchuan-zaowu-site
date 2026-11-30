@@ -530,7 +530,7 @@ Page({
   },
 
   goPreview() {
-    wx.navigateTo({ url: '/subpackages/extra/supplier/index' })
+    wx.navigateTo({ url: '/subpackages/b2bdesk/supplier/index' })
   },
 
   retry() {

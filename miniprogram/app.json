@@ -266,7 +266,14 @@
         "order/index",
         "price-edit/index",
         "partner/index",
-        "statement/index"
+        "statement/index",
+        "supplier/index",
+        "supplier/catalog/index",
+        "supplier/buyer-cart/index",
+        "supplier/buyer-orders/index",
+        "supplier/orders/index",
+        "supplier/ship/index",
+        "supplier/settlement/index"
       ]
     },
     {

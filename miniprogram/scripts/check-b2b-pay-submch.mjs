@@ -33,7 +33,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '../..')
 const PAY_FN = join(ROOT, 'miniprogram/cloudfunctions/payB2bPurchase/index.js')
 const C_PAY_FN = join(ROOT, 'miniprogram/cloudfunctions/payOrder/index.js')
-const CLIENT = join(ROOT, 'miniprogram/subpackages/extra/supplier/utils/buyerPurchaseOrder.js')
+const CLIENT = join(ROOT, 'miniprogram/subpackages/b2bdesk/supplier/utils/buyerPurchaseOrder.js')
 const C_PAYMENT = [
   join(ROOT, 'miniprogram/subpackages/business/utils/payment.js'),
   join(ROOT, 'miniprogram/subpackages/feature/utils/payment.js')
