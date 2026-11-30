@@ -30,7 +30,7 @@ const CB_FN = FN('b2bPayCallback')
 const SC_FN = FN('manageStoreContent')
 const RULE_PO = join(ROOT, 'cloudbase/rules/purchase_orders.json')
 const RULE_PRICE = join(ROOT, 'cloudbase/rules/price_list_items.json')
-const SUPPLIER_DIR = join(ROOT, 'miniprogram/subpackages/extra/supplier')
+const SUPPLIER_DIR = join(ROOT, 'miniprogram/subpackages/b2bdesk/supplier')
 const B2B_FULFILL = join(ROOT, 'admin/src/utils/b2bFulfillment.js')
 const PO_VIEW = join(ROOT, 'admin/src/components/PurchaseOrders.vue')
 

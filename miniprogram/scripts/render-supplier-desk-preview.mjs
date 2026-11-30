@@ -6,7 +6,7 @@
  * 无头 Chrome 以 750px 视口截图（rpx 1:1 当 px）。
  *
  * 用法：node miniprogram/scripts/render-supplier-desk-preview.mjs --out-dir <目录> [--before-dir <旧快照目录>] [--only a,b]
- *   旧快照目录下放改前的 Hub `hub.wxml`（extra/supplier/index.wxml）。
+ *   旧快照目录下放改前的 Hub `hub.wxml`（b2bdesk/supplier/index.wxml）。
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
@@ -19,7 +19,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..', '..')
 const MP = join(ROOT, 'miniprogram')
 const DESK = join(MP, 'subpackages/b2bdesk')
-const HUB = join(MP, 'subpackages/extra/supplier')
+const HUB = join(MP, 'subpackages/b2bdesk/supplier')
 
 const argv = process.argv.slice(2)
 const argOf = (n, d) => {
