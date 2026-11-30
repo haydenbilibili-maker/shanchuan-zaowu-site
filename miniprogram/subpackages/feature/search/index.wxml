@@ -176,7 +176,7 @@
               >
                 <text class="chip-text">{{item.keyword}}</text>
               </view>
-              <view
+              <view aria-role="button" aria-label="删除这条搜索记录"
                 class="chip-del"
                 hover-class="chip-del-press"
                 hover-stay-time="80"

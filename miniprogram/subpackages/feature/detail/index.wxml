@@ -506,7 +506,7 @@ module.exports.splitClause = splitClause;
           circular="{{activeDetailImages.length > 1}}"
         >
           <swiper-item wx:for="{{activeDetailImages}}" wx:key="*this">
-            <image
+            <image aria-role="button" aria-label="查看大图"
               class="detail-spec-slide"
               src="{{imgView[item] || item}}"
               mode="aspectFit"
@@ -531,7 +531,7 @@ module.exports.splitClause = splitClause;
         <view class="detail-shared" wx:if="{{sharedDetailImages.length}}">
           <text class="detail-shared-title">更多细节</text>
           <scroll-view class="detail-shared-scroll" scroll-x="true" enable-flex="true" show-scrollbar="{{false}}">
-            <image
+            <image aria-role="button" aria-label="查看大图"
               class="detail-shared-thumb"
               wx:for="{{sharedDetailImages}}"
               wx:key="*this"
@@ -549,7 +549,7 @@ module.exports.splitClause = splitClause;
       </view>
       <!-- 单规格 / 无规格：保持简洁纵向图文 -->
       <view class="detail-images" wx:elif="{{detailImages.length}}">
-        <image
+        <image aria-role="button" aria-label="查看大图"
           wx:for="{{detailImages}}"
           wx:key="*this"
           src="{{imgView[item] || item}}"
@@ -765,7 +765,7 @@ module.exports.splitClause = splitClause;
     <view class="ui-pop-sheet sku-panel" catchtap="true">
       <view class="ui-pop-grip"></view>
       <view class="sku-head">
-        <view class="sku-img-wrap" catchtap="previewSkuImage" hover-class="tap-press-soft" hover-stay-time="80">
+        <view aria-role="button" aria-label="查看规格大图" class="sku-img-wrap" catchtap="previewSkuImage" hover-class="tap-press-soft" hover-stay-time="80">
           <image class="sku-img" src="{{imgView[selectedSku.image || product.images[0]] || selectedSku.image || product.images[0]}}" mode="aspectFill"></image>
           <view class="sku-img-hint" aria-hidden="true">
             <image class="sku-img-hint-icon" src="/subpackages/feature/detail/assets/sku-zoom.png" mode="aspectFit"></image>
@@ -780,7 +780,7 @@ module.exports.splitClause = splitClause;
             <text class="{{isShippingFree ? 'shipping-free-tag' : ''}}">{{shippingHint}}</text>
           </text>
         </view>
-        <view class="sku-close" bindtap="closeSkuSheet" hover-class="cta-press" hover-stay-time="80">✕</view>
+        <view aria-role="button" aria-label="关闭" class="sku-close" bindtap="closeSkuSheet" hover-class="cta-press" hover-stay-time="80">✕</view>
       </view>
       <block wx:if="{{hasSku && product.skuDimensions && product.skuDimensions.length}}">
         <view class="sku-section" wx:for="{{dimensionOptions}}" wx:key="name">
@@ -837,7 +837,7 @@ module.exports.splitClause = splitClause;
       <view class="ui-pop-head">
         <text class="ui-pop-kicker">COUPONS</text>
         <text class="ui-pop-title">礼券</text>
-        <view class="ui-pop-close" bindtap="closeCouponSheet" hover-class="cta-press" hover-stay-time="80">✕</view>
+        <view aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeCouponSheet" hover-class="cta-press" hover-stay-time="80">✕</view>
       </view>
       <scroll-view scroll-y class="coupon-panel-body" enhanced show-scrollbar="{{false}}" enable-flex="{{true}}">
         <view class="ui-pop-body">
@@ -891,7 +891,7 @@ module.exports.splitClause = splitClause;
   <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
   <view class="ui-pop-mask is-center is-deep poster-modal" wx:if="{{showPosterModal}}" bindtap="closePosterModal" catchtouchmove="true">
     <view class="poster-container" catchtap="true">
-      <view class="close-icon-out" bindtap="closePosterModal" hover-class="cta-press" hover-stay-time="80">✕</view>
+      <view aria-role="button" aria-label="关闭" class="close-icon-out" bindtap="closePosterModal" hover-class="cta-press" hover-stay-time="80">✕</view>
       <image src="{{posterImage}}" mode="widthFix" class="generated-img"></image>
       <view class="poster-btns"><button class="save-btn" bindtap="savePoster">保存知识卡</button></view>
     </view>
