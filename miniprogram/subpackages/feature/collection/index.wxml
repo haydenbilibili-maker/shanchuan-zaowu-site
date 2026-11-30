@@ -15,6 +15,11 @@
     <text class="cover-hint" wx:if="{{!loading && nextHint}}">{{nextHint}}</text>
   </view>
 
+  <!-- 藏家成长线（2026-11-30 审计 J）：图鉴只是六站中的一站，这里给一行称号与下一步 -->
+  <view class="journey-slot" wx:if="{{!loading}}">
+    <collector-journey mode="compact" from="atlas" />
+  </view>
+
   <!-- 卷章：三个系列 = 三章，各自的进度；点一章只看这一章 -->
   <view class="chapters" wx:if="{{stats.series.length && !loading}}">
     <view class="sec-head">

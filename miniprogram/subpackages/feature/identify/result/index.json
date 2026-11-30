@@ -6,6 +6,7 @@
   "usingComponents": {
     "species-card": "/subpackages/feature/components/SpeciesCard/index",
     "register-auth-dialog": "/subpackages/feature/components/RegisterAuthDialog/index",
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "collector-journey": "/subpackages/feature/components/CollectorJourney/index"
   }
 }

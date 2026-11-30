@@ -1,0 +1,83 @@
+<!-- 藏家成长线：取不到数据整块不渲染（空就隐藏） -->
+<block wx:if="{{j && j.stages && j.stages.length}}">
+  <!-- 紧凑：一行称号 + 进度点 + 下一步，整行可点 -->
+  <view
+    wx:if="{{mode !== 'full'}}"
+    class="cj-compact"
+    bindtap="onNext"
+    hover-class="cj-press"
+    hover-stay-time="80"
+    aria-role="button"
+    aria-label="藏家成长线，{{j.rank}}，已走 {{j.doneCount}} 站，共 {{j.total}} 站，下一步{{j.next.title}}"
+  >
+    <view class="cj-compact-head">
+      <text class="cj-eyebrow">COLLECTOR JOURNEY</text>
+      <text class="cj-compact-rank">{{j.rank}} · {{j.doneCount}} / {{j.total}}</text>
+    </view>
+    <view class="cj-dots" aria-hidden="true">
+      <view wx:for="{{j.stages}}" wx:key="key" class="cj-dot {{item.done ? 'is-done' : ''}} {{j.next.key === item.key ? 'is-next' : ''}}"></view>
+    </view>
+    <view class="cj-compact-next">
+      <text class="cj-compact-label">下一步</text>
+      <text class="cj-compact-title">{{j.next.title}}</text>
+      <text class="cj-chevron" aria-hidden="true">›</text>
+    </view>
+  </view>
+
+  <!-- 全量：节点线 + 六站清单 + 下一步 -->
+  <view wx:else class="cj-full">
+    <view class="cj-head">
+      <view class="cj-head-main">
+        <text class="cj-eyebrow">COLLECTOR JOURNEY</text>
+        <text class="cj-title">藏家成长线</text>
+      </view>
+      <view class="cj-rank">
+        <text class="cj-rank-name">{{j.rank}}</text>
+        <text class="cj-rank-count">{{j.doneCount}} / {{j.total}}</text>
+      </view>
+    </view>
+
+    <view class="cj-line" aria-hidden="true">
+      <view class="cj-line-track" style="left: {{trackInset}}%; right: {{trackInset}}%;"></view>
+      <view wx:if="{{fill > 0}}" class="cj-line-fill" style="left: {{trackInset}}%; width: {{fill}}%;"></view>
+      <view class="cj-nodes">
+        <view wx:for="{{j.stages}}" wx:key="key" class="cj-node">
+          <view class="cj-node-dot {{item.done ? 'is-done' : ''}} {{j.next.key === item.key ? 'is-next' : ''}}"></view>
+          <text class="cj-node-label {{item.done ? 'is-done' : ''}}">{{item.short}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="cj-list">
+      <view
+        wx:for="{{j.stages}}"
+        wx:key="key"
+        class="cj-row {{item.done ? 'is-done' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onStage"
+        hover-class="cj-press"
+        hover-stay-time="80"
+        aria-role="button"
+        aria-label="第 {{item.no}} 站，{{item.title}}，{{item.done ? '已完成' : '未完成'}}，{{item.countText}}"
+      >
+        <text class="cj-row-no">{{item.no}}</text>
+        <view class="cj-row-main">
+          <text class="cj-row-title">{{item.title}}</text>
+          <text class="cj-row-hint">{{item.hint}}</text>
+        </view>
+        <view class="cj-row-side">
+          <text class="cj-row-count">{{item.countText}}</text>
+          <text class="cj-row-state">{{item.done ? '已完成' : item.cta + ' ›'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="cj-next">
+      <view class="cj-next-text">
+        <text class="cj-next-label">下一步{{j.nextRank ? ' · 走完可升「' + j.nextRank + '」' : ''}}</text>
+        <text class="cj-next-hint">{{j.next.hint}}</text>
+      </view>
+      <view class="cj-btn" bindtap="onNext" hover-class="cj-press" hover-stay-time="80" aria-role="button" aria-label="{{j.next.cta}}">{{j.next.cta}}</view>
+    </view>
+  </view>
+</block>

@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
+const { buildJourney, emptyJourney } = require('./collectorJourney');
 
 const TYPE_META = {
   explore: { label: '探索', en: 'EXPLORATION' },
@@ -45,6 +46,7 @@ function formatProgressText(current, threshold, unit, id) {
 
 function emptyPayload() {
   return {
+    journey: emptyJourney(),
     achievements: [],
     achievementsByType: {
       explore: [],
@@ -115,7 +117,9 @@ exports.main = async (event, context) => {
       }
     };
 
-    stats.viewCount = await safeCount('user_behaviors', { userId, action: 'view' });
+    // 2026-11-30 修正：商详浏览早已改报 product_view、分享改报 identify_share_*，旧 action 'view' / 'share' 现网无人上报，
+    // 「探索」「社交」两组成就因此对新用户永远不前进（只展示、不发积分，改口径不涉及补发）。
+    stats.viewCount = await safeCount('user_behaviors', { userId, action: _.in(['view', 'product_view']) });
     stats.collectCount = await safeCount('collections', { _openid: userId });
 
     let atlasIds = [];
@@ -129,7 +133,7 @@ exports.main = async (event, context) => {
     const atlasHas = (ids) => ids.every((id) => atlasIds.indexOf(id) !== -1);
     const atlasMatchCount = (ids) => ids.filter((id) => atlasIds.indexOf(id) !== -1).length;
 
-    stats.shareCount = await safeCount('user_behaviors', { userId, action: 'share' });
+    stats.shareCount = await safeCount('user_behaviors', { userId, action: _.in(['share', 'identify_share_poster', 'identify_share_link']) });
     stats.searchCount = await safeCount('user_behaviors', { userId, action: 'search' });
     stats.folderCount = await safeCount('collection_folders', { _openid: userId });
 
@@ -200,6 +204,20 @@ exports.main = async (event, context) => {
       }
       stats.certificateCount = 0;
     }
+
+    // 藏家成长线（审计 J）：鉴定 / 图鉴 / 博物君 / 到店 四项取数，只读既有集合；任一失败按 0 计，不影响成就
+    stats.identifyCount = await safeCount('identification_records', { _openid: userId });
+    stats.atlasPageCount = await safeCount('user_atlas', { _openid: userId });
+    stats.guideCount = 0;
+    try {
+      const guideRes = await db.collection('museum_guide_usage').where({ openid: userId }).limit(100).get();
+      stats.guideCount = (guideRes.data || []).reduce((sum, d) => sum + (Number(d.count) || 0), 0);
+    } catch (e) {
+      stats.guideCount = 0;
+    }
+    stats.visitCount =
+      (await safeCount('bookings', { _openid: userId, status: _.in(['used', 'completed']) })) +
+      (await safeCount('store_visits', { _openid: userId }));
 
     const achievementConfigs = [
       {
@@ -596,9 +614,32 @@ exports.main = async (event, context) => {
       .filter((a) => a.unlocked)
       .reduce((sum, a) => sum + (a.reward?.points || 0), 0);
 
+    let flagDoc = {};
+    try {
+      const flagRes = await db.collection('content_display_flags').where({ status: 'active' }).limit(1).get();
+      flagDoc = (flagRes.data || [])[0] || {};
+    } catch (e) {
+      flagDoc = {};
+    }
+    const journey = buildJourney({
+      // 与 identifySpecimen / askMuseumGuide 同口径：缺字段按「关」（fail-closed）
+      closed: { identify: flagDoc.showAiIdentify !== true, guide: flagDoc.museumGuideOpen !== true },
+      identifyCount: stats.identifyCount,
+      atlasCount: stats.atlasPageCount,
+      guideCount: stats.guideCount,
+      badgeCount: unlockedCount,
+      orderCount: stats.orderCount,
+      visitCount: stats.visitCount
+    });
+    // 只要成长线的入口（各页「下一步」条）不必带整份成就列表
+    if (event && event.view === 'journey') {
+      return { success: true, data: { journey } };
+    }
+
     return {
       success: true,
       data: {
+        journey,
         achievements: sortAchievements(achievements),
         achievementsByType,
         stats: {

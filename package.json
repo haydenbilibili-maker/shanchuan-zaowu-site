@@ -407,6 +407,8 @@
     "check:atlas-plates:selftest": "node miniprogram/scripts/check-atlas-plates.mjs --selftest",
     "check:achievement-tracks": "node miniprogram/scripts/check-achievement-tracks.mjs",
     "check:achievement-tracks:selftest": "node miniprogram/scripts/check-achievement-tracks.mjs --selftest",
+    "test:collector-journey": "node miniprogram/scripts/test-collector-journey.mjs",
+    "test:collector-journey:selftest": "node miniprogram/scripts/test-collector-journey.mjs --selftest",
     "check:mp-caption-color": "node miniprogram/scripts/check-mp-caption-color.mjs",
     "check:mp-caption-color:selftest": "node miniprogram/scripts/check-mp-caption-color.mjs --selftest",
     "check:radius-roles": "node miniprogram/scripts/check-radius-roles.mjs",

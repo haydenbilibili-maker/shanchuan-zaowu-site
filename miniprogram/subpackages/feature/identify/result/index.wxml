@@ -375,6 +375,9 @@
         <text class="meta-dot">·</text>
         <text class="meta-link" bindtap="onGoAtlas" hover-class="meta-link-press" hover-stay-time="80">我的图鉴</text>
       </view>
+
+      <!-- 藏家成长线（2026-11-30 审计 J）：只给本人看；鉴定是第一站，这里告诉他下一站去哪 -->
+      <collector-journey wx:if="{{isOwner}}" id="journey" mode="compact" from="identify" />
     </view>
   </view>
   </block>

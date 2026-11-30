@@ -1,0 +1,277 @@
+/* 藏家成长线 · VIS3：展柜底 + 发丝金线 + 等宽数字；英文眉题一行 + 中文标题一行；只用描边按钮；不发光 */
+.cj-press { opacity: 0.72; }
+
+.cj-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 20rpx;
+  letter-spacing: 0.2em;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+/* —— 紧凑 —— */
+.cj-compact {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 24rpx 28rpx;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-card);
+}
+
+.cj-compact-head { flex-shrink: 0; }
+
+.cj-compact-rank {
+  display: block;
+  margin-top: 6rpx;
+  font-family: var(--font-brand);
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.cj-dots {
+  display: flex;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.cj-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 999rpx;
+  border: 1px solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.cj-dot.is-done {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.cj-dot.is-next { border-color: var(--color-primary); }
+
+.cj-compact-next {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 12rpx;
+}
+
+.cj-compact-label {
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.cj-compact-title {
+  font-size: 26rpx;
+  color: var(--color-text-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cj-chevron {
+  font-size: 28rpx;
+  color: var(--color-primary);
+}
+
+/* —— 全量 —— */
+.cj-full {
+  padding: 32rpx 28rpx 28rpx;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-card);
+}
+
+.cj-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.cj-title {
+  display: block;
+  margin-top: 8rpx;
+  font-family: var(--font-brand);
+  font-size: 36rpx;
+  color: var(--color-text-primary);
+}
+
+.cj-rank { text-align: right; }
+
+.cj-rank-name {
+  display: block;
+  font-family: var(--font-brand);
+  font-size: 28rpx;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.cj-rank-count {
+  display: block;
+  margin-top: 4rpx;
+  font-family: var(--font-mono);
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+}
+
+.cj-line {
+  position: relative;
+  margin: 36rpx 0 8rpx;
+  height: 72rpx;
+}
+
+/* 轨道两端对齐首尾节点中心（左右内缩 = 半格，由 JS 按站数算出） */
+.cj-line-track,
+.cj-line-fill {
+  position: absolute;
+  top: 9rpx;
+  height: 2rpx;
+}
+
+.cj-line-track { background: var(--color-border); }
+
+.cj-line-fill { background: var(--color-primary); }
+
+.cj-nodes {
+  position: relative;
+  display: flex;
+}
+
+.cj-node {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cj-node-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 999rpx;
+  background: var(--color-bg-card);
+  border: 2rpx solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.cj-node-dot.is-done {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.cj-node-dot.is-next {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 6rpx rgba(196, 167, 108, 0.16);
+}
+
+.cj-node-label {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.cj-node-label.is-done { color: var(--color-text-body); }
+
+.cj-list {
+  margin-top: 16rpx;
+  border-top: 1px solid var(--color-border);
+}
+
+.cj-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cj-row-no {
+  flex-shrink: 0;
+  width: 40rpx;
+  font-family: var(--font-mono);
+  font-size: 22rpx;
+  color: var(--color-primary);
+}
+
+.cj-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cj-row-title {
+  display: block;
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+}
+
+.cj-row-hint {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+}
+
+.cj-row-side {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.cj-row-count {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 22rpx;
+  color: var(--color-text-body);
+  white-space: nowrap;
+}
+
+.cj-row-state {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.cj-row.is-done .cj-row-state { color: var(--color-text-secondary); }
+
+.cj-next {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-top: 24rpx;
+}
+
+.cj-next-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cj-next-label {
+  display: block;
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+}
+
+.cj-next-hint {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 26rpx;
+  color: var(--color-text-body);
+}
+
+.cj-btn {
+  flex-shrink: 0;
+  padding: 16rpx 32rpx;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--r-control);
+  font-size: 26rpx;
+  color: var(--color-primary);
+  white-space: nowrap;
+}

@@ -4,7 +4,8 @@
   "navigationBarTextStyle": "white",
   "backgroundColor": "#1A1814",
   "usingComponents": {
-    "easter-egg-note": "/components/EasterEggNote/index"
+    "easter-egg-note": "/components/EasterEggNote/index",
+    "collector-journey": "/subpackages/extra/components/CollectorJourney/index"
   },
   "backgroundColorTop": "#1A1814",
   "backgroundColorBottom": "#1A1814",
