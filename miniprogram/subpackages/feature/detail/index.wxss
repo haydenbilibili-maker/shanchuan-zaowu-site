@@ -585,55 +585,100 @@ button.nav-share-btn::after { display: none; border: none; }
 .coupon-strip:active,
 .coupon-strip-press { opacity: 0.85; }
 
-/* 品牌说明：统一轻量脚注区；摘要一行，点开展开 */
+/* 品牌说明：暗底铜铭牌（与本页 info-rows / 优惠券条同一套铜金，不另起视觉）。
+   摘要用 --fs-22，并取消 page 继承的 0.02em 字距，使 GIVING 整句在 750 稿面落在一行。
+   后句 white-space:nowrap：机型字体更宽时在第一处「。」后整句换行，不再把「赠。」单独掉下去。
+   点按仍只展开 / 收起。按压用铜金薄染，不用全站 tap-press 的 0.72 透明度。 */
 .brand-notes {
-  margin-bottom: 24rpx;
-  padding: 4rpx 0;
-  border-top: 1px solid rgba(77, 64, 26, 0.4);
-  border-bottom: 1px solid rgba(77, 64, 26, 0.4);
+  margin: 8rpx 0 32rpx;
+  background:
+    linear-gradient(180deg, rgba(224, 207, 163, 0.07) 0%, rgba(196, 167, 108, 0) 42%),
+    var(--color-bg-card);
+  border-radius: var(--r-card);
+  box-shadow: var(--hairline-brass-inset), inset 0 0 0 1px rgba(77, 64, 26, 0.9);
+  overflow: hidden;
 }
 .brand-note {
-  padding: 20rpx 4rpx;
+  padding: 26rpx 12rpx 24rpx;
+  transition: background var(--dur-fast) var(--ease-standard);
 }
 .brand-note + .brand-note {
-  border-top: 1px solid rgba(77, 64, 26, 0.28);
+  box-shadow: inset 0 1px 0 rgba(196, 167, 108, 0.22);
+}
+.brand-note.is-open {
+  background: rgba(196, 167, 108, 0.05);
+}
+.brand-note-press {
+  background: linear-gradient(90deg, rgba(196, 167, 108, 0.16), rgba(196, 167, 108, 0.04));
+}
+.brand-note.is-open.brand-note-press {
+  background: linear-gradient(90deg, rgba(196, 167, 108, 0.2), rgba(196, 167, 108, 0.06));
 }
 .brand-note-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
-  margin-bottom: 8rpx;
+  gap: 12rpx;
+  margin-bottom: 10rpx;
+}
+.brand-note-mark {
+  flex-shrink: 0;
+  width: 28rpx;
+  height: 3rpx;
+  border-radius: 2rpx;
+  background: linear-gradient(90deg, var(--brass-300), rgba(196, 167, 108, 0.15));
+}
+.brand-note.is-open .brand-note-mark,
+.brand-note-press .brand-note-mark {
+  background: var(--brass-200);
 }
 .brand-note-label {
   flex: 1;
   min-width: 0;
   font-size: var(--fs-20);
-  color: var(--color-primary);
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  color: var(--brass-300);
+  letter-spacing: 0.16em;
+}
+.brand-note-press .brand-note-label {
+  color: var(--brass-200);
 }
 .brand-note-chevron {
   flex-shrink: 0;
-  font-size: var(--fs-28);
-  line-height: 1;
-  color: var(--color-text-secondary);
-  transition: transform var(--dur-fast) var(--ease-standard);
+  width: 14rpx;
+  height: 14rpx;
+  margin-right: 6rpx;
+  border-top: 2rpx solid var(--brass-500);
+  border-right: 2rpx solid var(--brass-500);
+  transform: rotate(45deg);
+  transition: transform var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
 }
 .brand-note.is-open .brand-note-chevron {
-  transform: rotate(90deg);
-  color: var(--color-primary);
+  transform: rotate(135deg);
+  border-color: var(--brass-300);
+}
+.brand-note-press .brand-note-chevron,
+.brand-note.is-open.brand-note-press .brand-note-chevron {
+  border-color: var(--brass-200);
 }
 .brand-note-summary {
   display: block;
-  font-size: var(--fs-24);
-  color: var(--color-text-secondary);
-  line-height: 1.5;
+  font-family: var(--font-body);
+  font-size: var(--fs-22);
+  font-weight: 400;
+  color: var(--color-text-body);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.brand-note-summary-tail {
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 .brand-note-body {
   display: block;
   font-size: var(--fs-24);
   color: var(--color-text-body);
-  line-height: 1.65;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
 }
 
 /* 优惠券条 */
