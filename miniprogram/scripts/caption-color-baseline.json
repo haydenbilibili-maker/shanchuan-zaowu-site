@@ -5,7 +5,7 @@
   "app.wxss": 3,
   "components/MemberLevelModal/index.wxss": 7,
   "components/ProductFilterPanel/index.wxss": 2,
-  "components/UserVipCard/index.wxss": 6,
+  "subpackages/plays/components/UserVipCard/index.wxss": 6,
   "pages/atelier/index.wxss": 2,
   "pages/cart/index.wxss": 1,
   "pages/index/index.wxss": 1,

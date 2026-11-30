@@ -48,7 +48,7 @@ export const MODULES = [
   'subpackages/feature/gift/compose/index.wxss', // 礼笺编排
   'subpackages/feature/gift/receive/index.wxss', // 礼笺拆封
   'subpackages/feature/components/CommentList/index.wxss', // 用户评价 · 评分签 + 信笺评价
-  'components/UserVipCard/index.wxss' // 会员卡 · 七档材质卡面（纸档字用墨令牌）
+  'subpackages/plays/components/UserVipCard/index.wxss' // 会员卡 · 七档材质卡面（纸档字用墨令牌）
 ]
 
 /** M6：已有令牌的裸色值（纸 / 墨 / 印 / 别针） */
@@ -175,7 +175,7 @@ if (process.argv.includes('--selftest')) {
     ['水印浮到正文之上', msg, (t) => t.replace(/(content: '山海';\n  position: absolute;\n  )z-index: 0;/, '$1z-index: 2;'), true],
     ['画布色板与令牌漂移', PALETTE, (t) => t.replace("INK: '#2E2618'", "INK: '#2A2114'"), true],
     ['证书绘制又自调色', 'subpackages/business/certificate/certDraw.js', (t) => t.replace('const CINNABAR = MAT.SEAL', "const CINNABAR = '#9E3B2E'"), true],
-    ['选择器重复复合（会员卡签到字色事故）', 'components/UserVipCard/index.wxss', (t) => t.replace('.vip-card.level-skin-3 .ap-text,', '.vip-card.level-skin-3 .vip-card.level-skin-3 .ap-text,'), true],
+    ['选择器重复复合（会员卡签到字色事故）', 'subpackages/plays/components/UserVipCard/index.wxss', (t) => t.replace('.vip-card.level-skin-3 .ap-text,', '.vip-card.level-skin-3 .vip-card.level-skin-3 .ap-text,'), true],
     ['渐变令牌塞进渐变当色标（评价看板柱子事故）', det, (t) => t + '\n.x-bar { background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), var(--mat-brass)); }\n', true],
     ['对照：渐变令牌作整层背景叠在渐变上不误报', det, (t) => t + '\n.x-ok2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.1), transparent), var(--mat-paper-label); }\n', false],
     ['新写裸纸色', det, (t) => t + '\n.x-label { background: #F3ECDD; color: #2E2618; }\n', true],
