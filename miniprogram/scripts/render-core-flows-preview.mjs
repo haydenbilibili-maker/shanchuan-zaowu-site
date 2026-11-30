@@ -1026,7 +1026,7 @@ const SCENES = [
   ...[[1, '🍀', '四叶草', 'Trifolium repens', '见习藏家'], [2, '🦀', '招潮蟹', 'Uca pugilator', '入门藏家'], [3, '🐞', '瓢虫', 'Coccinella septempunctata', '资深藏家'],
     [4, '🦋', '凤蝶', 'Papilio maackii', '典藏家'], [5, '🦎', '绿鬣蜥', 'Iguana iguana', '鉴藏家'], [6, '💎', '紫晶簇', 'Quartz var. Amethyst', '馆藏家'],
     [99, '🏵', '蔷薇章', 'Rosa gallica', '荣誉藏家']].flatMap(([lv, emoji, name, latin, levelName]) => [false, lv === 2 || lv === 5].filter((x, i) => i === 0 || x).map((flipped) => ({
-    name: `vip-${lv}${flipped ? '-back' : ''}`, h: 620, wxml: 'components/UserVipCard/index', data: {
+    name: `vip-${lv}${flipped ? '-back' : ''}`, h: 620, wxml: 'subpackages/plays/components/UserVipCard/index', data: {
       cardGuest: false, cardPending: false, cardFlipped: flipped, cardSkinClass: `level-skin-${lv}`, specimenEmoji: emoji, specimenName: name, specimenLatin: latin,
       levelName, hasCheckedIn: lv % 2 === 0, userInfo: { nickName: '山海收藏家', avatarUrl: '' }, discountRate: lv >= 3 ? 0.95 : 1, discountText: lv >= 3 ? '9.5 折' : '',
       profileScore: 80, growthIsMax: lv === 99, growthValueDisplay: '1,280', nextThreshold: 2000, nextThresholdDisplay: '2,000', growthGapLine: '再积 720 成长值升档',

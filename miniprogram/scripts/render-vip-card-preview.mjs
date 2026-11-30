@@ -24,8 +24,8 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..', '..')
-const WXSS = resolve(ROOT, 'miniprogram/components/UserVipCard/index.wxss')
-const WXML = resolve(ROOT, 'miniprogram/components/UserVipCard/index.wxml')
+const WXSS = resolve(ROOT, 'miniprogram/subpackages/plays/components/UserVipCard/index.wxss')
+const WXML = resolve(ROOT, 'miniprogram/subpackages/plays/components/UserVipCard/index.wxml')
 const ASSETS = resolve(ROOT, 'miniprogram/assets')
 
 const CHROME_CANDIDATES = [

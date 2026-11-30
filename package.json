@@ -437,6 +437,8 @@
     "test:ai-identify-monitor:selftest": "node miniprogram/scripts/test-ai-identify-monitor.mjs --selftest",
     "test:identify-quota": "node miniprogram/scripts/test-identify-quota.mjs",
     "test:identify-quota:selftest": "node miniprogram/scripts/test-identify-quota.mjs --selftest",
+    "check:inapp-message-sync": "node miniprogram/scripts/check-inapp-message-sync.mjs",
+    "check:inapp-message-sync:selftest": "node miniprogram/scripts/check-inapp-message-sync.mjs --selftest",
     "check:member-curator-hub": "node miniprogram/scripts/check-member-curator-hub.mjs",
     "check:member-curator-hub:selftest": "node miniprogram/scripts/check-member-curator-hub.mjs --selftest",
     "check:hub-entries": "node miniprogram/scripts/check-hub-entries.mjs",

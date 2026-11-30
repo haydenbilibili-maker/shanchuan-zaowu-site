@@ -236,8 +236,8 @@ if (process.argv.includes('--selftest')) {
     { name: 'font-family 里未加引号的中文族名', inject: '\n.x-font { font-family: KaiTi, 楷体, serif; }\n' },
     { name: 'A8 新增无限动画但没有减弱动效分支', inject: '\n.x-spin { animation: x-spin 1s linear infinite; }\n' },
     { name: 'A9 custom-tab-bar 用页面令牌（底部 tab 字号变大真事故）', file: join(MP, 'custom-tab-bar/index.wxss'), inject: '\n.tab-text { font-size: var(--fs-20); }\n' },
-    { name: 'A10 用了从未定义的令牌且无兜底（--radius-full 真事故）', file: join(MP, 'components/UserVipCard/index.wxss'), inject: '\n.x-probe { border-radius: var(--radius-nonexistent); }\n' },
-    { name: 'A10 负例：带兜底值的未定义令牌应放行', file: join(MP, 'components/UserVipCard/index.wxss'), inject: '\n.x-probe-ok { color: var(--x-not-defined, #fff); }\n', expectPass: true },
+    { name: 'A10 用了从未定义的令牌且无兜底（--radius-full 真事故）', file: join(MP, 'subpackages/plays/components/UserVipCard/index.wxss'), inject: '\n.x-probe { border-radius: var(--radius-nonexistent); }\n' },
+    { name: 'A10 负例：带兜底值的未定义令牌应放行', file: join(MP, 'subpackages/plays/components/UserVipCard/index.wxss'), inject: '\n.x-probe-ok { color: var(--x-not-defined, #fff); }\n', expectPass: true },
     { name: 'A11 tab 栏引入的公共样式用无兜底令牌（购物车角标变大真事故）', file: join(MP, 'styles/badges.wxss'), inject: '\n.badge-solid-danger.badge-sm { font-size: var(--fs-16); }\n' }
   ]
   for (const c of cases) {

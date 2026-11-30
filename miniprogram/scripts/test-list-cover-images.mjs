@@ -163,7 +163,7 @@ check('★ 详情页 360°/SKU 两处改用 imgView 映射（不再直绑 cloud:
 {
   const COMPONENT_DIRS = [
     'components/ProductFilterPanel', 'components/ProductCard', 'components/MemberLevelModal',
-    'components/UserVipCard', 'components/SensitiveBlurGate',
+    'subpackages/plays/components/UserVipCard', 'components/SensitiveBlurGate',
     'subpackages/business/components/WalletPanelPoints', 'subpackages/business/components/WalletPanelWallet',
     'subpackages/business/components/WalletPanelCoupons', 'subpackages/business/components/CouponPrintMint',
     'subpackages/feature/components/SpeciesCard', 'subpackages/feature/components/CouponPrintMint'
