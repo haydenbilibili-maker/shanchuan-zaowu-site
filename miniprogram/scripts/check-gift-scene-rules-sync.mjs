@@ -119,7 +119,16 @@ const HUB_JS = 'miniprogram/subpackages/feature/gift/hub/index.js'
   check('★ 点场景 chip 跳 hub 并带 enterScene', /goGiftScene\(e\)/.test(dj) && /enterScene=\$\{encodeURIComponent\(key\)\}/.test(dj))
   check('★ hub 识别 enterScene 并复用 selectScene 进入该场景',
     /this\._enterScene = decodeQueryText/.test(hj) && /if \(this\._enterScene\) this\.selectScene\(this\._enterScene, true\)/.test(hj))
-  check('★ 一键送礼直达该藏品礼笺页', /goGiftCompose\(\)/.test(dj) && /gift\/compose\/index\?productId=/.test(dj))
+  check('★ 一键送礼仍进入该藏品礼笺页（单规格直达；多规格确认规格后进入）',
+    /goGiftCompose\(\)/.test(dj) && /gift\/compose\/index\?productId=/.test(dj))
+  check('★ 多规格一键送礼先经详情页既有规格弹层，确认后才把所选 skuId 带进礼笺页',
+    /selectableSkuCount\(product\) >= 2/.test(dj) &&
+    /skuAction: 'gift'/.test(dj) &&
+    /skuConfirmText: this\.skuConfirmLabel\('gift'\)/.test(dj) &&
+    /action === 'gift'/.test(dj) &&
+    /this\.openGiftCompose\(true\)/.test(dj) &&
+    /skuId=\$\{encodeURIComponent\(/.test(dj) &&
+    /this\.openGiftCompose\(false\)/.test(dj))
 }
 
 /* ── 输出 / 自检 ───────────────────────────────────────────────────────── */
@@ -171,6 +180,18 @@ function selftest() {
       file: MANAGER_JS,
       from: '          price: Number(p.price) || 0',
       to: '          priceHint: 0'
+    },
+    {
+      name: '多规格礼赠确认不再把所选规格带进写笺页',
+      file: DETAIL_JS,
+      from: 'this.openGiftCompose(true)',
+      to: 'this.openGiftCompose(false)'
+    },
+    {
+      name: '多规格一键送礼不再打开规格弹层',
+      file: DETAIL_JS,
+      from: "skuAction: 'gift'",
+      to: "skuAction: 'select'"
     }
   ]
   let bad = 0
