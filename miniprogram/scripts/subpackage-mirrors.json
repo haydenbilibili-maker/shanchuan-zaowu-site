@@ -303,5 +303,10 @@
     "source": "subpackages/feature/components/CollectorJourney/index.wxss",
     "mirror": "subpackages/extra/components/CollectorJourney/index.wxss",
     "identical": true
+  },
+  {
+    "source": "pages/cart/couponSheetView.js",
+    "mirror": "subpackages/business/confirm-order/couponSheetView.js",
+    "identical": true
   }
 ]

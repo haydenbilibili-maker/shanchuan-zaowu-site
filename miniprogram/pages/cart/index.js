@@ -2,6 +2,7 @@
 const app = getApp();
 const db = wx.cloud.database();
 const _ = db.command;
+const { buildCouponSheet } = require('./couponSheetView');
 const { formatPrice, getFirstImage } = require('../../utils/util');
 const { navigateToProductDetail } = require('../../utils/productDetailNav');
 const { navigateToConfirmOrder } = require('../../utils/checkout');
@@ -164,7 +165,7 @@ Page(withAppModal({
       require('../../utils/museumPageChrome').applyMuseumPageChrome();
     } catch (e) { /* ignore */ }
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 3 });
+      this.getTabBar().setData({ selected: 3, hidden: !!this.data.showCouponModal });
     }
 
     trackBehavior('cart_view', 'cart', 'main');
@@ -759,7 +760,15 @@ Page(withAppModal({
   openCouponModal() {
     if (this.data.selectedCount === 0) return wx.showToast({ title: '请先勾选藏品', icon: 'none' });
     this.refreshCouponSaves();
-    this.setData({ showCouponModal: true });
+    this.setData({ showCouponModal: true, ...buildCouponSheet(this.data.coupons, 56) });
+    this.setTabBarHidden(true);
+  },
+
+  /** 礼券弹层打开时收起底栏（2026-11-30）：原先 TabBar 压在弹层底部、遮罩盖不到它，面板像被截断 */
+  setTabBarHidden(hidden) {
+    try {
+      if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().setData({ hidden: !!hidden });
+    } catch (e) { /* ignore */ }
   },
 
   /**
@@ -777,7 +786,10 @@ Page(withAppModal({
     });
     this.setData({ coupons: list });
   },
-  closeCouponModal() { this.setData({ showCouponModal: false }); },
+  closeCouponModal() {
+    this.setData({ showCouponModal: false });
+    this.setTabBarHidden(false);
+  },
   selectCoupon(e) {
     const idx = parseInt(e.currentTarget.dataset.index, 10);
     if (idx === -1) {
@@ -786,8 +798,9 @@ Page(withAppModal({
       const coupon = this.data.coupons[idx];
       if (!coupon) return;
       const base = this.data.couponBaseAmount || 0;
-      if (coupon.minSpend && base < coupon.minSpend) {
-        wx.showToast({ title: `满 ¥${coupon.minSpend} 可用`, icon: 'none' });
+      // 本单不可用（未达门槛 / 会员价已触底，本单可省 0）：与结算页同口径，不让选中，只说原因
+      if (coupon._disabled || (coupon.minSpend && base < coupon.minSpend)) {
+        this.showAppToast({ overline: 'COUPON', title: coupon._reason || `满 ¥${coupon.minSpend} 可用` });
         return;
       }
       this.setData({ selectedCoupon: coupon });

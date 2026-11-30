@@ -1,4 +1,5 @@
 const db = wx.cloud.database()
+const { buildCouponSheet } = require('./couponSheetView')
 const { formatPrice } = require('../../../utils/util')
 const { calculateClientPricing } = require('../utils/orderPricing')
 const { couponTitle, couponFaceLabel, parseMinSpend, couponChannelAllows } = require('../../../utils/couponHelper')
@@ -1426,7 +1427,8 @@ Page(withAppModal({
       })
       return
     }
-    this.setData({ showCouponModal: true })
+    // 2026-11-30：展示行按本单可省排序、不可用沉底（只排展示，点选仍按原下标）
+    this.setData({ showCouponModal: true, ...buildCouponSheet(this.data.coupons, 50) })
   },
 
   closeCouponModal() {
