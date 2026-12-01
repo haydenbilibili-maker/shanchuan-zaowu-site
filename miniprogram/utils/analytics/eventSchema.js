@@ -198,7 +198,8 @@ const EVENTS = {
   member_card_flip: { module: MODULE.USER, desc: '会员卡翻面', targetType: 'member_card' },
   // 藏家成长线（2026-11-30 审计 J）：step = full/compact（曝光）或站点 key（点击去往）；source = 所在页
   user_journey_view: { module: MODULE.USER, desc: '藏家成长线曝光（step: full/compact；source: 所在页）', targetType: 'journey' },
-  user_journey_go: { module: MODULE.USER, desc: '藏家成长线去下一站（step: 站点 key；source: 所在页）', targetType: 'journey' },
+  user_journey_go: { module: MODULE.USER, desc: '藏家成长线去下一站（step: 站点 key / passport；source: 所在页）', targetType: 'journey' },
+  user_journey_milestone: { module: MODULE.USER, desc: '藏家护照新盖一枚（step: 新走完的站点 key；source: 所在页）', targetType: 'journey' },
   member_code_show: { module: MODULE.USER, desc: '展示会员码', targetType: 'member_card' },
   level_up: { module: MODULE.USER, desc: '会员等级提升', targetType: 'level' },
   birthday_gift_claimed: { module: MODULE.USER, desc: '领取生日礼', targetType: 'gift' },

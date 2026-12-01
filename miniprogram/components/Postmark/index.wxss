@@ -53,10 +53,10 @@
 }
 /* 油墨（与图同色） */
 .pm--soldout .pm-face { color: rgb(214, 88, 70); }   /* 照片上略提亮 */
-.pm--delivered .pm-face, .pm--arrive .pm-face { color: rgb(204, 76, 60); }
-.pm--office .pm-face, .pm--returns .pm-face { color: rgb(98, 132, 190); }
-.pm--transit .pm-face { color: rgb(104, 160, 118); }
-.pm--gift .pm-face { color: rgb(204, 170, 104); }
+.pm--delivered .pm-face, .pm--arrive .pm-face, .pm--st-collect .pm-face { color: rgb(204, 76, 60); }
+.pm--office .pm-face, .pm--returns .pm-face, .pm--st-identify .pm-face, .pm--st-guide .pm-face { color: rgb(98, 132, 190); }
+.pm--transit .pm-face, .pm--st-atlas .pm-face, .pm--st-visit .pm-face { color: rgb(104, 160, 118); }
+.pm--gift .pm-face, .pm--st-badge .pm-face { color: rgb(204, 170, 104); }
 .pm--void .pm-face { color: rgb(146, 138, 126); }
 @keyframes pmIn {
   0% { opacity: 0; transform: rotate(-14deg) scale(1.6); }

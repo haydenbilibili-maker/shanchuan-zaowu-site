@@ -108,7 +108,7 @@ function check(s, sizes) {
   const pmc = s.pmWxss.replace(/\/\*[\s\S]*?\*\//g, '')
   if (!/\.pm \{[^}]*pointer-events: none;/.test(pmc)) e.push('P5 组件会挡点击')
   if (/box-shadow|text-shadow|filter\s*:/.test(pmc)) e.push('P5 组件里有发光 / 阴影 / 滤镜')
-  if (!/MAIN_KINDS = \{ soldout: true \}/.test(s.pmJs)) e.push('P5 售罄图应取主包（各分包与主包页面共用）')
+  if (!/MAIN_KINDS = \{ soldout: true[,} ]/.test(s.pmJs)) e.push('P5 售罄图应取主包（各分包与主包页面共用）')
   for (const [p, attrs] of SOLDOUT_USES) {
     if (!s[p + '.wxml'].includes(`<post-mark kind="soldout"`) || !s[p + '.wxml'].includes(attrs)) e.push(`P5 ${p} 售罄未用邮戳组件（${attrs}）`)
     let j = {}

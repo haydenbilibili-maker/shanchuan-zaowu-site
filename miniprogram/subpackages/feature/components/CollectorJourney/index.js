@@ -1,5 +1,12 @@
 /**
- * 藏家成长线（2026-11-30 全局扫描审计 J）
+ * 藏家成长线 · 藏家护照（2026-11-30 全局扫描审计 J；2026-12-01 产品负责人点名「各功能串联、继续深度做」）
+ *
+ * 2026-12-01 升级：
+ *   - 全量改为「藏家护照」：六站各一枚邮戳（与订单邮戳同一套油印系统，图在主包 assets/postmarks/st-*.png），
+ *     走到的站盖戳并写上首次到达的日子，没走到的是虚线空位 + 「去盖章」；
+ *   - 里程碑：本机记下已见过的站，新走完一站时，邮戳落印一次，并在紧凑行里写「新盖一枚「x」· 下一站 y」；
+ *     第一次看到护照时不补庆祝（以免一次性把旧站全部「新盖」）；
+ *   - 紧凑行左半（称号）进护照、右半（下一步）去下一站；在成就页本身不出「进护照」。
  *
  * 一条线串起六站：鉴定 → 图鉴 → 博物君 → 成就 → 入藏 → 到店，并给出「下一步」。
  * 数据来自 getUserAchievements（view: 'journey'），口径与开关裁剪全在云端（AI 两站关闭时整站不下发）。
@@ -12,6 +19,21 @@
  * 本组件在 feature 与 extra 各一份（分包不可互引），副本登记在 scripts/subpackage-mirrors.json，须逐字一致。
  */
 const CACHE_KEY = 'collector_journey_v1'
+const SEEN_KEY = 'collector_journey_seen_v1'
+const PASSPORT_URL = '/subpackages/extra/user/achievements/index?from=journey'
+
+/** 新走完的站：和本机记下的「已见过的站」比；第一次见护照只记不庆祝 */
+function diffFresh(stages) {
+  const done = stages.filter((s) => s.done).map((s) => s.key)
+  let seen = null
+  try {
+    const raw = wx.getStorageSync(SEEN_KEY)
+    if (raw && Array.isArray(raw.keys)) seen = raw.keys
+  } catch (e) { /* ignore */ }
+  try { wx.setStorageSync(SEEN_KEY, { keys: done, at: Date.now() }) } catch (e) { /* ignore */ }
+  if (!seen) return []
+  return done.filter((k) => seen.indexOf(k) === -1)
+}
 const CACHE_TTL_MS = 60 * 1000
 
 function readCache() {
@@ -57,7 +79,9 @@ Component({
   data: {
     j: null,
     fill: 0,
-    trackInset: 8.333
+    trackInset: 8.333,
+    milestone: null,
+    showPassportLink: true
   },
 
   observers: {
@@ -71,6 +95,7 @@ Component({
 
   lifetimes: {
     attached() {
+      this.setData({ showPassportLink: this.properties.from !== 'achievements' })
       if (this.data.journey && this.data.journey.stages) return
       const cached = readCache()
       if (cached) this._apply(cached.data)
@@ -87,9 +112,30 @@ Component({
   },
 
   methods: {
-    _apply(j) {
-      const total = (j.stages || []).length || 1
-      this.setData({ j, fill: lineFill(j), trackInset: Math.round((50 / total) * 1000) / 1000 })
+    _apply(raw) {
+      const fresh = diffFresh(raw.stages || [])
+      // 旧版云函数没有 stamp / date 字段时补默认（邮戳无日期）
+      const stages = (raw.stages || []).map((s) => Object.assign({}, s, {
+        stamp: s.stamp || `st-${s.key}`,
+        date: s.date || '',
+        fresh: fresh.indexOf(s.key) !== -1
+      }))
+      const j = Object.assign({}, raw, { stages })
+      const total = stages.length || 1
+      const firstFresh = stages.find((s) => s.fresh) || null
+      const patch = { j, fill: lineFill(j), trackInset: Math.round((50 / total) * 1000) / 1000 }
+      if (firstFresh) {
+        patch.milestone = { key: firstFresh.key, short: firstFresh.short, title: firstFresh.title, stamp: firstFresh.stamp, date: firstFresh.date }
+        track('user_journey_milestone', firstFresh.key, this.properties.from)
+        try { wx.vibrateShort({ type: 'light' }) } catch (e) { /* ignore */ }
+      }
+      this.setData(patch)
+    },
+
+    onPassport() {
+      if (!this.data.showPassportLink) return
+      track('user_journey_go', 'passport', this.properties.from)
+      wx.navigateTo({ url: PASSPORT_URL, fail: () => {} })
     },
 
     async load(network) {
