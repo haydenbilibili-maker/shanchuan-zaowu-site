@@ -88,7 +88,7 @@ function walk(dir, out = []) {
 }
 
 /** 子包列表（与 app.json 的 root 段一致；主包视为 'main'） */
-const SUBPACKAGES = ['business', 'manager', 'feature', 'extra', 'plays', 'content']
+const SUBPACKAGES = ['business', 'manager', 'feature', 'extra', 'plays', 'content', 'b2bdesk']
 
 /**
  * 纯函数：一个文件属于哪个包（主包返回 'main'）。

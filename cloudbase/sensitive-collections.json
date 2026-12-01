@@ -105,7 +105,7 @@
     "miniprogram/subpackages/extra/user/certificates/index.js|orders": 2,
     "miniprogram/subpackages/extra/user/invoice-request/index.js|orders": 1,
     "miniprogram/subpackages/extra/user/support/index.js|orders": 1,
-    "miniprogram/subpackages/extra/utils/storeLedger.js|store_ledger": 5,
+    "miniprogram/subpackages/b2bdesk/utils/storeLedger.js|store_ledger": 5,
     "miniprogram/subpackages/feature/custom/orders/index.js|orders": 1,
     "miniprogram/subpackages/feature/utils/careSpecimens.js|orders": 3,
     "miniprogram/subpackages/manager/manager/managerPageConfig.js|bookings": 4,

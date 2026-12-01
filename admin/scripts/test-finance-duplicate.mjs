@@ -35,7 +35,7 @@ const P = {
   fnIndex: resolve(ROOT, 'miniprogram/cloudfunctions/syncFinanceData/index.js'),
   fnDup: resolve(ROOT, 'miniprogram/cloudfunctions/syncFinanceData/ledgerDuplicate.js'),
   mgrLedger: resolve(ROOT, 'miniprogram/subpackages/manager/utils/storeLedger.js'),
-  extraLedger: resolve(ROOT, 'miniprogram/subpackages/extra/utils/storeLedger.js'),
+  extraLedger: resolve(ROOT, 'miniprogram/subpackages/b2bdesk/utils/storeLedger.js'),
   page: resolve(ROOT, 'miniprogram/subpackages/manager/manager/managerPageConfig.js'),
   wsWxml: resolve(ROOT, 'miniprogram/subpackages/manager/manager/workspace/index.wxml'),
   wsJson: resolve(ROOT, 'miniprogram/subpackages/manager/manager/workspace/index.json'),

@@ -32,7 +32,7 @@ const P = {
   sfdDup: resolve(ROOT, 'miniprogram/cloudfunctions/syncFinanceData/ledgerDuplicate.js'),
   gsoMall: resolve(ROOT, 'miniprogram/cloudfunctions/getShareholderObservatory/mallCommission.js'),
   mgrMall: resolve(ROOT, 'miniprogram/subpackages/manager/utils/mallCommission.js'),
-  extraMall: resolve(ROOT, 'miniprogram/subpackages/extra/utils/mallCommission.js'),
+  extraMall: resolve(ROOT, 'miniprogram/subpackages/b2bdesk/utils/mallCommission.js'),
   adminMall: resolve(ROOT, 'admin/src/utils/mallCommission.js'),
   adminMallCjs: resolve(ROOT, 'admin/src/utils/mallCommission.cjs'),
   finance: resolve(ROOT, 'admin/src/components/Finance.vue'),

@@ -86,12 +86,12 @@
   },
   {
     "source": "subpackages/manager/utils/financeDailyParse.js",
-    "mirror": "subpackages/extra/utils/financeDailyParse.js",
+    "mirror": "subpackages/b2bdesk/utils/financeDailyParse.js",
     "identical": true
   },
   {
     "source": "subpackages/manager/utils/mallCommission.js",
-    "mirror": "subpackages/extra/utils/mallCommission.js",
+    "mirror": "subpackages/b2bdesk/utils/mallCommission.js",
     "identical": true
   },
   {
@@ -116,7 +116,7 @@
   },
   {
     "source": "subpackages/manager/utils/pledgeDue.js",
-    "mirror": "subpackages/extra/utils/pledgeDue.js",
+    "mirror": "subpackages/b2bdesk/utils/pledgeDue.js",
     "identical": true
   },
   {
@@ -136,7 +136,7 @@
   },
   {
     "source": "subpackages/manager/utils/storeLedger.js",
-    "mirror": "subpackages/extra/utils/storeLedger.js",
+    "mirror": "subpackages/b2bdesk/utils/storeLedger.js",
     "identical": true
   },
   {
