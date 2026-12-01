@@ -20,7 +20,7 @@ page {
 .wl-page { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
 
 /* ① 展品首屏 */
-.wl-hero { position: relative; height: 940rpx; overflow: hidden; background: #0E0D0B; }
+.wl-hero { position: relative; height: 940rpx; overflow: hidden; background: #151412; }
 .wl-hero-img {
   position: absolute;
   left: 0;
@@ -28,7 +28,7 @@ page {
   /* 左对齐取景：118% 宽 + 贴左，让马头完整、尾部裁掉约 1/6（aspectFill 负责铺满） */
   width: 118%;
   height: 100%;
-  background: #0E0D0B;
+  background: #151412;
 }
 /* 2026-12-01：首屏下三分之一加压暗 —— 实拍里展柜的灯带/搁板恰好横穿副标题，
    被误看成「页面多了一条横线」；把 62%~92% 这段压到 .55→.88→实底，图片细节在文字后面退掉 */
@@ -38,11 +38,12 @@ page {
   z-index: 2;
   background: linear-gradient(180deg,
     rgba(21,20,18,.55) 0%,
-    rgba(21,20,18,0) 20%,
-    rgba(21,20,18,0) 40%,
-    rgba(21,20,18,.58) 62%,
-    rgba(21,20,18,.88) 80%,
-    #151412 92%,
+    rgba(21,20,18,0) 18%,
+    rgba(21,20,18,0) 34%,
+    rgba(21,20,18,.45) 50%,
+    rgba(21,20,18,.82) 64%,
+    rgba(21,20,18,.96) 74%,
+    #151412 82%,
     #151412 100%);
 }
 .wl-credit { position: absolute; left: 40rpx; z-index: 3; display: flex; flex-direction: column; gap: 2rpx; }
