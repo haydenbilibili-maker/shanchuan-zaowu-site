@@ -1,0 +1,22 @@
+<!-- 统一空状态（审计 H）：记号 → 英文眉题 → 中文标题 → 说明 → 至多一个按钮 -->
+<view class="es es--{{size}} es--{{tone}} ext-class" aria-role="status">
+  <view class="es-mark-wrap" wx:if="{{size !== 'inline'}}">
+    <slot name="mark" wx:if="{{customMark}}"></slot>
+    <view class="es-mark" wx:else aria-hidden="true">
+      <view class="es-mark-pin"></view>
+      <view class="es-mark-line"></view>
+    </view>
+  </view>
+  <text class="es-eyebrow">{{eyebrowText}}</text>
+  <text class="es-title" wx:if="{{title}}">{{title}}</text>
+  <text class="es-desc" wx:if="{{desc}}">{{desc}}</text>
+  <view
+    class="es-btn {{actionKind === 'primary' ? 'is-primary' : ''}}"
+    wx:if="{{action}}"
+    bindtap="onAction"
+    hover-class="es-btn-press"
+    hover-stay-time="80"
+    aria-role="button"
+  >{{action}}</view>
+  <slot></slot>
+</view>

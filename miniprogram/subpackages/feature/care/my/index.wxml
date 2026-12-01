@@ -13,11 +13,7 @@
         <text class="intro-text">已签收的藏品，点开查看对应的养护指南</text>
       </view>
 
-      <view class="load-error care-enter care-enter-d2" wx:if="{{loadError}}">
-        <text class="empty-title">藏品加载失败</text>
-        <text class="empty-desc">请检查网络后重试</text>
-        <view class="empty-btn" bindtap="retryLoad" hover-class="care-press" hover-stay-time="80">重新加载</view>
-      </view>
+      <empty-state wx:if="{{loadError}}" ext-class="care-enter care-enter-d2" tone="error" title="藏品加载失败" desc="请检查网络后重试" action="重新加载" bind:action="retryLoad" />
 
       <view class="list care-enter care-enter-d2" wx:elif="{{specimens.length}}">
         <view class="list-count">共 {{specimens.length}} 件</view>
@@ -58,11 +54,7 @@
         </view>
       </view>
 
-      <view class="empty care-enter care-enter-d2" wx:else>
-        <text class="empty-title">还没有已签收藏品</text>
-        <text class="empty-desc">确认收货后，藏品会出现在这里，并匹配对应养护指南</text>
-        <view class="empty-btn" bindtap="goToHub" hover-class="care-press" hover-stay-time="80">浏览品类养护 →</view>
-      </view>
+      <empty-state wx:else ext-class="care-enter care-enter-d2" eyebrow="MY SPECIMENS" title="还没有已签收藏品" desc="确认收货后，藏品会出现在这里，并匹配对应养护指南" action="浏览品类养护" bind:action="goToHub" />
     </view>
 
 </view>

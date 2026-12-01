@@ -1,0 +1,88 @@
+/* VIS3：无发光、一屏一个实心；眉题英文、标题中文两行；标题与按钮不换行 */
+.es {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 112rpx 56rpx 96rpx;
+  box-sizing: border-box;
+}
+.es--inline { padding: 48rpx 32rpx; }
+
+/* 记号：一枚空着的标本框 —— 发丝框 + 顶部针 + 底部标签线 */
+.es-mark-wrap { margin-bottom: 40rpx; }
+.es-mark {
+  position: relative;
+  width: 96rpx;
+  height: 120rpx;
+  border: 1rpx solid rgba(196, 167, 108, 0.45);
+  border-radius: 4rpx;
+  box-sizing: border-box;
+}
+.es-mark-pin {
+  position: absolute;
+  left: 50%;
+  top: 26rpx;
+  width: 10rpx;
+  height: 10rpx;
+  margin-left: -5rpx;
+  border-radius: 50%;
+  background: rgba(196, 167, 108, 0.6);
+}
+.es-mark-line {
+  position: absolute;
+  left: 20rpx;
+  right: 20rpx;
+  bottom: 22rpx;
+  height: 1rpx;
+  background: rgba(196, 167, 108, 0.35);
+}
+.es--error .es-mark { border-style: dashed; }
+.es--error .es-mark-pin { background: rgba(168, 53, 42, 0.7); }
+
+.es-eyebrow {
+  font-size: var(--fs-20);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--brass-400);
+  white-space: nowrap;
+}
+.es-title {
+  margin-top: 14rpx;
+  font-size: var(--fs-32);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+.es--inline .es-title { font-size: var(--fs-28); }
+.es-desc {
+  margin-top: 16rpx;
+  max-width: 560rpx;
+  font-size: var(--fs-24);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+.es-btn {
+  margin-top: 40rpx;
+  min-width: 280rpx;
+  height: 80rpx;
+  padding: 0 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1rpx solid rgba(196, 167, 108, 0.55);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-26);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--brass-400);
+  white-space: nowrap;
+}
+.es-btn.is-primary {
+  border-color: var(--brass-400);
+  background: var(--brass-400);
+  color: var(--color-bg);
+}
+.es-btn-press { opacity: 0.72; }

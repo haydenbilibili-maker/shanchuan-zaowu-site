@@ -152,6 +152,12 @@ Page(withAppModal({
   },
 
   // 2. 列表：买家 openid ∪ 礼赠受礼人 giftMeta.receiverOpenid
+  /** 空状态按钮（审计 H）：读取失败 → 重新加载；没有订单 → 去首页逛逛 */
+  onEmptyAction() {
+    if (this.data.loadError) { this.loadOrders(); return }
+    wx.switchTab({ url: '/pages/index/index' })
+  },
+
   async loadOrders() {
     try {
       const openid = await ensureOpenId(app);

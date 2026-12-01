@@ -4,6 +4,7 @@
   "navigationBarBackgroundColor": "#1A1814",
   "navigationBarTextStyle": "white",
   "usingComponents": {
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "empty-state": "/components/EmptyState/index"
   }
 }
