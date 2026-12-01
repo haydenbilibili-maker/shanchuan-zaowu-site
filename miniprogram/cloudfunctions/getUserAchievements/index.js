@@ -139,6 +139,7 @@ exports.main = async (event, context) => {
 
     let totalConsumption = 0;
     let orderCount = 0;
+    let ordersRes0 = [];
     try {
       const ordersRes = await db.collection('orders')
         .where({
@@ -149,6 +150,7 @@ exports.main = async (event, context) => {
         .get();
 
       orderCount = 0;
+      ordersRes0 = ordersRes.data || [];
       (ordersRes.data || []).forEach((order) => {
         if (order.source === 'exchange') return;
         orderCount += 1;
@@ -167,6 +169,18 @@ exports.main = async (event, context) => {
       totalConsumption = 0;
     }
     stats.totalConsumption = Number(totalConsumption.toFixed(2));
+    // 藏家护照：「入藏」站盖戳日 = 最早一笔有效订单的下单时间（与 orderCount 同一批数据，不多查）
+    stats.firstOrderAt = null;
+    try {
+      const firstOrder = (ordersRes0 || [])
+        .filter((o) => o && o.source !== 'exchange' && o.createTime)
+        .map((o) => new Date(o.createTime && o.createTime.$date ? o.createTime.$date : o.createTime).getTime())
+        .filter((ms) => Number.isFinite(ms))
+        .sort((a, b) => a - b)[0];
+      stats.firstOrderAt = firstOrder || null;
+    } catch (e) {
+      stats.firstOrderAt = null;
+    }
     stats.orderCount = orderCount;
 
     try {
@@ -218,6 +232,31 @@ exports.main = async (event, context) => {
     stats.visitCount =
       (await safeCount('bookings', { _openid: userId, status: _.in(['used', 'completed']) })) +
       (await safeCount('store_visits', { _openid: userId }));
+
+    // 藏家护照（2026-12-01）：每站「首次到达」的时间，只读既有字段、各取最早一条；任一失败按无日期
+    const earliest = async (col, where, field) => {
+      try {
+        const r = await db.collection(col).where(where).orderBy(field, 'asc').limit(1).field({ [field]: true }).get();
+        const row = (r.data || [])[0];
+        return row ? row[field] : null;
+      } catch (e) {
+        return null;
+      }
+    };
+    const firstAt = {
+      identify: await earliest('identification_records', { _openid: userId }, 'created_at'),
+      atlas: await earliest('user_atlas', { _openid: userId }, 'unlockedAt'),
+      guide: await earliest('museum_guide_usage', { openid: userId }, 'day'),
+      collect: stats.firstOrderAt,
+      visit: null
+    };
+    {
+      const a = await earliest('bookings', { _openid: userId, status: _.in(['used', 'completed']) }, 'verifiedAt');
+      const b = await earliest('store_visits', { _openid: userId }, 'visitAt');
+      const ms = [a, b].map((t) => (t == null ? NaN : new Date(t && t.$date ? t.$date : t).getTime())).filter((x) => Number.isFinite(x));
+      firstAt.visit = ms.length ? Math.min(...ms) : null;
+    }
+    stats.journeyFirstAt = firstAt;
 
     const achievementConfigs = [
       {
@@ -629,7 +668,8 @@ exports.main = async (event, context) => {
       guideCount: stats.guideCount,
       badgeCount: unlockedCount,
       orderCount: stats.orderCount,
-      visitCount: stats.visitCount
+      visitCount: stats.visitCount,
+      firstAt: stats.journeyFirstAt
     });
     // 只要成长线的入口（各页「下一步」条）不必带整份成就列表
     if (event && event.view === 'journey') {

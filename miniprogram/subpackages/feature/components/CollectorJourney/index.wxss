@@ -1,4 +1,5 @@
-/* 藏家成长线 · VIS3：展柜底 + 发丝金线 + 等宽数字；英文眉题一行 + 中文标题一行；只用描边按钮；不发光 */
+/* 藏家成长线 · 藏家护照 · VIS3：展柜底 + 发丝金线 + 等宽数字；英文眉题一行 + 中文标题一行；只用描边按钮；不发光
+   邮戳油墨与订单邮戳同一套（docs/邮戳规范_2026-12-01.md）：鉴定 / 博物君 钴蓝，图鉴 / 到店 邮政绿，成就 金，入藏 朱砂红 */
 .cj-press { opacity: 0.72; }
 
 .cj-eyebrow {
@@ -12,17 +13,14 @@
 
 /* —— 紧凑 —— */
 .cj-compact {
-  display: flex;
-  align-items: center;
-  gap: 24rpx;
   padding: 24rpx 28rpx;
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--r-card);
 }
-
+.cj-compact-row { display: flex; align-items: center; gap: 20rpx; }
+.cj-compact-left { display: flex; align-items: center; gap: 20rpx; flex-shrink: 0; }
 .cj-compact-head { flex-shrink: 0; }
-
 .cj-compact-rank {
   display: block;
   margin-top: 6rpx;
@@ -31,13 +29,7 @@
   color: var(--color-text-primary);
   white-space: nowrap;
 }
-
-.cj-dots {
-  display: flex;
-  gap: 10rpx;
-  flex-shrink: 0;
-}
-
+.cj-dots { display: flex; gap: 10rpx; flex-shrink: 0; }
 .cj-dot {
   width: 14rpx;
   height: 14rpx;
@@ -45,14 +37,12 @@
   border: 1px solid var(--color-border);
   box-sizing: border-box;
 }
-
-.cj-dot.is-done {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.cj-dot.is-next { border-color: var(--color-primary); }
-
+/* 盖过戳的站点：用该站邮戳的油墨 */
+.cj-dot.is-done.ink-identify, .cj-dot.is-done.ink-guide { background: rgb(98, 132, 190); border-color: rgb(98, 132, 190); }
+.cj-dot.is-done.ink-atlas, .cj-dot.is-done.ink-visit { background: rgb(104, 160, 118); border-color: rgb(104, 160, 118); }
+.cj-dot.is-done.ink-badge { background: rgb(204, 170, 104); border-color: rgb(204, 170, 104); }
+.cj-dot.is-done.ink-collect { background: rgb(204, 76, 60); border-color: rgb(204, 76, 60); }
+.cj-dot.is-next { border-color: var(--color-primary); border-style: dashed; }
 .cj-compact-next {
   flex: 1;
   min-width: 0;
@@ -61,211 +51,89 @@
   justify-content: flex-end;
   gap: 12rpx;
 }
+.cj-compact-label { font-size: 22rpx; color: var(--color-text-secondary); white-space: nowrap; }
+.cj-compact-title { font-size: 26rpx; color: var(--color-text-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cj-chevron { font-size: 28rpx; color: var(--color-primary); }
 
-.cj-compact-label {
-  font-size: 22rpx;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
+/* 新盖一枚：小邮戳落印 + 一句话，整行去下一站 */
+.cj-mile {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin: -4rpx 0 20rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx dashed rgba(196, 167, 108, 0.28);
 }
+.cj-mile-text { flex: 1; min-width: 0; }
+.cj-mile-title { display: block; font-family: var(--font-brand); font-size: 28rpx; color: var(--color-text-primary); white-space: nowrap; }
+.cj-mile-next { display: block; margin-top: 6rpx; font-size: 24rpx; color: var(--color-primary); white-space: nowrap; }
 
-.cj-compact-title {
-  font-size: 26rpx;
-  color: var(--color-text-body);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cj-chevron {
-  font-size: 28rpx;
-  color: var(--color-primary);
-}
-
-/* —— 全量 —— */
+/* —— 全量：藏家护照 —— */
 .cj-full {
   padding: 32rpx 28rpx 28rpx;
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--r-card);
 }
-
-.cj-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-.cj-title {
-  display: block;
-  margin-top: 8rpx;
-  font-family: var(--font-brand);
-  font-size: 36rpx;
-  color: var(--color-text-primary);
-}
-
+.cj-head { display: flex; align-items: flex-end; justify-content: space-between; }
+.cj-title { display: block; margin-top: 8rpx; font-family: var(--font-brand); font-size: 36rpx; color: var(--color-text-primary); }
 .cj-rank { text-align: right; }
+.cj-rank-name { display: block; font-family: var(--font-brand); font-size: 28rpx; color: var(--color-primary); white-space: nowrap; }
+.cj-rank-count { display: block; margin-top: 4rpx; font-family: var(--font-mono); font-size: 22rpx; color: var(--color-text-secondary); }
 
-.cj-rank-name {
-  display: block;
-  font-family: var(--font-brand);
-  font-size: 28rpx;
-  color: var(--color-primary);
-  white-space: nowrap;
-}
-
-.cj-rank-count {
-  display: block;
-  margin-top: 4rpx;
-  font-family: var(--font-mono);
-  font-size: 22rpx;
-  color: var(--color-text-secondary);
-}
-
-.cj-line {
-  position: relative;
-  margin: 36rpx 0 8rpx;
-  height: 72rpx;
-}
-
-/* 轨道两端对齐首尾节点中心（左右内缩 = 半格，由 JS 按站数算出） */
-.cj-line-track,
-.cj-line-fill {
-  position: absolute;
-  top: 9rpx;
-  height: 2rpx;
-}
-
-.cj-line-track { background: var(--color-border); }
-
-.cj-line-fill { background: var(--color-primary); }
-
-.cj-nodes {
-  position: relative;
+/* 护照内页：三列两行，每格一枚邮戳位 */
+.cj-grid {
   display: flex;
+  flex-wrap: wrap;
+  margin-top: 28rpx;
+  padding: 24rpx 0 8rpx;
+  border-top: 1rpx solid rgba(196, 167, 108, 0.18);
 }
-
-.cj-node {
-  flex: 1;
+.cj-slot {
+  width: 33.333%;
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.cj-node-dot {
-  width: 20rpx;
-  height: 20rpx;
-  border-radius: 999rpx;
-  background: var(--color-bg-card);
-  border: 2rpx solid var(--color-border);
+  padding: 8rpx 0 24rpx;
   box-sizing: border-box;
 }
-
-.cj-node-dot.is-done {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.cj-node-dot.is-next {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 6rpx rgba(196, 167, 108, 0.16);
-}
-
-.cj-node-label {
-  margin-top: 14rpx;
-  font-size: 22rpx;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
-.cj-node-label.is-done { color: var(--color-text-body); }
-
-.cj-list {
-  margin-top: 16rpx;
-  border-top: 1px solid var(--color-border);
-}
-
-.cj-row {
+.cj-slot-mark {
+  width: 168rpx;
+  height: 168rpx;
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  padding: 22rpx 0;
-  border-bottom: 1px solid var(--color-border);
+  justify-content: center;
 }
-
-.cj-row-no {
-  flex-shrink: 0;
-  width: 40rpx;
-  font-family: var(--font-mono);
-  font-size: 22rpx;
-  color: var(--color-primary);
+.cj-slot-empty {
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 50%;
+  border: 2rpx dashed rgba(160, 154, 144, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
-
-.cj-row-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.cj-row-title {
-  display: block;
-  font-size: 28rpx;
-  color: var(--color-text-primary);
-}
-
-.cj-row-hint {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 22rpx;
-  color: var(--color-text-secondary);
-}
-
-.cj-row-side {
-  flex-shrink: 0;
-  text-align: right;
-}
-
-.cj-row-count {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 22rpx;
-  color: var(--color-text-body);
-  white-space: nowrap;
-}
-
-.cj-row-state {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 22rpx;
-  color: var(--color-primary);
-  white-space: nowrap;
-}
-
-.cj-row.is-done .cj-row-state { color: var(--color-text-secondary); }
+.cj-slot.is-next .cj-slot-empty { border-color: rgba(196, 167, 108, 0.75); }
+.cj-slot-no { font-family: var(--font-mono); font-size: 18rpx; letter-spacing: 0.2em; color: var(--color-text-secondary); }
+.cj-slot-short { margin-top: 6rpx; font-family: var(--font-brand); font-size: 26rpx; color: var(--color-text-secondary); white-space: nowrap; }
+.cj-slot.is-next .cj-slot-short { color: var(--color-primary); }
+.cj-slot-title { margin-top: 10rpx; font-size: 24rpx; color: var(--color-text-body); white-space: nowrap; }
+.cj-slot-meta { margin-top: 4rpx; font-family: var(--font-mono); font-size: 20rpx; color: var(--color-text-secondary); white-space: nowrap; }
+.cj-slot-meta.is-cta { font-family: inherit; }
+.cj-slot.is-next .cj-slot-meta { color: var(--color-primary); }
 
 .cj-next {
   display: flex;
   align-items: center;
   gap: 24rpx;
-  margin-top: 24rpx;
+  margin-top: 8rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx dashed rgba(196, 167, 108, 0.28);
 }
-
-.cj-next-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.cj-next-label {
-  display: block;
-  font-size: 22rpx;
-  color: var(--color-text-secondary);
-}
-
-.cj-next-hint {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 26rpx;
-  color: var(--color-text-body);
-}
-
+.cj-next-text { flex: 1; min-width: 0; }
+.cj-next-label { display: block; font-size: 22rpx; color: var(--color-text-secondary); }
+.cj-next-hint { display: block; margin-top: 4rpx; font-size: 26rpx; color: var(--color-text-body); }
 .cj-btn {
   flex-shrink: 0;
   padding: 16rpx 32rpx;

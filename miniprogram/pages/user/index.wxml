@@ -292,6 +292,13 @@
     </view>
   </view>
 
+  <!-- 藏家护照（2026-12-01 产品负责人点名「个人成长线各功能串联」）：一行称号 / 已盖几枚 / 下一站；
+       左半进护照（成就页），右半去下一站；新走完一站时多一行「新盖一枚」。组件在 feature 分包，异步加载，
+       占位 view 撑住高度；未登录 / 退出本机 / 成就入口关闭时不出。 -->
+  <view class="journey-slot stagger-item" style="animation-delay: 0.18s;" wx:if="{{showAchievements && !isLocalLoggedOut && !cardGuest}}">
+    <collector-journey style="display: block; min-height: 120rpx;" mode="compact" from="user" />
+  </view>
+
   <!-- 3. 馆藏与服务（2026-10-17 重置）：原一张卡里 14 条平铺 + 每行英文副标 → 三组。
        「馆藏与内容」是常去的地方，做成三列宫格；「履约与消息」「支持与品牌」是两栏行（只留中文，眉标只在组头）。
        事件 / data-path / 条件与角标口径（styles/badges.wxss）不变。 -->

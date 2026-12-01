@@ -1,13 +1,13 @@
 /**
  * Postmark —— 邮戳组件（2026-12-01，与订单邮戳同一套，规范见 docs/邮戳规范_2026-12-01.md）
  *
- * 目前用于「售罄」：商品卡、分类宫格、购物车缩略图、积分商城。订单页的邮戳仍在 order-detail 内联（位置规则特殊）。
+ * 用于「售罄」（商品卡、分类宫格、购物车缩略图、积分商城）与「藏家护照」六站（st-*）。订单页的邮戳仍在 order-detail 内联（位置规则特殊）。
  *   kind   邮戳种类；soldout 的图在主包 /assets/postmarks，其它在 business 分包
  *   label  圆心中文（≤4 字）；date 可选（MM·DD）
  *   size   sm 112rpx（缩略图）/ md 148rpx（商品卡）/ lg 188rpx（详情大图）
  * backed 用于压在照片上；图加载失败整枚不显示；不可点（pointer-events: none），读屏念「邮戳：<label>」。
  */
-const MAIN_KINDS = { soldout: true }
+const MAIN_KINDS = { soldout: true, 'st-identify': true, 'st-atlas': true, 'st-guide': true, 'st-badge': true, 'st-collect': true, 'st-visit': true }
 
 Component({
   options: { addGlobalClass: false },
@@ -24,7 +24,7 @@ Component({
   data: { src: '', failed: false },
   observers: {
     kind(k) {
-      const key = String(k || 'soldout').replace(/[^a-z]/g, '')
+      const key = String(k || 'soldout').replace(/[^a-z-]/g, '')
       this.setData({
         failed: false,
         src: MAIN_KINDS[key] ? `/assets/postmarks/${key}.png` : `/subpackages/business/assets/postmarks/${key}.png`

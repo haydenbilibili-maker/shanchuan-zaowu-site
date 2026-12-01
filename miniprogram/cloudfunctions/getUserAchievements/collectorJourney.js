@@ -89,6 +89,30 @@ const RANKS = ['山海访客', '初识自然', '采集者', '博物学徒', '藏
 /** 图鉴总页数（与 manageAtlas 卷册同口径；六站走完后「下一步」指向继续点亮图鉴） */
 const ATLAS_TOTAL_DEFAULT = 200
 
+/** 首次到达某站的时间 → 北京时间「MM·DD」与「YYYY.MM.DD」；取不到返回空串（徽章站没有解锁时间，恒为空） */
+function toBeijing(t) {
+  if (t == null || t === '') return null
+  let ms = null
+  if (typeof t === 'number') ms = t
+  else if (t instanceof Date) ms = t.getTime()
+  else if (typeof t === 'object' && t.$date) ms = new Date(t.$date).getTime()
+  else if (/^\d{8}$/.test(String(t))) {
+    const s = String(t)
+    ms = Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), 4) // 当天北京中午，避免跨日
+  } else ms = new Date(t).getTime()
+  if (!Number.isFinite(ms) || ms <= 0) return null
+  const d = new Date(ms + 8 * 3600 * 1000)
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }
+}
+
+function stageDate(t) {
+  const b = toBeijing(t)
+  if (!b) return { date: '', dateFull: '' }
+  const mm = String(b.m).padStart(2, '0')
+  const dd = String(b.d).padStart(2, '0')
+  return { date: `${mm}·${dd}`, dateFull: `${b.y}.${mm}.${dd}` }
+}
+
 function toCount(v) {
   const n = Math.floor(Number(v))
   return Number.isFinite(n) && n > 0 ? n : 0
@@ -113,6 +137,7 @@ function buildJourney(metrics = {}) {
   const stages = openStages.map((s, i) => {
     const count = counts[s.key]
     const done = count >= s.target
+    const when = done ? stageDate((metrics.firstAt || {})[s.key]) : { date: '', dateFull: '' }
     return {
       key: s.key,
       no: String(i + 1).padStart(2, '0'),
@@ -126,7 +151,11 @@ function buildJourney(metrics = {}) {
       countText: s.key === 'atlas' ? `${Math.min(count, atlasTotal)} / ${atlasTotal} ${s.unit}` : `${count} ${s.unit}`,
       cta: s.cta,
       url: s.url,
-      navType: s.type === 'tab' ? 'tab' : 'page'
+      navType: s.type === 'tab' ? 'tab' : 'page',
+      // 藏家护照（2026-12-01）：每站一枚邮戳，盖戳日 = 首次到达该站的日子
+      stamp: `st-${s.key}`,
+      date: when.date,
+      dateFull: when.dateFull
     }
   })
 
@@ -184,4 +213,4 @@ function emptyJourney() {
   return buildJourney({ closed: { identify: true, guide: true } })
 }
 
-module.exports = { STAGES, RANKS, ATLAS_TOTAL_DEFAULT, buildJourney, emptyJourney }
+module.exports = { STAGES, RANKS, ATLAS_TOTAL_DEFAULT, buildJourney, emptyJourney, stageDate }

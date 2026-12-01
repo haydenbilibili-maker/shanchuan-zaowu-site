@@ -10,17 +10,24 @@
  *   J5 getUserAchievements：开关缺字段按关（!== true）、view=journey 只回 journey、完整出参与空出参都带 journey；
  *      「探索」「社交」成就改数 product_view / identify_share_*（旧 action 现网无人上报）
  *   J6 组件：无数据整块不渲染、只用描边按钮、无原生弹窗、feature 与 extra 两份逐字一致
+ *   J7 藏家护照（2026-12-01）：每站带 stamp=st-<key>、盖戳日（北京时间 MM·DD，未走完无日期，博物君按 day=YYYYMMDD）；
+ *      云函数取「首次到达」只读既有字段（created_at / unlockedAt / day / verifiedAt / visitAt / 最早有效订单）；
+ *      六枚站点邮戳图在主包且 ≤16 KiB、Postmark 认得 st-*；新盖一枚只和本机已见过的比，第一次见护照不补庆祝；
+ *      「我的」页异步挂紧凑行（componentPlaceholder），未登录 / 退出本机 / 成就入口关闭时不出
  *
  * 用法：node miniprogram/scripts/test-collector-journey.mjs [--selftest]
  * 自检：对真源做内存注入（不写盘），每条都必须被检出。
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
 const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const P = {
+  userWxml: 'pages/user/index.wxml',
+  userJson: 'pages/user/index.json',
+  pmJs: 'components/Postmark/index.js',
   journey: 'cloudfunctions/getUserAchievements/collectorJourney.js',
   index: 'cloudfunctions/getUserAchievements/index.js',
   appJson: 'app.json',
@@ -35,7 +42,7 @@ const SRC = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, readFileSyn
 
 function load(src) {
   const module = { exports: {} }
-  vm.runInNewContext(src, { module, exports: module.exports, require: () => ({}) })
+  vm.runInNewContext(src, { module, exports: module.exports, require: () => ({}), Date, Number, String, Math })
   return module.exports
 }
 
@@ -101,6 +108,34 @@ function check(src) {
   if (/\bprimary\b|is-primary/.test(src.cjWxml)) e.push('J6 组件内不得用实心主按钮（一屏一个主行动留给页面）')
   if (/wx\.show(Modal|ActionSheet)/.test(src.cjJs)) e.push('J6 组件内不得用原生弹窗')
   if (src.cjJs !== src.cjJsX || src.cjWxml !== src.cjWxmlX || src.cjWxss !== src.cjWxssX) e.push('J6 feature 与 extra 两份组件不一致')
+  // J7 藏家护照
+  const dated = J.buildJourney({ identifyCount: 1, atlasCount: 1, guideCount: 1, badgeCount: 1, orderCount: 1,
+    firstAt: { identify: Date.UTC(2026, 9, 27, 17, 0), atlas: '2026-11-02T00:30:00+08:00', guide: '20261103', badge: Date.UTC(2026, 0, 1), collect: null } })
+  const by = new Proxy(Object.fromEntries(dated.stages.map((x) => [x.key, x])), { get: (t, k) => t[k] || {} })
+  if (dated.stages.some((x) => x.stamp !== `st-${x.key}`)) e.push('J7 站点 stamp 不是 st-<key>')
+  if (by.identify.date !== '10·28') e.push(`J7 盖戳日未按北京时间（应 10·28，实 ${by.identify.date}）`)
+  if (by.atlas.date !== '11·02' || by.atlas.dateFull !== '2026.11.02') e.push(`J7 图鉴盖戳日不对（${by.atlas.date} / ${by.atlas.dateFull}）`)
+  if (by.guide.date !== '11·03') e.push(`J7 博物君 day=YYYYMMDD 未解析（${by.guide.date}）`)
+  if (by.badge.date !== '') e.push('J7 未走完的站不应有盖戳日')
+  if (by.collect.date !== '') e.push('J7 无时间的站应无盖戳日')
+  const idx2 = src.index
+  for (const f of ["'identification_records', { _openid: userId }, 'created_at'", "'user_atlas', { _openid: userId }, 'unlockedAt'", "'museum_guide_usage', { openid: userId }, 'day'", "'verifiedAt'", "'visitAt'", 'collect: stats.firstOrderAt']) {
+    if (!idx2.includes(f)) e.push(`J7 云函数首次到达取数缺 ${f}`)
+  }
+  if (!/firstAt: stats\.journeyFirstAt/.test(idx2)) e.push('J7 buildJourney 未传 firstAt')
+  for (const k of ['identify', 'atlas', 'guide', 'badge', 'collect', 'visit']) {
+    const f = join(MP, 'assets/postmarks', `st-${k}.png`)
+    if (!existsSync(f)) e.push(`J7 缺站点邮戳图 st-${k}.png`)
+    else if (statSync(f).size > 16 * 1024) e.push(`J7 st-${k}.png 超过 16 KiB`)
+    if (!src.pmJs.includes(`'st-${k}': true`)) e.push(`J7 Postmark 不认 st-${k}`)
+  }
+  if (!/if \(!seen\) return \[\]/.test(src.cjJs)) e.push('J7 第一次见护照不应补庆祝')
+  if (!/track\('user_journey_milestone'/.test(src.cjJs)) e.push('J7 新盖一枚未埋点')
+  if (!/<post-mark wx:if="\{\{item\.done\}\}" kind="\{\{item\.stamp\}\}"/.test(src.cjWxml)) e.push('J7 护照格未用站点邮戳')
+  let uj = {}
+  try { uj = JSON.parse(src.userJson) } catch { e.push('J7 我的页 json 不合法') }
+  if ((uj.usingComponents || {})['collector-journey'] !== '/subpackages/feature/components/CollectorJourney/index' || (uj.componentPlaceholder || {})['collector-journey'] !== 'view') e.push('J7 我的页未异步挂护照（componentPlaceholder）')
+  if (!/wx:if="\{\{showAchievements && !isLocalLoggedOut && !cardGuest\}\}"/.test(src.userWxml)) e.push('J7 我的页护照未按登录 / 成就开关显隐')
   return e
 }
 
@@ -122,6 +157,10 @@ function main() {
       ['浏览成就回到只数 view', { index: SRC.index.replace("action: _.in(['view', 'product_view'])", "action: 'view'") }],
       ['组件无数据也渲染', { cjWxml: SRC.cjWxml.replace('<block wx:if="{{j && j.stages && j.stages.length}}">', '<block>'), cjWxmlX: SRC.cjWxmlX.replace('<block wx:if="{{j && j.stages && j.stages.length}}">', '<block>') }],
       ['组件用了实心主按钮', { cjWxml: SRC.cjWxml.replace('class="cj-btn"', 'class="cj-btn primary"'), cjWxmlX: SRC.cjWxmlX.replace('class="cj-btn"', 'class="cj-btn primary"') }],
+      ['盖戳日改成 UTC', { journey: SRC.journey.replace('const d = new Date(ms + 8 * 3600 * 1000)', 'const d = new Date(ms)') }],
+      ['第一次见护照就庆祝', { cjJs: SRC.cjJs.replace('if (!seen) return []', 'if (!seen) seen = []'), cjJsX: SRC.cjJsX.replace('if (!seen) return []', 'if (!seen) seen = []') }],
+      ['我的页同步挂组件', { userJson: SRC.userJson.replace('"collector-journey": "view"', '"x": "view"') }],
+      ['云函数漏传 firstAt', { index: SRC.index.replace('firstAt: stats.journeyFirstAt', 'firstAt: {}') }],
       ['extra 副本漂移', { cjWxssX: SRC.cjWxssX.replace('.cj-press { opacity: 0.72; }', '.cj-press { opacity: 0.6; }') }],
     ]
     let ok = true

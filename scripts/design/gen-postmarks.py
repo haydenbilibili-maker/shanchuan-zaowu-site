@@ -128,7 +128,40 @@ def icon_pin(d, cx, cy, s, w):
     tx, ty = cx + s * 0.1, cy + s * 0.15
     d.polygon([(tx - s * 0.55, ty - s * 0.05), (tx + s * 0.35, ty - s * 0.05), (tx + s * 0.55, ty + s * 0.2), (tx + s * 0.35, ty + s * 0.45), (tx - s * 0.55, ty + s * 0.45)], outline=255, width=max(1, w - 1))
 
-ICONS = {'pin': icon_pin, 'parcel': icon_parcel, 'plane': icon_plane, 'leaf': icon_leaf_seal, 'gift': icon_gift, 'return': icon_return}
+def icon_lens(d, cx, cy, s, w):
+    # 鉴定：放大镜
+    r = s * 0.62
+    d.ellipse([cx - r - s * 0.2, cy - r - s * 0.2, cx + r - s * 0.2, cy + r - s * 0.2], outline=255, width=w)
+    d.line([cx + s * 0.25, cy + s * 0.25, cx + s * 0.95, cy + s * 0.95], fill=255, width=int(w * 1.6))
+
+def icon_book(d, cx, cy, s, w):
+    # 图鉴：摊开的书
+    d.line([cx, cy - s * 0.6, cx, cy + s * 0.75], fill=255, width=w)
+    d.polygon([(cx, cy - s * 0.6), (cx - s * 1.05, cy - s * 0.8), (cx - s * 1.05, cy + s * 0.55), (cx, cy + s * 0.75)], outline=255, width=w)
+    d.polygon([(cx, cy - s * 0.6), (cx + s * 1.05, cy - s * 0.8), (cx + s * 1.05, cy + s * 0.55), (cx, cy + s * 0.75)], outline=255, width=w)
+
+def icon_bubble(d, cx, cy, s, w):
+    # 博物君：对话气泡
+    d.rounded_rectangle([cx - s, cy - s * 0.72, cx + s, cy + s * 0.5], radius=s * 0.3, outline=255, width=w)
+    d.polygon([(cx - s * 0.45, cy + s * 0.45), (cx - s * 0.6, cy + s * 0.95), (cx - s * 0.05, cy + s * 0.48)], fill=255)
+    for k in (-0.45, 0, 0.45):
+        d.ellipse([cx + s * k - s * 0.1, cy - s * 0.2, cx + s * k + s * 0.1, cy], fill=255)
+
+def icon_medal(d, cx, cy, s, w):
+    # 成就：缎带奖章
+    d.polygon([(cx - s * 0.5, cy - s * 1.05), (cx - s * 0.1, cy - s * 0.25), (cx - s * 0.35, cy - s * 0.25), (cx - s * 0.75, cy - s * 1.05)], fill=255)
+    d.polygon([(cx + s * 0.5, cy - s * 1.05), (cx + s * 0.1, cy - s * 0.25), (cx + s * 0.35, cy - s * 0.25), (cx + s * 0.75, cy - s * 1.05)], fill=255)
+    d.ellipse([cx - s * 0.62, cy - s * 0.35, cx + s * 0.62, cy + s * 0.89], outline=255, width=w)
+    star(d, cx, cy + s * 0.27, s * 0.36)
+
+def icon_museum(d, cx, cy, s, w):
+    # 到店：馆舍（山墙 + 四柱 + 台基）
+    d.polygon([(cx - s * 1.05, cy - s * 0.35), (cx, cy - s * 1.0), (cx + s * 1.05, cy - s * 0.35)], outline=255, width=w)
+    for k in (-0.7, -0.23, 0.23, 0.7):
+        d.line([cx + s * k, cy - s * 0.25, cx + s * k, cy + s * 0.6], fill=255, width=w)
+    d.line([cx - s * 1.1, cy + s * 0.75, cx + s * 1.1, cy + s * 0.75], fill=255, width=w)
+
+ICONS = {'lens': icon_lens, 'book': icon_book, 'bubble': icon_bubble, 'medal': icon_medal, 'museum': icon_museum, 'pin': icon_pin, 'parcel': icon_parcel, 'plane': icon_plane, 'leaf': icon_leaf_seal, 'gift': icon_gift, 'return': icon_return}
 
 def waves(d, x0, cy, length, gap, n, w, amp, period):
     for k in range(n):
@@ -229,9 +262,16 @@ SPECS = [
     ('arrive',    'rect',  'red',   ('SHANHAI ZAOWU', 'DELIVERED', 340, 200)),
     # 售罄（主包 assets/postmarks：商品卡 / 分类 / 购物车 / 积分商城共用）
     ('soldout',   'round', 'red',   ('SHANHAI ZAOWU', 'SOLD OUT', 'pin', False)),
+    # 藏家护照六站（主包：成就页 / 图鉴 / 鉴定结果 / 我的 共用）
+    ('st-identify', 'round', 'blue',  ('SHANHAI ZAOWU', 'IDENTIFY', 'lens', False)),
+    ('st-atlas',    'round', 'green', ('SHANHAI ZAOWU', 'ATLAS', 'book', False)),
+    ('st-guide',    'round', 'blue',  ('SHANHAI ZAOWU', 'ASK', 'bubble', False)),
+    ('st-badge',    'round', 'gold',  ('SHANHAI ZAOWU', 'BADGES', 'medal', False)),
+    ('st-collect',  'round', 'red',   ('SHANHAI ZAOWU', 'COLLECT', 'parcel', False)),
+    ('st-visit',    'round', 'green', ('SHANHAI ZAOWU', 'VISIT', 'museum', False)),
 ]
 OUT_MAIN = os.path.join(ROOT, 'miniprogram/assets/postmarks')
-MAIN_KINDS = {'soldout'}
+MAIN_KINDS = {'soldout', 'st-identify', 'st-atlas', 'st-guide', 'st-badge', 'st-collect', 'st-visit'}
 
 def main():
     os.makedirs(OUT, exist_ok=True)
