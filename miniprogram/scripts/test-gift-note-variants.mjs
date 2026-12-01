@@ -396,8 +396,8 @@ check('★★ loadFontFace 必须 global:true 且 scopes 含 native（否则 iOS
     '写在模块求值期会早于 cloud.init → 真机上字体加载不上（模拟器会因系统字体而误判为正常）')
 }
 // 2026-12-01 产品负责人选定「志莽行书」（更明显的手写感）：字体文件换路径，族名仍为 ShanhaiHand
-check('★ 手写体已换为志莽行书（ShanhaiBrush.woff2，族名仍 ShanhaiHand）',
-  /fonts\/ShanhaiBrush\.woff2/.test(handFontJs) && !/fonts\/ShanhaiHand\.woff2/.test(handFontJs) &&
+check('★ 手写体为龙藏体（ShanhaiLongCang.woff2，族名仍 ShanhaiHand）',
+  /fonts\/ShanhaiLongCang\.woff2/.test(handFontJs) && !/fonts\/ShanhaiHand\.woff2/.test(handFontJs) &&
   /const FONT_FAMILY = 'ShanhaiHand'/.test(handFontJs))
 check('★★ 多源链：**https 优先**（实测公开可读、不依赖 cloud.init）→ 云探测 → 1.5s 重试',
   /tryLoad\(FONT_HTTPS, 'https'\)/.test(handFontJs) && /https-retry/.test(handFontJs),
