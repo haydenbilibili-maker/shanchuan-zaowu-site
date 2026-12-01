@@ -201,6 +201,29 @@ def round_mark(top_text, bottom_text, icon, wave=False):
         img = Image.composite(canvas, img, hole)
     return img, (cx / SS, cy / SS)
 
+def mini_mark(icon):
+    """小尺寸邮戳（会员卡背面 88rpx 用）：弧形英文在这个尺寸读不出 → 改为一圈齿孔刻度；图标放大居中填满内圈"""
+    R = 66 * SS
+    pad = 6 * SS
+    W = H = 2 * R + 2 * pad
+    cx, cy = pad + R, pad + R
+    img = Image.new('L', (W, H), 0)
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=255, width=int(6 * SS))
+    ri = R * 0.72
+    d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], outline=255, width=int(2.6 * SS))
+    rt = (R + ri) / 2
+    for k in range(24):
+        t = 2 * math.pi * k / 24
+        if k % 6 == 0:
+            star(d, cx + rt * math.cos(t), cy + rt * math.sin(t), 4.2 * SS)
+        else:
+            x0, y0 = cx + (rt - 3 * SS) * math.cos(t), cy + (rt - 3 * SS) * math.sin(t)
+            x1, y1 = cx + (rt + 3 * SS) * math.cos(t), cy + (rt + 3 * SS) * math.sin(t)
+            d.line([x0, y0, x1, y1], fill=255, width=int(2.2 * SS))
+    ICONS[icon](d, cx, cy, ri * 0.62, int(5.2 * SS))
+    return img, (cx / SS, cy / SS)
+
 def rect_mark(top_text, bottom_text, w_px=300, h_px=150):
     """矩形戳：双线框 + 上下英文；中间留给页面叠中文（作废 / 签收旅程站）"""
     W, H = w_px * SS, h_px * SS
@@ -273,9 +296,20 @@ SPECS = [
 OUT_MAIN = os.path.join(ROOT, 'miniprogram/assets/postmarks')
 MAIN_KINDS = {'soldout', 'st-identify', 'st-atlas', 'st-guide', 'st-badge', 'st-collect', 'st-visit'}
 
+MINI = [('st-identify-mini', 'blue', 'lens'), ('st-atlas-mini', 'green', 'book'), ('st-guide-mini', 'blue', 'bubble'),
+        ('st-badge-mini', 'gold', 'medal'), ('st-collect-mini', 'red', 'parcel'), ('st-visit-mini', 'green', 'museum')]
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     made = []
+    os.makedirs(OUT_MAIN, exist_ok=True)
+    for i, (name, color, icon) in enumerate(MINI):
+        hi, center = mini_mark(icon)
+        img = ink(hi, INK[color], seed=20261202 + i)
+        p = os.path.join(OUT_MAIN, f'{name}.png')
+        img.save(p, optimize=True)
+        made.append((name, img, center, os.path.getsize(p)))
+        print(f'{name:16s} {img.width}x{img.height}  {os.path.getsize(p)/1024:.1f} KiB')
     for i, (name, shape, color, args) in enumerate(SPECS):
         hi, center = round_mark(*args) if shape == 'round' else rect_mark(*args)
         img = ink(hi, INK[color], seed=20261201 + i)

@@ -22,6 +22,32 @@ const CACHE_KEY = 'collector_journey_v1'
 const SEEN_KEY = 'collector_journey_seen_v1'
 const PASSPORT_URL = '/subpackages/extra/user/achievements/index?from=journey'
 
+function currentRoute() {
+  try {
+    const ps = getCurrentPages()
+    const p = ps && ps[ps.length - 1]
+    return p && p.route ? `/${p.route}` : ''
+  } catch (e) { return '' }
+}
+
+const samePage = (url, route) => !!(url && route && String(url).split('?')[0] === route)
+
+/**
+ * 「下一站」不得指回当前页（2026-12-01 真机：山海图鉴页提示「继续点亮图鉴」→ 点了还在图鉴页，死循环）。
+ * 云端给的 next 指向当前页时：改取下一个没走完、且不在当前页的站；都没有就「翻开藏家护照」；
+ * 本身就在护照（成就页）时返回 null（不出下一站）。
+ */
+function resolveNext(raw, route) {
+  const next = raw && raw.next
+  if (next && !samePage(next.url, route)) return next
+  const other = ((raw && raw.stages) || []).find((s) => !s.done && !samePage(s.url, route))
+  if (other) {
+    return { key: other.key, title: other.title, hint: other.hint, cta: other.cta, url: other.url, navType: other.navType }
+  }
+  if (samePage(PASSPORT_URL, route)) return null
+  return { key: 'passport', title: '翻开藏家护照', hint: '看看你盖过的邮戳', cta: '翻开护照', url: PASSPORT_URL, navType: 'page' }
+}
+
 /** 新走完的站：和本机记下的「已见过的站」比；第一次见护照只记不庆祝 */
 function diffFresh(stages) {
   const done = stages.filter((s) => s.done).map((s) => s.key)
@@ -120,7 +146,7 @@ Component({
         date: s.date || '',
         fresh: fresh.indexOf(s.key) !== -1
       }))
-      const j = Object.assign({}, raw, { stages })
+      const j = Object.assign({}, raw, { stages, next: resolveNext(Object.assign({}, raw, { stages }), currentRoute()) })
       const total = stages.length || 1
       const firstFresh = stages.find((s) => s.fresh) || null
       const patch = { j, fill: lineFill(j), trackInset: Math.round((50 / total) * 1000) / 1000 }
@@ -164,6 +190,8 @@ Component({
 
     _go(url, navType, key) {
       if (!url) return
+      // 去往的就是当前页：不再 navigateTo 自己（叠一层同样的页面 = 死循环）
+      if (samePage(url, currentRoute())) return
       track('user_journey_go', key, this.properties.from)
       if (navType === 'tab') {
         wx.switchTab({ url: url.split('?')[0] })
@@ -187,3 +215,6 @@ Component({
     }
   }
 })
+
+// 供守卫 test:collector-journey 直接校验「下一站不指回当前页」
+if (typeof module !== 'undefined' && module.exports) module.exports.resolveNext = resolveNext

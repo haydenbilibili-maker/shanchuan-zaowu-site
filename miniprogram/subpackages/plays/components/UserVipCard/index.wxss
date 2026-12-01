@@ -599,41 +599,15 @@
   font-weight: 500;
 }
 
-.card-flip-glyph {
-  position: absolute;
-  left: 0;
-  bottom: 4rpx;
-  width: 44rpx;
-  height: 36rpx;
-  opacity: 0.36;
-  z-index: 3;
-  transition: opacity var(--dur-instant) var(--ease-standard);
-}
 
-.card-flip-glyph-press {
-  opacity: 0.72;
-}
 
-.flip-layer {
-  position: absolute;
-  border: 1rpx solid rgba(196, 167, 108, 0.36);
-  border-radius: 4rpx;
-  background: rgba(196, 167, 108, 0.08);
-}
 
-.flip-layer-back {
-  width: 28rpx;
-  height: 20rpx;
-  left: 10rpx;
-  bottom: 2rpx;
-}
 
-.flip-layer-front {
-  width: 28rpx;
-  height: 20rpx;
-  left: 2rpx;
-  bottom: 8rpx;
-}
+
+
+
+
+
 
 .progress-track {
   width: 100%;
@@ -880,13 +854,8 @@
 .vip-card.level-skin-2 .user-info-row-press,
 .vip-card.level-skin-1 .growth-panel-press,
 .vip-card.level-skin-2 .growth-panel-press { background: rgba(92, 74, 48, 0.09); }
-.vip-card.level-skin-1 .card-flip-glyph,
-.vip-card.level-skin-2 .card-flip-glyph { opacity: 0.5; }
-.vip-card.level-skin-1 .flip-layer,
-.vip-card.level-skin-2 .flip-layer {
-  border-color: rgba(92, 74, 48, 0.42);
-  background: rgba(92, 74, 48, 0.08);
-}
+
+
 .vip-card.level-skin-1 .cb-stripe,
 .vip-card.level-skin-2 .cb-stripe {
   /* 背板顶栏：从暗色胶片条改成贴在卡纸上的标签带 */
@@ -1324,10 +1293,7 @@
 }
 .vip-card.level-skin-3 .user-info-row-press,
 .vip-card.level-skin-3 .growth-panel-press { background: rgba(255, 238, 205, 0.09); }
-.vip-card.level-skin-3 .flip-layer {
-  border-color: rgba(240, 220, 174, 0.4);
-  background: rgba(24, 14, 6, 0.24);
-}
+
 .vip-card.level-skin-3 .cb-stripe {
   background: linear-gradient(180deg, #3A2812 0%, #4A3319 100%);
   border-bottom-color: rgba(240, 220, 174, 0.3);
@@ -1477,10 +1443,7 @@
 }
 .vip-card.level-skin-4 .user-info-row-press,
 .vip-card.level-skin-4 .growth-panel-press { background: rgba(236, 210, 206, 0.07); }
-.vip-card.level-skin-4 .flip-layer {
-  border-color: rgba(210, 170, 168, 0.34);
-  background: rgba(8, 6, 4, 0.28);
-}
+
 .vip-card.level-skin-4 .cb-stripe {
   background: linear-gradient(180deg, #191411 0%, #241E19 100%);
   border-bottom-color: rgba(210, 170, 168, 0.24);
@@ -1670,10 +1633,7 @@
 }
 .vip-card.level-skin-5 .user-info-row-press,
 .vip-card.level-skin-5 .growth-panel-press { background: rgba(240, 248, 252, 0.09); }
-.vip-card.level-skin-5 .flip-layer {
-  border-color: rgba(227, 234, 239, 0.4);
-  background: rgba(14, 17, 19, 0.32);
-}
+
 .vip-card.level-skin-5 .cb-stripe {
   background: linear-gradient(180deg, #1C2124 0%, #2A3034 100%);
   border-bottom-color: rgba(227, 234, 239, 0.3);
@@ -1868,10 +1828,7 @@
 }
 .vip-card.level-skin-6 .user-info-row-press,
 .vip-card.level-skin-6 .growth-panel-press { background: rgba(255, 250, 232, 0.1); }
-.vip-card.level-skin-6 .flip-layer {
-  border-color: rgba(242, 228, 184, 0.45);
-  background: rgba(34, 24, 8, 0.34);
-}
+
 .vip-card.level-skin-6 .cb-stripe {
   background: linear-gradient(180deg, #2A1E08 0%, #3E2E10 100%);
   border-bottom-color: rgba(242, 228, 184, 0.36);
@@ -2072,10 +2029,7 @@
 }
 .vip-card.level-skin-99 .user-info-row-press,
 .vip-card.level-skin-99 .growth-panel-press { background: rgba(196, 167, 108, 0.08); }
-.vip-card.level-skin-99 .flip-layer {
-  border-color: rgba(196, 167, 108, 0.4);
-  background: rgba(0, 0, 0, 0.35);
-}
+
 .vip-card.level-skin-99 .cb-stripe {
   background: linear-gradient(180deg, #0C0A08 0%, #161310 100%);
   border-bottom-color: rgba(196, 167, 108, 0.28);
@@ -3049,3 +3003,63 @@
 .vip-card.level-skin-2 .cb-pp-next { border-top-color: rgba(92, 74, 48, 0.25); }
 .vip-card.level-skin-1 .cb-pp-stamp,
 .vip-card.level-skin-2 .cb-pp-stamp { background: none; }
+
+/* === 藏家护照翻面签（2026-12-01）：身份行右侧，黄铜发丝描边；提示态四字依次轻亮 + 小卡翻一下，翻过后静止；无发光 === */
+.pp-flip {
+  flex-shrink: 0;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-left: 16rpx;
+  padding: 12rpx 18rpx 12rpx 14rpx;
+  border: 1rpx solid rgba(196, 167, 108, 0.55);
+  border-radius: 14rpx;
+  background: rgba(20, 18, 15, 0.38);
+}
+.pp-flip-press { opacity: 0.72; }
+.pp-flip-glyph { position: relative; width: 36rpx; height: 30rpx; perspective: 120rpx; }
+.pp-flip-card {
+  position: absolute;
+  width: 24rpx;
+  height: 18rpx;
+  border: 1rpx solid rgba(196, 167, 108, 0.85);
+  /* radius:object */ border-radius: 3rpx;
+  box-sizing: border-box;
+}
+.pp-flip-card.is-back { left: 10rpx; top: 0; background: rgba(196, 167, 108, 0.12); }
+.pp-flip-card.is-front { left: 2rpx; top: 10rpx; background: rgba(196, 167, 108, 0.32); transform-origin: 50% 50%; }
+.pp-flip-text { display: flex; flex-direction: column; align-items: flex-start; }
+.pp-flip-cn { display: flex; }
+.pp-ch { font-family: var(--font-brand); font-size: var(--fs-24); line-height: 1.15; letter-spacing: 0.06em; color: var(--brass-300); }
+.pp-flip-en { margin-top: 2rpx; font-family: var(--font-mono); font-size: 16rpx; letter-spacing: 0.2em; color: rgba(196, 167, 108, 0.75); white-space: nowrap; }
+
+/* 提示态：四字依次「亮一下」（透明度波），小卡做一次 Y 轴翻转；4.8s 一轮 */
+.pp-flip.is-hint .pp-ch { animation: ppWave 4.8s ease-in-out infinite; }
+.pp-flip.is-hint .pp-ch.c2 { animation-delay: 0.14s; }
+.pp-flip.is-hint .pp-ch.c3 { animation-delay: 0.28s; }
+.pp-flip.is-hint .pp-ch.c4 { animation-delay: 0.42s; }
+.pp-flip.is-hint .pp-flip-card.is-front { animation: ppCardFlip 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite 0.6s; }
+@keyframes ppWave {
+  0%, 18%, 100% { opacity: 0.55; }
+  8% { opacity: 1; }
+}
+/* 系统「减弱动态效果」：翻面签保持静止 */
+@media (prefers-reduced-motion: reduce) {
+  .pp-flip.is-hint .pp-ch { animation: none; opacity: 1; }
+  .pp-flip.is-hint .pp-flip-card.is-front { animation: none; }
+}
+@keyframes ppCardFlip {
+  0%, 22%, 100% { transform: rotateY(0deg); }
+  11% { transform: rotateY(180deg); }
+}
+
+/* 浅色卡面（Lv1 / Lv2）：深墨描边与字 */
+.vip-card.level-skin-1 .pp-flip,
+.vip-card.level-skin-2 .pp-flip { border-color: rgba(138, 117, 48, 0.6); background: rgba(255, 252, 245, 0.55); }
+.vip-card.level-skin-1 .pp-ch,
+.vip-card.level-skin-2 .pp-ch { color: #6E5A22; }
+.vip-card.level-skin-1 .pp-flip-en,
+.vip-card.level-skin-2 .pp-flip-en { color: rgba(110, 90, 34, 0.75); }
+.vip-card.level-skin-1 .pp-flip-card,
+.vip-card.level-skin-2 .pp-flip-card { border-color: rgba(110, 90, 34, 0.85); }

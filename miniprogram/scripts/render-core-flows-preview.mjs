@@ -1033,6 +1033,7 @@ const SCENES = [
       growthPerkDelta: '升档后 9 折', progressWidth: '64%', memberNo: 'SH-0042-1180', cardBirthday: { hasBirthday: true, headline: '生日 · 03-21', subline: '生日月享双倍积分', isToday: false },
       cardConsumptionDisplay: '¥ 3,560', statistics: { orderCount: 7 }, cardPointsDisplay: '1,280', cardInterestTags: [{ label: '鳞翅目', color: '' }, { label: '玻璃罩', color: '' }], cardPersona: '',
       // 2026-12-01 背面 = 藏家护照
+      ppArtFail: {}, flipHint: true,
       passport: { rank: '博物学徒', doneCount: 3, total: 6, next: { key: 'badge', title: '点亮成就' }, stages: [
         { key: 'identify', short: '鉴定', title: '拍一只标本', done: true }, { key: 'atlas', short: '图鉴', title: '点亮图鉴', done: true },
         { key: 'guide', short: '博物君', title: '问博物君', done: true }, { key: 'badge', short: '成就', title: '点亮成就', done: false },
