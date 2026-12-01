@@ -25,6 +25,7 @@ const { buildGuideUrl } = require('../utils/careDefaults');
 const { ensureOpenId, isOrderOwnedBy, isGiftReceiverOf, canAccessOrder, denyOrderAccess } = require('../../../utils/orderScope');
 const { formatPickupTime } = require('../utils/pickupPass');
 const { resolveCertRole } = require('../utils/giftHolder');
+const { resolvePostmark } = require('./postmark')
 const { buildJourney } = require('./specimenJourney');
 const { fetchStoreCatalog, findCatalogStore } = require('../../../utils/storeCatalog');
 const shippingConfig = require('../../../config/shipping');
@@ -94,6 +95,7 @@ Page(withAppModal({
     // UI 状态控制
     stampClass: '',       // 印章样式类 (warn/active/success/void)
     stampText: '',        // 印章文字 (PENDING/ARCHIVED...)
+    postmark: null,       // 邮戳（kind / shape / label / date），见 ./postmark.js
     isDecrypted: false,   // 控制档案袋解密动画
     isGiftOrder: false,
     giftAwaitingAddress: false,
@@ -164,6 +166,11 @@ Page(withAppModal({
     /** 已评完时底栏标签：有审核中的显示「审核中」，否则「✓ 已评价」 */
     reviewChipPending: false,
     reviewAppendable: false
+  },
+
+  /** 邮戳图加载失败：整枚不盖（只剩一行字悬在面单上比没有更难看） */
+  onPostmarkArtError() {
+    if (this.data.postmark) this.setData({ postmark: null })
   },
 
   onLoad(options) {
@@ -632,6 +639,12 @@ Page(withAppModal({
         giftEnvelopeLabel: isReceiver ? '再拆一次这封礼笺' : '查看礼赠信封',
         stampClass: sClass,
         stampText: sText,
+        // 邮戳规范（2026-12-01）：按状态取油墨与形状，见 ./postmark.js
+        postmark: resolvePostmark(data, {
+          isGiftOrder: data.source === 'gift' || !!data.giftMeta,
+          giftAwaiting: giftAwaitingForStamp,
+          depositLabel: (data._depositTag || data._depositPayLabel) ? sText : ''
+        }),
         depositTag: data._depositTag || '',
         payBtnLabel: data._depositPayLabel || '',
         isDepositOrder: !!(data.orderType === 'deposit' || data.source === 'deposit'),

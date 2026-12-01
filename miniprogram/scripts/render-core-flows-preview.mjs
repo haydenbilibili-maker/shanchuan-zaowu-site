@@ -358,7 +358,7 @@ const SCENES = [
         logistics: { carrier: '顺丰速运', trackingNumber: 'SF1234567890123' },
         products: [{ _id: 'p1', title: '光明女神闪蝶 · 玻璃罩', latin: 'Morpho helena', price: '1,280.00', count: 1, image: P[0] }]
       },
-      hasTracking: true, stampText: '已启程', stampClass: 'shipped', footer: true
+      hasTracking: true, stampText: '已启程', stampClass: 'shipped', postmark: { kind: 'transit', shape: 'round', label: '运输中', date: '12·02' }, isDecrypted: true, footer: true
     }
   },
   {
@@ -486,7 +486,7 @@ const SCENES = [
         { id: 'd2', title: '结婚纪念日', month: 11, day: 8, untilText: '22 天后', urgency: 'near', typeLabel: '纪念日', signalClass: 'lamp-brass' }],
       dates: [{ id: 'd1' }] } },
   { name: 'gift-compose-2', h: 2200, wxml: 'subpackages/feature/gift/compose/index', base: 'gift-compose', data: { activeStep: 2, maxStep: 2, cardFocused: false, signed: true, sigJustSigned: false } },
-  { name: 'order-pending', h: 2300, wxml: 'subpackages/business/order-detail/index', base: 'order-detail', data: { order: { _id: 'o2', serialNo: 'SH20261015003', status: 'pending_pay', totalPrice: '468.00', originalPrice: '468.00', discountRate: 1, couponValue: 20, shippingFee: 18, shippingFeeDisplay: '18.00', address: { name: '林', phone: '138****0012' }, addressLine: '上海市徐汇区漕溪北路 ** 号', products: [{ _id: 'p3', title: '蓝闪蝶 · A1 博物级', latin: 'Morpho menelaus', price: '468.00', count: 1, image: P[2] }] }, stampText: '待付款', stampClass: 'warn', payBtnLabel: '付款入藏', hasTracking: false } },
+  { name: 'order-pending', h: 2300, wxml: 'subpackages/business/order-detail/index', base: 'order-detail', data: { order: { _id: 'o2', serialNo: 'SH20261015003', status: 'pending_pay', totalPrice: '468.00', originalPrice: '468.00', discountRate: 1, couponValue: 20, shippingFee: 18, shippingFeeDisplay: '18.00', address: { name: '林', phone: '138****0012' }, addressLine: '上海市徐汇区漕溪北路 ** 号', products: [{ _id: 'p3', title: '蓝闪蝶 · A1 博物级', latin: 'Morpho menelaus', price: '468.00', count: 1, image: P[2] }] }, stampText: '待付款', stampClass: 'warn', postmark: { kind: 'office', shape: 'round', label: '待付款', date: '12·01' }, isDecrypted: true, payBtnLabel: '付款入藏', hasTracking: false } },
   { name: 'gift-receive-done', h: 1700, wxml: 'subpackages/feature/gift/receive/index', base: 'gift-receive', data: { accepted: true, addressDone: true, phoneMasked: '138****0012', addressMaskedLine: '上海市徐汇区 ***' } },
   // 2026-10-18 仪式感（产品负责人点名）：收下 → 礼笺「已收」朱印
   { name: 'gift-receive-accepted', h: 1300, wxml: 'subpackages/feature/gift/receive/index', base: 'gift-receive', data: { accepted: true, acceptStampLive: true, addressDone: false, holderCard: true } },
@@ -1211,7 +1211,7 @@ div, span, img { box-sizing: border-box; }
 .footer-bar { position: relative !important; }
 .__cb { display: inline-block; width: 28px; height: 28px; border: 1px solid #c4a76c; border-radius: 4px; vertical-align: middle; }
 ${s.css ? '/* 场景专属：如需出图某个弹层 */\n' + s.css : ''}
-</style></head><body>${body}</body></html>`
+</style></head><body>${body.replace(/src="\/(?!\/)/g, `src="file://${MP}/`)}</body></html>`
   const htmlPath = join(tmpdir(), `core-${s.name}-${process.pid}.html`)
   writeFileSync(htmlPath, html)
   const out = join(outDir, `${s.name}.png`)

@@ -39,10 +39,10 @@ const rule = (css, sel) => {
 function check(s) {
   const e = []
   // S
-  if (!/class="sj-stamp [^"]*"[^>]*>已签收<\/view>/.test(s.odWxml)) e.push('S 抵达站邮戳不是「已签收」')
-  if (/>已达<\/view>/.test(s.odWxml)) e.push('S 仍有「已达」邮戳')
-  if (!/rgba\(168, 53, 42/.test(rule(s.odWxss, '.sj-stamp'))) e.push('S 抵达站邮戳不是红色')
-  if (!/<view class="stamp-mark [^"]*" wx:if="\{\{!\(order\.status === 'received' && journeyArrived\)\}\}">/.test(s.odWxml)) e.push('S 面单圆戳未在旅程已盖「已签收」时隐藏')
+  if (!/class="sj-stamp pm pm--rect pm--arrive[^"]*"[\s\S]{0,400}?<text class="pm-label">已签收<\/text>/.test(s.odWxml)) e.push('S 抵达站邮戳不是「已签收」')
+  if (/>已达<\/(view|text)>/.test(s.odWxml)) e.push('S 仍有「已达」邮戳')
+  if (!/\.pm--delivered \.pm-face, \.pm--arrive \.pm-face \{ color: rgb\(204, 76, 60\); \}/.test(s.odWxss)) e.push('S 抵达站邮戳不是红色')
+  if (!/wx:if="\{\{postmark && !\(order\.status === 'received' && journeyArrived\)\}\}"/.test(s.odWxml)) e.push('S 面单圆戳未在旅程已盖「已签收」时隐藏')
   if (!/journeyArrived: journey\.some\(\(j\) => j\.key === 'arrive' && j\.state === 'done'\)/.test(s.odJs)) e.push('S journeyArrived 未按旅程抵达站计算')
   // G
   const bar = (s.odWxml.match(/<view class="gift-await-bar" wx:if="\{\{isGiftOrder && giftAwaitingAddress\}\}">[\s\S]*?\n    <\/view>\n/) || [''])[0]
@@ -93,8 +93,8 @@ if (process.argv.includes('--selftest')) {
   const base = check(SRC)
   if (base.length) { console.error('✗ 自检前提失败\n  - ' + base.join('\n  - ')); process.exit(1) }
   const cases = [
-    ['抵达站回到「已达」', { odWxml: SRC.odWxml.replace('aria-hidden="true">已签收</view>', 'aria-hidden="true">已达</view>') }],
-    ['圆戳不再隐藏', { odWxml: SRC.odWxml.replace(` wx:if="{{!(order.status === 'received' && journeyArrived)}}">`, '>') }],
+    ['抵达站回到「已达」', { odWxml: SRC.odWxml.replace('<view class="pm-face"><text class="pm-label">已签收</text></view>', '<view class="pm-face"><text class="pm-label">已达</text></view>') }],
+    ['圆戳不再隐藏', { odWxml: SRC.odWxml.replace(`wx:if="{{postmark && !(order.status === 'received' && journeyArrived)}}"`, 'wx:if="{{postmark}}"') }],
     ['主操作宽度不强制', { odWxss: SRC.odWxss.replace('  width: 100% !important;\n', '  width: 100%;\n') }],
     ['次级行回到长文案', { odWxml: SRC.odWxml.replace('>我来填地址</view>', '>已拿到地址或送给自己？我来填写收货地址</view>') }],
     ['档案卡入口回到金底', { odWxss: SRC.odWxss.replace('.ga-entry.primary { border-color: var(--brass-400);', '.ga-entry.primary { background: var(--brass-400); border-color: var(--brass-400);') }],

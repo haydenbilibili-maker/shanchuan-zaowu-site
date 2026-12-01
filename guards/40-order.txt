@@ -9,3 +9,4 @@ npm run check:order-transition-guard
 npm run check:product-media
 npm run check:bflow-polish
 npm run check:gift-stamp-coupon-sheet
+npm run check:postmark

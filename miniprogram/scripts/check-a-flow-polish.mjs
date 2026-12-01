@@ -648,10 +648,10 @@ function checks(s) {
       ok = pending.length === 0 && ship.map((x) => x.state).join() === 'done,done,now,todo' && ship[1].sub === '交 顺丰速运 承运' &&
         ship[1].time === '10.11 09:05' && recv[3].state === 'done' && recv[3].time === '10.13 15:30' && recv[1].sub === '已交承运'
     } catch (e) { ok = false }
-    add('R41-4 标本旅程 + 入藏卡（🔒 点名）：四站只读现有字段；「已达」只在亲手签收那一刻落印；入藏卡不给送礼人，遮罩用 ui-pop-mask',
+    add('R41-4 标本旅程 + 入藏卡（🔒 点名）：四站只读现有字段；「已签收」矩形戳只在亲手签收那一刻落印（2026-12-01 邮戳系统）；入藏卡不给送礼人，遮罩用 ui-pop-mask',
       ok && (s.odJs.match(/arriveLive: true/g) || []).length === 1 &&
         /if \(this\.data\.order\.status === 'received' && this\.data\.certRole !== 'giver'\) \{/.test(s.odJs) &&
-        /class="sj-stamp \{\{arriveLive \? 'is-live' : ''\}\}" wx:if="\{\{item\.key === 'arrive' && item\.state === 'done'\}\}"/.test(s.odWxml) &&
+        /class="sj-stamp pm pm--rect pm--arrive \{\{arriveLive \? 'is-live' : ''\}\}" wx:if="\{\{item\.key === 'arrive' && item\.state === 'done'\}\}"/.test(s.odWxml) &&
         /<view class="ui-pop-mask is-center is-deep archive-card-mask" wx:if="\{\{archiveCard\.show\}\}"/.test(s.odWxml) &&
         /confirmReceiptOnOrder\(this\.data\.order\._id, orderSnapshot(?:, \{ prompt: !willShowCard \})?\)/.test(s.odJs))
   }
