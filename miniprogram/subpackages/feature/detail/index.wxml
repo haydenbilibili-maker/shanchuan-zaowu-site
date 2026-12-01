@@ -433,7 +433,7 @@ module.exports.splitClause = splitClause;
         <view class="cert-body">
           <image class="cert-image" src="{{certificateUrl}}" mode="widthFix" />
           <view class="cert-footer">
-            <text class="cert-tip">本藏品随附来源与合规文件（见下图）</text>
+            <text class="cert-tip">本藏品随附来源与合规文件（见上图）</text>
             <text class="cert-action">点击查看大图 →</text>
           </view>
         </view>
