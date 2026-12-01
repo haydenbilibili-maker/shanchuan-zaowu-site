@@ -417,6 +417,8 @@
     "check:gift-stamp-coupon-sheet:selftest": "node miniprogram/scripts/check-gift-stamp-coupon-sheet.mjs --selftest",
     "check:empty-state": "node miniprogram/scripts/check-empty-state.mjs",
     "check:empty-state:selftest": "node miniprogram/scripts/check-empty-state.mjs --selftest",
+    "check:redirect-stubs": "node miniprogram/scripts/check-redirect-stubs.mjs",
+    "check:redirect-stubs:selftest": "node miniprogram/scripts/check-redirect-stubs.mjs --selftest",
     "check:mp-caption-color": "node miniprogram/scripts/check-mp-caption-color.mjs",
     "check:mp-caption-color:selftest": "node miniprogram/scripts/check-mp-caption-color.mjs --selftest",
     "check:radius-roles": "node miniprogram/scripts/check-radius-roles.mjs",
