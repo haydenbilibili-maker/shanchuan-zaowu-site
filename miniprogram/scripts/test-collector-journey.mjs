@@ -13,7 +13,7 @@
  *   J7 藏家护照（2026-12-01）：每站带 stamp=st-<key>、盖戳日（北京时间 MM·DD，未走完无日期，博物君按 day=YYYYMMDD）；
  *      云函数取「首次到达」只读既有字段（created_at / unlockedAt / day / verifiedAt / visitAt / 最早有效订单）；
  *      六枚站点邮戳图在主包且 ≤16 KiB、Postmark 认得 st-*；新盖一枚只和本机已见过的比，第一次见护照不补庆祝；
- *      「我的」页异步挂紧凑行（componentPlaceholder），未登录 / 退出本机 / 成就入口关闭时不出
+ *      「我的」入口 = 会员卡背面（同源同缓存、翻到背面才取数）
  *
  * 用法：node miniprogram/scripts/test-collector-journey.mjs [--selftest]
  * 自检：对真源做内存注入（不写盘），每条都必须被检出。
@@ -25,8 +25,8 @@ import vm from 'node:vm'
 
 const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const P = {
-  userWxml: 'pages/user/index.wxml',
-  userJson: 'pages/user/index.json',
+  cardWxml: 'subpackages/plays/components/UserVipCard/index.wxml',
+  cardJs: 'subpackages/plays/components/UserVipCard/index.js',
   pmJs: 'components/Postmark/index.js',
   journey: 'cloudfunctions/getUserAchievements/collectorJourney.js',
   index: 'cloudfunctions/getUserAchievements/index.js',
@@ -144,10 +144,11 @@ function check(src) {
     const mile = (src.cjWxml.match(/<view wx:if="\{\{milestone\}\}" class="cj-mile"[\s\S]*?\n    <\/view>/) || [''])[0]
     if (/j\.next\.title/.test(mile)) e.push('J8 新盖一枚又重复了下一站')
   }
-  let uj = {}
-  try { uj = JSON.parse(src.userJson) } catch { e.push('J7 我的页 json 不合法') }
-  if ((uj.usingComponents || {})['collector-journey'] !== '/subpackages/feature/components/CollectorJourney/index' || (uj.componentPlaceholder || {})['collector-journey'] !== 'view') e.push('J7 我的页未异步挂护照（componentPlaceholder）')
-  if (!/wx:if="\{\{showAchievements && !isLocalLoggedOut && !cardGuest\}\}"/.test(src.userWxml)) e.push('J7 我的页护照未按登录 / 成就开关显隐')
+  // 「我的」入口 = 会员卡背面（2026-12-01 产品负责人点名「会员卡翻面即藏家护照」）：与护照同源同缓存、翻到背面才取数
+  if (!/<text class="cb-title">藏家护照<\/text>/.test(src.cardWxml)) e.push('J7 会员卡背面不是藏家护照')
+  if (!/src="\/assets\/postmarks\/st-\{\{item\.key\}\}\.png"/.test(src.cardWxml)) e.push('J7 卡背未用站点邮戳')
+  if (!/const PASSPORT_CACHE_KEY = 'collector_journey_v1'/.test(src.cardJs) || !/view: 'journey'/.test(src.cardJs)) e.push('J7 卡背护照与成长线不同源 / 不同缓存')
+  if (!/cardFlipped: function \(flipped\) \{\s*if \(!flipped\) return;/.test(src.cardJs)) e.push('J7 卡背应翻到背面才取数')
   return e
 }
 
@@ -173,7 +174,8 @@ function main() {
       ['第一次见护照就庆祝', { cjJs: SRC.cjJs.replace('if (!seen) return []', 'if (!seen) seen = []'), cjJsX: SRC.cjJsX.replace('if (!seen) return []', 'if (!seen) seen = []') }],
       ['下一站挤回称号行', { cjWxml: SRC.cjWxml.replace('        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text>', '        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text><view class="cj-compact-next"></view>'), cjWxmlX: SRC.cjWxmlX.replace('        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text>', '        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text><view class="cj-compact-next"></view>') }],
       ['新盖一枚重复下一站', { cjWxml: SRC.cjWxml.replace('<text class="cj-mile-next">护照第 {{j.doneCount}} 枚', '<text class="cj-mile-next">{{j.next.title}} 护照第 {{j.doneCount}} 枚'), cjWxmlX: SRC.cjWxmlX.replace('<text class="cj-mile-next">护照第 {{j.doneCount}} 枚', '<text class="cj-mile-next">{{j.next.title}} 护照第 {{j.doneCount}} 枚') }],
-      ['我的页同步挂组件', { userJson: SRC.userJson.replace('"collector-journey": "view"', '"x": "view"') }],
+      ['卡背回到藏家铭牌', { cardWxml: SRC.cardWxml.replace('<text class="cb-title">藏家护照</text>', '<text class="cb-title">藏家铭牌</text>') }],
+      ['卡背换了缓存键', { cardJs: SRC.cardJs.replace("const PASSPORT_CACHE_KEY = 'collector_journey_v1'", "const PASSPORT_CACHE_KEY = 'card_passport'") }],
       ['云函数漏传 firstAt', { index: SRC.index.replace('firstAt: stats.journeyFirstAt', 'firstAt: {}') }],
       ['extra 副本漂移', { cjWxssX: SRC.cjWxssX.replace('.cj-press { opacity: 0.72; }', '.cj-press { opacity: 0.6; }') }],
     ]

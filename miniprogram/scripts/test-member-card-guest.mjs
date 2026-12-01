@@ -221,10 +221,10 @@ const INJECTIONS = {
     from: '            <view\n              class="text-meta"',
     to: '            <view class="profile-entry-chip"><text class="pec-label">档案</text></view>\n            <view\n              class="text-meta"'
   },
-  'back-link-conditional': {
+  'back-profile-cta-gone': {
     file: CARD_WXML,
-    from: '<text class="cb-row-link" wx:if="{{cardBirthday.hasBirthday}}" catchtap="onGoProfileFromCardBack">档案 →</text>',
-    to: '<text class="cb-row-link" wx:if="{{false}}" catchtap="onGoProfileFromCardBack">档案 →</text>'
+    from: '完善藏家档案 →</text>',
+    to: '</text>'
   },
   'no-menu-entry': {
     file: PAGE_USER_WXML,
@@ -772,8 +772,8 @@ check('★ 点名字/称号区仍可进档案（入口没丢）',
   '移除 chip 时把 .text-meta 的档案入口也删了')
 check('裸「›」入口已移除', !/class="profile-edit-hint"/.test(cardWxml))
 check('死样式 profile-edit-hint 已清理', !/profile-edit-hint/.test(cardWxss))
-check('★ 背板生日行常驻档案入口', /wx:if="\{\{cardBirthday\.hasBirthday\}\}" catchtap="onGoProfileFromCardBack"[^>]*>档案 →/.test(cardWxml))
-check('★ 背板标签区常驻档案入口', /class="cb-tags-link"[\s\S]*?管理档案 →/.test(cardWxml))
+// 2026-12-01 产品负责人点名「会员卡背面即藏家护照」：背板的生日行 / 标签区退场，档案入口只留页脚（仍常驻）
+check('★ 背板是藏家护照（六站邮戳 + 下一站）', /<text class="cb-title">藏家护照<\/text>/.test(cardWxml) && /class="cb-pp-stamps"/.test(cardWxml) && /catchtap="onPassportNext"/.test(cardWxml))
 check('★ 背板页脚常驻「完善藏家档案」', /class="cb-profile-cta"[\s\S]*?完善藏家档案 →/.test(cardWxml))
 
 check('★「我的」新增藏家档案入口（2026-09-17：从服务列表上移到资产位，原「我的积分」位置）', /asset-item[\s\S]*?data-path="profile"[\s\S]*?<text class="as-lbl">我的档案<\/text>/.test(userWxml))

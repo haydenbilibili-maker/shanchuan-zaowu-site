@@ -1031,7 +1031,12 @@ const SCENES = [
       levelName, hasCheckedIn: lv % 2 === 0, userInfo: { nickName: '山海收藏家', avatarUrl: '' }, discountRate: lv >= 3 ? 0.95 : 1, discountText: lv >= 3 ? '9.5 折' : '',
       profileScore: 80, growthIsMax: lv === 99, growthValueDisplay: '1,280', nextThreshold: 2000, nextThresholdDisplay: '2,000', growthGapLine: '再积 720 成长值升档',
       growthPerkDelta: '升档后 9 折', progressWidth: '64%', memberNo: 'SH-0042-1180', cardBirthday: { hasBirthday: true, headline: '生日 · 03-21', subline: '生日月享双倍积分', isToday: false },
-      cardConsumptionDisplay: '¥ 3,560', statistics: { orderCount: 7 }, cardPointsDisplay: '1,280', cardInterestTags: [{ label: '鳞翅目', color: '' }, { label: '玻璃罩', color: '' }], cardPersona: '' } }))),
+      cardConsumptionDisplay: '¥ 3,560', statistics: { orderCount: 7 }, cardPointsDisplay: '1,280', cardInterestTags: [{ label: '鳞翅目', color: '' }, { label: '玻璃罩', color: '' }], cardPersona: '',
+      // 2026-12-01 背面 = 藏家护照
+      passport: { rank: '博物学徒', doneCount: 3, total: 6, next: { key: 'badge', title: '点亮成就' }, stages: [
+        { key: 'identify', short: '鉴定', title: '拍一只标本', done: true }, { key: 'atlas', short: '图鉴', title: '点亮图鉴', done: true },
+        { key: 'guide', short: '博物君', title: '问博物君', done: true }, { key: 'badge', short: '成就', title: '点亮成就', done: false },
+        { key: 'collect', short: '入藏', title: '入藏一件', done: false }, { key: 'visit', short: '到店', title: '到店一次', done: false }] } } }))),
   // 2026-11-25 用户评价纸质化（材质规范）：评分签 + 信笺评价 + 晒图贴照 + 牛皮回执附条；筛选留在暗底
   { name: 'comment-list', h: 1700, wxml: 'subpackages/feature/components/CommentList/index', data: {
     showStats: true, stats: { total: 3, averageRating: 4.7 }, sortBy: 'time', filter: 'all', hasMore: true, loading: false,
