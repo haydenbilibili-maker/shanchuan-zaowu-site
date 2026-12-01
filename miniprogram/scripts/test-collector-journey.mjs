@@ -132,6 +132,18 @@ function check(src) {
   if (!/if \(!seen\) return \[\]/.test(src.cjJs)) e.push('J7 第一次见护照不应补庆祝')
   if (!/track\('user_journey_milestone'/.test(src.cjJs)) e.push('J7 新盖一枚未埋点')
   if (!/<post-mark wx:if="\{\{item\.done\}\}" kind="\{\{item\.stamp\}\}"/.test(src.cjWxml)) e.push('J7 护照格未用站点邮戳')
+  // J8 紧凑行两层（2026-12-01 真机反馈「文字挤在一起」）：称号与进度一层、下一站独占一层且可截断；新盖一枚不重复下一站
+  {
+    const top = (src.cjWxml.match(/<view\s+class="cj-compact-top"[\s\S]*?\n    <\/view>/) || [''])[0]
+    if (!top) e.push('J8 紧凑行缺上层 cj-compact-top')
+    if (/cj-compact-next/.test(top)) e.push('J8 下一站又挤回称号那一层')
+    if (!/<view class="cj-compact-next"/.test(src.cjWxml)) e.push('J8 缺独占一行的下一站')
+    const css = src.cjWxss.replace(/\/\*[\s\S]*?\*\//g, '')
+    if (!/\.cj-compact-title \{[^}]*flex: 1;[^}]*min-width: 0;[^}]*text-overflow: ellipsis;/.test(css)) e.push('J8 下一站标题未占满剩余宽度并可截断')
+    if (!/\.cj-compact-next \{[^}]*border-top:/.test(css)) e.push('J8 两层之间缺分隔')
+    const mile = (src.cjWxml.match(/<view wx:if="\{\{milestone\}\}" class="cj-mile"[\s\S]*?\n    <\/view>/) || [''])[0]
+    if (/j\.next\.title/.test(mile)) e.push('J8 新盖一枚又重复了下一站')
+  }
   let uj = {}
   try { uj = JSON.parse(src.userJson) } catch { e.push('J7 我的页 json 不合法') }
   if ((uj.usingComponents || {})['collector-journey'] !== '/subpackages/feature/components/CollectorJourney/index' || (uj.componentPlaceholder || {})['collector-journey'] !== 'view') e.push('J7 我的页未异步挂护照（componentPlaceholder）')
@@ -159,6 +171,8 @@ function main() {
       ['组件用了实心主按钮', { cjWxml: SRC.cjWxml.replace('class="cj-btn"', 'class="cj-btn primary"'), cjWxmlX: SRC.cjWxmlX.replace('class="cj-btn"', 'class="cj-btn primary"') }],
       ['盖戳日改成 UTC', { journey: SRC.journey.replace('const d = new Date(ms + 8 * 3600 * 1000)', 'const d = new Date(ms)') }],
       ['第一次见护照就庆祝', { cjJs: SRC.cjJs.replace('if (!seen) return []', 'if (!seen) seen = []'), cjJsX: SRC.cjJsX.replace('if (!seen) return []', 'if (!seen) seen = []') }],
+      ['下一站挤回称号行', { cjWxml: SRC.cjWxml.replace('        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text>', '        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text><view class="cj-compact-next"></view>'), cjWxmlX: SRC.cjWxmlX.replace('        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text>', '        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text><view class="cj-compact-next"></view>') }],
+      ['新盖一枚重复下一站', { cjWxml: SRC.cjWxml.replace('<text class="cj-mile-next">护照第 {{j.doneCount}} 枚', '<text class="cj-mile-next">{{j.next.title}} 护照第 {{j.doneCount}} 枚'), cjWxmlX: SRC.cjWxmlX.replace('<text class="cj-mile-next">护照第 {{j.doneCount}} 枚', '<text class="cj-mile-next">{{j.next.title}} 护照第 {{j.doneCount}} 枚') }],
       ['我的页同步挂组件', { userJson: SRC.userJson.replace('"collector-journey": "view"', '"x": "view"') }],
       ['云函数漏传 firstAt', { index: SRC.index.replace('firstAt: stats.journeyFirstAt', 'firstAt: {}') }],
       ['extra 副本漂移', { cjWxssX: SRC.cjWxssX.replace('.cj-press { opacity: 0.72; }', '.cj-press { opacity: 0.6; }') }],

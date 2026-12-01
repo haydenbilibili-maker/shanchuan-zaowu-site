@@ -1,36 +1,40 @@
 <!-- 藏家成长线 · 藏家护照：取不到数据整块不渲染（空就隐藏） -->
 <block wx:if="{{j && j.stages && j.stages.length}}">
-  <!-- 紧凑：左半（称号 / 进度）进护照，右半（下一步）去下一站；新走完一站时多一行「新盖一枚」 -->
+  <!-- 紧凑（2026-12-01 真机反馈「文字挤在一起」后改为两层）：上层称号与进度进护照，下层下一站独占一行；新走完一站时最上多一行「新盖一枚」 -->
   <view wx:if="{{mode !== 'full'}}" class="cj-compact">
-    <view wx:if="{{milestone}}" class="cj-mile" bindtap="onNext" hover-class="cj-press" hover-stay-time="80" aria-role="button" aria-label="新盖一枚{{milestone.short}}邮戳，下一站{{j.next.title}}">
+    <view wx:if="{{milestone}}" class="cj-mile" bindtap="onPassport" hover-class="{{showPassportLink ? 'cj-press' : 'none'}}" hover-stay-time="80" aria-role="{{showPassportLink ? 'button' : 'text'}}" aria-label="新盖一枚{{milestone.short}}邮戳，护照第 {{j.doneCount}} 枚">
       <post-mark kind="{{milestone.stamp}}" label="{{milestone.short}}" size="sm" />
       <view class="cj-mile-text">
         <text class="cj-mile-title">新盖一枚「{{milestone.short}}」</text>
-        <text class="cj-mile-next">下一站 · {{j.next.title}} ›</text>
+        <!-- 下一站在下层已有，这里只写这是第几枚、哪天盖的（不重复） -->
+        <text class="cj-mile-next">护照第 {{j.doneCount}} 枚{{milestone.date ? ' · ' + milestone.date : ''}}</text>
       </view>
     </view>
-    <view class="cj-compact-row">
-      <view
-        class="cj-compact-left"
-        bindtap="onPassport"
-        hover-class="{{showPassportLink ? 'cj-press' : 'none'}}"
-        hover-stay-time="80"
-        aria-role="{{showPassportLink ? 'button' : 'text'}}"
-        aria-label="藏家护照，{{j.rank}}，已盖 {{j.doneCount}} 枚，共 {{j.total}} 枚"
-      >
-        <view class="cj-compact-head">
-          <text class="cj-eyebrow">COLLECTOR PASSPORT</text>
-          <text class="cj-compact-rank">{{j.rank}} · {{j.doneCount}} / {{j.total}}</text>
-        </view>
-        <view class="cj-dots" aria-hidden="true">
+    <!-- 上：眉题 + 称号 + 六站油墨点 + 已盖几枚（整块进护照） -->
+    <view
+      class="cj-compact-top"
+      bindtap="onPassport"
+      hover-class="{{showPassportLink ? 'cj-press' : 'none'}}"
+      hover-stay-time="80"
+      aria-role="{{showPassportLink ? 'button' : 'text'}}"
+      aria-label="藏家护照，{{j.rank}}，已盖 {{j.doneCount}} 枚，共 {{j.total}} 枚"
+    >
+      <view class="cj-compact-id">
+        <text class="cj-eyebrow">COLLECTOR PASSPORT</text>
+        <text class="cj-compact-rank">{{j.rank}}</text>
+      </view>
+      <view class="cj-compact-progress" aria-hidden="true">
+        <view class="cj-dots">
           <view wx:for="{{j.stages}}" wx:key="key" class="cj-dot ink-{{item.key}} {{item.done ? 'is-done' : ''}} {{j.next.key === item.key ? 'is-next' : ''}}"></view>
         </view>
+        <text class="cj-compact-count">{{j.doneCount}} / {{j.total}}</text>
       </view>
-      <view class="cj-compact-next" bindtap="onNext" hover-class="cj-press" hover-stay-time="80" aria-role="button" aria-label="下一步{{j.next.title}}">
-        <text class="cj-compact-label">下一步</text>
-        <text class="cj-compact-title">{{j.next.title}}</text>
-        <text class="cj-chevron" aria-hidden="true">›</text>
-      </view>
+    </view>
+    <!-- 下：下一站独占一行（不再与称号挤在一行被截断） -->
+    <view class="cj-compact-next" bindtap="onNext" hover-class="cj-press" hover-stay-time="80" aria-role="button" aria-label="下一站，{{j.next.title}}">
+      <text class="cj-compact-label">下一站</text>
+      <text class="cj-compact-title">{{j.next.title}}</text>
+      <text class="cj-chevron" aria-hidden="true">›</text>
     </view>
   </view>
 
