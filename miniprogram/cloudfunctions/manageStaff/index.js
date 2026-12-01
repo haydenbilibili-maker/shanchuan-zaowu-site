@@ -1833,7 +1833,10 @@ async function getPublicFramer(event, openid) {
         coverFileId: raw,
         images: Array.isArray(item.images) ? item.images.slice(0, 3) : [],
         stock: item.stock,
-        collectDate: item.collectDate || ''
+        collectDate: item.collectDate || '',
+        // 2026-12-01：敏感形态标记必须随作品下发 —— 此前白名单漏了它，
+        // 客户端 attachSensitiveFlags 拿不到字段 → 标本师档案页的敏感封面一直直接露出
+        sensitiveBlur: item.sensitiveBlur === true || item.contentWarning === true
       }
     })
     const seenWork = {}

@@ -21,6 +21,10 @@ const P = {
   wxss: 'components/SensitiveBlurGate/index.wxss',
   util: 'utils/sensitiveBlur.js',
   detailJs: 'subpackages/feature/detail/index.js',
+  // 2026-12-01：标本师档案页的「代表作品」也是商品封面流 —— 敏感形态必须同样轻掩
+  framerJs: 'subpackages/business/framer/index.js',
+  framerWxml: 'subpackages/business/framer/index.wxml',
+  manageStaff: 'cloudfunctions/manageStaff/index.js',
 }
 const SRC = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, readFileSync(join(MP, p), 'utf8')]))
 
@@ -47,6 +51,11 @@ function check(s) {
   const clearFn = (s.util.match(/function clearSensitiveRevealed[\s\S]*?\n}/) || [''])[0]
   if (!/notifyReveal\(key\)/.test(markFn) || !/notifyReveal\(key\)/.test(clearFn)) e.push('G4 开 / 掩没有广播到其它实例')
   if (!/this\._unsubReveal = subscribeSensitiveReveal\(/.test(s.js) || !/this\._unsubReveal\(\)/.test(s.js)) e.push('G4 组件未订阅或未退订开 / 掩广播')
+  if (!/attachSensitiveFlags/.test(s.framerJs)) e.push('G6 标本师档案页未给作品补敏感标记')
+  if (!/sensitive-blur-gate/.test(s.framerWxml)) e.push('G6 标本师档案页作品卡未挂柜门')
+  if (!/sensitiveBlur: item\.sensitiveBlur === true \|\| item\.contentWarning === true/.test(s.manageStaff)) {
+    e.push('G6 getPublicFramer 的作品白名单没下发 sensitiveBlur（客户端永远判不出敏感）')
+  }
   const noMedia = css.replace(/\.sb-[a-z]+ \.sb-media\.is-blurred \{[^}]*\}|\.sb-media\.is-blurred \{[^}]*\}|\.sb-media \{[^}]*\}/g, '')
   if (/box-shadow|text-shadow|filter\s*:/.test(noMedia)) e.push('G5 门 / 签 / 角标 / 小签里有发光、阴影或滤镜')
   return e
@@ -63,6 +72,9 @@ if (process.argv.includes('--selftest')) {
     ['列表卡也弹小签', { js: SRC.js.replace("if (this.properties.size === 'hero' && !hasSensitiveBlurPref()) this.openPrefStrip()", 'if (!hasSensitiveBlurPref()) this.openPrefStrip()') }],
     ['小签不自动收起', { js: SRC.js.replace('this._prefTimer = setTimeout(() => this.setData({ showPrefStrip: false }), PREF_STRIP_MS)', 'this._prefTimer = null') }],
     ['掩上不广播', { util: SRC.util.replace(/(function clearSensitiveRevealed[\s\S]*?)\n  notifyReveal\(key\)\n}/, '$1\n}') }],
+    ['档案页去掉敏感标记', { framerJs: SRC.framerJs.split('attachSensitiveFlags').join('identity') }],
+    ['档案页作品卡拆掉柜门', { framerWxml: SRC.framerWxml.replace('<sensitive-blur-gate', '<view').replace('</sensitive-blur-gate>', '</view>') }],
+    ['服务端白名单漏掉 sensitiveBlur', { manageStaff: SRC.manageStaff.replace('sensitiveBlur: item.sensitiveBlur === true || item.contentWarning === true', '') }],
     ['馆签加了阴影', { wxss: SRC.wxss.replace('  background: rgba(22, 20, 17, 0.82);\n  text-align: center;', '  background: rgba(22, 20, 17, 0.82);\n  box-shadow: 0 0 20rpx #C4A76C;\n  text-align: center;') }],
   ]
   let ok = true
