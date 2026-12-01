@@ -1067,6 +1067,9 @@ function checks(s) {
         return /viewBox="0 0 1024 1024"/.test(svg) && /fill="#E0CFA3"/.test(svg) && !/#52E217|#333333/.test(svg)
       })
     } catch (e) { iconOk = false }
+    add('R60-7 品牌承诺铭牌：来源位用图标（失败回退「源」字），不再只靠文字',
+      /class="pn-glyph-img"/.test(s.detailWxml) && /onPromiseIconError/.test(s.detailJs) &&
+      /promiseIconBroken/.test(s.detailWxml) && /promise-source\.png/.test(s.detailWxml))
     add('R60-6 商品详情 1% 承诺直达「我的捐赠」：铭牌底栏独立一行（2026-12-01 重构：不再嵌在可展开的卡里，点卡和点链接分开）',
       /\{\{onePercentPledgeNote\}\}<\/text>\s*<\/view>\s*<!--[^>]*-->\s*<view class="pn-foot" bindtap="goDonations"/.test(s.detailWxml) &&
       /goDonations\(\) \{\s*wx\.navigateTo\(\{ url: '\/subpackages\/business\/donations\/index'/.test(s.detailJs))
@@ -1228,6 +1231,7 @@ if (process.argv.includes('--selftest')) {
     ['兑换钮回到实心金药丸', 'pointsWxss', (t) => t.replace('font-size: var(--fs-22); color: var(--brass-200); background: rgba(196, 167, 108, 0.08);', 'font-size: var(--fs-22); color: #1A1814; background: var(--color-primary);')],
     ['留言提交回到实心金', 'supportWxss', (t) => t.replace('  background: transparent !important;\n  box-shadow: inset 0 0 0 2rpx #8B6F47;', '  background: var(--brass-400) !important;\n  box-shadow: inset 0 0 0 2rpx #8B6F47;')],
     ['联系方式回到圆角卡', 'supportWxss', (t) => t.replace('  padding: 28rpx 4rpx;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);\n}\n\n.channel-info', '  padding: 28rpx 4rpx;\n  border-radius: 24rpx;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);\n}\n\n.channel-info')],
+    ['来源位退回纯文字', 'detailWxml', (t) => t.replace('class="pn-glyph-img"', 'class="pn-glyph-img-x"')],
     ['详情 1% 卡去掉捐赠入口', 'detailWxml', (t) => t.replace('class="pn-foot" bindtap="goDonations"', 'class="pn-foot-x"')],
     ['捐赠入口塞回可展开卡里', 'detailWxml', (t) => t.replace('<text class="pn-body" wx:else>{{onePercentPledgeNote}}</text>\n        </view>', '<text class="pn-body" wx:else>{{onePercentPledgeNote}}</text>\n        <view class="pn-foot" bindtap="goDonations"></view>\n        </view>')],
     ['搜索结果回到圆角卡', 'searchWxss', (t) => t.replace('  padding: 24rpx 0;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);\n  box-sizing: border-box;\n  overflow: hidden;', '  padding: 24rpx 0;\n  border-radius: 24rpx;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);\n  box-sizing: border-box;\n  overflow: hidden;')],

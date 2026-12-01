@@ -520,6 +520,8 @@ Page(withAppModal({
     showAnimalEthics: false,
     ethicsExpanded: false,
     pledgeExpanded: false,
+    /** 来源图标加载失败时回退到「源」字（本地图标理论上不会失败，防破图） */
+    promiseIconBroken: false,
     animalEthicsLabel: ANIMAL_ETHICS_LABEL,
     // 2026-12-01 承诺铭牌：标签「EN · 中」拆成眉标 + 主标（VIS3：英文眉标 + 中文标题），文案仍只在 utils 一处
     originEn: ANIMAL_ETHICS_LABEL.split(' · ')[0],
@@ -1439,6 +1441,10 @@ Page(withAppModal({
     const category = resolveCareCategory(this.data.product);
     trackBehavior('care_guide_view', 'category', category);
     wx.navigateTo({ url });
+  },
+
+  onPromiseIconError() {
+    this.setData({ promiseIconBroken: true });
   },
 
   /** 1% 承诺卡 → 我的捐赠（2026-12-01 产品负责人：此处可直达捐赠进度） */

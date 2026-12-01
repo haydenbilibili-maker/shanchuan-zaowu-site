@@ -626,6 +626,8 @@ button.nav-share-btn::after { display: none; border: none; }
   justify-content: center;
 }
 .pn-glyph-t { font-family: var(--font-brand); font-size: var(--fs-26); line-height: 1; color: var(--brass-200); }
+/* 来源图标（2026-12-01）：铜金盾形「源」，40rpx 落在 64rpx 圆章内 */
+.pn-glyph-img { width: 40rpx; height: 40rpx; display: block; }
 .pn-glyph.is-num .pn-glyph-t { font-family: var(--font-mono); font-size: var(--fs-22); letter-spacing: 0; }
 .pn-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4rpx; }
 .pn-en { font-family: var(--font-mono); font-size: var(--fs-18); line-height: 1.3; letter-spacing: 0.3em; color: var(--brass-400); white-space: nowrap; }

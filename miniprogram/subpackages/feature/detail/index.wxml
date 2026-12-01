@@ -580,7 +580,11 @@ module.exports.saveLabel = saveLabel;
           aria-label="{{originZh}}说明，{{ethicsExpanded ? '已展开' : '点按展开'}}"
         >
           <view class="pn-head">
-            <view class="pn-glyph" aria-hidden="true"><text class="pn-glyph-t">源</text></view>
+            <!-- 2026-12-01 产品负责人：把「源」字换成图标（源头供货 SVG 转 PNG，铜金版，仅本分包） -->
+            <view class="pn-glyph" aria-hidden="true">
+              <image wx:if="{{!promiseIconBroken}}" class="pn-glyph-img" src="/subpackages/feature/assets/icons/promise-source.png" mode="aspectFit" binderror="onPromiseIconError" />
+              <text wx:else class="pn-glyph-t">源</text>
+            </view>
             <view class="pn-titles">
               <text class="pn-en">{{originEn}}</text>
               <text class="pn-zh">{{originZh}}</text>
