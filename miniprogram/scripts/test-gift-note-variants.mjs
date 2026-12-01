@@ -395,6 +395,10 @@ check('★★ loadFontFace 必须 global:true 且 scopes 含 native（否则 iOS
     iInit >= 0 && iHand > iInit,
     '写在模块求值期会早于 cloud.init → 真机上字体加载不上（模拟器会因系统字体而误判为正常）')
 }
+// 2026-12-01 产品负责人选定「志莽行书」（更明显的手写感）：字体文件换路径，族名仍为 ShanhaiHand
+check('★ 手写体已换为志莽行书（ShanhaiBrush.woff2，族名仍 ShanhaiHand）',
+  /fonts\/ShanhaiBrush\.woff2/.test(handFontJs) && !/fonts\/ShanhaiHand\.woff2/.test(handFontJs) &&
+  /const FONT_FAMILY = 'ShanhaiHand'/.test(handFontJs))
 check('★★ 多源链：**https 优先**（实测公开可读、不依赖 cloud.init）→ 云探测 → 1.5s 重试',
   /tryLoad\(FONT_HTTPS, 'https'\)/.test(handFontJs) && /https-retry/.test(handFontJs),
   '真机事故：原先只在 downloadFile 失败时才试 https，而 loadFontFace 不接受本地路径 → 永不加载')
@@ -491,8 +495,8 @@ function selftest() {
     {
       name: '跨关系照抄长句（换开头、后半句整段搬）',
       file: PRESETS,
-      from: "      '这份心意不贵重，但来得清楚。摆在书桌一角就好——将来想起今天，还知道有人一直站在你这边。'",
-      to: "      '这份心意不贵重，但来得清楚。摆在书桌一角就好——将来想起今天，还知道有人一直站在你这边。',\n      '同好也说一句：这份心意不贵重，但来得清楚。摆在书桌一角就好。'"
+      from: "      '搬家、换工作、各自往前赶，很久没坐下来好好说话了。送件东西给你，只想让你知道这些年一直把你当朋友。愿你四季安稳。'",
+      to: "      '搬家、换工作、各自往前赶，很久没坐下来好好说话了。送件东西给你，只想让你知道这些年一直把你当朋友。愿你四季安稳。',\n      '合作这么久，客套话反而说不出口。这件算一点心意——物种名录写在铜牌上。'"
     },
     {
       name: '关系角色被砍回 8 个（把新增的角色删掉）',

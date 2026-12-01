@@ -6,8 +6,11 @@
  *   （祈福墙与礼赠卡同样失灵 → 证明不是某页写错，而是 iOS 的 WeChat WebView 不向网页暴露这些中文族）。
  *   唯一可靠解：`wx.loadFontFace` 加载**网络字体**，并注册成一个自定义族名（下面 FONT_FAMILY）供 WXSS 使用。
  *
- * 字体：马善政毛笔楷书（Ma Shan Zheng，Google Fonts，**OFL 1.1 → 可商用**）
- *   已裁剪到 GB2312 全集 + ASCII/标点（覆盖日常 ~99.9%），转 WOFF2 后 3.08 MB，托管在 CloudBase（**不进包体**）。
+ * 字体：**志莽行书（Zhi Mang Xing，Google Fonts，OFL 1.1 → 可商用）**
+ *   2026-12-01 产品负责人选定：礼笺要更明显的手写感，马善政毛笔楷书偏「毛笔楷」，手写感弱。
+ *   已裁剪到 GB2312 全集 + ASCII/标点（6895 字，覆盖日常 ~99.9%），转 WOFF2 后 **2.18 MB**（比原字体小 0.9 MB），
+ *   托管在 CloudBase（**不进包体**）。家族名仍注册为 `ShanhaiHand`（WXSS 与画布栈都用这个名字，
+ *   换字体文件不动调用方）。人工对比样张：`docs/assets/礼笺手写体对比_2026-12-01.png`。
  *
  * 关键参数（缺一不可）：
  *   - `global: true`      ：全局生效，页面无需各自注册；
@@ -15,8 +18,8 @@
  *
  * 用法：app.js onLaunch 调用 ensureHandFont()；WXSS 里写 font-family: 'ShanhaiHand', <系统兜底>。
  */
-const FONT_FILE_ID = 'cloud://cloud1-8gnkty5bfff9f0bf.636c-cloud1-8gnkty5bfff9f0bf-1387508856/fonts/ShanhaiHand.woff2'
-const FONT_HTTPS = 'https://636c-cloud1-8gnkty5bfff9f0bf-1387508856.tcb.qcloud.la/fonts/ShanhaiHand.woff2'
+const FONT_FILE_ID = 'cloud://cloud1-8gnkty5bfff9f0bf.636c-cloud1-8gnkty5bfff9f0bf-1387508856/fonts/ShanhaiBrush.woff2'
+const FONT_HTTPS = 'https://636c-cloud1-8gnkty5bfff9f0bf-1387508856.tcb.qcloud.la/fonts/ShanhaiBrush.woff2'
 const FONT_FAMILY = 'ShanhaiHand'
 
 let loaded = false
