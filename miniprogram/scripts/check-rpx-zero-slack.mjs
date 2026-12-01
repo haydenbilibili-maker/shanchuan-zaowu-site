@@ -30,9 +30,9 @@ const ALLOW = {
     'gap 20rpx：2×20 − 20 = 余 20rpx，且 flex-grow 填满',
   'subpackages/extra/staff/scene.wxss | .link-btn | flex: 1 1 calc(50% - 16rpx)':
     'gap var(--space-3)=24rpx：2×16 − 24 = 余 8rpx，且 flex-grow 填满',
-  'subpackages/extra/investor/index.wxss | .mini-grid.three .mini-cell | flex: 1 1 calc(33.33% - 8rpx)':
+  'subpackages/b2bdesk/investor/index.wxss | .mini-grid.three .mini-cell | flex: 1 1 calc(33.33% - 8rpx)':
     'gap 8rpx：3×8 − 2×8 = 余 8rpx，且 flex-grow 填满',
-  'subpackages/extra/investor/index.wxss | .mini-cell | flex: 1 1 calc(50% - 8rpx)':
+  'subpackages/b2bdesk/investor/index.wxss | .mini-cell | flex: 1 1 calc(50% - 8rpx)':
     '.mini-grid gap 8rpx：2×8 − 8 = 余 8rpx，且 flex-grow 填满',
   'subpackages/extra/honorary-curators/index.wxss | .ov-card | width: calc(33.33% - 12rpx)':
     'gap var(--space-2)=16rpx：3×12 − 2×16 = 余 4rpx',

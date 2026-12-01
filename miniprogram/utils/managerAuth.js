@@ -14,8 +14,8 @@ const ARTISAN_PATH = '/subpackages/b2bdesk/artisan/index';
 const SUPPLIER_PATH = '/subpackages/extra/supplier/index';
 const LIVE_BROADCAST_PATH = '/subpackages/extra/live/broadcast/index';
 const LIVE_STUDIO_PATH = '/subpackages/extra/live/studio/index';
-const INVESTOR_PATH = '/subpackages/extra/investor/index';
-const SHAREHOLDER_PATH = '/subpackages/extra/shareholder/index';
+const INVESTOR_PATH = '/subpackages/b2bdesk/investor/index';
+const SHAREHOLDER_PATH = '/subpackages/b2bdesk/shareholder/index';
 
 const WORKSPACE_KIND_MAP = {
   super_admin: { title: '超管验证', go: () => goManagerPage('super_admin') },

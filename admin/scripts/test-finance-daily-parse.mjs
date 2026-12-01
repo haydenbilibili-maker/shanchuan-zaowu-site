@@ -35,7 +35,7 @@ const F = {
   agg: join(ROOT, 'admin/src/utils/financeDayAggregate.js'),
   vue: join(ROOT, 'admin/src/components/Finance.vue'),
   mpManager: join(ROOT, 'miniprogram/subpackages/manager/utils/financeDailyParse.js'),
-  mpExtra: join(ROOT, 'miniprogram/subpackages/extra/utils/financeDailyParse.js'),
+  mpExtra: join(ROOT, 'miniprogram/subpackages/b2bdesk/utils/financeDailyParse.js'),
   catalog: join(ROOT, 'miniprogram/cloudfunctions/dailyDigest/reportCatalog.js'),
   digestCore: join(ROOT, 'miniprogram/cloudfunctions/dailyDigest/dailyDigestCore.js'),
   digestCollect: join(ROOT, 'miniprogram/cloudfunctions/dailyDigest/dailyDigestCollect.js'),
