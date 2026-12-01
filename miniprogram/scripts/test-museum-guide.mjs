@@ -11,7 +11,7 @@
  *
  *   node miniprogram/scripts/test-museum-guide.mjs [--selftest]
  */
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadCjsModule } from './lib/cjs-loader.mjs'
@@ -276,6 +276,15 @@ async function runChecks() {
     // 2026-12-01：换附件「自然科学家」icon（人像 + 叶片）—— 用其起始圆弧锁定，防止退回旧头像
     avatarSvg.includes('M42.666667 512C42.666667 252.8') &&
     !/<view class="mg-seal"[^>]*><text>博<\/text>/.test(read(P.wxml)))
+  // E8 我的页「博物君」瓦片：与其它博物君头像同一版图形（2026-12-01 换「自然科学家」）
+  {
+    const userWxml = read(join(MP, 'pages/user/index.wxml'))
+    const iconPath = join(MP, 'assets/icons/museum-guide.png')
+    const bytes = existsSync(iconPath) ? statSync(iconPath).size : 0
+    ok('E8 我的页瓦片用的是新版博物君头像（96×96 徽章，非旧线稿）',
+      /<image class="m-img" src="\/assets\/icons\/museum-guide\.png" mode="aspectFit"><\/image>/.test(userWxml) &&
+      /<text class="svc-cn">博物君<\/text>/.test(userWxml) && bytes > 6000)
+  }
   ok('E7 askMuseumGuide 已登记 cloudbaserc（否则 tcb / deploy-drifted 永远不会部署它）',
     /"name":\s*"askMuseumGuide"/.test(read(P.cloudrc)))
   ok('E4 页脚写明 AI 生成仅供参考、对话只存本机（压缩成一行短句）',
