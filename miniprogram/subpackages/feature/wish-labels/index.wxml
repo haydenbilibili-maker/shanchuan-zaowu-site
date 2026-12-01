@@ -23,7 +23,9 @@
 <view class="wl-page" wx:else>
   <!-- ① 展品首屏 -->
   <view class="wl-hero">
-    <shan-img ext-class="wl-hero-img" wx:if="{{cover}}" src="{{cover}}" mode="aspectFill" />
+    <!-- 2026-12-01：展品首屏改 aspectFit —— 马标本是整身竖构图，aspectFill 会把马头裁掉；
+       深色底 + 两侧留黑属于展柜感，可接受；仍未完整则换图 -->
+    <shan-img ext-class="wl-hero-img" wx:if="{{cover}}" src="{{cover}}" mode="aspectFit" />
     <view class="wl-hero-shade" aria-hidden="true"></view>
     <view class="wl-credit" style="top: {{navTotal + 8}}px;" aria-hidden="true">
       <text class="wl-credit-en">NATURE'S CREATIONS</text>
