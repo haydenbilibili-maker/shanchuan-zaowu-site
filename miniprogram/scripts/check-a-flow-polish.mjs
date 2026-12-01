@@ -1067,8 +1067,8 @@ function checks(s) {
         return /viewBox="0 0 1024 1024"/.test(svg) && /fill="#E0CFA3"/.test(svg) && !/#52E217|#333333/.test(svg)
       })
     } catch (e) { iconOk = false }
-    add('R60-6 商品详情 1% 承诺卡直达「我的捐赠」（catchtap，不触发展开/收起）',
-      /class="brand-note-link" catchtap="goDonations"/.test(s.detailWxml) &&
+    add('R60-6 商品详情 1% 承诺直达「我的捐赠」：铭牌底栏独立一行（2026-12-01 重构：不再嵌在可展开的卡里，点卡和点链接分开）',
+      /\{\{onePercentPledgeNote\}\}<\/text>\s*<\/view>\s*<!--[^>]*-->\s*<view class="pn-foot" bindtap="goDonations"/.test(s.detailWxml) &&
       /goDonations\(\) \{\s*wx\.navigateTo\(\{ url: '\/subpackages\/business\/donations\/index'/.test(s.detailJs))
     add('R60-5 去向四枚改用附件 icon（生/林/园/境 → 熊猫/森林/公园/环保），重上铜金、其余仍是方印字',
       iconOk && /icon: DONATION_ICONS\[d\.key\]/.test(s.dnJs) &&
@@ -1228,7 +1228,8 @@ if (process.argv.includes('--selftest')) {
     ['兑换钮回到实心金药丸', 'pointsWxss', (t) => t.replace('font-size: var(--fs-22); color: var(--brass-200); background: rgba(196, 167, 108, 0.08);', 'font-size: var(--fs-22); color: #1A1814; background: var(--color-primary);')],
     ['留言提交回到实心金', 'supportWxss', (t) => t.replace('  background: transparent !important;\n  box-shadow: inset 0 0 0 2rpx #8B6F47;', '  background: var(--brass-400) !important;\n  box-shadow: inset 0 0 0 2rpx #8B6F47;')],
     ['联系方式回到圆角卡', 'supportWxss', (t) => t.replace('  padding: 28rpx 4rpx;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);\n}\n\n.channel-info', '  padding: 28rpx 4rpx;\n  border-radius: 24rpx;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);\n}\n\n.channel-info')],
-    ['详情 1% 卡去掉捐赠入口', 'detailWxml', (t) => t.replace('class="brand-note-link" catchtap="goDonations"', 'class="brand-note-link-x"')],
+    ['详情 1% 卡去掉捐赠入口', 'detailWxml', (t) => t.replace('class="pn-foot" bindtap="goDonations"', 'class="pn-foot-x"')],
+    ['捐赠入口塞回可展开卡里', 'detailWxml', (t) => t.replace('<text class="pn-body" wx:else>{{onePercentPledgeNote}}</text>\n        </view>', '<text class="pn-body" wx:else>{{onePercentPledgeNote}}</text>\n        <view class="pn-foot" bindtap="goDonations"></view>\n        </view>')],
     ['搜索结果回到圆角卡', 'searchWxss', (t) => t.replace('  padding: 24rpx 0;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);\n  box-sizing: border-box;\n  overflow: hidden;', '  padding: 24rpx 0;\n  border-radius: 24rpx;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);\n  box-sizing: border-box;\n  overflow: hidden;')],
     ['搜索签回到方角', 'searchWxss', (t) => t.replace('  min-height: 56rpx;\n  padding: 0;\n  border-radius: var(--r-pill, 999rpx);', '  min-height: 56rpx;\n  padding: 0;\n  border-radius: 2rpx;')],
     ['主播职责回到大圆角卡', 'liveWxss', (t) => t.replace('  padding: 26rpx 8rpx;\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);', '  padding: 26rpx 8rpx;\n  border-radius: var(--radius-lg);\n  border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);')],

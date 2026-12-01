@@ -37,14 +37,6 @@ var saveLabel = function(price, rate) {
   return save > 0 ? ('省 ¥' + save) : '';
 };
 module.exports.saveLabel = saveLabel;
-// 品牌摘要在第一处句号处分句：两句尽量同一行；放不下时后句整句换行，避免「赠。」单独掉行
-var splitClause = function(s) {
-  if (!s) return { head: '', tail: '' };
-  var i = s.indexOf('。');
-  if (i < 0 || i >= s.length - 1) return { head: s, tail: '' };
-  return { head: s.substring(0, i + 1), tail: s.substring(i + 1) };
-};
-module.exports.splitClause = splitClause;
 </wxs>
 <wxs src="../../../utils/latinDisplay.wxs" module="latin" />
 
@@ -570,42 +562,60 @@ module.exports.splitClause = splitClause;
       </view>
     </view>
 
-    <!-- 品牌说明（2026-11-22 下移到图文详情之后）：伦理（条件）+ 1% 承诺（常驻）；默认摘要，点开展开。2026-11-30 收成暗底铜铭牌，摘要尽量一行 -->
-    <view class="brand-notes">
-      <view
-        class="brand-note {{ethicsExpanded ? 'is-open' : ''}}"
-        wx:if="{{showAnimalEthics}}"
-        bindtap="toggleBrandNote"
-        data-field="ethicsExpanded"
-        hover-class="brand-note-press"
-        hover-stay-time="80"
-      >
-        <view class="brand-note-head">
-          <view class="brand-note-mark" aria-hidden="true"></view>
-          <text class="brand-note-label">{{animalEthicsLabel}}</text>
-          <view class="brand-note-chevron" aria-hidden="true"></view>
+    <!-- 品牌承诺铭牌（2026-12-01 重构）：分区标题（眉标 + 主标）+ 一张铜框铭牌。
+         每条 = 圆章字（源 / 1%）+ 眉标主标 + 右侧展开钮（收起 ↓ / 展开 ↑）；收起时一行摘要，展开淡入全文；
+         「我的捐赠」是铭牌底栏独立一行，不再嵌在可展开的卡里（以前点卡和点链接是一块，容易误触）。 -->
+    <view class="promise">
+      <view class="section-title"><text class="st-en">OUR PROMISE</text><text class="st-zh">取材与回馈</text></view>
+      <view class="promise-card">
+        <view
+          class="pn {{ethicsExpanded ? 'is-open' : ''}}"
+          wx:if="{{showAnimalEthics}}"
+          bindtap="toggleBrandNote"
+          data-field="ethicsExpanded"
+          hover-class="pn-press"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-expanded="{{ethicsExpanded}}"
+          aria-label="{{originZh}}说明，{{ethicsExpanded ? '已展开' : '点按展开'}}"
+        >
+          <view class="pn-head">
+            <view class="pn-glyph" aria-hidden="true"><text class="pn-glyph-t">源</text></view>
+            <view class="pn-titles">
+              <text class="pn-en">{{originEn}}</text>
+              <text class="pn-zh">{{originZh}}</text>
+            </view>
+            <view class="pn-toggle" aria-hidden="true"><view class="pn-chevron"></view></view>
+          </view>
+          <text class="pn-summary" wx:if="{{!ethicsExpanded}}">{{animalEthicsSummary}}</text>
+          <text class="pn-body" wx:else>{{animalEthicsNote}}</text>
         </view>
-        <text class="brand-note-summary" wx:if="{{!ethicsExpanded}}">{{tool.splitClause(animalEthicsSummary).head}}<text wx:if="{{tool.splitClause(animalEthicsSummary).tail}}" class="brand-note-summary-tail">{{tool.splitClause(animalEthicsSummary).tail}}</text></text>
-        <text class="brand-note-body" wx:else>{{animalEthicsNote}}</text>
-      </view>
-      <view
-        class="brand-note {{pledgeExpanded ? 'is-open' : ''}}"
-        bindtap="toggleBrandNote"
-        data-field="pledgeExpanded"
-        hover-class="brand-note-press"
-        hover-stay-time="80"
-      >
-        <view class="brand-note-head">
-          <view class="brand-note-mark" aria-hidden="true"></view>
-          <text class="brand-note-label">{{onePercentPledgeLabel}}</text>
-          <view class="brand-note-chevron" aria-hidden="true"></view>
+        <view
+          class="pn {{pledgeExpanded ? 'is-open' : ''}}"
+          bindtap="toggleBrandNote"
+          data-field="pledgeExpanded"
+          hover-class="pn-press"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-expanded="{{pledgeExpanded}}"
+          aria-label="{{givingZh}}说明，{{pledgeExpanded ? '已展开' : '点按展开'}}"
+        >
+          <view class="pn-head">
+            <view class="pn-glyph is-num" aria-hidden="true"><text class="pn-glyph-t">1%</text></view>
+            <view class="pn-titles">
+              <text class="pn-en">{{givingEn}}</text>
+              <text class="pn-zh">{{givingZh}}</text>
+            </view>
+            <view class="pn-toggle" aria-hidden="true"><view class="pn-chevron"></view></view>
+          </view>
+          <text class="pn-summary" wx:if="{{!pledgeExpanded}}">{{givingSummary}}</text>
+          <text class="pn-body" wx:else>{{onePercentPledgeNote}}</text>
         </view>
-        <text class="brand-note-summary" wx:if="{{!pledgeExpanded}}">{{tool.splitClause(onePercentPledgeSummary).head}}<text wx:if="{{tool.splitClause(onePercentPledgeSummary).tail}}" class="brand-note-summary-tail">{{tool.splitClause(onePercentPledgeSummary).tail}}</text></text>
-        <text class="brand-note-body" wx:else>{{onePercentPledgeNote}}</text>
-        <!-- 2026-12-01：1% 承诺卡加「查看我的捐赠」入口（catchtap：不触发卡片展开/收起） -->
-        <view class="brand-note-link" catchtap="goDonations" hover-class="brand-note-link-press" hover-stay-time="80" aria-role="button" aria-label="查看我的捐赠">
-          <text class="brand-note-link-text">查看我的捐赠</text>
-          <text class="brand-note-link-arr" aria-hidden="true">›</text>
+        <!-- 2026-12-01：1% 承诺 → 我的捐赠（铭牌底栏独立一行） -->
+        <view class="pn-foot" bindtap="goDonations" hover-class="pn-foot-press" hover-stay-time="80" aria-role="button" aria-label="查看我的捐赠">
+          <text class="pn-foot-text">查看我的捐赠</text>
+          <text class="pn-foot-meta">去向与年度报告</text>
+          <text class="pn-foot-arr" aria-hidden="true">›</text>
         </view>
       </view>
     </view>

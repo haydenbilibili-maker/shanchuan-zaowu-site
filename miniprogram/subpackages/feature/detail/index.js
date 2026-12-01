@@ -521,6 +521,13 @@ Page(withAppModal({
     ethicsExpanded: false,
     pledgeExpanded: false,
     animalEthicsLabel: ANIMAL_ETHICS_LABEL,
+    // 2026-12-01 承诺铭牌：标签「EN · 中」拆成眉标 + 主标（VIS3：英文眉标 + 中文标题），文案仍只在 utils 一处
+    originEn: ANIMAL_ETHICS_LABEL.split(' · ')[0],
+    originZh: ANIMAL_ETHICS_LABEL.split(' · ')[1] || '取材',
+    givingEn: ONE_PERCENT_PLEDGE_LABEL.split(' · ')[0],
+    givingZh: '回馈', // 「1%」已在左侧章字里，主标不再重复
+    // 收起态只露第一句（一行放得下），全文展开看
+    givingSummary: ONE_PERCENT_PLEDGE_SUMMARY.split('。')[0] + '。',
     animalEthicsSummary: ANIMAL_ETHICS_SUMMARY,
     animalEthicsNote: ANIMAL_ETHICS_NOTE,
     onePercentPledgeLabel: ONE_PERCENT_PLEDGE_LABEL,
