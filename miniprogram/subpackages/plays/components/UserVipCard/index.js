@@ -40,6 +40,8 @@ function gatePassport (j) {
   } catch (e) { return j; }
 }
 const PASSPORT_TTL_MS = 60 * 1000;
+/** 卡面正面的印章进度：缓存 10 分钟内不重取（翻到背面仍按 1 分钟刷新） */
+const PASSPORT_FRONT_TTL_MS = 10 * 60 * 1000;
 const PASSPORT_URL = '/subpackages/extra/user/achievements/index?from=card';
 /** 翻过一次卡后不再做提示动画 */
 const FLIP_SEEN_KEY = 'vip_card_flip_seen_v1';
@@ -121,6 +123,8 @@ Component({
       this.setData({ flipHint: !seen });
       const c = readPassportCache();
       if (c) this.setData({ passport: gatePassport(c.data) });
+      // 正面「印章进度」入口也要数据：先用缓存，缓存没有或超过 10 分钟就后台取一次（信封态不取）
+      if (!this.properties.cardGuest && (!c || Date.now() - c.at > PASSPORT_FRONT_TTL_MS)) this.loadPassport();
     },
     detached() {
       this._cleared = true;

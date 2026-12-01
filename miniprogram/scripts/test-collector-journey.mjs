@@ -170,7 +170,7 @@ function check(src) {
   }
   // 「我的」入口 = 会员卡背面（2026-12-01 产品负责人点名「会员卡翻面即藏家护照」）：与护照同源同缓存、翻到背面才取数
   if (!/<text class="cb-title">藏家护照<\/text>/.test(src.cardWxml)) e.push('J7 会员卡背面不是藏家护照')
-  if (!/src="\/assets\/postmarks\/st-\{\{item\.key\}\}-mini\.png"/.test(src.cardWxml)) e.push('J7 卡背未用站点小邮戳（-mini：图标放大居中）')
+  if (!/class="cb-pp-stamp ink-\{\{item\.key\}\}" src="\/assets\/postmarks\/st-\{\{item\.key\}\}-mini\.png"/.test(src.cardWxml)) e.push('J7 卡背未用站点小邮戳（-mini：图标放大居中）')
   for (const k of ['identify', 'atlas', 'guide', 'badge', 'collect', 'visit']) {
     if (!existsSync(join(MP, 'assets/postmarks', `st-${k}-mini.png`))) e.push(`J7 缺卡背小邮戳 st-${k}-mini.png`)
   }
@@ -182,8 +182,13 @@ function check(src) {
   if ((uj.usingComponents || {})['collector-journey'] !== '/subpackages/feature/components/CollectorJourney/index' || (uj.componentPlaceholder || {})['collector-journey'] !== 'view') e.push('J7 我的页缺护照主入口（异步挂载）')
   const iJ = src.userWxml.indexOf('<collector-journey'), iSvc = src.userWxml.indexOf('<!-- 3. 馆藏与服务')
   if (iJ < 0 || iSvc < 0 || iJ > iSvc) e.push('J7 护照主入口应在「馆藏与内容」之上')
-  if (!/class="pp-flip \{\{flipHint \? 'is-hint' : ''\}\}"[\s\S]{0,200}catchtap="onToggleFlip"/.test(src.cardWxml)) e.push('J7 卡面缺「藏家护照 · FLIP」翻面签')
-  if (!/\.pp-flip\.is-hint \.pp-ch \{ animation: ppWave/.test(src.cardWxss)) e.push('J7 翻面签缺提示动画')
+  // 2026-12-01 方案 C「印章进度」：入口直接露出护照邮戳（已盖上色 / 未盖去色）+「藏家护照 n / 6」，点一下翻面
+  if (!/class="pp-entry \{\{flipHint \? 'is-hint' : ''\}\}"[\s\S]{0,200}catchtap="onToggleFlip"/.test(src.cardWxml)) e.push('J7 卡面缺藏家护照入口（印章进度）')
+  if (!/class="pp-entry-slot \{\{item\.done \? 'is-done' : ''\}\}" wx:for="\{\{passport\.stages\}\}"/.test(src.cardWxml) || !/src="\/assets\/postmarks\/st-\{\{item\.key\}\}-mini\.png"[^>]*binderror="onPassportArtError"/.test(src.cardWxml)) e.push('J7 入口邮戳应与卡背同源、图坏有兜底')
+  if (!/\{\{passport \? passport\.doneCount \+ ' \/ ' \+ passport\.total : 'FLIP'\}\} ›/.test(src.cardWxml)) e.push('J7 入口缺「n / 6」进度（没数据时退回 FLIP）')
+  if (!/\.pp-entry-stamp \{[^}]*filter: grayscale\(1\)/.test(src.cardWxss) || !/\.pp-entry-slot\.is-done \.pp-entry-stamp \{ filter: none; opacity: 1; \}/.test(src.cardWxss)) e.push('J7 入口未盖的邮戳应去色、已盖的上色')
+  if (!/\.pp-entry\.is-hint \.pp-entry-slot\.is-done \{ animation: ppLand/.test(src.cardWxss) || !/prefers-reduced-motion: reduce\) \{\s*\.pp-entry\.is-hint \.pp-entry-slot\.is-done \{ animation: none; \}/.test(src.cardWxss)) e.push('J7 入口缺落印提示动画 / 减弱动效分支')
+  if (!/if \(!this\.properties\.cardGuest && \(!c \|\| Date\.now\(\) - c\.at > PASSPORT_FRONT_TTL_MS\)\) this\.loadPassport\(\);/.test(src.cardJs)) e.push('J7 正面入口缺数据：应先读缓存、过期后台取（信封态不取）')
   if (!/wx\.setStorageSync\(FLIP_SEEN_KEY/.test(src.cardJs)) e.push('J7 翻过一次后提示动画应停止（本机记住）')
   // J10 继续探索（2026-12-01 产品负责人：AI 识别 / 博物君 / 到店 要形成动线）
   {
@@ -251,8 +256,11 @@ function main() {
       ['新盖一枚重复下一站', { cjWxml: SRC.cjWxml.replace('<text class="cj-mile-next">护照第 {{j.doneCount}} 枚', '<text class="cj-mile-next">{{j.next.title}} 护照第 {{j.doneCount}} 枚'), cjWxmlX: SRC.cjWxmlX.replace('<text class="cj-mile-next">护照第 {{j.doneCount}} 枚', '<text class="cj-mile-next">{{j.next.title}} 护照第 {{j.doneCount}} 枚') }],
       ['下一站可指回当前页', { cjJs: SRC.cjJs.replace('if (next && !samePage(next.url, route)) return next', 'if (next) return next'), cjJsX: SRC.cjJsX.replace('if (next && !samePage(next.url, route)) return next', 'if (next) return next') }],
       ['去掉我的页主入口', { userWxml: SRC.userWxml.replace('<collector-journey', '<view-x') }],
-      ['翻面签不再提示', { cardWxss: SRC.cardWxss.replace('.pp-flip.is-hint .pp-ch { animation: ppWave', '.pp-flip.is-hint .pp-ch { x: ppWave') }],
-      ['卡背换回大邮戳', { cardWxml: SRC.cardWxml.replace('st-{{item.key}}-mini.png', 'st-{{item.key}}.png') }],
+      ['入口没盖的也上色', { cardWxss: SRC.cardWxss.replace('.pp-entry-stamp { width: 100%; height: 100%; display: block; filter: grayscale(1) brightness(0.75); opacity: 0.5; }', '.pp-entry-stamp { width: 100%; height: 100%; display: block; }') }],
+      ['入口丢了进度数', { cardWxml: SRC.cardWxml.replace("{{passport ? passport.doneCount + ' / ' + passport.total : 'FLIP'}} ›", 'FLIP ›') }],
+      ['正面入口不取数据', { cardJs: SRC.cardJs.replace('if (!this.properties.cardGuest && (!c || Date.now() - c.at > PASSPORT_FRONT_TTL_MS)) this.loadPassport();', '') }],
+      ['翻面签不再提示', { cardWxss: SRC.cardWxss.replace('.pp-entry.is-hint .pp-entry-slot.is-done { animation: ppLand', '.pp-entry.is-hint .pp-entry-slot.is-done { x: ppLand') }],
+      ['卡背换回大邮戳', { cardWxml: SRC.cardWxml.replace('class="cb-pp-stamp ink-{{item.key}}" src="/assets/postmarks/st-{{item.key}}-mini.png"', 'class="cb-pp-stamp ink-{{item.key}}" src="/assets/postmarks/st-{{item.key}}.png"') }],
       ['卡背回到藏家铭牌', { cardWxml: SRC.cardWxml.replace('<text class="cb-title">藏家护照</text>', '<text class="cb-title">藏家铭牌</text>') }],
       ['卡背换了缓存键', { cardJs: SRC.cardJs.replace("const PASSPORT_CACHE_KEY = 'collector_journey_v1'", "const PASSPORT_CACHE_KEY = 'card_passport'") }],
       ['云函数漏传 firstAt', { index: SRC.index.replace('firstAt: stats.journeyFirstAt', 'firstAt: {}') }],
