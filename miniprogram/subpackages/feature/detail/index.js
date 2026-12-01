@@ -370,7 +370,7 @@ Page(withAppModal({
     product: {},
     sensitiveBlurEnabled: false,
     sensitiveVeiled: false,
-    sensitiveBadgeLabel: '已启视',
+    sensitiveBadgeLabel: '掩上',
     archiveDisplay: {
       origin: '—',
       originEmpty: true,
@@ -542,7 +542,7 @@ Page(withAppModal({
       statusBarHeight: nav.statusBarHeight,
       navBarHeight: nav.navBarHeight,
       navPaddingRight: nav.navPaddingRight,
-      sensitiveBadgeLabel: getSensitiveBlurPref() === PREF_CLEAR ? '掩上' : COPY.badge
+      sensitiveBadgeLabel: COPY.badge
     });
     try {
       if (app && app.globalData) app.globalData.isSinglePage = singlePage;
@@ -2614,7 +2614,7 @@ Page(withAppModal({
     if (detail.badge) {
       patch.sensitiveBadgeLabel = detail.badge;
     } else {
-      patch.sensitiveBadgeLabel = getSensitiveBlurPref() === PREF_CLEAR ? '掩上' : COPY.badge;
+      patch.sensitiveBadgeLabel = COPY.badge;
     }
     if (Object.keys(patch).length) this.setData(patch);
   },
@@ -2628,7 +2628,7 @@ Page(withAppModal({
     clearSensitiveRevealed(this.data.productId);
     this.setData({
       sensitiveVeiled: true,
-      sensitiveBadgeLabel: getSensitiveBlurPref() === PREF_CLEAR ? '掩上' : COPY.badge
+      sensitiveBadgeLabel: COPY.badge
     });
   },
 
