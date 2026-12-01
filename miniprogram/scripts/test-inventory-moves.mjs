@@ -423,8 +423,9 @@ const CASES = [
   { name: '飞书新行叠加到同名行', file: join(CF, 'manageStudioInventory/index.js'), find: '        if (same && !same.feishuRecordId && !same.serialNo) {', replace: '        if (false) {' },
   { name: '粘贴盘点又清零飞书行', file: join(CF, 'manageStudioInventory/inventoryMoves.js'), find: "      if (typeof o.keepMissing === 'function' && v.row && o.keepMissing(v.row)) return\n", replace: '' },
   { name: '状态又拿整表去比', file: join(CF, 'syncFeishuData/index.js'), find: '            localCount: local.fromFeishu,', replace: '            localCount: local.total,' },
-  { name: '薪酬金额按文本取', file: join(CF, 'syncFeishuData/syncMapping.js'), find: '    const money = (key) => cellNumber(pickField(f, (fieldMap || {})[key]))', replace: '    const money = (key) => Number(m[key]) || 0' },
-  { name: '手工工资条又被飞书覆盖', file: join(CF, 'manageStaffWorkspace/index.js'), find: "    if (prevDoc && !prevDoc.feishuRecordId) { if (kept.length < 10) kept.push(`${staffName} ${month}`); continue }\n", replace: '' },
+  // 2026-12-01：薪酬目标停用后 F9/F10 改钉「停用即跳过、原因下发」，注入随之换成拆掉这两点（旧两条已无对应断言）
+  { name: '薪酬停用不再跳过', file: join(CF, 'syncFeishuData/index.js'), find: '  if (target.disabled) {\n', replace: '  if (false) {\n' },
+  { name: '停用原因不下发', file: join(CF, 'syncFeishuData/index.js'), find: ", skippedReason: target.disabledReason || '' })", replace: ' })' },
   { name: 'confirmDraft 不校验草稿', file: join(CF, 'managePurchaseOrder/index.js'), find: "  if (prev.pendingConfirm !== true) return fail('这张单不是待确认的运费草稿', 'NOT_DRAFT')\n", replace: '' }
 ]
 
