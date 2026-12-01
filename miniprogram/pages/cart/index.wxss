@@ -305,7 +305,7 @@ page {
 }
 
 .mask-cn { font-size: var(--fs-22); color: var(--color-text-secondary); font-weight: 500; }
-.thumb-mask.sold { background: rgba(26, 24, 20, 0.38); }   /* 售罄：轻遮罩 + 邮戳（2026-12-01），失效仍是深遮罩 */
+.thumb-mask.sold { background: linear-gradient(180deg, rgba(20,19,17,.5) 0%, rgba(16,15,13,.62) 100%); }   /* 售罄：2026-12-01 产品负责人要求更明显的置灰蒙层；失效仍是深遮罩 */
 
 .info-col {
   flex: 1;

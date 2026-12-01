@@ -142,10 +142,11 @@
   border-color: rgba(160, 154, 144, 0.35);
 }
 
-/* 售罄：仅压暗图片区，标题/价格保持可读，避免整卡发脏 */
+/* 售罄（2026-12-01 产品负责人：置灰蒙层要更明显）：图片去色 + 压暗，叠一层中性灰蒙层；
+   标题/价格仍在图外，保持可读，不把整卡弄脏 */
 .prod-card.is-soldout .p-img,
 .prod-card.is-soldout .p-img-ph {
-  filter: grayscale(0.32) brightness(0.9);
+  filter: grayscale(0.72) brightness(0.84) contrast(0.96);
 }
 .soldout-veil {
   position: absolute;
@@ -153,7 +154,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(26, 24, 20, 0.32);
+  background: linear-gradient(180deg, rgba(20, 19, 17, 0.46) 0%, rgba(16, 15, 13, 0.6) 100%);
   pointer-events: none;
   z-index: 1;
 }

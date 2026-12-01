@@ -118,8 +118,9 @@ view, text, image, scroll-view { box-sizing: border-box; }
 .product-cover-img { width: 100%; height: 100%; display: block; transition: filter var(--dur-fast) var(--ease-standard); }
 
 /* 售罄：仅压暗图片区，不整卡发灰 */
-.product-cell.is-soldout .product-cover-img { filter: grayscale(0.32) brightness(0.9); }
-.soldout-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(26,24,20,.32); pointer-events: none; z-index: 1; }
+/* 售罄（2026-12-01）：去色更彻底、蒙层更明显（与商品卡同一口径） */
+.product-cell.is-soldout .product-cover-img { filter: grayscale(0.72) brightness(0.84) contrast(0.96); }
+.soldout-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(20,19,17,.46) 0%, rgba(16,15,13,.6) 100%); pointer-events: none; z-index: 1; }
 /* 售罄邮戳（2026-12-01 与订单邮戳同一套）：组件自带 -14° 与朱砂红油墨 */
 .soldout-stamp { position: absolute; left: 50%; top: 50%; transform: translate(-46%, -44%); z-index: 2; pointer-events: none; }
 

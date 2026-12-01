@@ -34,6 +34,10 @@ const SRC = {
   pmWxml: readFileSync(join(MP, PM + '.wxml'), 'utf8'),
   pmWxss: readFileSync(join(MP, PM + '.wxss'), 'utf8'),
   ...Object.fromEntries(SOLDOUT_USES.flatMap(([p]) => [[p + '.wxml', readFileSync(join(MP, p + '.wxml'), 'utf8')], [p + '.json', readFileSync(join(MP, p + '.json'), 'utf8')]])),
+  cardWxss: readFileSync(join(MP, 'components/ProductCard/index.wxss'), 'utf8'),
+  catWxss: readFileSync(join(MP, 'pages/category/index.wxss'), 'utf8'),
+  cartWxss: readFileSync(join(MP, 'pages/cart/index.wxss'), 'utf8'),
+  pointsWxss: readFileSync(join(MP, 'subpackages/business/components/WalletPanelPoints/index.wxss'), 'utf8'),
   pm: readFileSync(join(MP, OD, 'postmark.js'), 'utf8'),
   wxml: readFileSync(join(MP, OD, 'index.wxml'), 'utf8'),
   wxss: readFileSync(join(MP, OD, 'index.wxss'), 'utf8'),
@@ -115,6 +119,13 @@ function check(s, sizes) {
     try { j = JSON.parse(s[p + '.json']) } catch { e.push(`P5 ${p}.json 不是合法 JSON`) }
     if ((j.usingComponents || {})['post-mark'] !== '/components/Postmark/index') e.push(`P5 ${p}.json 未本地声明 post-mark`)
   }
+  // P6 售罄置灰蒙层（2026-12-01 产品负责人：要更明显）
+  const strongVeil = (css) => /\.soldout-veil \{[^}]*rgba\(20, ?19, ?17, ?0?\.4[6-9]|rgba\(20, ?19, ?17, ?0?\.5/.test(css)
+  const strongGrey = (css) => /grayscale\(0\.[67]/.test(css)
+  if (!strongVeil(s.cardWxss) || !strongGrey(s.cardWxss)) e.push('P6 商品卡售罄蒙层/去色不够（应为渐变 ≈.46–.6 + grayscale ≈0.7）')
+  if (!strongVeil(s.catWxss) || !strongGrey(s.catWxss)) e.push('P6 分类页售罄蒙层/去色不够')
+  if (!/\.thumb-mask\.sold \{[^}]*rgba\(20, ?19, ?17, ?0?\.5/.test(s.cartWxss)) e.push('P6 购物车售罄遮罩不够明显（≈.5）')
+  if (!/\.sold-out-mask \{[^}]*rgba\(20, ?19, ?17, ?0?\.5/.test(s.pointsWxss)) e.push('P6 积分商城售罄遮罩不够明显（≈.5）')
   return e
 }
 
@@ -144,6 +155,7 @@ if (process.argv.includes('--selftest')) {
     ['购物车不垫圆底', { 'pages/cart/index.wxml': SRC['pages/cart/index.wxml'].replace('size="sm" still backed', 'size="sm" still') }, SIZES],
     ['积分商城漏声明', { 'subpackages/business/components/WalletPanelPoints/index.json': SRC['subpackages/business/components/WalletPanelPoints/index.json'].replace('"post-mark"', '"post-x"') }, SIZES],
     ['组件图坏不隐藏', { pmWxml: SRC.pmWxml.replace('wx:if="{{src && !failed}}"', 'wx:if="{{src}}"') }, SIZES],
+    ['售罄蒙层退回轻遮罩', { cardWxss: SRC.cardWxss.replace('rgba(20, 19, 17, 0.46)', 'rgba(26, 24, 20, 0.32)').replace('grayscale(0.72)', 'grayscale(0.32)'), catWxss: SRC.catWxss.replace('rgba(20,19,17,.46)', 'rgba(26,24,20,.32)').replace('grayscale(0.72)', 'grayscale(0.32)') }, SIZES],
     ['绿墨改色', { wxss: SRC.wxss.replace('.pm--transit .pm-face { color: rgb(104, 160, 118); }', '.pm--transit .pm-face { color: rgb(60, 200, 90); }') }, SIZES],
   ]
   let ok = true
