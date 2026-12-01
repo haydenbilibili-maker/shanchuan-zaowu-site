@@ -30,7 +30,6 @@
       <view class="ge-face ge-plate" aria-hidden="true">
         <text class="ge-overline">COLLECTOR PROFILE</text>
         <text class="ge-title">{{guestLoggedOut ? '会员卡 · 待恢复' : '藏家档案 · 尚未开启'}}</text>
-        <view class="ge-plate-rule"></view>
         <view class="ge-status" wx:if="{{guestLoggedOut}}">
           <view class="ge-status-dot"></view>
           <text>已退出本机登录 · 档案仍在</text>
