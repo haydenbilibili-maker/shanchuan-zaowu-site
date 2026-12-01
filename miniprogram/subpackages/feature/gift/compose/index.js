@@ -121,7 +121,7 @@ Page({
     packagingItems: GIFT_PACKAGING_ITEMS,
     cardBody: '',
     cardFocused: false,          // iOS：textarea 不支持 font-family → 未聚焦时用手写体 text 展示
-    placeholderNote: '这段日子里你帮了太多。柜中挑了一件安静的藏品……',
+    placeholderNote: '这一年多承蒙照应。柜里挑了件有来历的，摆在案头，算个念想……',
     cardSignature: '',
     recipientName: '',
     recipientEditing: false,

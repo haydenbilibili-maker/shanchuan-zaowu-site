@@ -189,7 +189,7 @@
             class="card-input"
             focus="{{cardFocused}}"
             maxlength="{{noteMaxChars}}"
-            placeholder="这段日子里你帮了太多。柜中挑了一件安静的藏品……"
+            placeholder="这一年多承蒙照应。柜里挑了件有来历的，摆在案头，算个念想……"
             placeholder-class="card-placeholder"
             value="{{cardBody}}"
             bindinput="onCardInput"
