@@ -20,11 +20,13 @@ page {
 .wl-page { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
 
 /* ① 展品首屏 */
-/* 2026-12-01 真机细线：940rpx 在非 375 宽机型上是小数 px，实拍层与蒙层各自取整，底边漏出 1px 未压暗的照片 →
-   ① 首屏底色与页面同色；② 蒙层向下多盖 2px；③ 渐变在 92% 已到实色，最后几行像素无论怎么取整都是页面底色（test:wish-labels E9b 钉住） */
+/* 2026-12-01 真机细线（第 2 修）：<shan-img> 内的图有淡入 opacity → 独立合成层，iOS 合成层按物理像素取整、不严格吃父级 overflow 裁切，
+   940rpx（非 375 宽为小数 px）底边处图层会多出 1 物理像素，而蒙层被同一个裁切挡在边内 → 永远差一行。
+   只「补像素」不治本：改为让照片**根本不到底边** —— 图层止于底边上方 48rpx，蒙层在 88%（底边上方 ≈113rpx）已是实色，
+   照片下沿埋在实色里 65rpx，底边一带只有与页面同色的首屏底色，取整怎么偏都不会出线（test:wish-labels E9b 复算） */
 .wl-hero { position: relative; height: 940rpx; overflow: hidden; background: #151412; }
-.wl-hero-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.wl-hero-shade { position: absolute; left: 0; right: 0; top: 0; bottom: -2px; z-index: 2; background: linear-gradient(180deg, rgba(21,20,18,.55) 0%, rgba(21,20,18,0) 22%, rgba(21,20,18,0) 46%, rgba(21,20,18,.6) 72%, #151412 92%, #151412 100%); }
+.wl-hero-img { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 48rpx); }
+.wl-hero-shade { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 2; background: linear-gradient(180deg, rgba(21,20,18,.55) 0%, rgba(21,20,18,0) 22%, rgba(21,20,18,0) 44%, rgba(21,20,18,.6) 68%, #151412 88%, #151412 100%); }
 .wl-credit { position: absolute; left: 40rpx; z-index: 3; display: flex; flex-direction: column; gap: 2rpx; }
 .wl-credit-en { font-size: var(--fs-16); letter-spacing: .32em; color: rgba(247,241,228,.75); font-weight: 600; }
 .wl-credit-zh { font-size: var(--fs-18); letter-spacing: .16em; color: rgba(247,241,228,.6); }
