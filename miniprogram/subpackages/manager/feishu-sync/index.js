@@ -51,6 +51,21 @@ Page({
     this.refresh().finally(() => wx.stopPullDownRefresh())
   },
 
+  /**
+   * 2026-12-01：给云调用加硬超时 —— 之前 status / pull 一旦迟迟不回，
+   * `loading` / `busy` 就一直挂着，页面停在「正在刷新，请稍等」，看起来"点了没反应"。
+   * 超时只负责把界面解开，不取消云端任务（同步可能还在跑）。
+   */
+  withTimeout(promise, ms, label) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(label + '超时（' + Math.round(ms / 1000) + 's）')), ms)
+      promise.then(
+        (v) => { clearTimeout(timer); resolve(v) },
+        (e) => { clearTimeout(timer); reject(e) }
+      )
+    })
+  },
+
   callFn(data) {
     return wx.cloud
       .callFunction({ name: FN, data })
@@ -66,7 +81,16 @@ Page({
     const by = lastRun.by === 'timer' ? '定时触发' : '手动触发'
     const ok = Number(lastRun.okCount) || 0
     const fail = Number(lastRun.failCount) || 0
-    const failPart = fail ? `，失败 ${fail} 项` : ''
+    // 2026-12-01：失败时点名是哪张表 —— 只说「失败 1 项」看不出要去修哪张
+    const failedNames = Object.keys(lastRun.results || {})
+      .filter((k) => lastRun.results[k] && lastRun.results[k].success === false)
+      .map((k) => {
+        const t = (this.data.targets || []).find((x) => x.role === k)
+        return (t && t.label) || k
+      })
+    const failPart = fail
+      ? `，失败 ${fail} 项${failedNames.length ? '（' + failedNames.join('、') + '）' : ''}`
+      : ''
     const skip = Number(lastRun.skipCount) || 0
     const skipPart = skip ? `，跳过 ${skip} 项（未选表）` : ''
     let when = ''
@@ -83,7 +107,7 @@ Page({
 
   refresh() {
     this.setData({ loading: true, loadError: '', tipText: '' })
-    return this.callFn({ action: 'status' })
+    return this.withTimeout(this.callFn({ action: 'status' }), 20000, '读取状态')
       .then((r) => {
         const lastRun = r.lastRun || null
         this.setData({
@@ -109,6 +133,10 @@ Page({
           tipText: ''
         })
       })
+      .finally(() => {
+        // 兜底：无论成功/失败/超时，loading 不能留在 true（否则「正在刷新」永远不消失）
+        if (this.data.loading) this.setData({ loading: false })
+      })
   },
 
   /**
@@ -116,6 +144,8 @@ Page({
    * 本地为 -1 表示**集合根本不存在**（区别于 0 条 = 同步过但为空）—— 这两种情况的处置完全不同。
    */
   summarize(t) {
+    // 2026-12-01：暂停同步的表先说清原因（薪酬表结构=发放记录，与工资条口径不同）
+    if (t.disabled) return '已暂停同步：' + (t.disabledReason || '待确认口径')
     if (t.localCount === -1) return '本地还没有这张表（首次同步会新建）'
     if (!t.tableId) return '还没选飞书表（到 ERP 同步中心选表后保存）'
     // 2026-11-27：localCount 改为「来自飞书的本地行」；手工录入 / 小程序盘点的行另计，不再算成「不一致」
@@ -133,6 +163,7 @@ Page({
   },
 
   summaryTone(t) {
+    if (t.disabled) return 'muted'
     if (t.localCount === -1) return 'warn'
     if (!t.tableId) return 'muted'
     if (t.remoteCount === null || t.remoteCount === undefined) return t.remoteError ? 'danger' : 'muted'
@@ -165,7 +196,7 @@ Page({
       return
     }
     this.setData({ busy: label, tipTone: 'info', tipText: '正在同步' + label + '…' })
-    this.callFn({ action: 'pull', targets })
+    this.withTimeout(this.callFn({ action: 'pull', targets }), 90000, '同步')
       .then((r) => {
         const results = r.results || {}
         const lines = Object.keys(results).map((k) => {
@@ -185,7 +216,14 @@ Page({
         return this.refresh()
       })
       .catch((e) => {
-        this.setData({ busy: '', tipTone: 'warn', tipText: formatCloudFnError(e, '同步失败') })
+        const msg = formatCloudFnError(e, '同步失败')
+        // 超时不等于失败：云端可能仍在跑（分片写库），提示去「上次同步」看结果
+        this.setData({
+          busy: '',
+          tipTone: 'warn',
+          tipText: /超时/.test(msg) ? msg + '；云端可能仍在同步，稍后下拉刷新看「上次同步」' : msg
+        })
+        return this.refresh()
       })
   },
 

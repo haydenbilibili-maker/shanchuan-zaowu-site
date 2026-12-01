@@ -193,6 +193,14 @@ function runOnce (file) {
   ok('G5 每个目标都有 items 构造器', Object.values(M.TARGETS).every((t) => typeof t.build === 'function'), JSON.stringify(Object.keys(M.TARGETS)))
   ok('G6 每个目标都声明签名列（表身份校验）', Object.values(M.TARGETS).every((t) => Array.isArray(t.signature) && t.signature.length >= 1), JSON.stringify(Object.keys(M.TARGETS)))
 
+  // 2026-12-01：薪酬表实为「发放记录」，自动同步先停用；pull 必须跳过而不是判失败
+  {
+    const idx = readFileSync(resolve(ROOT, 'miniprogram/cloudfunctions/syncFeishuData/index.js'), 'utf8')
+    ok('G10 薪酬目标已停用且写明原因（避免拿工资条口径硬套发放记录）',
+      M.TARGETS.payroll.disabled === true && /发放记录/.test(M.TARGETS.payroll.disabledReason || ''))
+    ok('G11 同步入口对 disabled 目标跳过（skipped，不算失败）',
+      /if \(target\.disabled\)/.test(idx) && /skipped: true/.test(idx))
+  }
   // 2026-11-27：新增「员工薪酬」同步目标 + 成品库存恢复；ERP 配置也要有同一张表
   {
     const erp = readFileSync(resolve(ROOT, 'admin/src/utils/feishuSync.js'), 'utf8')

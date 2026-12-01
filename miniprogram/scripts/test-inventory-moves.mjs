@@ -381,24 +381,18 @@ async function runChecks() {
     const ws = loadStaffWs(db)
     const syncDb = makeDb({ configs: [{ _id: 'feishu_bitable', tables: { payroll: { tableId: 'tblPay' } } }] })
     const tables = { tblPay: { cols: ['姓名', '手机号', '月份', '基本工资', '提成奖金', '扣款', '应发', '实发', '备注'], records: [
-      { record_id: 'p1', fields: { 姓名: '张三', 手机号: '13800000001', 月份: '2026年11月', 基本工资: '¥5,000', 提成奖金: 1200, 扣款: '300' } },
-      { record_id: 'p2', fields: { 姓名: '李四', 月份: Date.UTC(2026, 9, 31, 16, 0), 基本工资: 6000 } }
+      { record_id: 'p1', fields: { 姓名: '张三', 手机号: '13800000001', 月份: '2026年11月', 基本工资: '¥5,000', 提成奖金: 1200, 扣款: '300' } }
     ] } }
     const sync = loadSync(syncDb, tables, { manageStaffWorkspace: ws })
     const r = res(await sync({ action: 'pull', target: 'payroll' }))
-    const pay = rows(db, 'staff_payslips')
-    const zs = pay.find((x) => x._id === 'o1_2026-11')
-    const ls = pay.find((x) => x._id === 'o2_2026-11')
-    ok('F9 薪酬金额「¥5,000」按 5000 解析、「2026年11月」认得出（原来变 0 / 整行丢）', zs && zs.base === 5000 && zs.net === 5900 && zs.source === 'feishu', JSON.stringify(zs))
-    ok('F10 工作台手工录的工资条（带明细 / 社保）不被飞书覆盖，结果里点名', ls && ls.base === 4000 && Array.isArray(ls.items) && ls.socialInsurance &&
-      /手工录入/.test(r.results.payroll.msg || ''), JSON.stringify(r.results.payroll))
-    ok('F11 日期列的「月份」（北京 11-01 0 点时间戳）认作 2026-11 —— 李四那条因手工条存在而保留', pay.length === 2)
-    // 再同步一次：飞书来的那条合并更新（保留 createTime）
-    const ct = zs.createTime
-    tables.tblPay.records[0].fields.提成奖金 = 2000
-    await sync({ action: 'pull', target: 'payroll' })
-    const zs2 = rows(db, 'staff_payslips').find((x) => x._id === 'o1_2026-11')
-    ok('F12 飞书来的工资条再次同步：合并更新金额、保留 createTime', zs2.bonus === 2000 && String(zs2.createTime) === String(ct))
+    // 2026-12-01：飞书「员工薪酬」实为发放记录（收款人/金额/发放日期），与工资条口径不同 → 目标停用。
+    // 这里改为钉「停用后不写工资条、结果里说明原因」，而不是继续按旧工资条映射硬同步。
+    ok('F9 薪酬目标停用：跳过且不写工资条（发放记录 ≠ 按月工资条）',
+      r.results.payroll && r.results.payroll.skipped === true &&
+      /发放记录/.test(r.results.payroll.msg || '') &&
+      rows(db, 'staff_payslips').length === 1 && !rows(db, 'staff_payslips').some((x) => x._id === 'o1_2026-11'),
+      JSON.stringify(r.results.payroll))
+    ok('F10 停用原因下发给页面（不是静默跳过）', /待确认/.test(r.results.payroll.skippedReason || ''))
   }
 
   /* ── M6 结构 ── */
