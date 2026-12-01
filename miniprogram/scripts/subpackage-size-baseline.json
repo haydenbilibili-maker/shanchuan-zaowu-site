@@ -1,40 +1,40 @@
 {
   "_doc": "分包编译后体积实测基线（check:subpackage-size 用）。只能用 --measure 重写，不要手改数字。",
-  "measuredAt": "2026-11-26",
+  "measuredAt": "2026-12-01",
   "method": "微信开发者工具 CLI preview --info-output（与上传同一编译器）",
   "commit": "",
   "packages": {
     "subpackages/business": {
-      "compiledBytes": 1772706,
-      "rawBytes": 1315747
+      "compiledBytes": 1776027,
+      "rawBytes": 1323183
     },
     "subpackages/manager": {
-      "compiledBytes": 1878460,
-      "rawBytes": 2443350
+      "compiledBytes": 1918526,
+      "rawBytes": 2486014
     },
     "subpackages/feature": {
-      "compiledBytes": 1709608,
-      "rawBytes": 2262832
+      "compiledBytes": 1731590,
+      "rawBytes": 2294285
     },
     "subpackages/plays": {
-      "compiledBytes": 58917,
-      "rawBytes": 102392
+      "compiledBytes": 157554,
+      "rawBytes": 236913
     },
     "subpackages/content": {
-      "compiledBytes": 155513,
-      "rawBytes": 182730
+      "compiledBytes": 163543,
+      "rawBytes": 193392
     },
     "subpackages/extra": {
-      "compiledBytes": 1834589,
-      "rawBytes": 2333055
+      "compiledBytes": 1491160,
+      "rawBytes": 1900820
     },
     "subpackages/b2bdesk": {
-      "compiledBytes": 116505,
-      "rawBytes": 142047
+      "compiledBytes": 558122,
+      "rawBytes": 722300
     },
     "subpackages/ai": {
-      "compiledBytes": 65146,
-      "rawBytes": 81259
+      "compiledBytes": 106206,
+      "rawBytes": 128234
     }
   }
 }
