@@ -225,7 +225,8 @@ SPECS = [
     ('delivered', 'round', 'red',   ('SHANHAI ZAOWU', 'DELIVERED', 'leaf', False)),
     ('gift',      'round', 'gold',  ('SHANHAI ZAOWU', 'GIFT POST', 'gift', False)),
     ('void',      'rect',  'grey',  ('SHANHAI ZAOWU', 'CANCELLED')),
-    ('arrive',    'rect',  'red',   ('SHANHAI ZAOWU', 'DELIVERED')),
+    # 旅程「抵达」站：比作废戳更高，中间要放「已签收」+ 签收日期（2026-12-01 真机反馈放大）
+    ('arrive',    'rect',  'red',   ('SHANHAI ZAOWU', 'DELIVERED', 340, 200)),
     # 售罄（主包 assets/postmarks：商品卡 / 分类 / 购物车 / 积分商城共用）
     ('soldout',   'round', 'red',   ('SHANHAI ZAOWU', 'SOLD OUT', 'pin', False)),
 ]

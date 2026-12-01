@@ -72,19 +72,20 @@
            并取代面单右上角的「已签收」圆戳，一单只盖一枚），亲手签收那一刻才播落印 -->
       <view class="sj" wx:if="{{journey.length}}">
         <text class="sj-head"><text class="en-label">SPECIMEN JOURNEY</text> 标本旅程</text>
-        <view class="sj-step is-{{item.state}}" wx:for="{{journey}}" wx:key="key">
+        <view class="sj-step is-{{item.state}} {{item.key === 'arrive' && item.state === 'done' ? 'has-stamp' : ''}}" wx:for="{{journey}}" wx:key="key">
           <view class="sj-rail"><view class="sj-dot"></view></view>
           <view class="sj-main">
             <view class="sj-row">
               <text class="sj-cn">{{item.cn}}</text>
               <text class="sj-en">{{item.en}}</text>
-              <text class="sj-time" wx:if="{{item.time}}">{{item.time}}</text>
+              <!-- 抵达站盖了邮戳时，签收时间写进邮戳（真邮戳带日期），这里不再重复 -->
+              <text class="sj-time" wx:if="{{item.time && !(item.key === 'arrive' && item.state === 'done')}}">{{item.time}}</text>
             </view>
             <text class="sj-sub">{{item.sub}}</text>
           </view>
           <view class="sj-stamp pm pm--rect pm--arrive {{arriveLive ? 'is-live' : ''}}" wx:if="{{item.key === 'arrive' && item.state === 'done'}}" aria-hidden="true">
             <image class="pm-art" src="/subpackages/business/assets/postmarks/arrive.png" mode="widthFix" />
-            <view class="pm-face"><text class="pm-label">已签收</text></view>
+            <view class="pm-face"><text class="pm-label">已签收</text><text class="pm-date" wx:if="{{item.time}}">{{item.time}}</text></view>
           </view>
         </view>
       </view>

@@ -991,24 +991,29 @@ view, text, image, button { box-sizing: border-box; }
   color: var(--color-text-secondary);
 }
 .sj-stamp {
-  /* 标本旅程「抵达」站：红色矩形邮戳（.pm 系统，图 arrive.png）；落在副标题一行，不压右上角时间 */
+  /* 标本旅程「抵达」站：朱砂红矩形邮戳（.pm 系统，图 arrive.png 356×216）。
+     2026-12-01 真机反馈「太小、被面单底边裁掉、英文看不清」：放大到 220rpx，垂直居中在抵达这一行，
+     该行加高容纳（.has-stamp），签收时间写进邮戳。 */
   position: absolute;
-  right: -8rpx;
-  top: 52rpx;
-  width: 150rpx;
-  opacity: 0.92;
-  transform: rotate(-10deg);
+  right: 0;
+  top: 50%;
+  margin-top: -67rpx;
+  width: 220rpx;
+  opacity: 0.94;
+  transform: rotate(-8deg);
 }
-.sj-stamp .pm-label { font-size: 24rpx; }
+.sj-step.has-stamp { min-height: 150rpx; }
+.sj-stamp .pm-label { font-size: 30rpx; letter-spacing: 0.14em; }
+.sj-stamp .pm-date { margin-top: 4rpx; font-size: 16rpx; letter-spacing: 0.1em; }
 .sj-stamp.is-live { animation: sj-stamp-drop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.2s both; }
 @keyframes sj-breathe {
   0%, 100% { box-shadow: 0 0 0 0 rgba(196, 167, 108, 0.4); }
   50% { box-shadow: 0 0 0 8rpx rgba(196, 167, 108, 0); }
 }
 @keyframes sj-stamp-drop {
-  0% { opacity: 0; transform: rotate(-10deg) scale(1.9); }
-  60% { opacity: 1; transform: rotate(-10deg) scale(0.94); }
-  100% { opacity: 1; transform: rotate(-10deg) scale(1); }
+  0% { opacity: 0; transform: rotate(-8deg) scale(1.9); }
+  60% { opacity: 1; transform: rotate(-8deg) scale(0.94); }
+  100% { opacity: 0.94; transform: rotate(-8deg) scale(1); }
 }
 
 /* ── 签收入藏卡（2026-10-18，产品负责人点名）：与反馈回执 / 入馆券同一张纸、同一方朱印 ── */
