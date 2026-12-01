@@ -93,7 +93,7 @@ if (process.argv.includes('--selftest')) {
   const base = check(SRC)
   if (base.length) { console.error('✗ 自检前提失败\n  - ' + base.join('\n  - ')); process.exit(1) }
   const cases = [
-    ['抵达站回到「已达」', { odWxml: SRC.odWxml.replace('<view class="pm-face"><text class="pm-label">已签收</text></view>', '<view class="pm-face"><text class="pm-label">已达</text></view>') }],
+    ['抵达站回到「已达」', { odWxml: SRC.odWxml.replace('<text class="pm-label">已签收</text>', '<text class="pm-label">已达</text>') }],
     ['圆戳不再隐藏', { odWxml: SRC.odWxml.replace(`wx:if="{{postmark && !(order.status === 'received' && journeyArrived)}}"`, 'wx:if="{{postmark}}"') }],
     ['主操作宽度不强制', { odWxss: SRC.odWxss.replace('  width: 100% !important;\n', '  width: 100%;\n') }],
     ['次级行回到长文案', { odWxml: SRC.odWxml.replace('>我来填地址</view>', '>已拿到地址或送给自己？我来填写收货地址</view>') }],
