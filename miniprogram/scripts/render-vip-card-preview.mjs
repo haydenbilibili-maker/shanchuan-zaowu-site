@@ -65,6 +65,9 @@ let markup = readFileSync(WXML, 'utf8')
 markup = markup.slice(markup.indexOf('<!-- 0. 未注册'), markup.indexOf('<!-- 1. 光感会员卡'))
 markup = markup
   .replace(/\{\{guestLoggedOut \? '([^']*)' : '([^']*)'\}\}/g, (_, a, b) => (loggedOut ? a : b))
+  // 收件签状态行（2026-12-01）：按状态只留一支 wx:if / wx:else，不能两行都画
+  .replace(/<view class="ge-status" wx:if="\{\{guestLoggedOut\}\}">[\s\S]*?<\/text>\s*<\/view>/, (m) => (loggedOut ? m : ''))
+  .replace(/<view class="ge-status is-new" wx:else>[\s\S]*?<\/text>\s*<\/view>/, (m) => (loggedOut ? '' : m))
   .replace(/phase-\{\{ritePhase\}\}/g, `phase-${phase}`)
   .replace(/\{\{butterflyAlert \? 'is-alert' : ''\}\}/g, '')
   .replace(/\swx:if="\{\{[^}]*\}\}"/g, '')
