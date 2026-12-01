@@ -24,16 +24,21 @@
         <view class="ge-flap-lip"></view>
       </view>
 
-      <!-- 封缄态文案：启封后由升起的信纸接管（.ge-face 淡出） -->
-      <view class="ge-face" aria-hidden="true">
+      <!-- 封缄态文案 = 一张「收件签」（2026-12-01 产品负责人点名再优化）：眉题 / 标题 / 状态三行收在一张
+           双发丝铜边的深墨签纸上，贴在封蜡下方 —— 袋身折线从签纸背后过，不再穿字；原左上角状态小签并进签纸。
+           启封后由升起的信纸接管（.ge-face 淡出）。 -->
+      <view class="ge-face ge-plate" aria-hidden="true">
         <text class="ge-overline">COLLECTOR PROFILE</text>
         <text class="ge-title">{{guestLoggedOut ? '会员卡 · 待恢复' : '藏家档案 · 尚未开启'}}</text>
-      </view>
-      <!-- 2026-10-18 产品负责人「优化未登录态顶部卡片」：本机退出的状态并进信封左上角小签
-           （页面顶部红框横幅在信封卡出现时不再重复）；启封时随提示一起淡出 -->
-      <view class="ge-status" wx:if="{{guestLoggedOut}}" aria-hidden="true">
-        <view class="ge-status-dot"></view>
-        <text>已退出本机登录 · 档案仍在</text>
+        <view class="ge-plate-rule"></view>
+        <view class="ge-status" wx:if="{{guestLoggedOut}}">
+          <view class="ge-status-dot"></view>
+          <text>已退出本机登录 · 档案仍在</text>
+        </view>
+        <view class="ge-status is-new" wx:else>
+          <view class="ge-status-dot"></view>
+          <text>首次启封 · 领取新客礼</text>
+        </view>
       </view>
 
       <!-- 信纸：启封后自袋中升起，承载说明与去处 -->
@@ -76,7 +81,8 @@
         <image class="ge-butterfly-img" src="/assets/envelope/butterfly_pink.png" mode="aspectFit"></image>
       </view>
 
-      <!-- 封缄态手势提示（启封时淡出）：只写一个手势，做成铜描边按钮式；长按跳过仍生效，只是不再写出来 -->
+      <!-- 封缄态手势提示（启封时淡出）：只写一个手势；2026-12-01 从描边胶囊改为签纸下方一行铜字 + 发丝下划线，
+           给签纸让出呼吸空间（整个信封本就可点）。长按跳过仍生效，只是不再写出来 -->
       <view class="ge-hint" aria-hidden="true">
         <view class="ge-hint-pill">
           <text class="ge-hint-line">轻触启封 · {{guestLoggedOut ? '重新进入' : '开启档案'}}</text>

@@ -2406,21 +2406,29 @@
 /* —— 封缄态文案（启封后交给升起的信纸） —— */
 .ge-face {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 292rpx;
+  left: 50%;
+  top: 262rpx;
   z-index: 3;
-  padding: 10rpx 0 12rpx;
+  width: 456rpx;
+  margin-left: -228rpx;
+  padding: 16rpx 24rpx 14rpx;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6rpx;
   text-align: center;
-  /* 文案落在底部折痕之上：给一层柔和压暗，别让折痕与字互相干扰（边界是渐变，无硬框） */
-  background: radial-gradient(ellipse 62% 130% at 50% 50%, rgba(9, 7, 5, 0.52) 0%, rgba(9, 7, 5, 0) 76%);
+  /* 收件签：深墨签纸 + 双发丝铜边（外实内虚），贴在封蜡下方；袋身折线从签纸背后过，不再穿字 */
+  background:
+    repeating-linear-gradient(90deg, rgba(232, 216, 180, 0.018) 0, rgba(232, 216, 180, 0.018) 2rpx, transparent 2rpx, transparent 6rpx),
+    linear-gradient(180deg, rgba(24, 20, 15, 0.94) 0%, rgba(16, 13, 10, 0.94) 100%);
+  border: 1rpx solid rgba(196, 167, 108, 0.5);
+  /* radius:object */ border-radius: 6rpx;
+  box-shadow: inset 0 0 0 6rpx rgba(16, 13, 10, 0.94), inset 0 0 0 7rpx rgba(196, 167, 108, 0.22), 0 8rpx 18rpx rgba(6, 4, 3, 0.45);
   transition: opacity var(--dur-base) var(--ease-standard);
   pointer-events: none;
 }
+.ge-plate-rule { width: 64rpx; height: 1rpx; margin: 4rpx 0 2rpx; background: rgba(196, 167, 108, 0.45); }
 .phase-lid .ge-face,
 .phase-done .ge-face {
   opacity: 0;
@@ -2604,6 +2612,13 @@
   /* 原点在右边 → 左侧点 local x 为负，要让它往下走必须用**负角**（两片镜像） */
   transform: skewY(-33.1deg);
   transform-origin: right bottom;
+  /* 2026-12-01：受光渐变也要镜像（168° → 192°）。共用 168° 时右片的亮端被 skew 推到中线附近，
+     右片整体比左片亮一档，中线处读成一道竖直光带（产品负责人真机截图）。 */
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 237, 228, 0.016) 0, rgba(242, 237, 228, 0.016) 1rpx, transparent 1rpx, transparent 3rpx),
+    repeating-linear-gradient(180deg, rgba(242, 237, 228, 0.024) 0, rgba(242, 237, 228, 0.024) 1rpx, transparent 1rpx, transparent 4rpx),
+    linear-gradient(192deg, rgba(224, 207, 163, 0.14) 0%, rgba(224, 207, 163, 0.03) 28%, transparent 54%),
+    linear-gradient(180deg, #4E4638 0%, #4A4236 60%, #2C271F 100%);
 }
 .ge-flap-crease {
   position: absolute;
@@ -2613,7 +2628,8 @@
   width: 56rpx;
   margin-left: -28rpx;
   /* 信封背面没有中线折痕：这里只留纸面受光，不能出现 1px 亮线（真机会读成裂缝） */
-  background: linear-gradient(180deg, rgba(255, 246, 226, 0.05) 0%, rgba(255, 246, 226, 0) 72%);
+  /* 2026-12-01：真机读成一道竖直光带 → 只留几乎不可见的受光 */
+  background: linear-gradient(180deg, rgba(255, 246, 226, 0.015) 0%, rgba(255, 246, 226, 0) 60%);
 }
 .phase-lid .ge-flap,
 .phase-done .ge-flap {
@@ -2631,7 +2647,7 @@
  *   ④ 溢蜡必须**与主体融成一坨**：偏移量小于自身尺寸的一半，只露一角（早期版本两个正圆漂在下缘 → 真机像两颗红珠子）。 */
 .ge-seal {
   position: absolute;
-  top: 152rpx;
+  top: 128rpx;
   left: 50%;
   width: 116rpx;
   height: 116rpx;
@@ -2716,7 +2732,7 @@
 /* —— 停驻蝴蝶：落在红蜡「山海」上（与蜡印同一中轴，翼尖搭在蜡面） —— */
 .ge-butterfly {
   position: absolute;
-  top: 56rpx;
+  top: 32rpx;
   left: 50%;
   width: 168rpx;
   height: 168rpx;
@@ -2799,44 +2815,41 @@
   opacity: 0;
 }
 .ge-hint {
-  /* 按真机坐标核算：标题底边约 373rpx；按钮高约 50rpx + 底距 14rpx → 顶边约 384rpx，不压标题 */
-  bottom: 14rpx;
+  /* 签纸底边约 400rpx；一行铜字约 34rpx + 底距 16rpx → 顶边约 398rpx，与签纸之间留一线呼吸 */
+  bottom: 16rpx;
 }
-/* 2026-10-18：提示改成铜描边按钮式，一眼看出「点这里」；与卡面同一深墨底，不抢封蜡 */
+/* 2026-12-01：从描边胶囊改为一行铜字 + 发丝下划线（整个信封可点，不必再画按钮），提示缓慢呼吸 */
 .ge-hint-pill {
   display: flex;
   align-items: center;
   gap: 10rpx;
-  padding: 8rpx 28rpx;
-  border-radius: 9999px;
-  border: 1rpx solid rgba(196, 167, 108, 0.6);
-  background: rgba(15, 12, 9, 0.55);
+  padding: 0 4rpx 6rpx;
+  border-bottom: 1rpx solid rgba(196, 167, 108, 0.45);
+  animation: ge-hint-breathe 3.2s ease-in-out infinite;
 }
 .ge-hint-line {
-  font-size: var(--fs-24);
-  letter-spacing: 0.06em;
+  font-size: var(--fs-22);
+  letter-spacing: 0.12em;
   color: var(--brass-200, #E2D3A8);
 }
-.ge-hint-arr { font-size: var(--fs-24); color: var(--brass-300); }
-/* 本机退出状态小签：信封左上角，深墨底 + 铜发丝边；启封时淡出 */
+.ge-hint-arr { font-size: var(--fs-22); color: var(--brass-300); animation: ge-hint-nudge 3.2s ease-in-out infinite; }
+@keyframes ge-hint-breathe {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+@keyframes ge-hint-nudge {
+  0%, 60%, 100% { transform: translateX(0); }
+  30% { transform: translateX(6rpx); }
+}
+/* 状态行：收在收件签第三行（2026-12-01 起不再贴左上角）；启封时随签纸淡出 */
 .ge-status {
-  position: absolute;
-  top: 24rpx;
-  left: 28rpx;
-  /* 压在封盖（6）/ 封蜡（7）/ 蝴蝶（8）之上，否则左上角被封盖盖住 */
-  z-index: 9;
   display: flex;
   align-items: center;
   gap: 10rpx;
-  padding: 6rpx 16rpx;
-  border-radius: 6rpx;
-  background: rgba(15, 12, 9, 0.62);
-  border: 1rpx solid rgba(196, 167, 108, 0.32);
   font-size: var(--fs-20);
   letter-spacing: 0.04em;
   color: var(--color-text-secondary);
-  transition: opacity var(--dur-base) var(--ease-standard);
-  pointer-events: none;
+  white-space: nowrap;
 }
 .ge-status-dot {
   width: 10rpx;
@@ -2844,14 +2857,11 @@
   border-radius: 50%;
   background: var(--brass-400);
 }
-.phase-seal .ge-status,
-.phase-lid .ge-status,
-.phase-done .ge-status {
-  opacity: 0;
-}
 
 /* 减弱动效（契约 C7 §5.3 / VI 规范 v1 §10.3）：系统开启「减少动态效果」时，无限循环动画停在静止态 */
 @media (prefers-reduced-motion: reduce) {
+  .ge-hint-pill,
+  .ge-hint-arr,
   .vip-card.level-skin-5 .card-sheen::before,
   .vip-card.level-skin-5 .progress-bar::after,
   .vip-card.level-skin-6 .card-sheen::before,
