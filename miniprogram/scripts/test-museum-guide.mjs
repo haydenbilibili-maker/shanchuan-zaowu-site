@@ -273,6 +273,8 @@ async function runChecks() {
     /<view class="mg-seal"[^>]*><image class="mg-seal-icon" src="\{\{guideAvatar\}\}" mode="aspectFit"><\/image><\/view>/.test(read(P.wxml)) &&
     /<image class="ask-guide-seal-icon" src="\{\{guideAvatar\}\}" mode="aspectFit"/.test(read(P.atlasWxml)) &&
     /^data:image\/svg\+xml/.test(avatar) && avatarSvg.includes('viewBox="0 0 1024 1024"') && avatarSvg.includes('fill="#F3E7D3"') &&
+    // 2026-12-01：换附件「自然科学家」icon（人像 + 叶片）—— 用其起始圆弧锁定，防止退回旧头像
+    avatarSvg.includes('M42.666667 512C42.666667 252.8') &&
     !/<view class="mg-seal"[^>]*><text>博<\/text>/.test(read(P.wxml)))
   ok('E7 askMuseumGuide 已登记 cloudbaserc（否则 tcb / deploy-drifted 永远不会部署它）',
     /"name":\s*"askMuseumGuide"/.test(read(P.cloudrc)))
