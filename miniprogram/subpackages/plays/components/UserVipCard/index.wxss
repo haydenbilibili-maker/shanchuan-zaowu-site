@@ -2407,7 +2407,8 @@
 .ge-face {
   position: absolute;
   left: 50%;
-  top: 262rpx;
+  /* 2026-12-01：签纸上移 22rpx —— 原位置下沿压到「轻触启封」那行提示，两行字叠在一起 */
+  top: 240rpx;
   z-index: 3;
   width: 456rpx;
   margin-left: -228rpx;
@@ -2800,7 +2801,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 16rpx;
+  bottom: 10rpx;
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -2815,8 +2816,8 @@
   opacity: 0;
 }
 .ge-hint {
-  /* 签纸底边约 400rpx；一行铜字约 34rpx + 底距 16rpx → 顶边约 398rpx，与签纸之间留一线呼吸 */
-  bottom: 16rpx;
+  /* 签纸上移后底边约 392rpx；一行铜字约 34rpx + 底距 10rpx → 顶边约 404rpx，留出 12rpx 呼吸 */
+  bottom: 10rpx;
 }
 /* 2026-12-01：从描边胶囊改为一行铜字 + 发丝下划线（整个信封可点，不必再画按钮），提示缓慢呼吸 */
 .ge-hint-pill {
