@@ -738,6 +738,15 @@ const SCENES = [
         { key: 'k2', title: '银杏押花框', image: P[2], categoryLabel: '植物', categoryOverline: 'PLANTAE', receiveTimeText: '2026.10.03', companionDays: 16, careSummary: '远离直射光' }] } },
   // 2026-10-18 产品点名：详情页「实拍影像」区块（视频号跳转卡片 + B站 / 抖音复制链接卡；channel-video 内嵌在预览里不渲染）
   // 2026-11-23 详情页档案区：科学分类知识卡 / 标本档案（含原藏品参数，「其它」不出）/ 养护说明深卡
+  // 2026-12-01 品牌承诺铭牌重构：收起 / 展开两态（把铭牌钉在视口顶部单独看）
+  { name: 'detail-promise', h: 760, wxml: 'subpackages/feature/detail/index', base: 'detail', data: {
+      showAnimalEthics: true, ethicsExpanded: false, pledgeExpanded: false,
+      originEn: 'ORIGIN', originZh: '取材', givingEn: 'GIVING', givingZh: '回馈', givingSummary: '取自山海，还于自然。',
+      animalEthicsSummary: '来源可溯，尽量自然。', animalEthicsNote: '动物类藏品以自然死亡或合法养殖个体为主要来源，具体来源见各藏品说明。',
+      onePercentPledgeSummary: '取自山海，还于自然。您的1%心意将由山海造物公益基金代为捐赠。',
+      onePercentPledgeNote: '山海造物承诺将本平台营收的1%，经山海造物公益基金捐赠给动植物保护、护林员关爱、国家公园建设、自然环境保护等相关公益组织，感谢您选择与我们同行。年度捐赠报告届时将通过私信转呈于您。' },
+    css: 'body * { visibility: hidden !important; } .promise, .promise * { visibility: visible !important; } .promise { position: fixed !important; top: 20px; left: 16px; right: 16px; z-index: 9999; margin: 0 !important; }' },
+  { name: 'detail-promise-open', h: 1100, wxml: 'subpackages/feature/detail/index', base: 'detail-promise', data: { ethicsExpanded: true, pledgeExpanded: true } },
   { name: 'detail-archive', h: 5600, wxml: 'subpackages/feature/detail/index', base: 'detail', data: {
       product: Object.assign({}, product, { title: '光明女神闪蝶标本', latinName: 'Morpho helena', category: '昆虫纲',
         taxonomy: { kingdom: '动物界', phylum: '节肢动物门', class: '昆虫纲', order: '鳞翅目', family: '蛱蝶科', genus: '闪蝶属' } }),

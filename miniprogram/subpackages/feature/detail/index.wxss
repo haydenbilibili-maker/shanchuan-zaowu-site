@@ -585,100 +585,107 @@ button.nav-share-btn::after { display: none; border: none; }
 .coupon-strip:active,
 .coupon-strip-press { opacity: 0.85; }
 
-/* 品牌说明：暗底铜铭牌（与本页 info-rows / 优惠券条同一套铜金，不另起视觉）。
-   摘要用 --fs-22，并取消 page 继承的 0.02em 字距，使 GIVING 整句在 750 稿面落在一行。
-   后句 white-space:nowrap：机型字体更宽时在第一处「。」后整句换行，不再把「赠。」单独掉下去。
-   点按仍只展开 / 收起。按压用铜金薄染，不用全站 tap-press 的 0.72 透明度。 */
-.brand-notes {
-  margin: 8rpx 0 32rpx;
+/* 品牌承诺铭牌（2026-12-01 重构）：分区标题沿用本页 .section-title；铭牌 = 暗底 + 顶部铜色微光 + 单根铜发丝框（不再双框）。
+   每条：圆章字 64rpx | 眉标（mono 铜）+ 主标（品牌字 30）| 展开钮 48rpx（收起 ↓ / 展开 ↑）；
+   摘要 / 全文与主标左对齐（缩进 = 章字 64 + 间距 20）；行间分隔线也从这里起，铭牌读起来像一份档案附页。 */
+.promise { margin: 16rpx 0 40rpx; }
+.promise-card {
   background:
-    linear-gradient(180deg, rgba(224, 207, 163, 0.07) 0%, rgba(196, 167, 108, 0) 42%),
+    linear-gradient(180deg, rgba(224, 207, 163, 0.06) 0%, rgba(196, 167, 108, 0) 38%),
     var(--color-bg-card);
+  /* radius:object */
   border-radius: var(--r-card);
-  box-shadow: var(--hairline-brass-inset), inset 0 0 0 1px rgba(77, 64, 26, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(196, 167, 108, 0.26);
   overflow: hidden;
 }
-.brand-note {
-  padding: 26rpx 12rpx 24rpx;
+.pn {
+  position: relative;
+  padding: 28rpx 28rpx 28rpx 28rpx;
   transition: background var(--dur-fast) var(--ease-standard);
 }
-.brand-note + .brand-note {
-  box-shadow: inset 0 1px 0 rgba(196, 167, 108, 0.22);
+.pn + .pn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 112rpx;
+  right: 28rpx;
+  height: 1px;
+  background: rgba(196, 167, 108, 0.16);
 }
-.brand-note.is-open {
-  background: rgba(196, 167, 108, 0.05);
+.pn.is-open { background: rgba(196, 167, 108, 0.04); }
+.pn-press { background: rgba(196, 167, 108, 0.09); }
+.pn-head { display: flex; align-items: center; gap: 20rpx; }
+.pn-glyph {
+  flex-shrink: 0;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(196, 167, 108, 0.5), inset 0 0 0 5rpx var(--color-bg-card), inset 0 0 0 6rpx rgba(196, 167, 108, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.brand-note-press {
-  background: linear-gradient(90deg, rgba(196, 167, 108, 0.16), rgba(196, 167, 108, 0.04));
+.pn-glyph-t { font-family: var(--font-brand); font-size: var(--fs-26); line-height: 1; color: var(--brass-200); }
+.pn-glyph.is-num .pn-glyph-t { font-family: var(--font-mono); font-size: var(--fs-22); letter-spacing: 0; }
+.pn-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4rpx; }
+.pn-en { font-family: var(--font-mono); font-size: var(--fs-18); line-height: 1.3; letter-spacing: 0.3em; color: var(--brass-400); white-space: nowrap; }
+.pn-zh { font-family: var(--font-brand); font-size: var(--fs-30); line-height: 1.3; font-weight: 500; letter-spacing: 0.08em; color: var(--color-text-primary); white-space: nowrap; }
+.pn-toggle {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(196, 167, 108, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-base) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
-.brand-note.is-open.brand-note-press {
-  background: linear-gradient(90deg, rgba(196, 167, 108, 0.2), rgba(196, 167, 108, 0.06));
+.pn-chevron {
+  width: 12rpx;
+  height: 12rpx;
+  margin-top: -6rpx;
+  border-right: 2rpx solid var(--brass-300);
+  border-bottom: 2rpx solid var(--brass-300);
+  transform: rotate(45deg);
 }
-.brand-note-head {
+.pn.is-open .pn-toggle { transform: rotate(180deg); box-shadow: inset 0 0 0 1px rgba(196, 167, 108, 0.5); }
+.pn-summary {
+  display: block;
+  margin: 14rpx 0 0 84rpx;
+  font-size: var(--fs-24);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-body {
+  display: block;
+  margin: 16rpx 0 0 84rpx;
+  font-size: var(--fs-24);
+  line-height: 1.8;
+  letter-spacing: 0.01em;
+  color: var(--color-text-body);
+  animation: pn-reveal var(--dur-base) var(--ease-standard) both;
+}
+@keyframes pn-reveal { from { opacity: 0; transform: translateY(-8rpx); } to { opacity: 1; transform: none; } }
+.pn-foot {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  margin-bottom: 10rpx;
+  min-height: 88rpx;
+  padding: 0 28rpx 0 112rpx;
+  box-shadow: inset 0 1px 0 rgba(196, 167, 108, 0.16);
+  transition: background var(--dur-fast) var(--ease-standard);
 }
-.brand-note-mark {
-  flex-shrink: 0;
-  width: 28rpx;
-  height: 3rpx;
-  border-radius: 2rpx;
-  background: linear-gradient(90deg, var(--brass-300), rgba(196, 167, 108, 0.15));
-}
-.brand-note.is-open .brand-note-mark,
-.brand-note-press .brand-note-mark {
-  background: var(--brass-200);
-}
-.brand-note-label {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--fs-20);
-  font-weight: 500;
-  color: var(--brass-300);
-  letter-spacing: 0.16em;
-}
-.brand-note-press .brand-note-label {
-  color: var(--brass-200);
-}
-.brand-note-chevron {
-  flex-shrink: 0;
-  width: 14rpx;
-  height: 14rpx;
-  margin-right: 6rpx;
-  border-top: 2rpx solid var(--brass-500);
-  border-right: 2rpx solid var(--brass-500);
-  transform: rotate(45deg);
-  transition: transform var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
-}
-.brand-note.is-open .brand-note-chevron {
-  transform: rotate(135deg);
-  border-color: var(--brass-300);
-}
-.brand-note-press .brand-note-chevron,
-.brand-note.is-open.brand-note-press .brand-note-chevron {
-  border-color: var(--brass-200);
-}
-.brand-note-summary {
-  display: block;
-  font-family: var(--font-body);
-  font-size: var(--fs-22);
-  font-weight: 400;
-  color: var(--color-text-body);
-  line-height: 1.45;
-  letter-spacing: 0;
-}
-.brand-note-summary-tail {
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-.brand-note-body {
-  display: block;
-  font-size: var(--fs-24);
-  color: var(--color-text-body);
-  line-height: 1.75;
-  letter-spacing: 0.01em;
+.pn-foot-press { background: rgba(196, 167, 108, 0.09); }
+.pn-foot-text { font-size: var(--fs-26); color: var(--brass-200); white-space: nowrap; }
+.pn-foot-meta { flex: 1; min-width: 0; text-align: right; font-size: var(--fs-22); color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-foot-arr { font-size: var(--fs-28); line-height: 1; color: var(--brass-300); }
+@media (prefers-reduced-motion: reduce) {
+  .pn-body { animation: none; }
+  .pn-toggle { transition: none; }
 }
 
 /* 优惠券条 */
@@ -1961,15 +1968,3 @@ button.nav-share-btn::after { display: none; border: none; }
   pointer-events: none;
 }
 
-/* 1% 承诺卡 → 我的捐赠（2026-12-01）：发丝线 + 右侧箭头，压过卡片时不改变卡面 */
-.brand-note-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 14rpx;
-  padding-top: 14rpx;
-  border-top: 1rpx solid rgba(196, 167, 108, 0.16);
-}
-.brand-note-link-text { font-size: var(--fs-24); color: var(--brass-200); }
-.brand-note-link-arr { font-size: var(--fs-24); color: var(--brass-300); line-height: 1; }
-.brand-note-link-press { opacity: 0.72; }
