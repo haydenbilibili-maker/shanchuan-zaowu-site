@@ -97,9 +97,26 @@ function decorateOrphanProducts(list) {
   });
 }
 
+/**
+ * 区块标题（2026-12-01 头部重构）：眉标 = 当前馆英文名（原挤在标题旁的 MERCHANDISE 等挪到这里），
+ * 主标 = 馆名，选了二级品类就用品类名；「全部」馆 → ALL COLLECTIONS / 全部馆藏。
+ */
+function feedHeadOf(categories, idx, subs, subId) {
+  const c = (categories || [])[idx];
+  if (!c || c.name === '全部') return { feedHeadEn: 'ALL COLLECTIONS', feedHeadCn: '全部馆藏' };
+  const t = String(c.subtitle || '').toUpperCase();
+  const en = t && /^[A-Z][A-Z &'.-]*$/.test(t) ? t : 'AVAILABLE';
+  const hit = subId ? (subs || []).find((x) => x && x._id === subId) : null;
+  return { feedHeadEn: en, feedHeadCn: (hit && hit.displayName) || c.shortName || c.name };
+}
+
 Page({
   data: {
     statusBarHeight: 20,
+    navRowH: 44,
+    navRightGap: 104,
+    feedHeadEn: 'ALL COLLECTIONS',
+    feedHeadCn: '全部馆藏',
     categories: [],
     currentId: 'all',
     currentName: '全部',
@@ -162,8 +179,20 @@ Page({
     try {
       const sys = wx.getWindowInfo();
       const statusBarHeight = sys.statusBarHeight || 20;
+      // 2026-12-01 头部重构：标题行与微信胶囊同高、右侧让出胶囊（此前筛选钮排在最右，正好压在胶囊底下点不到）
+      let navRowH = 44;
+      let navRightGap = 104;
+      try {
+        const mb = wx.getMenuButtonBoundingClientRect();
+        if (mb && mb.height && mb.left) {
+          navRowH = Math.round((mb.top - statusBarHeight) * 2 + mb.height);
+          navRightGap = Math.round((sys.windowWidth || 375) - mb.left + 8);
+        }
+      } catch (err) { /* 取不到胶囊就用常见值 */ }
       this.setData({
         statusBarHeight,
+        navRowH,
+        navRightGap,
         headerHeight: this.estimateHeaderHeight(statusBarHeight)
       });
     } catch (e) {
@@ -230,15 +259,23 @@ Page({
   },
 
   estimateHeaderHeight(statusBarHeight) {
-    // nav + 搜索 + 多行品类 + 筛选入口（px 粗算，measureHeader 会再精确校准）
-    return statusBarHeight + 196;
+    // 标题行 + 工具行 + 两行馆 + 一行二级品类（px 粗算，measureHeader 会再精确校准）
+    return statusBarHeight + 176;
   },
 
   onReady() {
     this.measureHeader();
   },
 
+  /** 区块标题跟着馆 / 二级品类走（内容没变不 setData） */
+  refreshFeedHead() {
+    const d = this.data;
+    const h = feedHeadOf(d.categories, d.currentIndex, d.subCategories, d.currentSubId);
+    if (h.feedHeadEn !== d.feedHeadEn || h.feedHeadCn !== d.feedHeadCn) this.setData(h);
+  },
+
   measureHeader() {
+    this.refreshFeedHead();
     wx.nextTick(() => {
       wx.createSelectorQuery()
         .in(this)
@@ -299,7 +336,8 @@ Page({
     }
     const nameForLabel = rootName || this.data.currentName || '';
     const subRowLabel = rootId && rootId !== 'all' ? this.resolveSubRowLabel(nameForLabel) : '';
-    this.setData({ subCategories, currentSubId, subRowLabel });
+    // 二级品类行出现 / 消失会改头部高度 → 设完重新量（否则头部与列表之间留空或压住）
+    this.setData({ subCategories, currentSubId, subRowLabel }, () => this.measureHeader());
     return { subCategories, currentSubId, subRowLabel };
   },
 
@@ -1035,6 +1073,7 @@ Page({
       filterSummary: this.buildFilterSummary(applied),
       scrollTop: 0
     });
+    this.refreshFeedHead();
     this.loadFeed(true);
   },
 

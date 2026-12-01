@@ -1150,6 +1150,19 @@ const SCENES = [
     }
   })() },
   // 2026-11-23 首页博物君口播（只看顶部一带；其余区块数据留空不渲染）
+  // 2026-12-01 馆藏头部重构：标题行让胶囊 / 工具行（搜索 + 鉴定 + 筛选）/ 四列两行馆 / 二级一行横滑 / 区块标题用馆英文名
+  ...(() => {
+    const halls = [['全部', '全部品类'], ['蝴蝶昆虫馆', 'Kingdom Animalia'], ['首饰馆', 'Jewelry'], ['植物馆', 'Kingdom Plantae'], ['动物馆', 'Kingdom Animalia'], ['海洋馆', 'Marine Life'], ['矿石馆', 'Minerals & Gems'], ['衍生品', 'Merchandise']]
+      .map(([n, sub], k) => ({ _id: 'h' + k, name: n, shortName: n, subtitle: sub }))
+    const subs = ['包装与礼盒', '物种科普卡片', '书籍与画册', '标本工具耗材', '家居陈饰', '品牌联名周边', '植物香薰'].map((n, k) => ({ _id: 's' + k, name: n, displayName: n }))
+    const prods = [0, 1, 2, 3].map((k) => ({ _id: 'p' + k, title: ['小蓝闪蝶贝壳钟表', '大蓝闪蝶贝壳钟表', '光明女神闪蝶 · 玻璃罩', '蒲公英玻璃穹顶'][k], image: P[k], price: [899, 799, 1280, 368][k], priceDisplay: String([899, 799, 1280, 368][k]) }))
+    const base = { statusBarHeight: 88, navRowH: 80, navRightGap: 208, categories: halls, currentId: 'h7', currentIndex: 7, currentName: '衍生品', subCategories: subs, currentSubId: '', subRowLabel: '品类',
+      showAiIdentify: true, filterActiveCount: 0, listLoading: false, headerHeight: 520, orphanProducts: prods, orphanTotal: 3, showContentSection: false, contentItems: [], pageError: false, keyword: '', feedHeadEn: 'MERCHANDISE', feedHeadCn: '衍生品' }
+    return [
+      { name: 'category-head', h: 1400, wxml: 'pages/category/index', data: base },
+      { name: 'category-head-sub', h: 1400, wxml: 'pages/category/index', data: { ...base, currentSubId: 's1', feedHeadCn: '物种科普卡片', filterActiveCount: 2, filterSummary: '¥500 以下 · 现货' } }
+    ]
+  })(),
   // 2026-12-01 首页头部方案 B「问候即标题」：首屏 / 余量少 / 明日再来 + 长昵称 / 下滑后 / 访客
   ...(() => {
     const G = loadCjsModule(join(MP, 'pages/index/guideBroadcast.js'))
