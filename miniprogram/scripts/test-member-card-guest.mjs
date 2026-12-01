@@ -115,6 +115,16 @@ const INJECTIONS = {
     from: '.ge-butterfly {\n  position: absolute;\n  top: 32rpx;\n  left: 50%;',
     to: '.ge-butterfly {\n  position: absolute;\n  top: 32rpx;\n  left: 62%;'
   },
+  'plate-collides-hint': {
+    file: CARD_WXSS,
+    from: '  top: 266rpx;\n  z-index: 3;\n  width: 456rpx;\n  height: 112rpx;',
+    to: '  top: 266rpx;\n  z-index: 3;\n  width: 456rpx;\n  height: 136rpx;'
+  },
+  'plate-under-wax': {
+    file: CARD_WXSS,
+    from: '  top: 266rpx;\n  z-index: 3;\n  width: 456rpx;',
+    to: '  top: 248rpx;\n  z-index: 3;\n  width: 456rpx;'
+  },
   'butterfly-floats-above-seal': {
     file: CARD_WXSS,
     from: '.ge-butterfly {\n  position: absolute;\n  top: 32rpx;',
@@ -478,6 +488,24 @@ function cssRpx(block, prop) {
     flyTop + flyH / 2 < sealTop + sealH / 2,
     `fly center ${flyTop + flyH / 2} vs seal center ${sealTop + sealH / 2}`
   )
+}
+// 2026-12-01 真机反馈「收件签与铜字行叠在一起」：按 CSS 复算竖向预算（卡高 448rpx），各段之间留足间距
+{
+  const seal = cssBlock(cardWxss, '.ge-seal')
+  const face = cssBlock(cardWxss, '.ge-face')
+  const hint = (cardWxss.match(/\.ge-hint \{\n\s*\/\*[^*]*\*\/\n\s*bottom: (\d+)rpx;/) || [])[1]
+  const drip = (cardWxss.match(/\.ge-seal::before \{[\s\S]*?bottom: -(\d+)rpx;/) || [])[1]
+  const lineFont = (cardWxss.match(/\.ge-hint-line \{\n\s*font-size: var\(--fs-(\d+)\);\n\s*line-height: ([\d.]+);/) || [])
+  const CARD_H = 448
+  const sealBottom = cssRpx(seal, 'top') + cssRpx(seal, 'height') + Number(drip || 0)
+  const faceTop = cssRpx(face, 'top')
+  const faceH = cssRpx(face, 'height')
+  const hintH = lineFont.length ? Math.ceil(Number(lineFont[1]) * Number(lineFont[2])) + 7 : null
+  const hintTop = hint != null && hintH ? CARD_H - Number(hint) - hintH : null
+  check('★ 收件签定高（不随真机字号撑高压到铜字行）', faceH != null && /overflow: hidden;/.test(face), face.slice(0, 80))
+  check('★ 封蜡（含溢蜡）与收件签之间 ≥ 8rpx', faceTop != null && faceTop - sealBottom >= 8, `seal ${sealBottom} / face ${faceTop}`)
+  check('★ 收件签与铜字行之间 ≥ 12rpx', hintTop != null && hintTop - (faceTop + faceH) >= 12, `face ${faceTop + faceH} / hint ${hintTop}`)
+  check('★ 铜字行离卡底 ≥ 16rpx', hint != null && Number(hint) >= 16, `bottom ${hint}`)
 }
 check('信封有封盖（斜切两片）与封盖折痕', /ge-flap-half ge-flap-l/.test(cardWxml) && /ge-flap-half ge-flap-r/.test(cardWxml) && /ge-flap-crease/.test(cardWxml))
 check('信封有信纸层（启封后升起）', /class="ge-letter"/.test(cardWxml) && /ge-letter-deco/.test(cardWxml))
