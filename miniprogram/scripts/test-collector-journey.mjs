@@ -218,6 +218,11 @@ function check(src) {
       if (!/closed\[s\.key\]/.test(g) || !/closed\[it\.key\]/.test(g)) e.push(`J11 ${label} 门禁没同时裁站点与继续探索`)
       if (!/closed\[next\.key\]/.test(g)) e.push(`J11 ${label} 门禁没处理「下一站」指向已关闭站`)
     }
+    // 只有函数不够，渲染路径必须真调用（缓存先渲染 / 取数成功 两条都要过门禁）
+    for (const [f, label] of [[src.cjJs, 'feature'], [src.cjJsX, 'extra']]) {
+      if (!/raw = gateByFlags\(raw\)/.test(f)) e.push(`J11 ${label} 渲染前没调用 gateByFlags`)
+    }
+    if ((src.cardJs.match(/gatePassport\(/g) || []).length < 3) e.push('J11 会员卡背面有渲染路径（缓存 / 取数）没过 gatePassport')
   }
   return e
 }
@@ -253,7 +258,7 @@ function main() {
       ['云函数漏传 firstAt', { index: SRC.index.replace('firstAt: stats.journeyFirstAt', 'firstAt: {}') }],
       ['继续探索去掉鉴定', { journey: SRC.journey.replace("{ key: 'identify', label: '再拍一件', hint: '拍一张没鉴定过的标本', cta: '去鉴定' },", '') }],
       ['关闭模块仍进动线', { journey: SRC.journey.replace(".filter((it) => openStages.some((st) => st.key === it.key) && counts[it.key] > 0)", '.filter((it) => counts[it.key] > 0)') }],
-      ['护照未接开关门禁', { cjJs: SRC.cjJs.replace("raw = gateJourney(raw, cachedFlags)", 'raw = raw'), cjJsX: SRC.cjJsX.replace("raw = gateJourney(raw, cachedFlags)", 'raw = raw') }],
+      ['护照未接开关门禁', { cjJs: SRC.cjJs.replace("raw = gateByFlags(raw)", 'raw = raw'), cjJsX: SRC.cjJsX.replace("raw = gateByFlags(raw)", 'raw = raw') }],
       ['卡背未接开关门禁', { cardJs: SRC.cardJs.replace('const gated = gatePassport(j);', 'const gated = j;') }],
       ['门禁不裁继续探索', { cjJs: SRC.cjJs.replace("revisit: (j.revisit || []).filter((it) => it && !closed[it.key])", 'revisit: j.revisit'), cjJsX: SRC.cjJsX.replace("revisit: (j.revisit || []).filter((it) => it && !closed[it.key])", 'revisit: j.revisit') }],
       ['组件不渲染继续探索', { cjWxml: SRC.cjWxml.replace('class="cj-more"', 'class="cj-more-x"'), cjWxmlX: SRC.cjWxmlX.replace('class="cj-more"', 'class="cj-more-x"') }],
