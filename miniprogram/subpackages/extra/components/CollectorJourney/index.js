@@ -22,6 +22,41 @@ const CACHE_KEY = 'collector_journey_v1'
 const SEEN_KEY = 'collector_journey_seen_v1'
 const PASSPORT_URL = '/subpackages/extra/user/achievements/index?from=journey'
 
+/**
+ * 开关门禁（2026-12-01 产品负责人：AI / 博物君关闭后，护照与「继续探索」都不得保留入口）。
+ * 组件会读本地缓存（关闭之前写下的六站）→ 渲染前按当前开关再裁一次；服务端已 fail-closed，
+ * 这里只兜缓存与取数失败时的旧数据。函数内 require，避免把顶层依赖带进宿主页。
+ */
+function gateByFlags (j) {
+  try {
+    const flags = (require('../../../../utils/contentDisplayFlags').getCachedContentDisplayFlags() || {}).flags || {}
+    const closed = { identify: flags.showAiIdentify !== true, guide: flags.museumGuideOpen !== true }
+    if (!closed.identify && !closed.guide) return j
+    const stages = (j.stages || []).filter((s) => s && !closed[s.key])
+    if (!stages.length) return j
+    const total = stages.length
+    const doneCount = stages.filter((s) => s.done).length
+    let next = j.next
+    if (next && closed[next.key]) {
+      const first = stages.find((s) => !s.done)
+      next = first
+        ? { key: first.key, title: first.title, hint: first.hint, cta: first.cta, url: first.url, navType: first.navType }
+        : { key: 'atlas_more', title: '继续点亮图鉴', hint: '把认识的物种收进山海图鉴', cta: '翻开图鉴', url: '/subpackages/feature/collection/index', navType: 'page' }
+    }
+    return Object.assign({}, j, {
+      stages,
+      total,
+      doneCount,
+      percent: Math.round((doneCount / total) * 100),
+      next,
+      revisit: (j.revisit || []).filter((it) => it && !closed[it.key])
+    })
+  } catch (e) { return j }
+}
+
+
+
+
 function currentRoute() {
   try {
     const ps = getCurrentPages()
@@ -139,6 +174,7 @@ Component({
 
   methods: {
     _apply(raw) {
+      raw = gateByFlags(raw)
       const fresh = diffFresh(raw.stages || [])
       // 旧版云函数没有 stamp / date 字段时补默认（邮戳无日期）
       const stages = (raw.stages || []).map((s) => Object.assign({}, s, {

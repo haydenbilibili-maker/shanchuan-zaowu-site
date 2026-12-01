@@ -176,6 +176,9 @@ async function pullOne (role, mapping, opsKey) {
   if (!target) return fail(`未知同步目标：${role}`, 'BAD_TARGET')
   const spec = mapping[role]
   if (!spec || !spec.tableId) return fail(`「${target.label}」还没配飞书表 id`, 'NO_TABLE')
+  if (target.disabled) {
+    return ok({ skipped: true, pulled: 0, written: 0, msg: `「${target.label}」已暂停同步：${target.disabledReason || '待配置'}`, skippedReason: target.disabledReason || '' })
+  }
 
   /**
    * 同步前先体检「映射 vs 表」：
@@ -395,7 +398,9 @@ exports.main = async (event, context) => {
             remoteCount: remote,
             remoteError,
             missingColumns,
-            columnCount: tableColumns ? tableColumns.length : null
+            columnCount: tableColumns ? tableColumns.length : null,
+            disabled: t.disabled === true,
+            disabledReason: t.disabledReason || ''
           })
         }
         return ok({ creds, autoSync: cfg.autoSync, lastRun: cfg.lastRun, targets })

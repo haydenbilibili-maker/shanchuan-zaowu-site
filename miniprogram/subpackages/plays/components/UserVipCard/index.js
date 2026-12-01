@@ -19,6 +19,26 @@ const BUTTERFLY_ALERT_MS = 620;
  * getUserAchievements { view: 'journey' }，本机缓存键 collector_journey_v1 两处共用（谁先取到谁写）。
  */
 const PASSPORT_CACHE_KEY = 'collector_journey_v1';
+// 2026-12-01：开关门禁 —— AI / 博物君关闭后卡背也不得保留入口（含关闭前写下的缓存）
+function gatePassport (j) {
+  try {
+    const flags = (require('../../../../utils/contentDisplayFlags').getCachedContentDisplayFlags() || {}).flags || {};
+    const closed = { identify: flags.showAiIdentify !== true, guide: flags.museumGuideOpen !== true };
+    if (!closed.identify && !closed.guide) return j;
+    const stages = (j.stages || []).filter((s) => s && !closed[s.key]);
+    if (!stages.length) return j;
+    const doneCount = stages.filter((s) => s.done).length;
+    let next = j.next;
+    if (next && closed[next.key]) {
+      const first = stages.find((s) => !s.done);
+      next = first
+        ? { key: first.key, title: first.title, hint: first.hint, cta: first.cta, url: first.url, navType: first.navType }
+        : { key: 'atlas_more', title: '继续点亮图鉴', hint: '把认识的物种收进山海图鉴', cta: '翻开图鉴', url: '/subpackages/feature/collection/index', navType: 'page' };
+    }
+    return Object.assign({}, j, { stages, total: stages.length, doneCount, percent: Math.round((doneCount / stages.length) * 100), next,
+      revisit: (j.revisit || []).filter((it) => it && !closed[it.key]) });
+  } catch (e) { return j; }
+}
 const PASSPORT_TTL_MS = 60 * 1000;
 const PASSPORT_URL = '/subpackages/extra/user/achievements/index?from=card';
 /** 翻过一次卡后不再做提示动画 */
@@ -100,7 +120,7 @@ Component({
       try { seen = !!wx.getStorageSync(FLIP_SEEN_KEY); } catch (e) { /* ignore */ }
       this.setData({ flipHint: !seen });
       const c = readPassportCache();
-      if (c) this.setData({ passport: c.data });
+      if (c) this.setData({ passport: gatePassport(c.data) });
     },
     detached() {
       this._cleared = true;
@@ -116,7 +136,7 @@ Component({
     cardFlipped: function (flipped) {
       if (!flipped) return;
       const c = readPassportCache();
-      if (c) this.setData({ passport: c.data });
+      if (c) this.setData({ passport: gatePassport(c.data) });
       if (!c || Date.now() - c.at > PASSPORT_TTL_MS) this.loadPassport();
       if (!this._ppViewed) {
         this._ppViewed = true;
@@ -150,8 +170,9 @@ Component({
         const r = res && res.result;
         const j = r && r.success && r.data && r.data.journey;
         if (j && Array.isArray(j.stages) && j.stages.length) {
-          this.setData({ passport: j });
-          try { wx.setStorageSync(PASSPORT_CACHE_KEY, { at: Date.now(), data: j }); } catch (e) { /* ignore */ }
+          const gated = gatePassport(j);
+          this.setData({ passport: gated });
+          try { wx.setStorageSync(PASSPORT_CACHE_KEY, { at: Date.now(), data: gated }); } catch (e) { /* ignore */ }
         }
       } catch (e) { /* 取不到：保留缓存 / 空位骨架 */ }
       this._ppLoading = false;

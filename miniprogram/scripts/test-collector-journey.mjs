@@ -204,6 +204,21 @@ function check(src) {
     if ((fresh.revisit || []).length) e.push('J10 一次都没走过的站不应进动线')
     if (!/class="cj-more"/.test(src.cjWxml) || !/onRevisit/.test(src.cjJs)) e.push('J10 组件未渲染继续探索 / 未接点击')
   }
+  // J11 开关一致性（2026-12-01 产品负责人：AI / 博物君关闭后护照里不得再保留入口）
+  // 客户端三处（feature / extra / 会员卡背）都要在渲染前按开关再裁一次缓存数据。
+  {
+    const gateSrc = (f) => {
+      const m = f.match(/function (gateByFlags|gatePassport) \(j\)[\s\S]*?\n}/)
+      return m ? m[0] : ''
+    }
+    for (const [f, label] of [[src.cjJs, 'feature'], [src.cjJsX, 'extra'], [src.cardJs, '会员卡背面']]) {
+      const g = gateSrc(f)
+      if (!g) { e.push(`J11 ${label} 未接入开关门禁`); continue }
+      if (!/flags\.showAiIdentify !== true/.test(g) || !/flags\.museumGuideOpen !== true/.test(g)) e.push(`J11 ${label} 门禁没按 fail-closed 判两个开关`)
+      if (!/closed\[s\.key\]/.test(g) || !/closed\[it\.key\]/.test(g)) e.push(`J11 ${label} 门禁没同时裁站点与继续探索`)
+      if (!/closed\[next\.key\]/.test(g)) e.push(`J11 ${label} 门禁没处理「下一站」指向已关闭站`)
+    }
+  }
   return e
 }
 
@@ -238,6 +253,9 @@ function main() {
       ['云函数漏传 firstAt', { index: SRC.index.replace('firstAt: stats.journeyFirstAt', 'firstAt: {}') }],
       ['继续探索去掉鉴定', { journey: SRC.journey.replace("{ key: 'identify', label: '再拍一件', hint: '拍一张没鉴定过的标本', cta: '去鉴定' },", '') }],
       ['关闭模块仍进动线', { journey: SRC.journey.replace(".filter((it) => openStages.some((st) => st.key === it.key) && counts[it.key] > 0)", '.filter((it) => counts[it.key] > 0)') }],
+      ['护照未接开关门禁', { cjJs: SRC.cjJs.replace("raw = gateJourney(raw, cachedFlags)", 'raw = raw'), cjJsX: SRC.cjJsX.replace("raw = gateJourney(raw, cachedFlags)", 'raw = raw') }],
+      ['卡背未接开关门禁', { cardJs: SRC.cardJs.replace('const gated = gatePassport(j);', 'const gated = j;') }],
+      ['门禁不裁继续探索', { cjJs: SRC.cjJs.replace("revisit: (j.revisit || []).filter((it) => it && !closed[it.key])", 'revisit: j.revisit'), cjJsX: SRC.cjJsX.replace("revisit: (j.revisit || []).filter((it) => it && !closed[it.key])", 'revisit: j.revisit') }],
       ['组件不渲染继续探索', { cjWxml: SRC.cjWxml.replace('class="cj-more"', 'class="cj-more-x"'), cjWxmlX: SRC.cjWxmlX.replace('class="cj-more"', 'class="cj-more-x"') }],
       ['extra 副本漂移', { cjWxssX: SRC.cjWxssX.replace('.cj-press { opacity: 0.72; }', '.cj-press { opacity: 0.6; }') }],
     ]
