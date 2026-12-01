@@ -2,10 +2,12 @@
 const db = wx.cloud.database();
 const { drawMemberQr } = require('../utils/qrCanvas');
 const { withAppModal } = require('../../../utils/appModal');
+const { postmarkDate } = require('../order-detail/postmark');
 Page(withAppModal({
   data: { 
     statusBarHeight: 20,
     booking: {},
+    usedDate: '',
     bookingShortId: '',
     loadError: false,
     showRescheduleModal: false,
@@ -49,7 +51,7 @@ Page(withAppModal({
         || String(booking._id).slice(-12).toUpperCase();
       const qrPayload = booking.qrData
         || (ticketCode ? `BOOKING:${ticketCode}` : String(booking._id));
-      this.setData({ booking, bookingShortId: displayNo, loadError: false }, () => {
+      this.setData({ booking, bookingShortId: displayNo, usedDate: postmarkDate(booking.verifiedAt), loadError: false }, () => {
         drawMemberQr('#ticketQrCanvas', qrPayload, this, 150).catch(() => {});
       });
     } catch (err) {

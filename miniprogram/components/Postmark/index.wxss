@@ -53,13 +53,39 @@
 }
 /* 油墨（与图同色） */
 .pm--soldout .pm-face { color: rgb(214, 88, 70); }   /* 照片上略提亮 */
-.pm--delivered .pm-face, .pm--arrive .pm-face, .pm--st-collect .pm-face { color: rgb(204, 76, 60); }
+.pm--delivered .pm-face, .pm--arrive .pm-face, .pm--st-collect .pm-face, .pm--admit .pm-face { color: rgb(204, 76, 60); }
 .pm--office .pm-face, .pm--returns .pm-face, .pm--st-identify .pm-face, .pm--st-guide .pm-face { color: rgb(98, 132, 190); }
 .pm--transit .pm-face, .pm--st-atlas .pm-face, .pm--st-visit .pm-face { color: rgb(104, 160, 118); }
 .pm--gift .pm-face, .pm--st-badge .pm-face { color: rgb(204, 170, 104); }
 .pm--void .pm-face { color: rgb(146, 138, 126); }
+/* 浅纸面油墨（与 gen-postmarks.py 的 INK_PAPER 同值） */
+.pm--admit-paper .pm-face, .pm--delivered-paper .pm-face, .pm--qian-red .pm-face { color: rgb(176, 50, 38); }
 @keyframes pmIn {
   0% { opacity: 0; transform: rotate(-14deg) scale(1.6); }
   60% { opacity: 0.95; transform: rotate(-14deg) scale(0.96); }
   100% { opacity: 0.92; transform: rotate(-14deg) scale(1); }
+}
+
+/* —— 2026-12-01 邮戳体系统一：矩形戳 / 纪念戳 —— */
+/* 运输中带注销波纹，图宽 434（圆 284）→ 宽度按 1.53 倍给，圆的大小与同尺寸其它戳一致 */
+.pm--transit.pm--sm { width: 171rpx; }
+.pm--transit.pm--md { width: 226rpx; }
+.pm--transit.pm--lg { width: 288rpx; }
+.pm--transit .pm-face { left: 32.7%; }
+/* 矩形戳（作废 / 已使用 / 已过期）：图 316×166，中文压在两颗星之间，正中 */
+.pm--rect.pm--sm { width: 150rpx; }
+.pm--rect.pm--md { width: 190rpx; }
+.pm--rect.pm--lg { width: 240rpx; }
+.pm--rect .pm-face { transform: translate(-50%, -50%); }
+.pm--rect.pm--sm .pm-label { font-size: 22rpx; }
+.pm--rect.pm--md .pm-label { font-size: 27rpx; }
+.pm--rect.pm--lg .pm-label { font-size: 34rpx; }
+.pm--rect .pm-date { display: none; }
+/* 纪念戳：中文烤在图里，只把日期叠进日期带（带中心在图高 52.1%） */
+.pm--commem .pm-face { top: 52.1%; transform: translate(-50%, -50%); }
+.pm--commem.pm--sm .pm-date { font-size: 11rpx; letter-spacing: 0.04em; margin-top: 0; }
+.pm--commem.pm--md .pm-date { font-size: 14rpx; letter-spacing: 0.05em; margin-top: 0; }
+.pm--commem.pm--lg .pm-date { font-size: 18rpx; letter-spacing: 0.06em; margin-top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .pm { animation: none; opacity: 0.92; }
 }

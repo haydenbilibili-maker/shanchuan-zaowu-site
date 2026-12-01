@@ -826,16 +826,9 @@
 
 .hc-time { font-size: var(--fs-22); color: var(--color-text-secondary); }
 
-.hc-right { flex-shrink: 0; }
+.hc-right { flex-shrink: 0; margin: -16rpx 0; pointer-events: none; }
 
-.stamp-used {
-  padding: 4rpx 12rpx;
-  font-size: var(--fs-20);
-  color: var(--color-text-secondary);
-  border: 1rpx solid rgba(196, 167, 108, 0.28);
-  border-radius: 4rpx;
-  transform: rotate(-6deg);
-}
+/* .stamp-used 已由 <post-mark> 取代（2026-12-01 邮戳体系统一） */
 
 .empty-state {
   padding: 48rpx 0;

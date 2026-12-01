@@ -49,11 +49,9 @@
           </view>
         </view>
 
+        <!-- 2026-12-01 邮戳体系统一：核销 = 朱砂「已使用」入馆戳（浅纸油墨，压在米色码面右下角），日期取核销日 -->
         <view class="stamp" wx:if="{{booking.status === 'used'}}">
-          <view class="stamp-circle">
-            <text>USED</text>
-            <text class="stamp-date">已使用</text>
-          </view>
+          <post-mark kind="admit-paper" label="已使用" date="{{usedDate}}" size="md" still />
         </view>
       </view>
     </view>

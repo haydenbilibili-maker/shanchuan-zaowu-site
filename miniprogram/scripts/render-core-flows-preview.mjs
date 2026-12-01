@@ -367,10 +367,13 @@ const SCENES = [
     name: 'orders', h: 1500, wxml: 'subpackages/business/orders/index', data: {
       statusBarHeight: 44, currentTab: 0, loading: false,
       tabs: [{ key: 'all', label: '全部' }, { key: 'pending_pay', label: '待付款' }, { key: 'shipped', label: '待收货' }, { key: 'done', label: '已完成' }],
+      // 2026-12-01 邮戳体系统一：列表邮戳由真源 resolvePostmark 算（与面单同源）
       orders: [
-        { _id: 'o1', serialNo: 'SH20261012008', status: 'shipped', statusText: '已启程', totalPrice: '1,260.00', products: [{ title: '光明女神闪蝶 · 玻璃罩', image: P[0], count: 1 }], productCount: 1 },
-        { _id: 'o2', serialNo: 'SH20260920017', status: 'done', statusText: '已签收', totalPrice: '376.00', products: [{ title: '绿带翠凤蝶', image: P[1], count: 2 }], productCount: 2 }
-      ]
+        { _id: 'o0', orderNo: 'SH20261201003', status: 'pending_pay', createTime: '2026-12-01T10:00:00+08:00', totalPrice: '980.00', totalPriceDisplay: '980.00', showOrderPrice: true, products: [{ id: 'p0', title: '大蓝闪蝶 · 黑胡桃框', latin: 'Morpho menelaus', image: P[2], count: 1 }] },
+        { _id: 'o1', orderNo: 'SH20261012008', status: 'shipped', logistics: { shipTime: '2026-10-13T09:00:00+08:00' }, totalPrice: '1,260.00', totalPriceDisplay: '1,260.00', showOrderPrice: true, products: [{ id: 'p1', title: '光明女神闪蝶 · 玻璃罩', latin: 'Morpho helena', image: P[0], count: 1 }] },
+        { _id: 'o2', orderNo: 'SH20260920017', status: 'received', receiveTime: '2026-09-24T15:00:00+08:00', totalPrice: '376.00', totalPriceDisplay: '376.00', showOrderPrice: true, products: [{ id: 'p2', title: '绿带翠凤蝶', latin: 'Papilio maackii', image: P[1], count: 2 }] },
+        { _id: 'o3', orderNo: 'SH20260902011', status: 'cancelled', totalPrice: '128.00', totalPriceDisplay: '128.00', showOrderPrice: true, products: [{ id: 'p3', title: '银杏押花 · 小框', image: P[3], count: 1 }] }
+      ].map((o) => ({ ...o, postmark: loadCjsModule(join(MP, 'subpackages/business/order-detail/postmark.js')).resolvePostmark(o, {}) }))
     }
   },
   {
@@ -522,7 +525,9 @@ const SCENES = [
   },
   {
     name: 'wallet-coupons', h: 1700, wxml: 'subpackages/business/components/WalletPanelCoupons/index', data: {
-      loading: false, usableCouponCount: 3, expiringCount: 1, expiringDays: 7, lockedCount: 1, closedCount: 2, passState: 'idle', memberNo: '0137', closedExpanded: false, lockedCoupons: [{ _id: 'c9', title: '满减礼券', faceLabel: '¥30', value: 30, minSpend: 299, canUse: false, status: 'locked', channelLabel: '线上可用', expiryHint: '11.30 前有效', sourceLabel: '积分兑换' }], closedCoupons: [],
+      loading: false, usableCouponCount: 3, expiringCount: 1, expiringDays: 7, lockedCount: 1, closedCount: 2, passState: 'idle', memberNo: '0137', closedExpanded: true, lockedCoupons: [{ _id: 'c9', title: '满减礼券', faceLabel: '¥30', value: 30, minSpend: 299, canUse: false, status: 'locked', channelLabel: '线上可用', expiryHint: '11.30 前有效', sourceLabel: '积分兑换' }], closedCoupons: [
+        { _id: 'd1', title: '新会员礼券', faceLabel: '¥20', value: 20, minSpend: 0, canUse: false, status: 'used', channelLabel: '线上 · 门店通用', expiryHint: '', sourceLabel: '新会员礼包', voidLabel: '已使用', voidKind: 'is-used' },
+        { _id: 'd2', title: '满减礼券', faceLabel: '¥15', value: 15, minSpend: 199, canUse: false, status: 'expired', channelLabel: '线上可用', expiryHint: '', sourceLabel: '活动赠送', voidLabel: '已过期', voidKind: 'is-expired' }],
       coupons: [
         { _id: 'c1', title: '新会员礼券', faceLabel: '¥20', value: 20, minSpend: 0, canUse: true, canUseOnline: true, channelLabel: '线上 · 门店通用', expiryHint: '10.31 前有效', sourceLabel: '新会员礼包', useLabel: '去使用' },
         { _id: 'c2', title: '满减礼券', faceLabel: '¥50', value: 50, minSpend: 599, canUse: true, canUseOnline: true, channelLabel: '线上可用', expiryHint: '3 天后到期', expiringSoon: true, sourceLabel: '生日礼', useLabel: '去使用' },
@@ -866,17 +871,26 @@ const SCENES = [
   // 2026-10-17 入馆券 / 门店自取凭证（到店链路最后两页）
   { name: 'ticket', h: 1700, wxml: 'subpackages/business/ticket/index', data: { loadError: false, bookingShortId: 'A7F3K2', showRescheduleModal: false, weekDays: [], timeSlots: [],
       booking: { _id: 'b1', status: 'confirmed', title: '入店参观 · 山川造物主店', date: '2026-10-18', time: '14:00', people: 2 } } },
-  { name: 'ticket-used', h: 1500, wxml: 'subpackages/business/ticket/index', base: 'ticket', data: { booking: { _id: 'b1', status: 'used', title: '蝴蝶标本手作课', date: '2026-10-12', time: '14:00', people: 1 } } },
+  { name: 'ticket-used', h: 1500, wxml: 'subpackages/business/ticket/index', base: 'ticket', data: { booking: { _id: 'b1', status: 'used', title: '蝴蝶标本手作课', date: '2026-10-12', time: '14:00', people: 1 }, usedDate: '10·12' } },
   { name: 'pickup', h: 2200, wxml: 'subpackages/business/pickup-pass/index', data: { loading: false, statusUnknown: false, orderNo: 'SH20261017A01', codeText: '', qrFailed: false, error: '', showRefundEntry: true, claimedAtText: '',
       storeName: '山川造物 · 主店', storeInfo: { canNavigate: true, floor: '这有山 · 山坡 X-06-1', hours: '10:00 – 22:00', address: '吉林省长春市朝阳区红旗街959号这有山商场山坡X-06-1' },
       pass: { statusLabel: '备妥待取', statusTone: 'ready', headline: '藏品已备妥，可到店领取', hint: '请在 7 日内到店，向专员出示二维码或自取码。', codeText: '4826 1937',
         steps: [{ label: '支付完成', state: 'done' }, { label: '备妥待取', state: 'done' }, { label: '到店领取', state: 'current' }] } } },
-  { name: 'pickup-done', h: 1700, wxml: 'subpackages/business/pickup-pass/index', base: 'pickup', data: { showRefundEntry: false, claimedAtText: '10月17日 15:20',
+  { name: 'pickup-done', h: 1700, wxml: 'subpackages/business/pickup-pass/index', base: 'pickup', data: { showRefundEntry: false, claimedAtText: '10月17日 15:20', claimedDate: '10·17',
       pass: { statusLabel: '已自提', statusTone: 'done', headline: '本次自取已完成', hint: '', codeText: '4826 1937',
         steps: [{ label: '支付完成', state: 'done' }, { label: '备妥待取', state: 'done' }, { label: '到店领取', state: 'done' }] } } },
   // 柜台当场核销：「已自提」印落下途中（定格在放大回落的一帧）
   { name: 'pickup-claim-live', h: 1100, wxml: 'subpackages/business/pickup-pass/index', base: 'pickup-done', data: { claimLive: true },
-    css: '.pass-qr-frame.is-live .pass-qr-stamp { animation: none !important; transform: translate(-50%, -50%) rotate(-14deg) scale(1.3) !important; opacity: 0.7; }' },
+    css: '.pass-qr-frame.is-live .pass-qr-stamp .pm { animation: none !important; transform: rotate(-14deg) scale(1.3) !important; opacity: 0.7 !important; }' },
+  // 2026-12-01 邮戳体系统一：预约历史（核销 = 入馆戳 / 取消 = 注销戳）、失效礼券（注销戳）、今日一签纪念戳
+  { name: 'booking-history', h: 1500, wxml: 'subpackages/business/booking/index', base: 'booking', data: { currentTab: 3, bookingHistoryTab: 1,
+      historyBookings: [
+        { _id: 'h1', title: '入店参观 · 山海造物主店', month: '10月', day: '12', time: '14:00', people: 2, status: 'used', stamp: { kind: 'admit', label: '已使用' } },
+        { _id: 'h2', title: '蝴蝶标本手作课', month: '09月', day: '28', time: '14:00 - 16:00', people: 1, status: 'cancelled', stamp: { kind: 'void', label: '已取消' } },
+        { _id: 'h3', title: '入店参观 · 山海造物主店', month: '09月', day: '03', time: '11:00', people: 3, status: 'used', stamp: { kind: 'admit', label: '已使用' } }] } },
+  { name: 'qian-result', h: 1500, wxml: 'subpackages/plays/play-qian/index', data: { stage: 'result', name: '今日一签', mark: '签', playedToday: true, sheetDragY: 0, dayStamp: '2026.12.01', play: { entryNote: '' },
+      result: { name: '今日一签', mark: '签', overline: '第 二十七 签 · 上吉', title: '宜 · 收藏一件小美好', sub: '忌 · 犹豫太久', lines: ['春风到处，枝头先知', '所求之事，近在眼前'], note: '把这句带回墙上，挂成一张心愿签' },
+      archive: [], reco: null, blessTags: [], variantOptions: [], canVariant: false } },
   // 2026-10-17 标本定制「定制工坊」（第 1 / 2 / 5 步）
   { name: 'custom', h: 2200, wxml: 'subpackages/feature/custom/index', data: { loading: false, navPaddingRight: 32, headerHeight: 150, estimatedDays: 7, currentStep: 1,
       steps: [['藏品'], ['装裱'], ['包装'], ['赠礼'], ['确认']].map(([label], i) => ({ id: i + 1, label })),
@@ -1190,6 +1204,25 @@ const SCENES = [
       ledgerByStore: [{ storeId: 's1', name: '山川造物 · 主店', pct: 68, barStyle: 'width:68%', valFmt: '¥212,700' }, { storeId: 's2', name: '星宸标本 · 工坊', pct: 32, barStyle: 'width:32%', valFmt: '¥100,100' }] } }
 ]
 
+// <post-mark>（2026-12-01 邮戳体系统一）：预览里按组件**真源**画 —— 组件 js 的 observer 算 src / shape，组件 wxml 出结构，组件 wxss 并进页面样式
+const PM_DIR = join(MP, 'components/Postmark')
+const pmDef = (() => {
+  let def = null
+  const prevC = globalThis.Component
+  globalThis.Component = (d) => { def = d }
+  try { loadCjsModule(join(PM_DIR, 'index.js')) } finally { globalThis.Component = prevC }
+  return def
+})()
+const PM_WXML = readFileSync(join(PM_DIR, 'index.wxml'), 'utf8')
+function renderPostmark(props) {
+  const data = {}
+  for (const [k, v] of Object.entries(pmDef.properties || {})) data[k] = v && 'value' in v ? v.value : undefined
+  Object.assign(data, pmDef.data || {}, props)
+  const ctx = { data, setData(p) { Object.assign(this.data, p) } }
+  pmDef.observers.kind.call(ctx, data.kind)
+  return renderWxml(PM_WXML, ctx.data, { lenient: true })
+}
+
 async function shoot(s) {
   const missing = new Set()
   // <include src> 按引用方所在目录内联（工作台模块页 workspace/index 就是 include _subviews.wxml）
@@ -1204,8 +1237,9 @@ async function shoot(s) {
     .replace(/<scroll-view\b/g, '<view').replace(/<\/scroll-view>/g, '</view>')
     .replace(/<sensitive-blur-gate\b[^>]*>/g, '<view>').replace(/<\/sensitive-blur-gate>/g, '</view>')
     .replace(/<swiper-item\b/g, '<view').replace(/<\/swiper-item>/g, '</view>').replace(/<swiper(?=[\s>])/g, '<view').replace(/<\/swiper>/g, '</view>')
-  const body = renderWxml(wxml, { latin: { display: (x) => x || '' }, ...s.data }, { lenient: true, onMissing: (k) => missing.add(k) })
-  const css = rpx2px(loadWxss(join(MP, 'app.wxss')) + '\n' + loadWxss(join(MP, s.wxml + '.wxss')))
+  const body = renderWxml(wxml, { latin: { display: (x) => x || '' }, ...s.data }, { lenient: true, onMissing: (k) => missing.add(k), components: { 'post-mark': renderPostmark } })
+  const pmCss = /<post-mark\b/.test(wxml) ? '\n' + loadWxss(join(PM_DIR, 'index.wxss')) : ''
+  const css = rpx2px(loadWxss(join(MP, 'app.wxss')) + '\n' + loadWxss(join(MP, s.wxml + '.wxss')) + pmCss)
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html, body { margin: 0; padding: 0; width: 750px; background: #1a1814; color: #fff; font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
 img { object-fit: cover; } img:not([src]), img[src=""] { visibility: hidden; }

@@ -26,6 +26,16 @@ INK = {
     'grey':  (146, 138, 126),  # 旧墨 · 作废 / 退款完结
 }
 
+# 浅色纸面（米色签纸 / 票根 / 签文纸）用油墨：同五种色相、调深一档（深色纸面那套放到米纸上会发灰）
+# 2026-12-01 邮戳体系统一：两套油墨同义 —— 蓝 = 受理 / 处理中，绿 = 在途 / 回响，红 = 落定 / 完成，金 = 礼赠 / 我的，灰 = 作废 / 过期
+INK_PAPER = {
+    'blue':  (40, 78, 140),
+    'green': (42, 112, 72),
+    'red':   (176, 50, 38),
+    'gold':  (150, 106, 30),
+    'grey':  (116, 108, 96),
+}
+
 SS = 4          # 超采样倍数
 R_OUT = 132     # 成图外圈半径（px，成图 1x）
 
@@ -292,6 +302,13 @@ SPECS = [
     ('st-badge',    'round', 'gold',  ('SHANHAI ZAOWU', 'BADGES', 'medal', False)),
     ('st-collect',  'round', 'red',   ('SHANHAI ZAOWU', 'COLLECT', 'parcel', False)),
     ('st-visit',    'round', 'green', ('SHANHAI ZAOWU', 'VISIT', 'museum', False)),
+    # 2026-12-01 邮戳体系统一：预约核销（深色列表行；票根米色码面用 admit-paper）
+    ('admit',       'round', 'red',   ('SHANHAI ZAOWU', 'ADMITTED', 'museum', False)),
+]
+# 浅纸面版本（入馆券 / 自取码的米色码面）：文件名带 -paper，油墨取 INK_PAPER
+SPECS_PAPER = [
+    ('admit-paper', 'round', 'red',  ('SHANHAI ZAOWU', 'ADMITTED', 'museum', False)),
+    ('delivered-paper', 'round', 'red', ('SHANHAI ZAOWU', 'DELIVERED', 'leaf', False)),   # 自取码已核销（米色码面）
 ]
 OUT_MAIN = os.path.join(ROOT, 'miniprogram/assets/postmarks')
 MAIN_KINDS = {'soldout', 'st-identify', 'st-atlas', 'st-guide', 'st-badge', 'st-collect', 'st-visit'}
@@ -315,6 +332,13 @@ def main():
         img = ink(hi, INK[color], seed=20261201 + i)
         os.makedirs(OUT_MAIN, exist_ok=True)
         p = os.path.join(OUT_MAIN if name in MAIN_KINDS else OUT, f'{name}.png')
+        img.save(p, optimize=True)
+        made.append((name, img, center, os.path.getsize(p)))
+        print(f'{name:10s} {img.width}x{img.height}  center={center}  {os.path.getsize(p)/1024:.1f} KiB')
+    for i, (name, shape, color, args) in enumerate(SPECS_PAPER):
+        hi, center = round_mark(*args) if shape == 'round' else rect_mark(*args)
+        img = ink(hi, INK_PAPER[color], seed=20261231 + i)
+        p = os.path.join(OUT, f'{name}.png')
         img.save(p, optimize=True)
         made.append((name, img, center, os.path.getsize(p)))
         print(f'{name:10s} {img.width}x{img.height}  center={center}  {os.path.getsize(p)/1024:.1f} KiB')

@@ -54,8 +54,9 @@
       >{{item.useLabel || '去使用'}}</view>
       <view class="c-status muted" wx:elif="{{item.status === 'locked'}}">占用中</view>
     </view>
-    <!-- 需求 7：已核销 / 已过期 → 券面盖斜章（失效券不再出状态胶囊，避免与章重叠） -->
-    <view class="void-stamp {{item.voidKind}}" wx:if="{{item.voidLabel}}">{{item.voidLabel}}</view>
+    <!-- 需求 7：已核销 / 已过期 → 券面盖斜章（失效券不再出状态胶囊，避免与章重叠）
+         2026-12-01 邮戳体系统一：改为旧墨灰矩形注销戳（CANCELLED —— 集邮里「盖销」即用过的票） -->
+    <view class="void-stamp {{item.voidKind}}" wx:if="{{item.voidLabel}}"><post-mark kind="void" label="{{item.voidLabel}}" size="sm" still /></view>
     <view class="texture" aria-hidden="true"></view>
   </view>
 </template>

@@ -34,8 +34,11 @@
       <view class="pass-qr-wrap {{pass.statusTone === 'done' ? 'pass-qr-used' : ''}}">
         <view class="pass-qr-frame {{claimLive ? 'is-live' : ''}}">
           <canvas type="2d" id="passQrCanvas" class="pass-qr"></canvas>
-          <!-- 核销联动：店员核销成功后二维码压上「已自提」水印，码面变灰不可再扫 -->
-          <view class="pass-qr-stamp" wx:if="{{pass.statusTone === 'done'}}" aria-hidden="true">已自提</view>
+          <!-- 核销联动：店员核销成功后码面变灰、压上朱砂「已自提」邮戳（2026-12-01 邮戳体系统一：与订单签收同一枚 DELIVERED 戳的浅纸版）；
+               当场核销时落印一次，历史进页静态 -->
+          <view class="pass-qr-stamp" wx:if="{{pass.statusTone === 'done'}}">
+            <post-mark kind="delivered-paper" label="已自提" date="{{claimedDate}}" size="lg" still="{{!claimLive}}" />
+          </view>
         </view>
         <text class="pass-qr-hint" wx:if="{{pass.statusTone === 'done'}}">此自取码已核销，请勿再次出示</text>
         <text class="pass-qr-hint" wx:else>{{qrFailed ? '二维码未生成，请向专员口报下方自取码' : '屏幕已调至最亮，请交予专员扫码'}}</text>

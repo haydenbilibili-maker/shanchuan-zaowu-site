@@ -574,7 +574,7 @@ function checks(s) {
       /announceClaimed\(\) \{\s*\/\/[^\n]*\n\s*this\.setData\(\{ claimLive: true \}\);/.test(s.pickupJs) &&
         (s.pickupJs.match(/claimLive: true/g) || []).length === 1 &&
         /<view class="pass-qr-frame \{\{claimLive \? 'is-live' : ''\}\}">/.test(s.pickupWxml) &&
-        /class="pass-qr-stamp" wx:if="\{\{pass\.statusTone === 'done'\}\}" aria-hidden="true">已自提</.test(s.pickupWxml))
+        /<view class="pass-qr-stamp" wx:if="\{\{pass\.statusTone === 'done'\}\}">\s*<post-mark kind="delivered-paper" label="已自提" date="\{\{claimedDate\}\}" size="lg" still="\{\{!claimLive\}\}" \/>/.test(s.pickupWxml))
   }
   // 2026-10-18 阅读仪式 + 反馈回执（产品负责人「继续看还有哪些模块，方向，动线可做微创新和优化」）
   {
@@ -1214,7 +1214,7 @@ if (process.argv.includes('--selftest')) {
     ['预览库忘了 map', 'previewLib', (t) => t.replace("map: 'div', ", '')],
     ['入馆券页头回到实心金带', 'ticketWxss', (t) => t.replace('.ticket-header {\n  padding: 44rpx 32rpx 8rpx;', '.ticket-header {\n  background: linear-gradient(135deg, #A8903C 0%, #C4A76C 100%);\n  padding: 44rpx 32rpx 8rpx;')],
     ['入馆券信号灯复活', 'ticketWxml', (t) => t.replace('<view class="live-dot"></view>', '<view class="signal-light blink"></view>')],
-    ['自取已自提回到绿章', 'pickupWxss', (t) => t.replace('  border: 4rpx solid rgba(90, 78, 58, 0.85);', '  border: 4rpx solid rgba(82, 183, 136, 0.85);')],
+    ['自取已自提回到绿章', 'pickupWxss', (t) => t.replace('.pass-qr-stamp {\n  position: absolute;', '.pass-qr-stamp {\n  border: 4rpx solid rgba(82, 183, 136, 0.85);\n  position: absolute;')],
     ['打印动画出纸被去掉', 'bookingWxss', (t) => t.replace('.ticket-paper.printing { height: 720rpx; }', '.ticket-paper.printing { }')],
     ['打印操作区回到底部绝对定位', 'bookingWxss', (t) => t.replace('.mint-bottom-area {\n  position: relative;', '.mint-bottom-area {\n  position: absolute;')],
     ['操作区让位不足压住出纸', 'bookingWxss', (t) => t.replace('margin-top: 748rpx;', 'margin-top: 640rpx;')],

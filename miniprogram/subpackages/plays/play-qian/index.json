@@ -8,6 +8,7 @@
   "backgroundTextStyle": "light",
   "usingComponents": {
     "app-toast": "/components/AppToast/index",
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "post-mark": "/components/Postmark/index"
   }
 }

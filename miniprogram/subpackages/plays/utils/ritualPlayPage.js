@@ -62,6 +62,8 @@ function emptyData(play, id) {
     canVariant: variants.length > 0,
     /** 留档与"今天玩过没有" */
     playedToday: false,
+    /** 结果纸面纪念戳的日期（YYYY.MM.DD，北京时间；2026-12-01 邮戳体系统一，玩法页自己决定盖不盖） */
+    dayStamp: '',
     archive: [],
     archiveOpen: false,
     /** 结果区下拉收起的手势位移 */
@@ -107,6 +109,7 @@ function createRitualPlayPage(playId) {
       this._dayKey = shanghaiDayKey(Date.now())
       const tags = sanitizeBlessTags(opts.bless || '')
       this.setData({
+        dayStamp: String(this._dayKey || '').replace(/-/g, '.'),
         productId: String(opts.productId || ''),
         productKey: String(opts.productKey || ''),
         productTitle: String(opts.title ? decodeURIComponent(opts.title) : ''),

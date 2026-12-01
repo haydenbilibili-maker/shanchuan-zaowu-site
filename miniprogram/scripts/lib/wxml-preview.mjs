@@ -21,6 +21,8 @@
  *   · `<template>` / `<import>` / `<include>` / 自定义组件插槽
  */
 
+let COMPONENTS = null
+
 const VOID_TAGS = new Set(['input', 'image', 'img', 'br'])
 
 /* ── 1. 解析 ──────────────────────────────────────────────────────────── */
@@ -249,6 +251,15 @@ function renderElement(n, scope) {
     const src = evalAttr(n.attrs.src || '', scope)
     return `<img class="${escAttr(String(cls || '').trim())}" src="${escAttr(src == null ? '' : src)}">`
   }
+  // 登记过的自定义组件（2026-12-01 <post-mark>）：交给调用方用组件**真源** wxml 渲染，不手抄
+  if (COMPONENTS && COMPONENTS[n.tag]) {
+    const props = {}
+    for (const [k, v] of Object.entries(n.attrs)) {
+      if (k.startsWith('wx:') || k.startsWith('bind') || k.startsWith('catch')) continue
+      props[k] = v === '' || v === true ? true : evalAttr(v, scope)
+    }
+    return COMPONENTS[n.tag](props)
+  }
   const mapped = TAG_MAP[n.tag]
   if (mapped === undefined) {
     // 自定义组件：预览里没有它的实现，整棵跳过（不渲染成一堆文字，也不报错）
@@ -282,6 +293,8 @@ function renderElement(n, scope) {
 export function renderWxml(wxml, data, opts = {}) {
   const tree = parseWxml(wxml.replace(/<!--[\s\S]*?-->/g, ''))
   const scope = Object.assign(Object.create(null), data)
+  const prevComponents = COMPONENTS
+  if (opts.components) COMPONENTS = opts.components
   const prev = ON_MISSING
   // 只有显式声明 lenient 才开宽免；开了就把缺的字段交回 onMissing（缺字段必须留痕）
   ON_MISSING = opts.lenient ? (opts.onMissing || (() => {})) : null
@@ -290,6 +303,7 @@ export function renderWxml(wxml, data, opts = {}) {
     html = renderNodes(tree.kids, scope)
   } finally {
     ON_MISSING = prev
+    COMPONENTS = prevComponents
   }
   return opts.rewrite ? opts.rewrite(html) : html
 }

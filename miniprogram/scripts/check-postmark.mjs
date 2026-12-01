@@ -9,6 +9,10 @@
  *  P4 样式：五种油墨与图同色；无发光（box-shadow / text-shadow / filter）
  *  P5 售罄（2026-12-01）：主包 assets/postmarks/soldout.png；Postmark 组件不可点、读屏、图坏整枚不显示、照片上垫圆底；
  *     商品卡 / 分类 / 购物车 / 积分商城 / 详情头图五处都用 <post-mark kind="soldout"> 且 backed，并在 json 本地声明
+ *  P7 邮戳体系统一（2026-12-01 产品负责人「把邮戳打造成亮点、视觉统一」）：
+ *     订单列表 / 入馆券 / 自取码 / 失效礼券 / 预约历史 / 今日一签 都用 <post-mark>，旧的手绘章不得回潮；
+ *     每个用到的 kind 都有图（按组件自己的取图规则算路径）、每页 json 本地声明；
+ *     浅纸油墨与生成器 INK_PAPER 同值；组件有减弱动效分支
  *
  * 用法：node miniprogram/scripts/check-postmark.mjs [--selftest]
  */
@@ -29,6 +33,18 @@ const SOLDOUT_USES = [
   ['subpackages/feature/detail/index', 'size="lg" backed'],
 ]
 const PM = 'components/Postmark/index'
+// P7：统一后用 <post-mark> 的页面（页 → 必须出现的片段）
+const UNIFIED = [
+  ['subpackages/business/orders/index', ['<post-mark kind="{{item.postmark.kind}}" label="{{item.postmark.label}}"']],
+  ['subpackages/business/ticket/index', ['<post-mark kind="admit-paper" label="已使用" date="{{usedDate}}"']],
+  ['subpackages/business/pickup-pass/index', ['<post-mark kind="delivered-paper" label="已自提" date="{{claimedDate}}" size="lg" still="{{!claimLive}}"']],
+  ['subpackages/business/components/WalletPanelCoupons/index', ['<post-mark kind="void" label="{{item.voidLabel}}"']],
+  ['subpackages/business/booking/index', ['<post-mark kind="{{item.stamp.kind}}" label="{{item.stamp.label}}"']],
+  ['subpackages/plays/play-qian/index', ['<post-mark kind="qian-red"', 'date="{{dayStamp}}"']],
+]
+// 动态 kind 能取到的值（订单 = resolvePostmark 的 KINDS；预约历史 = bookingStamp）
+const DYNAMIC_KINDS = ['admit', 'void']
+const INK_PAPER = { 'admit-paper': '176, 50, 38', 'delivered-paper': '176, 50, 38', 'qian-red': '176, 50, 38' }
 const SRC = {
   pmJs: readFileSync(join(MP, PM + '.js'), 'utf8'),
   pmWxml: readFileSync(join(MP, PM + '.wxml'), 'utf8'),
@@ -38,6 +54,9 @@ const SRC = {
   catWxss: readFileSync(join(MP, 'pages/category/index.wxss'), 'utf8'),
   cartWxss: readFileSync(join(MP, 'pages/cart/index.wxss'), 'utf8'),
   pointsWxss: readFileSync(join(MP, 'subpackages/business/components/WalletPanelPoints/index.wxss'), 'utf8'),
+  ...Object.fromEntries(UNIFIED.flatMap(([p]) => ['.wxml', '.json', '.wxss', '.js'].filter((x) => existsSync(join(MP, p + x))).map((x) => [p + x, readFileSync(join(MP, p + x), 'utf8')]))),
+  genPy: readFileSync(join(MP, '..', 'scripts/design/gen-postmarks.py'), 'utf8'),
+  ordersJs: readFileSync(join(MP, 'subpackages/business/orders/index.js'), 'utf8'),
   pm: readFileSync(join(MP, OD, 'postmark.js'), 'utf8'),
   wxml: readFileSync(join(MP, OD, 'index.wxml'), 'utf8'),
   wxss: readFileSync(join(MP, OD, 'index.wxss'), 'utf8'),
@@ -126,6 +145,51 @@ function check(s, sizes) {
   if (!strongVeil(s.catWxss) || !strongGrey(s.catWxss)) e.push('P6 分类页售罄蒙层/去色不够')
   if (!/\.thumb-mask\.sold \{[^}]*rgba\(20, ?19, ?17, ?0?\.5/.test(s.cartWxss)) e.push('P6 购物车售罄遮罩不够明显（≈.5）')
   if (!/\.sold-out-mask \{[^}]*rgba\(20, ?19, ?17, ?0?\.5/.test(s.pointsWxss)) e.push('P6 积分商城售罄遮罩不够明显（≈.5）')
+  // P7 邮戳体系统一
+  let def = null
+  try {
+    const m = { exports: {} }
+    vm.runInNewContext(s.pmJs, { module: m, exports: m.exports, Component: (d) => { def = d }, String })
+  } catch (err) { e.push('P7 Postmark 组件无法加载：' + err.message) }
+  const srcOf = (kind) => {
+    if (!def) return ''
+    const ctx = { data: {}, setData(p) { Object.assign(this.data, p) } }
+    def.observers.kind.call(ctx, kind)
+    return ctx.data.src
+  }
+  const used = new Set(DYNAMIC_KINDS)
+  for (const [p, needles] of UNIFIED) {
+    const w = s[p + '.wxml'] || ''
+    for (const n of needles) if (!w.includes(n)) e.push(`P7 ${p} 未用统一邮戳（缺「${n}」）`)
+    for (const m of w.matchAll(/<post-mark kind="([a-z-]+)"/g)) used.add(m[1])
+    let j = {}
+    try { j = JSON.parse(s[p + '.json'] || '{}') } catch { e.push(`P7 ${p}.json 不是合法 JSON`) }
+    if ((j.usingComponents || {})['post-mark'] !== '/components/Postmark/index') e.push(`P7 ${p}.json 未本地声明 post-mark`)
+  }
+  for (const k of used) {
+    const src = srcOf(k)
+    const sz = src && existsSync(join(MP, src)) ? statSync(join(MP, src)).size : null
+    if (sz == null) e.push(`P7 kind「${k}」取图 ${src || '（无）'} 不存在`)
+    else if (sz > 16 * 1024) e.push(`P7 ${src} 超过 16 KiB`)
+  }
+  if (!/postmark = resolvePostmark\(item, \{/.test(s.ordersJs)) e.push('P7 订单列表没用 resolvePostmark（会与面单不同戳）')
+  const bk = s['subpackages/business/booking/index.js'] || ''
+  if (!/status === 'cancelled'\) return \{ kind: 'void', label: '已取消' \}/.test(bk) || !/return \{ kind: 'admit', label: '已使用' \}/.test(bk)) e.push('P7 预约历史：核销 / 取消没有各盖各的戳')
+  const legacy = [
+    ['subpackages/business/orders/index.wxml', /status-stamp/, '订单列表旧双线方章'],
+    ['subpackages/business/ticket/index.wxml', /stamp-circle/, '入馆券旧黄铜圆章'],
+    ['subpackages/business/pickup-pass/index.wxml', /aria-hidden="true">已自提</, '自取码旧方框水印'],
+    ['subpackages/business/booking/index.wxml', /class="stamp-used"/, '预约历史旧「已使用」小框'],
+  ]
+  for (const [f, re, name] of legacy) if (re.test(s[f] || '')) e.push(`P7 ${name}回潮`)
+  if (/border:[^;]*dashed/.test((s['subpackages/business/components/WalletPanelCoupons/index.wxss'] || '').split('.void-stamp {')[1]?.split('}')[0] || '')) e.push('P7 失效礼券旧虚线框章回潮')
+  const paper = (s.genPy.match(/INK_PAPER = \{([\s\S]*?)\}/) || [])[1] || ''
+  const red = (paper.match(/'red':\s*\((\d+, \d+, \d+)\)/) || [])[1]
+  for (const [k, rgb] of Object.entries(INK_PAPER)) {
+    if (rgb !== red) e.push(`P7 ${k} 应为生成器浅纸朱砂 ${red}`)
+    if (!new RegExp(`\\.pm--${k} \\.pm-face[^{]*\\{ color: rgb\\(${rgb}\\); \\}`).test(s.pmWxss)) e.push(`P7 ${k} 叠字油墨与图不一致`)
+  }
+  if (!/@media \(prefers-reduced-motion: reduce\) \{\s*\.pm \{ animation: none;/.test(s.pmWxss)) e.push('P7 Postmark 组件缺减弱动效分支')
   return e
 }
 
@@ -157,6 +221,13 @@ if (process.argv.includes('--selftest')) {
     ['组件图坏不隐藏', { pmWxml: SRC.pmWxml.replace('wx:if="{{src && !failed}}"', 'wx:if="{{src}}"') }, SIZES],
     ['售罄蒙层退回轻遮罩', { cardWxss: SRC.cardWxss.replace('rgba(20, 19, 17, 0.46)', 'rgba(26, 24, 20, 0.32)').replace('grayscale(0.72)', 'grayscale(0.32)'), catWxss: SRC.catWxss.replace('rgba(20,19,17,.46)', 'rgba(26,24,20,.32)').replace('grayscale(0.72)', 'grayscale(0.32)') }, SIZES],
     ['绿墨改色', { wxss: SRC.wxss.replace('.pm--transit .pm-face { color: rgb(104, 160, 118); }', '.pm--transit .pm-face { color: rgb(60, 200, 90); }') }, SIZES],
+    ['订单列表回到双线方章', { 'subpackages/business/orders/index.wxml': SRC['subpackages/business/orders/index.wxml'].replace('<post-mark kind="{{item.postmark.kind}}"', '<view class="status-stamp {{item.status}}"></view><post-mark kind="{{item.postmark.kind}}"') }, SIZES],
+    ['订单列表另算颜色', { ordersJs: SRC.ordersJs.replace('base.postmark = resolvePostmark(item, {', 'base.postmark = ({') }, SIZES],
+    ['预约取消也盖已使用', { 'subpackages/business/booking/index.js': SRC['subpackages/business/booking/index.js'].replace("if (status === 'cancelled') return { kind: 'void', label: '已取消' }", "if (status === 'cancelled') return { kind: 'admit', label: '已使用' }") }, SIZES],
+    ['今日一签漏声明组件', { 'subpackages/plays/play-qian/index.json': SRC['subpackages/plays/play-qian/index.json'].replace('"post-mark"', '"post-x"') }, SIZES],
+    ['纪念戳图放错分包', { pmJs: SRC.pmJs.replace("if (COMMEM[key]) return DIR_PLAYS", "if (COMMEM[key]) return DIR_BUSINESS") }, SIZES],
+    ['浅纸朱砂叠字改亮', { pmWxss: SRC.pmWxss.replace('.pm--admit-paper .pm-face, .pm--delivered-paper .pm-face, .pm--qian-red .pm-face { color: rgb(176, 50, 38); }', '.pm--admit-paper .pm-face, .pm--delivered-paper .pm-face, .pm--qian-red .pm-face { color: rgb(204, 76, 60); }') }, SIZES],
+    ['组件去掉减弱动效', { pmWxss: SRC.pmWxss.replace('@media (prefers-reduced-motion: reduce) {\n  .pm { animation: none;', '@media (min-width: 1px) {\n  .pm { animation: none;') }, SIZES],
   ]
   let ok = true
   for (const [name, patch, sizes] of cases) {
@@ -170,5 +241,5 @@ if (process.argv.includes('--selftest')) {
 } else {
   const e = check(SRC, SIZES)
   if (e.length) { console.error('✗ check:postmark\n  - ' + e.join('\n  - ')); process.exit(1) }
-  console.log(`✓ check:postmark：${CASES.length} 种状态落到规定的油墨 / 形状 / 中文 / 日期，7 枚邮戳图齐全且各 ≤16 KiB，一单一枚、签收让位、不挡点击、无发光；售罄邮戳 5 处统一`)
+  console.log(`✓ check:postmark：${CASES.length} 种状态落到规定的油墨 / 形状 / 中文 / 日期，7 枚邮戳图齐全且各 ≤16 KiB，一单一枚、签收让位、不挡点击、无发光；售罄邮戳 5 处统一；体系统一 ${UNIFIED.length} 处（列表 / 票根 / 自取码 / 礼券 / 预约 / 今日一签）`)
 }

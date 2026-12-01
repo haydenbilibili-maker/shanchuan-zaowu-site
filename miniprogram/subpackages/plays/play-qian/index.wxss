@@ -267,7 +267,7 @@
    浅纸 + 内发丝框 + 顶上一枚铜别针；原竹签的横格线 / 竹节内阴影 / 朱红穗 / 旋转朱印全部退场。 */
 .rp-paper {
   margin-top: 26rpx;
-  padding: 40rpx 44rpx 40rpx;
+  padding: 40rpx 44rpx 132rpx; /* 底部让出纪念戳位 */
   background: linear-gradient(170deg, var(--paper), var(--paper-2));
   border: none;
   border-radius: var(--radius-sm);
@@ -444,3 +444,6 @@
     animation: none;
   }
 }
+
+/* 纪念戳（2026-12-01 邮戳体系统一）：签纸右下；纸面底部 padding 已让出戳位 */
+.rp-paper-pm { position: absolute; right: 26rpx; bottom: 14rpx; pointer-events: none; }

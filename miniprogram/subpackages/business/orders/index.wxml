@@ -42,18 +42,15 @@
             <view class="card-head">
               <text class="order-no">NO.{{item.orderNo}}</text>
               
-              <!-- 状态印章 -->
-              <view class="status-stamp {{item.status}}">
-                <view class="stamp-inner">
-                  <text class="cn">{{item.statusStr}}</text>
-                  <!-- 简单的英文映射，也可在 JS 处理 -->
-                  <text class="en">{{item.statusEn}}</text>
-                </view>
-              </view>
+            </view>
+            <!-- 2026-12-01 邮戳体系统一：列表与面单同一枚邮戳（resolvePostmark 同源），压在卡片右上角跨过档案号虚线；sm 尺寸不叠日期（会压到弧字），日期看面单 -->
+            <view class="card-pm {{item.postmark.kind === 'transit' ? 'is-wave' : ''}}" wx:if="{{item.postmark}}">
+              <post-mark kind="{{item.postmark.kind}}" label="{{item.postmark.label}}" size="sm" still />
             </view>
 
             <view class="card-body">
-              <block wx:for="{{item.products}}" wx:key="id" wx:for-item="prod" wx:if="{{index < 1}}">
+              <block wx:for="{{item.products}}" wx:key="id" wx:for-item="prod">
+                <block wx:if="{{index < 1}}">
                 <view class="prod-img-wrap">
                   <shan-img wx:if="{{prod.image}}" src="{{prod.image}}" mode="aspectFill" ext-class="prod-img" />
                   <view wx:else class="prod-img prod-img-ph">
@@ -68,6 +65,7 @@
                   <view class="sku-tag gift" wx:if="{{item.giftTag}}">{{item.giftTag}}</view>
                   <view class="sku-tag gift" wx:elif="{{item.depositTag}}">{{item.depositTag}}</view>
                 </view>
+                </block>
               </block>
             </view>
 

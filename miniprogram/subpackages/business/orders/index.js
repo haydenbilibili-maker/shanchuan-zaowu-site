@@ -3,6 +3,7 @@ const app = getApp();
 const db = wx.cloud.database();
 const _ = db.command;
 const { payForOrder } = require('../utils/payment');
+const { resolvePostmark } = require('../order-detail/postmark');
 const { confirmReceiptOnOrder } = require('../utils/careHelper');
 const { withAppModal } = require('../../../utils/appModal');
 const {
@@ -406,6 +407,12 @@ Page(withAppModal({
         base.statusStr = isReceiver ? '待你填址' : '待 TA 填址';
       }
     }
+    // 2026-12-01 邮戳体系统一：与订单详情同一函数算邮戳（一单一戳，列表不另起一套颜色）
+    base.postmark = resolvePostmark(item, {
+      isGiftOrder: item.source === 'gift' || !!item.giftMeta,
+      giftAwaiting: /填址/.test(base.statusStr || ''),
+      depositLabel: (depositDisp && depositDisp.label) || ''
+    });
     return base;
   },
 

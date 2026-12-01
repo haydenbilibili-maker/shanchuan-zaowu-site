@@ -478,7 +478,13 @@ function bootOrdersPage(js, total) {
     '../utils/careHelper': { confirmReceiptOnOrder: async () => ({}) },
     '../../../utils/appModal': { withAppModal: (o) => o },
     '../../../utils/orderScope': { ensureOpenId: async () => 'oMe', isOrderOwnedBy: (o, id) => !!o && o._openid === id, isGiftReceiverOf: () => false },
-    '../utils/depositOrderDisplay': { resolveDepositDisplay: () => ({}) }
+    '../utils/depositOrderDisplay': { resolveDepositDisplay: () => ({}) },
+    // 2026-12-01 邮戳体系统一：列表邮戳用面单同一个 resolvePostmark（真源，无依赖）
+    '../order-detail/postmark': (() => {
+      const m = { exports: {} }
+      new Function('module', 'exports', readFileSync(resolve(ROOT, 'miniprogram/subpackages/business/order-detail/postmark.js'), 'utf8'))(m, m.exports)
+      return m.exports
+    })()
   }
   let def = null
   try {

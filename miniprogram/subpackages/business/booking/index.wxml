@@ -247,8 +247,8 @@
                 <text class="hc-title">{{item.title}}</text>
                 <text class="hc-time">{{item.time}} · {{item.people}}人</text>
               </view>
-              <view class="hc-right">
-                <view class="stamp-used">已使用</view>
+              <view class="hc-right" wx:if="{{item.stamp}}">
+                <post-mark kind="{{item.stamp.kind}}" label="{{item.stamp.label}}" size="sm" still />
               </view>
             </view>
           </block>

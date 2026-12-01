@@ -162,6 +162,8 @@ function makeEnv() {
       return { ensureOpenId: async () => 'openid-1', canAccessOrder: () => true, denyOrderAccess: () => {} }
     }
     if (id === '../utils/refundPolicy') return { canUserRequestRefund: () => ({ ok: false }) }
+    // 2026-12-01 邮戳体系统一：已自提戳的日期（MM·DD）
+    if (id === '../order-detail/postmark') return { postmarkDate: (t) => (t ? '10·17' : '') }
     throw new Error('unexpected require ' + id)
   }
   let def = null
@@ -336,12 +338,13 @@ async function openPage(order, options) {
  * ------------------------------------------------------------------ */
 
 {
-  const stamp = wxmlSrc.match(/class="pass-qr-stamp"[^>]*>([^<]*)</)
+  // 2026-12-01 邮戳体系统一：水印本体是 <post-mark kind="delivered-paper" label="已自提">（读屏念「邮戳：已自提」）
+  const stamp = wxmlSrc.match(/class="pass-qr-stamp"[^>]*>\s*<post-mark kind="delivered-paper" label="([^"]*)"/)
   check('★ 二维码水印文案为「已自提」', !!stamp && stamp[1] === '已自提', stamp && stamp[1])
   check(
     '★ 水印只在 done 态出现',
     /class="pass-qr-wrap \{\{pass\.statusTone === 'done' \? 'pass-qr-used' : ''\}\}"/.test(wxmlSrc) &&
-      /wx:if="\{\{pass\.statusTone === 'done'\}\}" aria-hidden="true">已自提</.test(wxmlSrc)
+      /<view class="pass-qr-stamp" wx:if="\{\{pass\.statusTone === 'done'\}\}">/.test(wxmlSrc)
   )
   check('二维码 canvas 全页唯一（避免 selectorQuery 取到旧节点）', (wxmlSrc.match(/id="passQrCanvas"/g) || []).length === 1)
   check(

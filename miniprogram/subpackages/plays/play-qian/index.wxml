@@ -42,6 +42,8 @@
       </block>
       <text class="rp-line" wx:for="{{result.lines}}" wx:key="*this">{{item}}</text>
       <text class="rp-note" wx:if="{{result.note}}">{{result.note}}</text>
+      <!-- 纪念戳（2026-12-01 邮戳体系统一）：摇出这一支，签纸右下盖一枚「今日一签」风景日戳，日期带叠当天 -->
+      <view class="rp-paper-pm"><post-mark kind="qian-red" label="今日一签 · {{dayStamp}}" date="{{dayStamp}}" size="md" /></view>
     </view>
 
     <view class="rp-return" aria-hidden="true">

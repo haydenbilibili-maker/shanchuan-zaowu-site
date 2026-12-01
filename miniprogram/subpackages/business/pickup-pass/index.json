@@ -1,6 +1,8 @@
 {
   "navigationBarTitleText": "门店自取凭证",
-  "usingComponents": {},
+  "usingComponents": {
+    "post-mark": "/components/Postmark/index"
+  },
   "navigationBarBackgroundColor": "#1A1814",
   "navigationBarTextStyle": "white",
   "backgroundColor": "#1A1814",
