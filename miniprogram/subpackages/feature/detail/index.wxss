@@ -1952,3 +1952,11 @@ button.nav-share-btn::after { display: none; border: none; }
 .care-card-tag { display: block; margin-top: 8rpx; font-size: var(--fs-22); }
 .care-card-go { flex-shrink: 0; font-size: var(--fs-24); color: var(--color-primary); }
 
+/* 售罄邮戳（2026-12-01 与订单邮戳同一套）：头图右下，避开右下张数与底部「实拍视频」 */
+.hero-soldout {
+  position: absolute;
+  right: 36rpx;
+  bottom: 120rpx;
+  z-index: 4;
+  pointer-events: none;
+}

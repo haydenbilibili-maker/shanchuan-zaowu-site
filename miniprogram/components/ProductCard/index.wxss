@@ -157,22 +157,13 @@
   pointer-events: none;
   z-index: 1;
 }
+/* 售罄邮戳：居中偏右下，压在图上（邮戳组件自带 -14° 与油墨） */
 .soldout-mark {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%) rotate(-18deg);
+  transform: translate(-46%, -44%);
   z-index: 2;
-  padding: 10rpx 26rpx;
-  border: 2rpx solid rgba(196, 167, 108, 0.62);
-  border-radius: var(--radius-sm);
-  background: rgba(26, 24, 20, 0.58);
   pointer-events: none;
-}
-.soldout-mark-text {
-  font-size: var(--fs-26);
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: rgba(196, 167, 108, 0.92);
 }
 

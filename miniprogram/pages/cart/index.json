@@ -1,5 +1,6 @@
 {
   "usingComponents": {
+    "post-mark": "/components/Postmark/index",
     "protected-badge": "/components/ProtectedBadge/index",
     "sensitive-blur-gate": "/components/SensitiveBlurGate/index",
     "app-modal": "/components/AppModal/index",

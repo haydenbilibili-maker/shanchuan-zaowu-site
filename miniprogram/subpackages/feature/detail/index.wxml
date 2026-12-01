@@ -139,6 +139,10 @@ module.exports.splitClause = splitClause;
       <view class="hero-film-tri" aria-hidden="true"></view>
       <text>实拍视频</text>
     </view>
+    <!-- 售罄（2026-12-01 与订单邮戳同一套）：头图右下一枚朱砂红「SOLD OUT」圆戳，打开时落印一次 -->
+    <view class="hero-soldout" wx:if="{{displayStock <= 0 && displayStock != null && !sensitiveVeiled}}" aria-hidden="true">
+      <post-mark kind="soldout" label="售罄" size="lg" backed />
+    </view>
     <view class="img-counter" wx:if="{{imageTotal > 1 && !sensitiveVeiled}}">{{imageIndex + 1}}/{{imageTotal}}</view>
     <view class="hero-overlay"></view>
     </block>

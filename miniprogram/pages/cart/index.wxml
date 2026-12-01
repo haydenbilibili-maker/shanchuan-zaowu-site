@@ -92,8 +92,7 @@
                       <text class="mask-cn">失效</text>
                     </view>
                     <view class="thumb-mask sold" wx:elif="{{item.stock <= 0}}">
-                      <text class="mask-cn">售罄</text>
-                      <text class="mask-en">SOLD</text>
+                      <post-mark kind="soldout" label="售罄" size="sm" still backed />
                     </view>
                   </view>
 

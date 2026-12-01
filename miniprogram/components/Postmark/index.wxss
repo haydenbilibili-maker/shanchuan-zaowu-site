@@ -1,0 +1,65 @@
+/* 与 order-detail 的 .pm 同一套：图为油印骨架，叠字用同一张油墨颗粒 mask；无发光 */
+.pm {
+  position: relative;
+  pointer-events: none;
+  transform: rotate(-14deg);
+  opacity: 0;
+  animation: pmIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards 0.08s;
+}
+.pm.is-still { animation: none; opacity: 0.92; }
+.pm--sm { width: 112rpx; }
+.pm--md { width: 148rpx; }
+.pm--lg { width: 188rpx; }
+.pm-art { position: relative; display: block; width: 100%; }
+/* 照片上的圆底：与外圈同心（图 284，圆心 142，外圈外沿半径 ≈128） */
+.pm-disc {
+  position: absolute;
+  left: 4.93%;
+  top: 4.93%;
+  width: 90.14%;
+  height: 90.14%;
+  border-radius: 50%;
+  background: rgba(22, 20, 17, 0.66);
+}
+.pm-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -16%);
+  -webkit-mask-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABIBAMAAACnw650AAAAMFBMVEX///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9gAvMAAAAEHRSTlPp1zcZAAAAAAAAAAAAAAAAAHgIowAAAs9JREFUeNqdlr123DYQhT8MVchNFmxzjtcQqnRh3v8l9gW0xlk3qkzI1aYgkAK/xFKxj1FIBDh7Z3Dv/FDZK0rzsIyrjxrhYBlINgKglIIjJAntWasBqWw7G/zoLlR/3Yqdu5mV4/XUw84rzBH/EGF7PJ0AvEo7lS72orNRzMfvEdSpx4l69eUHc489p8hUbEcJ9YDyOWbIlelpCKyudQaIHthkAv4+urefNWtCkw3koo/5WTsKgvraXthyHONXmBpPGw3qKkWeCGw9mfF9lI9KgdgquwZ46QOXJLOYaxbBhluYd3xHn3PKqlcpORZY1y+xsyl+9at9ApjiLZQ7Z/az9XLhYmts+WEB1DzvxDS2NyqbQaVlByRHuZtfLBhnOoaE313S4v7Qogb8/8v8kj8Zy2d5NLI/h93/SszBi5GUsxiTLS58BGrtgcNS1El7/f7dEnCD0QSof/59Tru7+vSMimPHULusUMaFH8G4465S4nAn1XuzHVLrkCp2nUyCnF1Fah0y0pVgKI1aPuZ3wu4yTPbcJBq3SeXz/e12baINBil3U0fpYW4AkwAPDO+ohk16gew++iXEcBCTcUNMTNtIQdWjnW55K/WFA7QGMFMfvkBI18vu1coEbuuG0i3BuEbmqtl2kwyMJKlcE88/pH6YLPehf8MU4Y3lWXsAWcUdpGAK6CI3K2I48xR7o1PXdDHXxZuAvaJe1NqSTBH8flwbcEg3sgL84TvVbAD37WaaLBJGRWpJO5lVGwTrMAMWIFw5S8lp6WPmnO6XxHES436kLEAoem6ACTLJpzsw30uDfwN49w1V35ToCOCHsXjStWKFKFkrJTmkJX0NqfpBdA2hzLsa0yXXqMrTLamnDaDjvm8AmkvJhOlP74H7HVo6qLvx8Nfb2xS7osndqRo9e1CuMicPVfbBRKiVIVP51Gt/H7vKZ3tUwYPRbfDzOf37D9EX5pRkNwjmAAAAAElFTkSuQmCC");
+  -webkit-mask-size: 72rpx 72rpx;
+  -webkit-mask-repeat: repeat;
+}
+.pm-label {
+  font-family: var(--font-brand);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.pm--sm .pm-label { font-size: 19rpx; }
+.pm--md .pm-label { font-size: 25rpx; }
+.pm--lg .pm-label { font-size: 32rpx; }
+.pm-date {
+  margin-top: 4rpx;
+  font-family: var(--font-mono);
+  font-size: 14rpx;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+/* 油墨（与图同色） */
+.pm--soldout .pm-face { color: rgb(214, 88, 70); }   /* 照片上略提亮 */
+.pm--delivered .pm-face, .pm--arrive .pm-face { color: rgb(204, 76, 60); }
+.pm--office .pm-face, .pm--returns .pm-face { color: rgb(98, 132, 190); }
+.pm--transit .pm-face { color: rgb(104, 160, 118); }
+.pm--gift .pm-face { color: rgb(204, 170, 104); }
+.pm--void .pm-face { color: rgb(146, 138, 126); }
+@keyframes pmIn {
+  0% { opacity: 0; transform: rotate(-14deg) scale(1.6); }
+  60% { opacity: 0.95; transform: rotate(-14deg) scale(0.96); }
+  100% { opacity: 0.92; transform: rotate(-14deg) scale(1); }
+}

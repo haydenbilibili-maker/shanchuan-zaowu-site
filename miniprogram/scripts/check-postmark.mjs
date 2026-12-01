@@ -7,6 +7,8 @@
  *  P2 素材：七枚邮戳图都在 assets/postmarks/ 下，单张 ≤ 16 KiB；生成器在 scripts/design/gen-postmarks.py
  *  P3 页面：一单一枚圆戳；签收且旅程已到抵达站时只留旅程的红色矩形戳；邮戳不可点、读屏念「邮戳：xx」
  *  P4 样式：五种油墨与图同色；无发光（box-shadow / text-shadow / filter）
+ *  P5 售罄（2026-12-01）：主包 assets/postmarks/soldout.png；Postmark 组件不可点、读屏、图坏整枚不显示、照片上垫圆底；
+ *     商品卡 / 分类 / 购物车 / 积分商城 / 详情头图五处都用 <post-mark kind="soldout"> 且 backed，并在 json 本地声明
  *
  * 用法：node miniprogram/scripts/check-postmark.mjs [--selftest]
  */
@@ -19,7 +21,19 @@ const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OD = 'subpackages/business/order-detail'
 const ASSETS = 'subpackages/business/assets/postmarks'
 const KINDS = ['office', 'returns', 'transit', 'delivered', 'gift', 'void', 'arrive']
+const SOLDOUT_USES = [
+  ['components/ProductCard/index', 'size="md" still backed'],
+  ['pages/category/index', 'size="md" still backed'],
+  ['pages/cart/index', 'size="sm" still backed'],
+  ['subpackages/business/components/WalletPanelPoints/index', 'size="md" still backed'],
+  ['subpackages/feature/detail/index', 'size="lg" backed'],
+]
+const PM = 'components/Postmark/index'
 const SRC = {
+  pmJs: readFileSync(join(MP, PM + '.js'), 'utf8'),
+  pmWxml: readFileSync(join(MP, PM + '.wxml'), 'utf8'),
+  pmWxss: readFileSync(join(MP, PM + '.wxss'), 'utf8'),
+  ...Object.fromEntries(SOLDOUT_USES.flatMap(([p]) => [[p + '.wxml', readFileSync(join(MP, p + '.wxml'), 'utf8')], [p + '.json', readFileSync(join(MP, p + '.json'), 'utf8')]])),
   pm: readFileSync(join(MP, OD, 'postmark.js'), 'utf8'),
   wxml: readFileSync(join(MP, OD, 'index.wxml'), 'utf8'),
   wxss: readFileSync(join(MP, OD, 'index.wxss'), 'utf8'),
@@ -85,6 +99,22 @@ function check(s, sizes) {
   }
   const pmCss = s.wxss.slice(s.wxss.indexOf('/* ── 邮戳系统'), s.wxss.indexOf('.holes {')).replace(/\/\*[\s\S]*?\*\//g, '')
   if (/box-shadow|text-shadow|filter\s*:/.test(pmCss)) e.push('P4 邮戳样式里有发光 / 阴影 / 滤镜')
+  // P5 售罄
+  if (sizes.soldout == null) e.push('P5 缺主包售罄邮戳图 assets/postmarks/soldout.png')
+  else if (sizes.soldout > 16 * 1024) e.push('P5 soldout.png 超过 16 KiB')
+  if (!/wx:if="\{\{src && !failed\}\}"/.test(s.pmWxml) || !/binderror="onArtError"/.test(s.pmWxml)) e.push('P5 组件图坏时没有整枚隐藏')
+  if (!/aria-label="邮戳：\{\{label\}\}"/.test(s.pmWxml)) e.push('P5 组件缺读屏名')
+  if (!/<view class="pm-disc" wx:if="\{\{backed\}\}"><\/view>/.test(s.pmWxml)) e.push('P5 组件缺照片圆底')
+  const pmc = s.pmWxss.replace(/\/\*[\s\S]*?\*\//g, '')
+  if (!/\.pm \{[^}]*pointer-events: none;/.test(pmc)) e.push('P5 组件会挡点击')
+  if (/box-shadow|text-shadow|filter\s*:/.test(pmc)) e.push('P5 组件里有发光 / 阴影 / 滤镜')
+  if (!/MAIN_KINDS = \{ soldout: true \}/.test(s.pmJs)) e.push('P5 售罄图应取主包（各分包与主包页面共用）')
+  for (const [p, attrs] of SOLDOUT_USES) {
+    if (!s[p + '.wxml'].includes(`<post-mark kind="soldout"`) || !s[p + '.wxml'].includes(attrs)) e.push(`P5 ${p} 售罄未用邮戳组件（${attrs}）`)
+    let j = {}
+    try { j = JSON.parse(s[p + '.json']) } catch { e.push(`P5 ${p}.json 不是合法 JSON`) }
+    if ((j.usingComponents || {})['post-mark'] !== '/components/Postmark/index') e.push(`P5 ${p}.json 未本地声明 post-mark`)
+  }
   return e
 }
 
@@ -92,6 +122,10 @@ const SIZES = Object.fromEntries(KINDS.map((k) => {
   const p = join(MP, ASSETS, `${k}.png`)
   return [k, existsSync(p) ? statSync(p).size : null]
 }))
+{
+  const p = join(MP, 'assets/postmarks/soldout.png')
+  SIZES.soldout = existsSync(p) ? statSync(p).size : null
+}
 
 if (process.argv.includes('--selftest')) {
   const base = check(SRC, SIZES)
@@ -105,6 +139,11 @@ if (process.argv.includes('--selftest')) {
     ['邮戳图过大', {}, { ...SIZES, transit: 40 * 1024 }],
     ['签收后圆戳不让位', { wxml: SRC.wxml.replace(`wx:if="{{postmark && !(order.status === 'received' && journeyArrived)}}"`, 'wx:if="{{postmark}}"') }, SIZES],
     ['邮戳挡点击', { wxss: SRC.wxss.replace(/(\.pm \{[^}]*)pointer-events: none;/, '$1') }, SIZES],
+    ['缺售罄图', {}, { ...SIZES, soldout: null }],
+    ['商品卡回到文字售罄', { 'components/ProductCard/index.wxml': SRC['components/ProductCard/index.wxml'].replace('<post-mark kind="soldout" label="售罄" size="md" still backed />', '<text>售罄</text>') }, SIZES],
+    ['购物车不垫圆底', { 'pages/cart/index.wxml': SRC['pages/cart/index.wxml'].replace('size="sm" still backed', 'size="sm" still') }, SIZES],
+    ['积分商城漏声明', { 'subpackages/business/components/WalletPanelPoints/index.json': SRC['subpackages/business/components/WalletPanelPoints/index.json'].replace('"post-mark"', '"post-x"') }, SIZES],
+    ['组件图坏不隐藏', { pmWxml: SRC.pmWxml.replace('wx:if="{{src && !failed}}"', 'wx:if="{{src}}"') }, SIZES],
     ['绿墨改色', { wxss: SRC.wxss.replace('.pm--transit .pm-face { color: rgb(104, 160, 118); }', '.pm--transit .pm-face { color: rgb(60, 200, 90); }') }, SIZES],
   ]
   let ok = true
@@ -119,5 +158,5 @@ if (process.argv.includes('--selftest')) {
 } else {
   const e = check(SRC, SIZES)
   if (e.length) { console.error('✗ check:postmark\n  - ' + e.join('\n  - ')); process.exit(1) }
-  console.log(`✓ check:postmark：${CASES.length} 种状态落到规定的油墨 / 形状 / 中文 / 日期，7 枚邮戳图齐全且各 ≤16 KiB，一单一枚、签收让位、不挡点击、无发光`)
+  console.log(`✓ check:postmark：${CASES.length} 种状态落到规定的油墨 / 形状 / 中文 / 日期，7 枚邮戳图齐全且各 ≤16 KiB，一单一枚、签收让位、不挡点击、无发光；售罄邮戳 5 处统一`)
 }

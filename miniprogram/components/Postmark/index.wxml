@@ -1,0 +1,14 @@
+<!-- 邮戳：油印骨架图 + 实时叠字（中文状态 / 日期），见 docs/邮戳规范_2026-12-01.md -->
+<view
+  wx:if="{{src && !failed}}"
+  class="pm pm--{{size}} pm--{{kind}} {{still ? 'is-still' : ''}} ext-class"
+  aria-role="img"
+  aria-label="邮戳：{{label}}"
+>
+  <view class="pm-disc" wx:if="{{backed}}"></view>
+  <image class="pm-art" src="{{src}}" mode="widthFix" binderror="onArtError" />
+  <view class="pm-face">
+    <text class="pm-label">{{label}}</text>
+    <text class="pm-date" wx:if="{{date}}">{{date}}</text>
+  </view>
+</view>

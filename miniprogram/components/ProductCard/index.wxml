@@ -20,8 +20,9 @@
     <view wx:if="{{isOneOfAKind}}" class="tag-unique">孤品</view>
     <protected-badge product="{{info}}" size="sm" corner="bl" />
     <view class="soldout-veil" wx:if="{{soldOut}}"></view>
+    <!-- 售罄（2026-12-01 与订单邮戳同一套）：朱砂红「SOLD OUT」圆戳，列表里不播落印 -->
     <view class="soldout-mark" wx:if="{{soldOut}}">
-      <text class="soldout-mark-text">售罄</text>
+      <post-mark kind="soldout" label="售罄" size="md" still backed />
     </view>
   </view>
   <view class="p-info">
