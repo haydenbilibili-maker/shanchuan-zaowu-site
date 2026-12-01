@@ -107,8 +107,12 @@
 - **CI 已跑守卫（2026-09-17 修 D1）**：`.github/workflows/deploy-pages.yml` 有三个 job ——
   `verify`（push/PR/dispatch：`npm ci --include=dev` + **`check:fast`**（2026-09-28 起：全套清单并行 + 失败串行复跑；
   `check:astro` 在 CI 强制真跑，缓存不生效）+ `build`，并上传 dist artifact）、
-  `guards-can-fail`（PR/dispatch：`check:admin:selftest`，串行）、`deploy`（仅 main，复用 artifact 部署）。
+  `guards-can-fail`（2026-12-01 起：push/PR/dispatch 都跑；**4 片 matrix 并行**，每片 `run-guards.mjs --selftest --shard i/4` 串行；
+  不挡部署 —— `deploy` 只 `needs: verify`）、`deploy`（仅 main）。
   合并前仍建议本地跑一遍 `check:fast`，但**不再依赖人工把关**。
+- **提交节奏（2026-12-01 产品负责人口径）**：细节修改**不单独开 PR**。一轮里的多处改动在同一条工作分支上各自 commit，
+  每处只跑**受影响的守卫 + 它的 `--selftest`**（秒级）；一轮收尾时本地 `check:fast` 一次 → 开**一个** PR → CI 一遍 → 合并。
+  直接推 main 的提交若改了某条守卫的断言，**同一提交里同步改它的注入**（否则自检在 main 上当场变红）。
 
 ## 工作时段（成本约束，2026-09-17 起）
 
