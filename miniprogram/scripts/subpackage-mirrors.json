@@ -21,7 +21,7 @@
   },
   {
     "source": "subpackages/business/utils/petMemorialDefaults.js",
-    "mirror": "subpackages/extra/utils/petMemorialDefaults.js",
+    "mirror": "subpackages/b2bdesk/utils/petMemorialDefaults.js",
     "identical": true
   },
   {
@@ -76,7 +76,7 @@
   },
   {
     "source": "subpackages/manager/utils/conceptStorage.js",
-    "mirror": "subpackages/extra/utils/conceptStorage.js",
+    "mirror": "subpackages/b2bdesk/utils/conceptStorage.js",
     "identical": true
   },
   {
@@ -121,7 +121,7 @@
   },
   {
     "source": "subpackages/manager/utils/productConcept.js",
-    "mirror": "subpackages/extra/utils/productConcept.js",
+    "mirror": "subpackages/b2bdesk/utils/productConcept.js",
     "identical": true
   },
   {
@@ -307,6 +307,46 @@
   {
     "source": "pages/cart/couponSheetView.js",
     "mirror": "subpackages/business/confirm-order/couponSheetView.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/utils/memberScan.js",
+    "mirror": "subpackages/b2bdesk/utils/memberScan.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/utils/signalLamp.js",
+    "mirror": "subpackages/b2bdesk/utils/signalLamp.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/utils/workNoticeCatalog.js",
+    "mirror": "subpackages/b2bdesk/utils/workNoticeCatalog.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/utils/workNoticeVoice.js",
+    "mirror": "subpackages/b2bdesk/utils/workNoticeVoice.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/components/WorkNoticeVoice/index.js",
+    "mirror": "subpackages/b2bdesk/components/WorkNoticeVoice/index.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/components/WorkNoticeVoice/index.json",
+    "mirror": "subpackages/b2bdesk/components/WorkNoticeVoice/index.json",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/components/WorkNoticeVoice/index.wxml",
+    "mirror": "subpackages/b2bdesk/components/WorkNoticeVoice/index.wxml",
+    "identical": true
+  },
+  {
+    "source": "subpackages/manager/components/WorkNoticeVoice/index.wxss",
+    "mirror": "subpackages/b2bdesk/components/WorkNoticeVoice/index.wxss",
     "identical": true
   }
 ]

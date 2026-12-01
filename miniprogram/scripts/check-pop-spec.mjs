@@ -120,7 +120,7 @@ export const MIGRATED = [
   ['subpackages/manager/studio-bills/index.wxml', 'showDetail'],
   ['subpackages/manager/identify-monitor/index.wxml', 'detail'],
   // —— 第 3 批 g-2b（2026-10-13）：最后 8 个；同批删掉 store-points 无使用者的 .mask 死规则 ——
-  ['subpackages/extra/artisan/works/index.wxml', 'detailOpen && detailItem'],
+  ['subpackages/b2bdesk/artisan/works/index.wxml', 'detailOpen && detailItem'],
   ['subpackages/extra/user/achievements/index.wxml', 'selectedAchievement'],
   ['subpackages/extra/user/achievements/index.wxml', 'unlockedAchievement'],
   ['subpackages/extra/user/invoice-request/index.wxml', 'showOrderSheet'],

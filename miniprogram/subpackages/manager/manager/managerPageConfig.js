@@ -7135,7 +7135,7 @@ const managerPageConfig = {
       this.showHubTip(bulkApplied ? `已保存 · 库存合计 ${totalStock}` : (hasSku ? `已保存 · 库存合计 ${totalStock}` : '已保存'), 'info');
       this.setData({ showProductModal: false });
       if (this.data.artisanEmbed) {
-        const worksUrl = '/subpackages/extra/artisan/works/index'
+        const worksUrl = '/subpackages/b2bdesk/artisan/works/index'
         const stack = typeof getCurrentPages === 'function' ? getCurrentPages() : []
         if (stack && stack.length > 1) {
           wx.navigateBack({

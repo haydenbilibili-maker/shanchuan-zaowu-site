@@ -62,13 +62,13 @@ export const MIGRATED = [
   'subpackages/extra/live/broadcast/index.js',
   'subpackages/extra/user/profile/index.js',
   'subpackages/extra/user/messages/index.js',
-  'subpackages/extra/artisan/profile/index.js',
+  'subpackages/b2bdesk/artisan/profile/index.js',
   'subpackages/manager/payslip/admin/index.js',
   'subpackages/extra/staff/reimburse-review/index.js',
   'subpackages/extra/staff/leave/index.js',
   'subpackages/extra/staff/leave-review/index.js',
-  'subpackages/extra/artisan/pet/index.js',
-  'subpackages/extra/artisan/concept/index.js'
+  'subpackages/b2bdesk/artisan/pet/index.js',
+  'subpackages/b2bdesk/artisan/concept/index.js'
 ]
 const SKIP_DIRS = new Set(['node_modules', 'cloudfunctions', 'scripts', 'docs', '.git'])
 

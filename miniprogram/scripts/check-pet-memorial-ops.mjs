@@ -30,7 +30,7 @@ const WSS = `${MP}subpackages/manager/manager/workspace/index.wxss`
 const PMSS = `${MP}subpackages/manager/manager/workspace/petMemorial.wxss`
 const STATUS_WXML = `${MP}subpackages/feature/custom/pet/status/index.wxml`
 const STATUS_JS = `${MP}subpackages/feature/custom/pet/status/index.js`
-const DEFAULTS = ['business', 'extra', 'feature', 'manager'].map((p) => `${MP}subpackages/${p}/utils/petMemorialDefaults.js`)
+const DEFAULTS = ['business', 'b2bdesk', 'feature', 'manager'].map((p) => `${MP}subpackages/${p}/utils/petMemorialDefaults.js`)
 const ERP_PET = 'admin/src/components/PetMemorial.vue'
 
 /**

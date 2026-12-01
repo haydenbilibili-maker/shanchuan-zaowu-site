@@ -273,7 +273,13 @@
         "supplier/buyer-orders/index",
         "supplier/orders/index",
         "supplier/ship/index",
-        "supplier/settlement/index"
+        "supplier/settlement/index",
+        "artisan/index",
+        "artisan/concept/index",
+        "artisan/profile/index",
+        "artisan/works/index",
+        "artisan/commission/index",
+        "artisan/pet/index"
       ]
     },
     {

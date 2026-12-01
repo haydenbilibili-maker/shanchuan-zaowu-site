@@ -27,7 +27,7 @@ const CACHE_TTL_MS = 10 * 60 * 1000
 
 const MANAGER_PATH = '/subpackages/manager/manager/index'
 const MANAGER_WORKSPACE_PATH = '/subpackages/manager/manager/workspace/index'
-const ARTISAN_PATH = '/subpackages/extra/artisan/index'
+const ARTISAN_PATH = '/subpackages/b2bdesk/artisan/index'
 const SUPPLIER_PATH = '/subpackages/b2bdesk/supplier/index'
 const LIVE_STUDIO_PATH = '/subpackages/extra/live/studio/index'
 const LIVE_BROADCAST_PATH = '/subpackages/extra/live/broadcast/index'
@@ -60,7 +60,7 @@ const SHIPMENT_SKU_PATH = '/subpackages/extra/shipment-sku/index'
 const FEISHU_SYNC_PATH = '/subpackages/manager/feishu-sync/index'
 const PROPERTY_COST_PATH = '/subpackages/extra/property-cost/index'
 const ARTISAN_COMMISSION_PATH = '/subpackages/extra/artisan-commission/index'
-const ARTISAN_COMMISSION_MINE_PATH = '/subpackages/extra/artisan/commission/index'
+const ARTISAN_COMMISSION_MINE_PATH = '/subpackages/b2bdesk/artisan/commission/index'
 const BOOKING_RULES_PATH = '/subpackages/manager/booking-rules/index'
 const SUPPORT_CONFIG_PATH = '/subpackages/manager/support-config/index'
 const PAYSLIP_PATH = '/subpackages/manager/payslip/index'
@@ -552,14 +552,14 @@ function goArtisanProductCreate() {
 
 function goArtisanConcept() {
   wx.navigateTo({
-    url: '/subpackages/extra/artisan/concept/index',
+    url: '/subpackages/b2bdesk/artisan/concept/index',
     fail: () => wx.showToast({ title: '概念生成暂不可用', icon: 'none' })
   })
 }
 
 function goArtisanManageProducts() {
   wx.navigateTo({
-    url: '/subpackages/extra/artisan/works/index',
+    url: '/subpackages/b2bdesk/artisan/works/index',
     fail: () => wx.showToast({ title: '作品库暂不可用', icon: 'none' })
   })
 }
@@ -568,7 +568,7 @@ function goArtisanJobs(filter) {
   const f = String(filter || '').trim()
   const q = f ? `?mode=jobs&filter=${encodeURIComponent(f)}` : '?mode=jobs'
   wx.navigateTo({
-    url: `/subpackages/extra/artisan/works/index${q}`,
+    url: `/subpackages/b2bdesk/artisan/works/index${q}`,
     fail: () => wx.showToast({ title: '工单暂不可用', icon: 'none' })
   })
 }
