@@ -82,5 +82,27 @@
       </view>
       <view class="cj-btn" bindtap="onNext" hover-class="cj-press" hover-stay-time="80" aria-role="button" aria-label="{{j.next.cta}}">{{j.next.cta}}</view>
     </view>
+
+    <!-- 继续探索（2026-12-01）：六站走完后仍有动线 —— AI 鉴定 / 博物君 / 到店，各带「已走过几次」 -->
+    <view class="cj-more" wx:if="{{j.revisit.length}}">
+      <text class="cj-more-k">继续探索</text>
+      <view
+        class="cj-more-row"
+        wx:for="{{j.revisit}}"
+        wx:key="key"
+        data-i="{{index}}"
+        bindtap="onRevisit"
+        hover-class="cj-press"
+        hover-stay-time="80"
+        aria-role="button"
+        aria-label="{{item.label}}，{{item.meta}}，{{item.cta}}"
+      >
+        <view class="cj-more-text">
+          <text class="cj-more-title">{{item.label}}</text>
+          <text class="cj-more-meta">{{item.meta}} · {{item.hint}}</text>
+        </view>
+        <text class="cj-more-cta">{{item.cta}} ›</text>
+      </view>
+    </view>
   </view>
 </block>

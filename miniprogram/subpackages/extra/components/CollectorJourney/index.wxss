@@ -146,3 +146,13 @@
   color: var(--color-primary);
   white-space: nowrap;
 }
+
+/* 继续探索（2026-12-01）：老用户走过六站后的动线 —— 每条一行，右侧 CTA */
+.cj-more { margin-top: 18rpx; padding-top: 16rpx; border-top: 1rpx dashed rgba(196, 167, 108, 0.22); }
+.cj-more-k { display: block; font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: 0.24em; color: var(--brass-300); }
+.cj-more-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 16rpx 0; border-bottom: 1rpx solid rgba(196, 167, 108, 0.1); }
+.cj-more-row:last-child { border-bottom: none; }
+.cj-more-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2rpx; }
+.cj-more-title { font-size: var(--fs-26); color: var(--color-text-primary); }
+.cj-more-meta { font-size: var(--fs-18); color: var(--color-text-secondary); }
+.cj-more-cta { flex-shrink: 0; font-size: var(--fs-22); color: var(--brass-200); }

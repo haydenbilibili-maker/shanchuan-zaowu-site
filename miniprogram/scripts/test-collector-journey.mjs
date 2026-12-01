@@ -185,6 +185,25 @@ function check(src) {
   if (!/class="pp-flip \{\{flipHint \? 'is-hint' : ''\}\}"[\s\S]{0,200}catchtap="onToggleFlip"/.test(src.cardWxml)) e.push('J7 卡面缺「藏家护照 · FLIP」翻面签')
   if (!/\.pp-flip\.is-hint \.pp-ch \{ animation: ppWave/.test(src.cardWxss)) e.push('J7 翻面签缺提示动画')
   if (!/wx\.setStorageSync\(FLIP_SEEN_KEY/.test(src.cardJs)) e.push('J7 翻过一次后提示动画应停止（本机记住）')
+  // J10 继续探索（2026-12-01 产品负责人：AI 识别 / 博物君 / 到店 要形成动线）
+  {
+    const full = J.buildJourney({ identifyCount: 4, atlasCount: 20, guideCount: 3, badgeCount: 5, orderCount: 2, visitCount: 2 })
+    const keys = (full.revisit || []).map((x) => x.key)
+    if (keys.join(',') !== 'identify,guide,visit') e.push(`J10 继续探索应含鉴定/博物君/到店，实为 ${keys.join(',')}`)
+    const idt = (full.revisit || []).find((x) => x.key === 'identify')
+    if (!idt || !/^\d+ 次鉴定$/.test(idt.meta) || idt.url.indexOf('/subpackages/feature/identify/index') !== 0) e.push('J10 鉴定动线缺计数或地址不对')
+    const gd = (full.revisit || []).find((x) => x.key === 'guide')
+    if (!gd || gd.url.indexOf('/subpackages/feature/museum-guide/index') !== 0) e.push('J10 博物君动线地址不对')
+    const vs = (full.revisit || []).find((x) => x.key === 'visit')
+    if (!vs || vs.url.indexOf('/subpackages/business/booking/index') !== 0) e.push('J10 到店动线地址不对')
+    // 开关关闭的模块不得出现在动线里
+    const closed = J.buildJourney({ identifyCount: 4, guideCount: 3, visitCount: 2, closed: { identify: true } })
+    if ((closed.revisit || []).some((x) => x.key === 'identify')) e.push('J10 AI 关闭后鉴定仍在动线里')
+    // 没走过的站不进动线（避免老用户看到「0 次」的空入口）
+    const fresh = J.buildJourney({ identifyCount: 0, guideCount: 0, visitCount: 0 })
+    if ((fresh.revisit || []).length) e.push('J10 一次都没走过的站不应进动线')
+    if (!/class="cj-more"/.test(src.cjWxml) || !/onRevisit/.test(src.cjJs)) e.push('J10 组件未渲染继续探索 / 未接点击')
+  }
   return e
 }
 
@@ -217,6 +236,9 @@ function main() {
       ['卡背回到藏家铭牌', { cardWxml: SRC.cardWxml.replace('<text class="cb-title">藏家护照</text>', '<text class="cb-title">藏家铭牌</text>') }],
       ['卡背换了缓存键', { cardJs: SRC.cardJs.replace("const PASSPORT_CACHE_KEY = 'collector_journey_v1'", "const PASSPORT_CACHE_KEY = 'card_passport'") }],
       ['云函数漏传 firstAt', { index: SRC.index.replace('firstAt: stats.journeyFirstAt', 'firstAt: {}') }],
+      ['继续探索去掉鉴定', { journey: SRC.journey.replace("{ key: 'identify', label: '再拍一件', hint: '拍一张没鉴定过的标本', cta: '去鉴定' },", '') }],
+      ['关闭模块仍进动线', { journey: SRC.journey.replace(".filter((it) => openStages.some((st) => st.key === it.key) && counts[it.key] > 0)", '.filter((it) => counts[it.key] > 0)') }],
+      ['组件不渲染继续探索', { cjWxml: SRC.cjWxml.replace('class="cj-more"', 'class="cj-more-x"'), cjWxmlX: SRC.cjWxmlX.replace('class="cj-more"', 'class="cj-more-x"') }],
       ['extra 副本漂移', { cjWxssX: SRC.cjWxssX.replace('.cj-press { opacity: 0.72; }', '.cj-press { opacity: 0.6; }') }],
     ]
     let ok = true

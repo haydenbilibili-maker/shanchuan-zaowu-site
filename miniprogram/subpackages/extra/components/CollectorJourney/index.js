@@ -208,6 +208,12 @@ Component({
       if (n) this._go(n.url, n.navType, n.key)
     },
 
+    onRevisit(e) {
+      const i = Number((e.currentTarget.dataset || {}).i) || 0
+      const it = ((this.data.j && this.data.j.revisit) || [])[i]
+      if (it) this._go(it.url, it.navType, it.key)
+    },
+
     onStage(e) {
       const key = e.currentTarget.dataset.key
       const s = (this.data.j && this.data.j.stages || []).find((x) => x.key === key)

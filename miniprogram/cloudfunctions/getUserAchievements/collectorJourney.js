@@ -196,6 +196,34 @@ function buildJourney(metrics = {}) {
         }
   }
 
+  /**
+   * 继续探索（2026-12-01 产品负责人：六站走完后「下一站」只指图鉴，AI 识别 / 博物君 / 到店没有动线）。
+   * 与「下一站」互补：下一站是**还没走完的**那一站；这里是**已经走过、值得再走**的入口，
+   * 每条都带「你已经走了多少次」，让老用户有下一步可点，而不是停在「图鉴已全亮」。
+   * 只列当前开放（未被开关关闭）的模块 —— 关闭的模块不得残留入口。
+   */
+  const revisitOf = [
+    { key: 'identify', label: '再拍一件', hint: '拍一张没鉴定过的标本', cta: '去鉴定' },
+    { key: 'guide', label: '再问一个', hint: '把刚看到的现象问博物君', cta: '去提问' },
+    { key: 'visit', label: '再去一次门店', hint: '到店看看真实的标本与展陈', cta: '预约到店' }
+  ]
+  const revisit = revisitOf
+    .filter((it) => openStages.some((st) => st.key === it.key) && counts[it.key] > 0)
+    .map((it) => {
+      const st = openStages.find((x) => x.key === it.key) || STAGES.find((x) => x.key === it.key)
+      if (!st) return null
+      return {
+        key: it.key,
+        label: it.label,
+        hint: it.hint,
+        cta: it.cta,
+        meta: st.key === 'atlas' ? `${counts.atlas} 页` : `${counts[it.key]} ${st.unit}`,
+        url: st.url,
+        navType: st.type === 'tab' ? 'tab' : 'page'
+      }
+    })
+    .filter(Boolean)
+
   return {
     version: 1,
     rank: RANKS[rankIndex],
@@ -204,7 +232,8 @@ function buildJourney(metrics = {}) {
     total: stages.length,
     percent,
     stages,
-    next
+    next,
+    revisit
   }
 }
 
