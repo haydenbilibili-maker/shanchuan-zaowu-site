@@ -1085,6 +1085,8 @@
             </view>
             <view class="om-foot-actions" wx:elif="{{item.canShip}}">
               <view hover-class="wb-press" hover-stay-time="80" class="om-btn ghost" catchtap="copyShipLabel" data-id="{{item._id}}" data-scope="orders">面单文案</view>
+              <!-- 2026-12-01：商品信息（名称 x 数量）单独一键复制，用于微信后台发货预填 -->
+              <view hover-class="wb-press" hover-stay-time="80" class="om-btn ghost" catchtap="copyGoodsInfo" data-id="{{item._id}}" data-scope="orders">商品信息</view>
               <view hover-class="wb-press" hover-stay-time="80" class="om-btn ship" bindtap="openShipModal" data-id="{{item._id}}" data-orderno="{{item.orderNo}}">确认发货</view>
             </view>
             <view class="om-foot-actions" wx:elif="{{item.isStorePickup}}">
@@ -1178,6 +1180,7 @@
             </view>
             <view class="om-express-actions">
               <view class="om-express-btn ghost" catchtap="copyShipLabel" data-id="{{item._id}}" data-scope="shippedOrders" hover-class="om-express-btn-press" hover-stay-time="80">面单文案</view>
+              <view class="om-express-btn ghost" catchtap="copyGoodsInfo" data-id="{{item._id}}" data-scope="shippedOrders" hover-class="om-express-btn-press" hover-stay-time="80">商品信息</view>
             </view>
           </view>
           <view class="om-express muted" wx:else><text class="om-express-empty">暂无运单号</text></view>
@@ -1269,6 +1272,7 @@
             </view>
             <view class="om-express-actions">
               <view class="om-express-btn ghost" catchtap="copyShipLabel" data-id="{{item._id}}" data-scope="completedOrders" hover-class="om-express-btn-press" hover-stay-time="80">面单文案</view>
+              <view class="om-express-btn ghost" catchtap="copyGoodsInfo" data-id="{{item._id}}" data-scope="completedOrders" hover-class="om-express-btn-press" hover-stay-time="80">商品信息</view>
             </view>
           </view>
           <view class="om-foot">

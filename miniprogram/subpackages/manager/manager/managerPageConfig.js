@@ -285,6 +285,24 @@ function buildManagerAddressCopyText(addr) {
   return [namePhone, line].filter(Boolean).join('\n');
 }
 
+/**
+ * 发货后台预填用：只给「商品名称 x 数量」，一行一件（2026-12-01 产品负责人）。
+ * 与面单文案分开：后台发货框只要商品行，不要地址/运单/订单号。
+ */
+function buildManagerGoodsCopyText(order) {
+  if (!order) return '';
+  const skus = Array.isArray(order.skuList)
+    ? order.skuList
+    : normalizeManagerSkuList(order.products);
+  if (!skus.length) return '';
+  return skus
+    .map((p) => {
+      const spec = p.skuLabel ? `（${p.skuLabel}）` : '';
+      return `${String(p.title || '藏品').trim()}${spec} x${Number(p.count) || 1}`;
+    })
+    .join('\n');
+}
+
 /** 打单/粘贴用面单文案：地址 + 品名件数 + 运单 */
 function buildManagerShipLabelText(order) {
   if (!order) return '';
@@ -7495,6 +7513,22 @@ const managerPageConfig = {
     wx.setClipboardData({
       data: text,
       success: () => this.showHubTip('已复制面单文案', 'info')
+    })
+  },
+
+  /** 复制商品信息（名称 x 数量），用于微信小程序后台发货预填 */
+  copyGoodsInfo(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {}
+    const scope = resolveOmListScope(ds.scope)
+    const order = (this.data[scope] || []).find((o) => o && o._id === ds.id)
+    const text = buildManagerGoodsCopyText(order)
+    if (!text) {
+      this.showHubTip('暂无可复制的商品信息', 'warn')
+      return
+    }
+    wx.setClipboardData({
+      data: text,
+      success: () => this.showHubTip('已复制商品信息', 'info')
     })
   },
 

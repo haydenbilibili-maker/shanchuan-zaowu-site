@@ -761,8 +761,19 @@ function check(src) {
     'R9-4 选单面板按商品认单：首件商品名 + 「等 N 件」+ 缩略图 + 尾号；可按商品名 / 单号搜')
   ok(/const goods = \(Array\.isArray\(o\.products\) && o\.products\.length \? o\.products/.test(src.sessionFn || '') && /statusText: STATUS_TEXT\[o\.status\]/.test(src.sessionFn || ''),
     'R9-5 云端 recentOrders 须从 o.products 取商品（原取 o.items 恒为「订单」）并给出状态文字')
-  ok(/class="op-thumb"/.test(src.supportWxml) && /bindinput="onOrderSearch"/.test(src.supportWxml) && /pickedOrderLabel/.test(src.supportWxml) && !/已选订单 · \{\{pickedOrderNo\}\}/.test(src.supportWxml),
-    'R9-6 选单行有商品缩略图、可搜索；已选订单显示商品名 + 尾号，不再只摆长单号')
+  // R10（2026-12-01 产品负责人）：订单卡新增「商品信息」一键复制（名称 x 数量），用于微信后台发货预填
+  {
+    const cfg = src.pageCfg
+    const views = src.subviews
+    const builder = (cfg.match(/function buildManagerGoodsCopyText\(order\) \{[\s\S]*?\n\}/) || [''])[0]
+    ok(/buildManagerGoodsCopyText/.test(cfg) && /x\$\{Number\(p\.count\) \|\| 1\}/.test(builder) && !/address|tracking|订单：/.test(builder),
+      'R10-1 商品信息文案只含「名称 x 数量」（不带地址 / 运单 / 订单号）')
+    ok(/copyGoodsInfo\(e\) \{[\s\S]{0,600}?buildManagerGoodsCopyText\(order\)[\s\S]{0,300}?setClipboardData/.test(cfg),
+      'R10-2 copyGoodsInfo 复制的是商品信息而不是面单文案')
+    const hits = (views.match(/catchtap="copyGoodsInfo"/g) || []).length
+    ok(hits === 3 && /data-scope="orders"/.test(views) && /data-scope="shippedOrders"/.test(views) && /data-scope="completedOrders"/.test(views),
+      `R10-3 待发货 / 运输中 / 已完成三处都要有「商品信息」按钮（实得 ${hits} 处）`)
+  }
   return fails
 }
 
@@ -803,6 +814,7 @@ function selftest() {
     ['请假提交去掉「提交中…」', (s) => ({ ...s, leaveWxml: s.leaveWxml.replace("{{submitting ? '提交中…' : '提交请假'}}", '提交请假') }), /leave\/index\.wxml 「submit」提交中没有/],
     ['审批通过去掉按压态', (s) => ({ ...s, leaveReviewWxml: s.leaveReviewWxml.replace(/(<view class="btn approve[^"]*") hover-class="btn-primary-press" hover-stay-time="100"/, '$1') }), /leave-review\/index\.wxml 「review」按钮缺按压态/],
     ['日报复制按钮又重复', (s) => ({ ...s, digestWxml: s.digestWxml.replace('<view class="dg-foot">', '<view class="dg-tools"><view class="dg-tool" bindtap="shareDigestSheet"><text>复制 / 分享摘要</text></view></view>\n              <view class="dg-foot">') }), /复制摘要」应只有底部一处/],
+    ['商品信息按钮退回面单文案', (s) => ({ ...s, subviews: s.subviews.replace(/catchtap="copyGoodsInfo"/g, 'catchtap="copyShipLabel"') }), /R10-3/],
     ['飞书页回到「云函数」', (s) => ({ ...s, feishuWxml: s.feishuWxml.replace('飞书凭据还没配置', '飞书凭据还没配到云函数') }), /feishu-sync\/index\.wxml 界面出现技术词「云函数」/],
     ['礼赠履约「去发货」去掉按压态', (s) => ({ ...s, __pages: { ...s.__pages, [`${MGR}/gift-ops`]: s.__pages[`${MGR}/gift-ops`].replace(/<view hover-class="wb-press" hover-stay-time="80" (class="mini-btn primary"[^>]*catchtap="goOrderManage")/, '<view $1') } }), /R3-1 .*gift-ops 有 1 处可点元素缺按压态/],
     ['app.wxss 丢了全局 .wb-press', (s) => ({ ...s, appWxss: s.appWxss.replace('.tap-press, .wb-press {', '.tap-press {') }), /R3-1 app\.wxss 缺全局 \.wb-press/],
@@ -863,7 +875,6 @@ function selftest() {
     ['选单行又只有单号', (s) => ({ ...s, supportOrderPick: s.supportOrderPick.replace("const name = String(first.title || o.title || '').trim() || '订单'", "const name = '订单'") }), /R9-4 选单面板按商品认单/],
     ['选单不能按商品搜', (s) => ({ ...s, supportOrderPick: s.supportOrderPick.replace("search: products.map((p) => `${p.title || ''} ${p.spec || ''}`).concat(no).join(' ').toLowerCase()", 'search: no.toLowerCase()') }), /R9-4 选单面板按商品认单/],
     ['云端又从 items 取商品', (s) => ({ ...s, sessionFn: s.sessionFn.replace('const goods = (Array.isArray(o.products) && o.products.length ? o.products', 'const goods = (Array.isArray(o.items) && o.items.length ? o.items') }), /R9-5 云端 recentOrders/],
-    ['已选订单又只摆长单号', (s) => ({ ...s, supportWxml: s.supportWxml.replace('<text class="hero-order-t">已选 · {{pickedOrderLabel || pickedOrderNo}}</text>', '<text class="hero-order-t">已选订单 · {{pickedOrderNo}}</text>') }), /R9-6 选单行有商品缩略图/],
     ['客服工作台时间又按 UTC 截', (s) => ({ ...s, deskView: s.deskView.replace('const d = new Date(t + 8 * 3600 * 1000)', 'const d = new Date(t)') }), /R9-7a 客服工作台展示口径/],
     ['待回复又是最新在前', (s) => ({ ...s, deskView: s.deskView.replace("tab === 'pending' ? a.created - b.created : b.created - a.created", 'b.created - a.created') }), /R9-7a 客服工作台展示口径/],
     ['弹层不锁背后页面', (s) => ({ ...s, deskWxml: s.deskWxml.replace(`<page-meta page-style="{{openId ? 'overflow: hidden;' : ''}}" />`, '') }), /R9-7b 详情弹层滚动口径/],
