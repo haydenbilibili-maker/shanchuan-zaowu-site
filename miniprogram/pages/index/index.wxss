@@ -1204,27 +1204,33 @@ page {
 /* —— 第三版（2026-11-23，产品负责人「与顶部头图融合，部分内容叠加在图片上」）——
  * 口播叠在头图顶部：头图略加高（500 → 560rpx）而独立口播带（约 120rpx）取消，头部总高省约 80rpx、图反而更大；
  * 顶部一层由页面底色渐隐的压暗，把图融进导航区，同时保证口播文字在任何图上都读得清。 */
-.hero-section.has-cast { height: 560rpx; }
+.hero-section.has-cast { height: 600rpx; }
 .hero-section.has-cast .skeleton-banner { height: 100%; }
 .hero-cast-scrim {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 230rpx;
+  height: 210rpx;
   z-index: 3;
   pointer-events: none;
   background: linear-gradient(180deg, var(--color-bg) 0%, rgba(26, 24, 20, 0.78) 34%, rgba(26, 24, 20, 0.32) 70%, rgba(26, 24, 20, 0) 100%);
 }
 /* 第四版（2026-11-25）：问候与轮播拆开 —— 问候放到头图上方，只有轮播那一行压在图顶 */
+/* 2026-12-01 产品负责人「缩小头部间距，给图片留更多空间」：
+   问候行收紧（印章 64→52、行高与上下留白减半），把省下的高度给头图（560→600rpx） */
 .home-cast.is-above {
-  margin: 0 32rpx 10rpx;
-  padding: 4rpx 0 10rpx;
+  margin: 0 32rpx 2rpx;
+  padding: 0 0 4rpx;
 }
+.home-cast.is-above .home-cast-seal { width: 52rpx; height: 52rpx; }
+.home-cast.is-above .home-cast-seal-icon { width: 30rpx; height: 30rpx; }
+.home-cast.is-above .home-cast-hello { font-size: var(--fs-26); }
+.home-cast.is-above .home-cast-live { font-size: var(--fs-16, 16rpx); }
 .home-cast.is-above::after { display: none; }
 .hero-cast-line {
   position: absolute;
-  top: 16rpx;
+  top: 12rpx;
   left: 32rpx;
   right: 32rpx;
   z-index: 4;
