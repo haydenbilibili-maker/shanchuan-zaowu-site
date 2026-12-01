@@ -96,3 +96,4 @@ npm run check:require-call-shape
 npm run test:inbox-mark-read
 npm run check:modal-textarea-fixed
 npm run check:inapp-message-sync
+npm run check:redirect-stubs
