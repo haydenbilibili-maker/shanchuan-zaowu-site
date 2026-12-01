@@ -2,11 +2,7 @@
 <view class="page">
   <!-- 票务主体（可滚动） -->
   <scroll-view scroll-y class="page-body" enhanced show-scrollbar="{{false}}">
-    <view class="ticket-empty" wx:if="{{loadError}}">
-      <text class="ticket-empty-title">票据暂不可用</text>
-      <text class="ticket-empty-desc">预约信息不存在或链接已失效</text>
-      <view class="ticket-empty-cta" bindtap="goBack" hover-class="tap-press-soft" hover-stay-time="80">返回预约</view>
-    </view>
+    <empty-state wx:if="{{loadError}}" tone="error" eyebrow="TICKET" title="票据暂不可用" desc="预约信息不存在或链接已失效" action="返回预约" bind:action="goBack" />
 
     <!-- 2026-10-17「入馆券」重构：与预约页翻转票 A 面同一家族 —— 博物馆黑 + 黄铜发丝框；二维码落在浅纸图版上；
          撕票线两端半圆缺口；核销章 = 黄铜圆章「已使用」。数据、改期、取消流程不变。 -->

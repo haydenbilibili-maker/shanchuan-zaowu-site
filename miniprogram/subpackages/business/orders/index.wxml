@@ -149,15 +149,21 @@
       </view>
 
       <!-- 空状态 -->
-      <view class="empty-state" wx:else>
-        <view class="safe-box-icon">
-           <view class="lock"></view><view class="led"></view>
+      <!-- 统一空状态（2026-12-01 审计 H）：保险箱记号经 slot 保留 -->
+      <empty-state
+        wx:else
+        custom-mark
+        tone="{{loadError ? 'error' : 'empty'}}"
+        eyebrow="{{loadError ? '' : 'ARCHIVE'}}"
+        title="{{loadError ? '档案读取失败' : tabs[curTab].emptyTitle}}"
+        desc="{{loadError ? '请检查网络后重试' : tabs[curTab].emptyDesc}}"
+        action="{{loadError ? '重新加载' : '去逛逛'}}"
+        bind:action="onEmptyAction"
+      >
+        <view slot="mark" class="safe-box-icon">
+          <view class="lock"></view><view class="led"></view>
         </view>
-        <text class="empty-title">{{loadError ? '档案读取失败' : tabs[curTab].emptyTitle}}</text>
-        <text class="empty-desc">{{loadError ? '请检查网络后重试' : tabs[curTab].emptyDesc}}</text>
-        <view class="empty-cta" wx:if="{{loadError}}" bindtap="loadOrders" hover-class="empty-cta-press" hover-stay-time="80">重新加载</view>
-        <navigator class="empty-cta" wx:else url="/pages/index/index" open-type="switchTab" hover-class="empty-cta-press" hover-stay-time="80">去逛逛</navigator>
-      </view>
+      </empty-state>
     </block>
 
   </view>

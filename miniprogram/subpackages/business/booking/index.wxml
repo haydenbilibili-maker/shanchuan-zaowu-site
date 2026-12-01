@@ -169,7 +169,7 @@
               </view>
             </view>
           </block>
-          <view class="empty-state" wx:if="{{courses.length === 0}}"><text>暂无课程排期</text></view>
+          <empty-state wx:if="{{courses.length === 0}}" size="inline" eyebrow="COURSES" title="暂无课程排期" desc="新一期排好后会出现在这里" />
         </view>
       </block>
 
@@ -186,7 +186,7 @@
               </view>
             </view>
           </block>
-          <view class="empty-state" wx:if="{{activities.length === 0}}"><text>暂无活动安排</text></view>
+          <empty-state wx:if="{{activities.length === 0}}" size="inline" eyebrow="EVENTS" title="暂无活动安排" desc="特别活动开放报名时会出现在这里" />
         </view>
       </block>
 
@@ -232,9 +232,7 @@
               </view>
             </view>
           </block>
-          <view class="empty-state" wx:if="{{upcomingBookings.length === 0 && !loadingBookings}}">
-            <text>暂无待参加行程</text>
-          </view>
+          <empty-state wx:if="{{upcomingBookings.length === 0 && !loadingBookings}}" size="inline" eyebrow="UPCOMING" title="暂无待参加行程" />
         </view>
         
         <!-- 历史记录列表 -->
@@ -254,9 +252,7 @@
               </view>
             </view>
           </block>
-          <view class="empty-state" wx:if="{{historyBookings.length === 0 && !loadingBookings}}">
-            <text>暂无历史记录</text>
-          </view>
+          <empty-state wx:if="{{historyBookings.length === 0 && !loadingBookings}}" size="inline" eyebrow="HISTORY" title="暂无历史记录" />
         </view>
       </block>
 

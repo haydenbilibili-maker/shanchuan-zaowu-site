@@ -139,11 +139,7 @@
   </view>
 
   <!-- 空状态 -->
-  <view class="empty-state" wx:if="{{!loading && comments.length === 0}}">
-    <image class="empty-icon" src="/subpackages/feature/assets/icons/like.png" mode="aspectFit" />
-    <text class="empty-text">还没有评价</text>
-    <text class="empty-sub">签收后，收藏者会在这里留下真实感受</text>
-  </view>
+  <empty-state wx:if="{{!loading && comments.length === 0}}" size="inline" eyebrow="REVIEWS" title="还没有评价" desc="签收后，收藏者会在这里留下真实感受" />
 </view>
 
 

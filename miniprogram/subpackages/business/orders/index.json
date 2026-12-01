@@ -1,7 +1,8 @@
 {
   "usingComponents": {
     "app-modal": "/components/AppModal/index",
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "empty-state": "/components/EmptyState/index"
   },
   "backgroundColor": "#1A1814",
   "navigationBarBackgroundColor": "#1A1814",

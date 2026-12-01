@@ -5,6 +5,7 @@
   "backgroundColor": "#1A1814",
   "enablePullDownRefresh": true,
   "usingComponents": {
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "empty-state": "/components/EmptyState/index"
   }
 }

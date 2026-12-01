@@ -25,7 +25,7 @@
  *   node miniprogram/scripts/check-main-package-size.mjs
  *   node miniprogram/scripts/check-main-package-size.mjs --selftest
  */
-import { readFileSync, statSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join, dirname, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
@@ -107,6 +107,27 @@ function collectMainReachable(mpRoot, appJson, subRoots) {
     }
   }
   for (const e of [...entries]) pullJson(e)
+  // 分包页面 / 分包组件声明的「主包组件」也是可达的（2026-12-01：EmptyState 只被分包页使用，
+  // 放主包是为了多个分包共用；不算死代码）。只看 usingComponents，不跟分包 require 链。
+  for (const root of subRoots) {
+    const walkJson = (dirRel) => {
+      let names = []
+      try { names = readdirSync(join(mpRoot, dirRel)) } catch { return }
+      for (const name of names) {
+        const rel = `${dirRel}/${name}`
+        let st
+        try { st = statSync(join(mpRoot, rel)) } catch { continue }
+        if (st.isDirectory()) { if (name !== 'node_modules') walkJson(rel); continue }
+        if (!name.endsWith('.json')) continue
+        for (const c of extractComponents(mpRoot, rel)) {
+          if (packageOf(c, subRoots) !== 'main') continue
+          entries.add(c)
+          pullJson(c)
+        }
+      }
+    }
+    walkJson(String(root).replace(/\/$/, ''))
+  }
 
   const reachable = new Set()
   const queue = [...entries]

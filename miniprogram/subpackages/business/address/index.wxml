@@ -1,11 +1,8 @@
 <view class="page">
   <view class="loading" wx:if="{{loading}}">加载地址…</view>
 
-  <view class="empty" wx:elif="{{needLogin}}">
-    <text>先重新进入</text>
-    <text class="empty-sub">退出本机登录后，收货地址不会在此展示</text>
-    <view hover-class="tap-press" hover-stay-time="80" class="add-btn primary" style="margin-top: 32rpx;" bindtap="goResumeLogin">重新进入</view>
-  </view>
+  <!-- 统一空状态（2026-12-01 审计 H） -->
+  <empty-state wx:elif="{{needLogin}}" eyebrow="SIGNED OUT" title="先重新进入" desc="退出本机登录后，收货地址不会在此展示" action="重新进入" action-kind="primary" bind:action="goResumeLogin" />
 
   <view class="addr-list" wx:elif="{{addresses.length > 0}}">
     <view
@@ -30,10 +27,7 @@
     </view>
   </view>
 
-  <view class="empty" wx:else>
-    <text>还没有收货地址</text>
-    <text class="empty-sub">可手动填写，或一键导入微信里的收货地址</text>
-  </view>
+  <empty-state wx:else eyebrow="ADDRESS BOOK" title="还没有收货地址" desc="可手动填写，或一键导入微信里的收货地址" />
 
   <view class="add-bar" wx:if="{{!loading && !needLogin}}">
     <view class="add-btn" bindtap="importFromWechat" hover-class="tap-press" hover-stay-time="80">从微信导入</view>

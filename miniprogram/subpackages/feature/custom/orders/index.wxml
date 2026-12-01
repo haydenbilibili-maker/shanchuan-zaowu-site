@@ -50,16 +50,17 @@
           <text class="item-meta">{{item.formatTime}}</text>
         </view>
       </block>
-      <view class="empty-inline" wx:else>
-        <text class="empty-text">暂无定制订单</text>
-        <text class="empty-hint">完成方案后可下单，订单将显示在这里</text>
-      </view>
+      <empty-state wx:else size="inline" eyebrow="ORDERS" title="暂无定制订单" desc="完成方案后可下单，订单将显示在这里" />
     </view>
 
-    <view class="empty-all" wx:if="{{!drafts.length && !orders.length}}">
-      <text class="empty-title">还没有定制记录</text>
-      <text class="empty-desc">{{showSpecimenCustom ? '从标本定制开始选配，或保存方案以便下次继续' : '标本定制暂未开放，开放后可在此查看订单'}}</text>
-      <button class="btn-primary" bindtap="goCustom" wx:if="{{showSpecimenCustom}}">开始标本定制</button>
-    </view>
+    <empty-state
+      wx:if="{{!drafts.length && !orders.length}}"
+      eyebrow="CUSTOM"
+      title="还没有定制记录"
+      desc="{{showSpecimenCustom ? '从标本定制开始选配，或保存方案以便下次继续' : '标本定制暂未开放，开放后可在此查看订单'}}"
+      action="{{showSpecimenCustom ? '开始标本定制' : ''}}"
+      action-kind="primary"
+      bind:action="goCustom"
+    />
   </block>
 </view>
