@@ -305,7 +305,7 @@ page {
 }
 
 .mask-cn { font-size: var(--fs-22); color: var(--color-text-secondary); font-weight: 500; }
-.mask-en { font-size: var(--fs-16); color: var(--color-text-muted); margin-top: 4rpx; letter-spacing: 0.1em; }
+.thumb-mask.sold { background: rgba(26, 24, 20, 0.38); }   /* 售罄：轻遮罩 + 邮戳（2026-12-01），失效仍是深遮罩 */
 
 .info-col {
   flex: 1;

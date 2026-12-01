@@ -1,6 +1,7 @@
 {
   "component": true,
   "usingComponents": {
+    "post-mark": "/components/Postmark/index",
     "protected-badge": "/components/ProtectedBadge/index",
     "sensitive-blur-gate": "/components/SensitiveBlurGate/index",
     "shan-img": "/components/ShanImage/index"

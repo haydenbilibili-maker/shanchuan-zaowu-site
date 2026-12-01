@@ -120,8 +120,8 @@ view, text, image, scroll-view { box-sizing: border-box; }
 /* 售罄：仅压暗图片区，不整卡发灰 */
 .product-cell.is-soldout .product-cover-img { filter: grayscale(0.32) brightness(0.9); }
 .soldout-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(26,24,20,.32); pointer-events: none; z-index: 1; }
-.soldout-stamp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-18deg); z-index: 2; padding: 10rpx 26rpx; border: 2rpx solid rgba(196,167,108,.62); border-radius: var(--radius-sm); background: rgba(26,24,20,.58); pointer-events: none; }
-.soldout-stamp-text { font-size: var(--fs-26); font-weight: 600; letter-spacing: 0.2em; color: rgba(196,167,108,.92); }
+/* 售罄邮戳（2026-12-01 与订单邮戳同一套）：组件自带 -14° 与朱砂红油墨 */
+.soldout-stamp { position: absolute; left: 50%; top: 50%; transform: translate(-46%, -44%); z-index: 2; pointer-events: none; }
 
 .product-info { flex: 1; display: flex; flex-direction: column; padding: 16rpx; }
 .product-name { font-size: var(--fs-26); color: var(--color-text-body); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 68rpx; }

@@ -201,8 +201,9 @@
                 ></image>
               </sensitive-blur-gate>
               <view class="soldout-veil" wx:if="{{item.soldOut}}"></view>
+              <!-- 售罄（2026-12-01 与订单邮戳同一套） -->
               <view class="soldout-stamp" wx:if="{{item.soldOut}}">
-                <text class="soldout-stamp-text">售罄</text>
+                <post-mark kind="soldout" label="售罄" size="md" still backed />
               </view>
             </view>
             <view class="product-info">

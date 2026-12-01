@@ -145,7 +145,7 @@
               <image src="{{item.image}}" mode="aspectFill" lazy-load></image>
               <!-- 标签优化：更小的衬线体标签 -->
               <view class="type-badge">{{item.type === 'coupon' ? 'COUPON' : (item.type === 'virtual' ? 'DIGITAL' : 'PHYSICAL')}}</view>
-              <view class="sold-out-mask" wx:if="{{item.stock <= 0}}">SOLD OUT</view>
+              <view class="sold-out-mask" wx:if="{{item.stock <= 0}}"><post-mark kind="soldout" label="兑完" size="md" still backed /></view>
             </view>
 
             <view class="info-box">

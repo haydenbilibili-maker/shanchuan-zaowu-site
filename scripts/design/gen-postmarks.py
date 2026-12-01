@@ -120,7 +120,15 @@ def icon_return(d, cx, cy, s, w):
     d.line([cx - s * 1.25, cy + s * 0.95, cx - s * 0.2, cy + s * 0.95], fill=255, width=w)
     d.polygon([(cx - s * 1.45, cy + s * 0.95), (cx - s * 1.0, cy + s * 0.68), (cx - s * 1.0, cy + s * 1.22)], fill=255)
 
-ICONS = {'parcel': icon_parcel, 'plane': icon_plane, 'leaf': icon_leaf_seal, 'gift': icon_gift, 'return': icon_return}
+def icon_pin(d, cx, cy, s, w):
+    # 售罄：一枚标本针 —— 圆针帽 + 斜针 + 针下一张小标签
+    hx, hy = cx - s * 0.45, cy - s * 0.55
+    d.ellipse([hx - s * 0.32, hy - s * 0.32, hx + s * 0.32, hy + s * 0.32], fill=255)
+    d.line([hx, hy, cx + s * 0.75, cy + s * 0.85], fill=255, width=w)
+    tx, ty = cx + s * 0.1, cy + s * 0.15
+    d.polygon([(tx - s * 0.55, ty - s * 0.05), (tx + s * 0.35, ty - s * 0.05), (tx + s * 0.55, ty + s * 0.2), (tx + s * 0.35, ty + s * 0.45), (tx - s * 0.55, ty + s * 0.45)], outline=255, width=max(1, w - 1))
+
+ICONS = {'pin': icon_pin, 'parcel': icon_parcel, 'plane': icon_plane, 'leaf': icon_leaf_seal, 'gift': icon_gift, 'return': icon_return}
 
 def waves(d, x0, cy, length, gap, n, w, amp, period):
     for k in range(n):
@@ -218,7 +226,11 @@ SPECS = [
     ('gift',      'round', 'gold',  ('SHANHAI ZAOWU', 'GIFT POST', 'gift', False)),
     ('void',      'rect',  'grey',  ('SHANHAI ZAOWU', 'CANCELLED')),
     ('arrive',    'rect',  'red',   ('SHANHAI ZAOWU', 'DELIVERED')),
+    # 售罄（主包 assets/postmarks：商品卡 / 分类 / 购物车 / 积分商城共用）
+    ('soldout',   'round', 'red',   ('SHANHAI ZAOWU', 'SOLD OUT', 'pin', False)),
 ]
+OUT_MAIN = os.path.join(ROOT, 'miniprogram/assets/postmarks')
+MAIN_KINDS = {'soldout'}
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -226,7 +238,8 @@ def main():
     for i, (name, shape, color, args) in enumerate(SPECS):
         hi, center = round_mark(*args) if shape == 'round' else rect_mark(*args)
         img = ink(hi, INK[color], seed=20261201 + i)
-        p = os.path.join(OUT, f'{name}.png')
+        os.makedirs(OUT_MAIN, exist_ok=True)
+        p = os.path.join(OUT_MAIN if name in MAIN_KINDS else OUT, f'{name}.png')
         img.save(p, optimize=True)
         made.append((name, img, center, os.path.getsize(p)))
         print(f'{name:10s} {img.width}x{img.height}  center={center}  {os.path.getsize(p)/1024:.1f} KiB')

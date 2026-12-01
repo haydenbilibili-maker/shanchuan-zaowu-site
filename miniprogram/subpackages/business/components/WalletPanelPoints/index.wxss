@@ -141,10 +141,11 @@
   color: var(--brass-200); background: rgba(26, 24, 20, 0.78); box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.4);
   padding: 4rpx 10rpx; border-radius: var(--r-pill, 999rpx); letter-spacing: 0.16em;
 }
+/* 兑完：轻遮罩 + 朱砂红邮戳（2026-12-01 与订单邮戳同一套），不再整块涂黑 */
 .sold-out-mask {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.8); color: #fff; display: flex; align-items: center; justify-content: center;
-  font-size: var(--fs-24); letter-spacing: 4rpx; font-weight: bold; font-family: var(--font-mono);
+  background: rgba(26, 24, 20, 0.38); display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
 }
 
 .info-box { padding: 16rpx 2rpx 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
