@@ -228,7 +228,9 @@ async function runChecks() {
   ok('H5 口播印章用「科学家」头像（不是「博」字），颜色随印章铜金',
     /<view class="home-cast-seal[^"]*"[^>]*><image class="home-cast-seal-icon" src="\{\{cast\.avatar\}\}"/.test(read(P.homeWxml)) &&
     /castAvatar: avatarOf\('#E0CFA3'\)/.test(read(P.homeJs)) && /cast\.avatar = this\.data\.castAvatar;/.test(read(P.homeJs)) &&
-    /\.home-cast-seal-icon \{[^}]*width: 36rpx;/.test(read(P.homeWxss)) &&
+    // 2026-12-01：去外圈金线、头像铺满印章位（原 36rpx 太小）
+    /\.home-cast-seal-icon \{[^}]*width: 100%;/.test(read(P.homeWxss)) &&
+    !/\.home-cast-seal \{[^}]*inset 0 0 0 1rpx/.test(read(P.homeWxss)) &&
     /^data:image\/svg\+xml/.test(brassAvatar) && decodeURIComponent(brassAvatar.split(',')[1] || '').includes('fill="#E0CFA3"') &&
     !/<view class="home-cast-seal[^"]*"[^>]*><text>博<\/text>/.test(read(P.homeWxml)))
   ok('H4 刷新报表不冲掉正在编辑的草稿', /if \(!this\.data\.noticeDirty\) patch\.noticeDrafts/.test(monPage))

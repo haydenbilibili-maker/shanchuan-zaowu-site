@@ -1122,15 +1122,17 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.55), 0 0 0 6rpx rgba(196, 167, 108, 0.06);
-  background: radial-gradient(circle at 50% 35%, rgba(196, 167, 108, 0.18) 0%, rgba(196, 167, 108, 0.02) 70%);
+  /* 2026-12-01：去掉外围金线与内圈底 —— 头像本身就是圆形徽章，再套一圈会把它压得很小 */
+  box-shadow: none;
+  background: transparent;
   color: var(--brass-200);
   font-family: var(--font-brand);
   font-size: var(--fs-28);
 }
 .home-cast-seal-icon {
-  width: 36rpx;
-  height: 36rpx;
+  /* 头像铺满整个印章位（图形自带圆形边界），不再留内圈留白 */
+  width: 100%;
+  height: 100%;
   display: block;
 }
 .home-cast-main { flex: 1; min-width: 0; }
@@ -1223,8 +1225,7 @@ page {
   margin: 0 32rpx 2rpx;
   padding: 0 0 4rpx;
 }
-.home-cast.is-above .home-cast-seal { width: 52rpx; height: 52rpx; }
-.home-cast.is-above .home-cast-seal-icon { width: 30rpx; height: 30rpx; }
+.home-cast.is-above .home-cast-seal { width: 64rpx; height: 64rpx; }
 .home-cast.is-above .home-cast-hello { font-size: var(--fs-26); }
 .home-cast.is-above .home-cast-live { font-size: var(--fs-16, 16rpx); }
 .home-cast.is-above::after { display: none; }
