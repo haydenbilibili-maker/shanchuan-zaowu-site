@@ -73,9 +73,15 @@ jobs:
       # 不再经手中的产物存档 —— 部署链路与产物配额彻底解耦。
 
   guards-can-fail:
-    name: 守卫自检（证明会失败）
-    # 只在 PR / 手动触发时跑：main 的部署链路保持轻快，但合并前必须证明守卫可信
-    if: github.event_name != 'push'
+    name: 守卫自检（证明会失败）${{ matrix.shard && format(' {0}/4', matrix.shard) || '' }}
+    # 2026-12-01：
+    # · 分 4 片多机并行（自检本身须串行，但各机独立 checkout 互不干扰）：墙钟约 5.7 → 2 分钟；
+    # · push 到 main 也跑（不挡部署，部署 job 不依赖它）：直接推 main 的提交若弄坏自检，当场就红，
+    #   而不是等下一个 PR 才替它背锅（12-01 两次：薪酬停用 / 护照门禁后注入失效）。
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -90,7 +96,7 @@ jobs:
         run: npm ci --include=dev
 
       - name: 逐条守卫自检（注入回归 → 必须检出 → 还原源文件）
-        run: npm run check:admin:selftest
+        run: node scripts/run-guards.mjs --selftest --shard ${{ matrix.shard }}/4
 
   deploy:
     name: 部署到 Cloudflare Pages

@@ -32,6 +32,7 @@
  *   node scripts/run-guards.mjs --guards <file>      # 用外部清单（JSON 数组，供自检注入）
  *   node scripts/run-guards.mjs --jobs auto          # 并行跑全套（= npm run check:fast，2026-09-28 开发提速）
  *   node scripts/run-guards.mjs --quick --domain pay --jobs auto
+ *   node scripts/run-guards.mjs --selftest --shard 2/4   # 只跑第 2 片（共 4 片，按序号轮转分片；CI 多机并行自检用）
  *
  * `--jobs N|auto`（2026-09-28）：同一份清单、同样逐条独立不短路，只是 N 路并发 + 绕过每条 `npm run`
  *   的 ~0.15s 启动开销（直接执行 package.json 里该脚本的命令，PATH 前置 node_modules/.bin）+ 按上次耗时
@@ -454,7 +455,21 @@ if (argv.includes('--domains')) {
 }
 
 const guards = loadGuards();
-const { plan, problems } = buildPlan(guards);
+const built = buildPlan(guards);
+const problems = built.problems;
+// --shard i/n（2026-12-01 提速）：自检必须串行（会改源文件再还原），但**不同机器**各自 checkout 互不干扰 →
+// CI 用 matrix 开 n 台各跑一片。按序号轮转（k % n === i-1）分片：确定、不重不漏；清单问题只在第 1 片报一次。
+const shardArg = argVal('--shard');
+let plan = built.plan;
+if (shardArg) {
+  const m = /^(\d+)\/(\d+)$/.exec(shardArg);
+  const si = m ? Number(m[1]) : 0;
+  const sn = m ? Number(m[2]) : 0;
+  if (!m || sn < 1 || si < 1 || si > sn) { console.error(`✗ --shard 需写成 i/n（1 ≤ i ≤ n），收到 "${shardArg}"`); process.exit(1); }
+  plan = plan.filter((_, k) => k % sn === si - 1);
+  if (si !== 1) problems.length = 0;
+  console.log(`（分片 ${si}/${sn}：本片 ${plan.length} / 共 ${built.plan.length} 条）`);
+}
 
 if (argv.includes('--list')) {
   const src = guardsFile ? `外部清单 ${guardsFile}` : `guards/ 下 ${domain ? `域 ${domain}` : '全部域'}`;
