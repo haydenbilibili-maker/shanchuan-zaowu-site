@@ -211,6 +211,14 @@ async function runChecks() {
   ok('E7 展品文案只取出处配置（exhibit.*），不在页里写死人设句', /\{\{exhibit\.line\}\}/.test(wxml) && !/站在店里|展柜旁/.test(wxml))
   ok('E8 墙标题走全站分区口径', /<text class="mu-en">THE WALL<\/text><text class="mu-cn">心愿签墙<\/text>/.test(wxml))
   ok('E9 实拍渐隐接页面底色', /\.wl-hero-shade\s*\{[^}]*#151412 100%/.test(wxss))
+  {
+    // E9b（2026-12-01 真机细线）：首屏底边不得漏出未压暗的照片 —— 底色同页面、蒙层下探、渐变提前到实色
+    const hero = (wxss.match(/\.wl-hero\s*\{([^}]*)\}/) || [])[1] || ''
+    const shade = (wxss.match(/\.wl-hero-shade\s*\{([^}]*)\}/) || [])[1] || ''
+    const solid = shade.match(/#151412\s+(\d+)%\s*,\s*#151412\s+100%/)
+    ok('E9b 首屏底边无漏线（底色同页面 + 蒙层下探 + ≤94% 到实色）',
+      /background:\s*#151412/.test(hero) && /bottom:\s*-\d+px/.test(shade) && !!solid && Number(solid[1]) <= 94)
+  }
 
   /* ---------------- F 云函数 ---------------- */
   const fnSrc = read(FN)
@@ -251,6 +259,8 @@ const INJECTIONS = [
   { name: '游客直接 post', file: PAGE + '.js', find: "    if (!resuming && await this.isGuestUser()) {", replace: '    if (false) {' },
   { name: '失败也落签', file: PAGE + '.js', find: "    if (!result || !result.success) {\n", replace: "    if (false) {\n" },
   { name: '自己的签也能点', file: PAGE + '.js', find: '    if (!card || card.echoed || card.isMine || this.data.echoBusy) return', replace: '    if (!card || card.echoed || this.data.echoBusy) return' },
+  { name: '首屏蒙层不下探（漏线）', file: PAGE + '.wxss', find: 'top: 0; bottom: -2px; z-index: 2;', replace: 'top: 0; bottom: 0; z-index: 2;' },
+  { name: '首屏渐变到底才实色', file: PAGE + '.wxss', find: '#151412 92%, #151412 100%', replace: 'rgba(21,20,18,.95) 99%, #151412 100%' },
   { name: '首屏加回统计数字', file: PAGE + '.wxml', find: '  <scroll-view class="wl-peek"', replace: '  <view class="wl-stats"><text>57</text>张心愿签</view>\n  <scroll-view class="wl-peek"' },
   { name: '今日一签改实心钮', file: PAGE + '.wxml', find: '<text class="wl-link" bindtap="goQian"', replace: '<view class="wl-primary" bindtap="goQianX"></view><text class="wl-link" bindtap="goQian"' },
   { name: '分享带 cloud:// 封面', file: PAGE + '.js', find: "    return { title: (ex && ex.line) || '马上有 · 心愿签', path }", replace: "    return { title: (ex && ex.line) || '马上有 · 心愿签', path, imageUrl: this.data.cover }" },
