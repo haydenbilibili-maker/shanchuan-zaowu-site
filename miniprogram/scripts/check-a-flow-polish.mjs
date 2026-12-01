@@ -851,7 +851,7 @@ function checks(s) {
   add('R4-3 工坊 / 馆藏 / 鉴定 / 详情的说明字改用 secondary',
     ['.intro-overline', '.tile-overline', '.section-overline', '.order-tile-desc'].every((x) => colorOf(s.atelierWxss, x) === SEC) &&
     // 第 10 轮：馆藏区头改全站 .mu-head，「左滑更多 · N 篇 / N 件」由 app.wxss .mu-act-muted 承载（判据不变：说明字 = secondary）
-    colorOf(s.catWxss, '.nav-sub') === SEC && colorOf(s.appWxss, '.mu-act-muted') === SEC && colorOf(s.appWxss, '.mu-sub') === SEC &&
+    colorOf(s.appWxss, '.mu-act-muted') === SEC && colorOf(s.appWxss, '.mu-sub') === SEC &&
     colorOf(s.identifyWxss, '.ai-privacy-txt') === SEC &&
     // 2026-10-13 弹层规范：详情礼券抽屉空态改用全局 .ui-pop-empty（判据不变：说明字 = secondary）
     // 2026-11-23：「藏品参数」并入「标本档案」，参数标签 .param-k 退场 → 档案格标签 .lbl 接替（判据不变：说明字 = secondary）
@@ -859,12 +859,20 @@ function checks(s) {
     /\n\.ui-pop-empty \{[^}]*color: var\(--color-text-secondary\);/.test(s.appWxss))
   // 2026-10-19 产品负责人「继续优化馆藏页顶部筛选器样式」
   // 2026-11-25 产品负责人：恢复线上两行换行版（原「一行横滑」下线），筛选钮固定在右上
-  add('R4-5 馆藏品类四列两行（长馆名省略）、筛选钮移到标题行（不再压住第一行）；档案横滑去掉压边圆点',
+  // 2026-12-01 头部重构：筛选钮原在标题行最右 = 压在微信胶囊底下点不到 → 移到工具行（搜索旁独立方钮）；
+  // 标题行按胶囊实测让出右侧、行内不放任何按钮；二级品类一行横滑
+  add('R4-5 馆藏品类四列两行（长馆名省略）、筛选钮在工具行（不在胶囊底下）、标题行让出胶囊；二级品类一行横滑；档案横滑去掉压边圆点',
     /<view class="cat-filter-grid">/.test(s.catWxml) && /<view class="category-wrap is-grid">/.test(s.catWxml) &&
       /id="hall-\{\{index\}\}"/.test(s.catWxml) && !/class="category-scroll"/.test(s.catWxml) &&
       /\.category-wrap\.is-grid \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/.test(s.catWxss) &&
-      /<view class="nav-row">[\s\S]{0,400}class="filter-entry-wrap"/.test(s.catWxml) &&
-      !/\.filter-entry-wrap \{[^}]*position: absolute/.test(s.catWxss) &&
+      /<view class="nav-row" style="height: \{\{navRowH\}\}px; padding-right: \{\{navRightGap\}\}px;">\s*<text class="nav-title">馆藏<\/text>\s*<\/view>/.test(s.catWxml) &&
+      /navRightGap = Math\.round\(\(sys\.windowWidth \|\| 375\) - mb\.left \+ 8\)/.test(s.catJs) &&
+      /<view class="tool-row">[\s\S]{0,1600}class="tool-btn filter-entry/.test(s.catWxml) && /bindtap="openFilterPanel"/.test(s.catWxml) &&
+      /<scroll-view class="sub-category-scroll" scroll-x/.test(s.catWxml) &&
+      // 区块标题：眉标 = 当前馆英文名、主标 = 馆名 / 二级品类名，切馆（measureHeader）与切二级都会刷新
+      /<text class="mu-en">\{\{feedHeadEn\}\}<\/text><text class="mu-cn">\{\{showContentSection \? '本类可购' : feedHeadCn\}\}<\/text>/.test(s.catWxml) &&
+      /measureHeader\(\) \{\s*this\.refreshFeedHead\(\);/.test(s.catJs) && /scrollTop: 0\s*\}\);\s*this\.refreshFeedHead\(\);/.test(s.catJs) &&
+      /if \(!c \|\| c\.name === '全部'\) return \{ feedHeadEn: 'ALL COLLECTIONS', feedHeadCn: '全部馆藏' \};/.test(s.catJs) && /this\.setData\(\{ subCategories, currentSubId, subRowLabel \}, \(\) => this\.measureHeader\(\)\)/.test(s.catJs) &&
       !/\.category-wrap[^{]*\{[^}]*flex-wrap: nowrap/.test(s.catWxss) &&
       !/\.category-wrap[^{]*\{[^}]*overflow-x: auto/.test(s.catWxss) &&
       !/indicator-dots="\{\{contentTotal > 1\}\}"/.test(s.catWxml) && /class="archive-progress"/.test(s.catWxml))
@@ -1277,6 +1285,10 @@ if (process.argv.includes('--selftest')) {
     ['定制页标题行又让胶囊', 'customWxml', (t) => t.replace('<view class="nav-row">', '<view class="nav-row" style="padding-right: {{navPaddingRight}}px;">')],
     ['定制页顶距又含系统导航', 'customJs', (t) => t.replace('headerHeight: nav.headerHeight - nav.statusBarHeight - nav.navBarHeight + Math.round((nav.mottoHeight / 88) * 110),', 'headerHeight: nav.headerHeight,')],
     ['馆藏品类又变回一行横滑', 'catWxss', (t) => t.replace('.category-wrap { display: flex; flex-wrap: wrap;', '.category-wrap { display: flex; flex-wrap: nowrap;')],
+    ['筛选钮又放回标题行（胶囊底下）', 'catWxml', (t) => t.replace('<text class="nav-title">馆藏</text>\n    </view>', '<text class="nav-title">馆藏</text>\n      <view class="filter-entry"></view>\n    </view>')],
+    ['切二级品类区块标题不跟', 'catJs', (t) => t.replace('      scrollTop: 0\n    });\n    this.refreshFeedHead();', '      scrollTop: 0\n    });')],
+    ['标题行不让胶囊', 'catWxml', (t) => t.replace(' padding-right: {{navRightGap}}px;', '')],
+    ['二级品类切换后不重量头部', 'catJs', (t) => t.replace('this.setData({ subCategories, currentSubId, subRowLabel }, () => this.measureHeader());', 'this.setData({ subCategories, currentSubId, subRowLabel });')],
     ['档案圆点回来', 'catWxml', (t) => t.replace('current="{{archiveIndex}}"', 'current="{{archiveIndex}}"\n          indicator-dots="{{contentTotal > 1}}"')],
     ['证书加载改回铸造', 'certPageWxml', (t) => t.replace('正在打印专属证书…', '正在铸造专属证书…')],
     ['证书纸只出一次不循环', 'certPageWxss', (t) => t.replace('animation: cp-feed 3.2s cubic-bezier(0.22, 0.82, 0.28, 1) infinite;', 'animation: cp-feed 3.2s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;')],
