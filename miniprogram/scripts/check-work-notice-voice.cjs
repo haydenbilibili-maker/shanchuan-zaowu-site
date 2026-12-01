@@ -27,9 +27,9 @@ const MANIFEST_FILE = path.join(AUDIO_DIR, 'manifest.json')
 const HUB_JS = path.join(MP, 'subpackages', 'manager', 'manager', 'managerPageConfig.js')
 const HUB_JSON = path.join(MP, 'subpackages', 'manager', 'manager', 'index.json')
 const HUB_WXML = path.join(MP, 'subpackages', 'manager', 'manager', 'index.wxml')
-const ARTISAN_JS = path.join(MP, 'subpackages', 'extra', 'artisan', 'index.js')
-const ARTISAN_JSON = path.join(MP, 'subpackages', 'extra', 'artisan', 'index.json')
-const ARTISAN_WXML = path.join(MP, 'subpackages', 'extra', 'artisan', 'index.wxml')
+const ARTISAN_JS = path.join(MP, 'subpackages', 'b2bdesk', 'artisan', 'index.js')
+const ARTISAN_JSON = path.join(MP, 'subpackages', 'b2bdesk', 'artisan', 'index.json')
+const ARTISAN_WXML = path.join(MP, 'subpackages', 'b2bdesk', 'artisan', 'index.wxml')
 const COMPONENT_DIR = path.join(MP, 'subpackages', 'manager', 'components', 'WorkNoticeVoice')
 
 const failures = []

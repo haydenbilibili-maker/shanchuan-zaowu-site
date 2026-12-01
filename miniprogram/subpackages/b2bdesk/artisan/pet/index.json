@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "伴宠工单",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "app-modal": "/components/AppModal/index"
+  },
+  "navigationBarBackgroundColor": "#1A1814",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1A1814"
+}
