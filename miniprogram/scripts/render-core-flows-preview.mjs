@@ -95,6 +95,8 @@ const petMeta = (n) => ({ 1: { title: '开始之前', desc: '以下几件事，�
 // 马上有 · 心愿签（2026-10-15 第 5 轮）：展品图用官网 IP 图代替云端实拍（离线可画）；文案来自 config/wallExhibit.js 真值
 const WL_COVER = `file://${join(ROOT, 'public/images/what/ip/mashangyou.png')}`
 const wlExhibit = { name: '马上有', nameEn: 'MA SHANG YOU', species: '黑马标本', storeLabel: '长春店', visitNote: '在店里看得见它，隔着展柜静静看', line: '对着黑马「马上有」，说一句想要的' }
+// 2026-12-01 风景日戳：戳由真源 labels.js 的 withStamp 按状态算（不在预览里另写一套）
+const wlL = loadCjsModule(join(MP, 'subpackages/feature/wish-labels/labels.js'))
 const wlLabels = [
   [{ _id: 'a1', no: 'No.8F2A', text: '马上有好睡眠', timeText: '2 小时前', author: '蛋炒饭', fresh: true, isMine: true },
     { _id: 'a3', no: 'No.71C0', text: '马上有一份不用加班的工作，周末能去爬山', long: true, timeText: '昨天', author: '令狐冲大哥', echoCount: 3, voiceUrl: 'x', voiceText: '0:08' },
@@ -102,13 +104,13 @@ const wlLabels = [
   [{ _id: 'a2', no: 'No.D41C', text: '马上有 Offer', timeText: '5 小时前', author: '小满', echoCount: 12 },
     { _id: 'a4', no: 'No.92AF', text: '马上有对象', timeText: '昨天', author: '阿青', voiceTag: '声音审核中', isMine: true },
     { _id: 'a6', no: 'No.5E07', text: '家里猫咪马上康复', timeText: '4 天前', author: '团子妈' }]
-]
+].map((col) => col.map((l) => wlL.withStamp(l)))
 const wlBase = {
   statusBarHeight: 44, navBarHeight: 44, navTotal: 88, allowed: true, flagChecked: true, loading: false, exhibit: wlExhibit, cover: WL_COVER,
   // 2026-11-23 露角 = 大家最想要（按想要人数，不够用最新补满）
   peek: [wlLabels[1][0], wlLabels[0][1], wlLabels[0][0]], peekMode: 'echo', cardPos: null, columns: wlLabels, viewMode: 'latest', capped: true, listLimit: 60,
   quota: { used: 1, left: 4, cap: 5, exhausted: false }, textMax: 30, inspiration: ['马上有风', '马上有暖', '马上有眠', '马上有劲'],
-  voiceMax: 15, writer: '蛋炒饭', today: '2026.10.15'
+  voiceMax: 15, writer: '蛋炒饭', today: '2026.10.15', stampOff: false
 }
 
 // 2026-10-17 图鉴重设计：卷一 16 页（6 页已点亮）+ 图版详页；刻版线描取真源 atlasPlates.js
@@ -305,7 +307,7 @@ atlasChapterDemo.total = atlasChapterDemo.items.length
 const SCENES = [
   { name: 'wl-main', h: 2500, wxml: 'subpackages/feature/wish-labels/index', data: wlBase },
   { name: 'wl-compose', h: 1500, wxml: 'subpackages/feature/wish-labels/index', data: { ...wlBase, composeOpen: true, draft: '马上有好睡眠', draftCount: 6, posting: false, voicePath: '' } },
-  { name: 'wl-card', h: 1500, wxml: 'subpackages/feature/wish-labels/index', data: { ...wlBase, card: { ...wlLabels[1][0], date: '2026.10.15', echoed: false }, cardPos: { index: 2, total: 6, prevId: 'a', nextId: 'b' } } },
+  { name: 'wl-card', h: 1500, wxml: 'subpackages/feature/wish-labels/index', data: { ...wlBase, card: wlL.withStamp({ ...wlLabels[1][0], date: '2026.10.15', echoed: false }), cardPos: { index: 2, total: 6, prevId: 'a', nextId: 'b' } } },
   { name: 'wl-empty-mine', h: 1900, wxml: 'subpackages/feature/wish-labels/index', data: { ...wlBase, viewMode: 'mine', columns: [[], []], quota: { used: 5, left: 0, cap: 5, exhausted: true } } },
   {
     name: 'detail', h: 5200, wxml: 'subpackages/feature/detail/index', data: {

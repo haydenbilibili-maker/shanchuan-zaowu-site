@@ -111,8 +111,10 @@
           </view>
           <view class="wl-label-by">
             <text class="wl-label-author">{{item.official ? '山海造物' : item.author}}</text>
-            <text>{{item.echoCount ? item.echoCount + ' 人也想要' : item.timeText}}</text>
+            <text class="wl-label-meta">{{item.echoCount ? item.echoCount + ' 人也想要' : item.timeText}}</text>
           </view>
+          <!-- 风景日戳（小）：压在签脚右侧、跨过分隔线；不挡点击 -->
+          <image wx:if="{{item.stamp && !stampOff}}" class="wl-stamp-mini" src="{{item.stamp.mini}}" mode="aspectFit" aria-hidden="true" binderror="onStampError" />
         </view>
       </view>
     </view>
@@ -196,7 +198,7 @@
 <view class="wl-sheet is-card" wx:if="{{card}}" catchtouchmove="noop">
   <view class="wl-grab" aria-hidden="true"></view>
   <view class="wl-paper is-view">
-    <view class="wl-paper-top"><text>{{card.no || 'MA SHANG YOU'}}</text><text>{{card.date}}</text></view>
+    <view class="wl-paper-top"><text>{{card.no || 'MA SHANG YOU'}}</text><text wx:if="{{!card.stamp || stampOff}}">{{card.date}}</text></view>
     <text class="wl-paper-ttl">心 愿 标 本 签</text>
     <text class="wl-paper-wish">{{card.text}}</text>
     <view wx:if="{{card.voiceUrl}}" class="wl-label-voice is-big {{playingId === card._id ? 'is-on' : ''}}" data-id="{{card._id}}" catchtap="playLabel" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
@@ -207,6 +209,11 @@
     <view class="wl-paper-grid">
       <view class="wl-paper-field"><text class="k">写签人</text><text class="v">{{card.official ? '山海造物' : card.author}}</text></view>
       <view class="wl-paper-field"><text class="k">许给</text><text class="v">{{exhibit.species || '展品'}} · {{exhibit.name || '马上有'}}</text></view>
+    </view>
+    <!-- 风景日戳（大）：日期带实时叠字；读屏读「邮戳：马上有 · 状态 · 日期」 -->
+    <view wx:if="{{card.stamp && !stampOff}}" class="wl-stamp wl-stamp--{{card.stamp.ink}}" aria-label="{{card.stamp.aria}}">
+      <image class="wl-stamp-art" src="{{card.stamp.src}}" mode="aspectFit" binderror="onStampError" />
+      <text class="wl-stamp-date" wx:if="{{card.date}}">{{card.date}}</text>
     </view>
   </view>
   <!-- 翻页（2026-11-23）：按当前这面墙的顺序看上一张 / 下一张，不必关了再点 -->
