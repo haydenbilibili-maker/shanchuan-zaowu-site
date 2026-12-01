@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+/**
+ * check:postmark —— 邮戳规范（2026-12-01 产品负责人点名重做）
+ *
+ *  P1 状态 → 邮戳：每个订单状态落到规定的油墨 / 形状 / 中文（见 order-detail/postmark.js 表头），
+ *     礼赠单发货前用金色礼赠戳，中文最多 4 个字，日期取该状态发生那天
+ *  P2 素材：七枚邮戳图都在 assets/postmarks/ 下，单张 ≤ 16 KiB；生成器在 scripts/design/gen-postmarks.py
+ *  P3 页面：一单一枚圆戳；签收且旅程已到抵达站时只留旅程的红色矩形戳；邮戳不可点、读屏念「邮戳：xx」
+ *  P4 样式：五种油墨与图同色；无发光（box-shadow / text-shadow / filter）
+ *
+ * 用法：node miniprogram/scripts/check-postmark.mjs [--selftest]
+ */
+import { readFileSync, statSync, existsSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import vm from 'node:vm'
+
+const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const OD = 'subpackages/business/order-detail'
+const ASSETS = 'subpackages/business/assets/postmarks'
+const KINDS = ['office', 'returns', 'transit', 'delivered', 'gift', 'void', 'arrive']
+const SRC = {
+  pm: readFileSync(join(MP, OD, 'postmark.js'), 'utf8'),
+  wxml: readFileSync(join(MP, OD, 'index.wxml'), 'utf8'),
+  wxss: readFileSync(join(MP, OD, 'index.wxss'), 'utf8'),
+  js: readFileSync(join(MP, OD, 'index.js'), 'utf8'),
+}
+
+const CASES = [
+  [{ status: 'pending_pay' }, {}, 'office', '待付款'],
+  [{ status: 'fulfilling' }, {}, 'office', '确认中'],
+  [{ status: 'paid' }, {}, 'office', '待发货'],
+  [{ status: 'paid', storePickup: true }, {}, 'office', '待自取'],
+  [{ status: 'ready_pickup' }, {}, 'office', '待自取'],
+  [{ status: 'paid_awaiting_address' }, { isGiftOrder: true, giftAwaiting: true }, 'gift', '待填址'],
+  [{ status: 'paid' }, { isGiftOrder: true }, 'gift', '待发货'],
+  [{ status: 'shipped', logistics: { shipTime: '2026-12-02T08:00:00+08:00' } }, { isGiftOrder: true }, 'transit', '运输中', '12·02'],
+  [{ status: 'received', receiveTime: '2026-12-05T10:00:00+08:00' }, {}, 'delivered', '已签收', '12·05'],
+  [{ status: 'aftersales' }, {}, 'returns', '售后中'],
+  [{ status: 'refunding' }, {}, 'returns', '退款中'],
+  [{ status: 'refund_approved' }, {}, 'returns', '退款中'],
+  [{ status: 'expired_refunding' }, {}, 'returns', '退款中'],
+  [{ status: 'refund_rejected' }, {}, 'returns', '未通过'],
+  [{ status: 'refunded' }, {}, 'void', '已退款'],
+  [{ status: 'cancelled' }, {}, 'void', '已取消'],
+  [{ status: 'void' }, {}, 'void', '已取消'],
+  [{ status: 'paid' }, { depositLabel: '已付定金' }, 'office', '已付定金'],
+  [{ status: 'paid' }, { depositLabel: '定金已付 · 尾款待付' }, 'office', '待发货'],
+]
+
+function check(s, sizes) {
+  const e = []
+  let resolvePostmark
+  try {
+    const m = { exports: {} }
+    vm.runInNewContext(s.pm, { module: m, exports: m.exports, Number, Date, String })
+    resolvePostmark = m.exports.resolvePostmark
+  } catch (err) { return ['P1 postmark.js 无法加载：' + err.message] }
+  for (const [o, ctx, kind, label, date] of CASES) {
+    const r = resolvePostmark(o, ctx)
+    const tag = `${o.status}${ctx.isGiftOrder ? '（礼赠）' : ''}${ctx.depositLabel ? '（定金）' : ''}`
+    if (!r || r.kind !== kind) e.push(`P1 ${tag} 应为 ${kind}，实为 ${r && r.kind}`)
+    if (!r || r.label !== label) e.push(`P1 ${tag} 中文应为「${label}」，实为「${r && r.label}」`)
+    if (r && r.label.length > 4) e.push(`P1 ${tag} 中文超过 4 字`)
+    if (date && (!r || r.date !== date)) e.push(`P1 ${tag} 日期应为 ${date}，实为 ${r && r.date}`)
+    if (r && r.shape !== (kind === 'void' ? 'rect' : 'round')) e.push(`P1 ${tag} 形状不对`)
+  }
+  for (const k of KINDS) {
+    const sz = sizes[k]
+    if (sz == null) e.push(`P2 缺邮戳图 ${ASSETS}/${k}.png`)
+    else if (sz > 16 * 1024) e.push(`P2 ${k}.png ${(sz / 1024).toFixed(1)} KiB 超过 16 KiB`)
+  }
+  if (!existsSync(join(MP, '..', 'scripts/design/gen-postmarks.py'))) e.push('P2 缺生成器 scripts/design/gen-postmarks.py')
+  const marks = s.wxml.match(/class="pm pm--\{\{postmark\.shape\}\}/g) || []
+  if (marks.length !== 1) e.push(`P3 面单圆戳应恰好一处（实为 ${marks.length}）`)
+  if (!/wx:if="\{\{postmark && !\(order\.status === 'received' && journeyArrived\)\}\}"/.test(s.wxml)) e.push('P3 签收后面单圆戳未让位给旅程矩形戳')
+  if (!/aria-label="邮戳：\{\{postmark\.label\}\}"/.test(s.wxml)) e.push('P3 邮戳缺读屏名')
+  if (!/\.pm \{[^}]*pointer-events: none;/.test(s.wxss)) e.push('P3 邮戳会挡住下方按钮（须 pointer-events: none）')
+  if (!/postmark: resolvePostmark\(data, \{/.test(s.js)) e.push('P3 页面未用 resolvePostmark')
+  const ink = {
+    office: '98, 132, 190', transit: '104, 160, 118', delivered: '204, 76, 60', gift: '204, 170, 104', void: '146, 138, 126',
+  }
+  for (const [k, rgb] of Object.entries(ink)) {
+    if (!new RegExp(`\\.pm--${k} \\.pm-face[^{]*\\{ color: rgb\\(${rgb}\\); \\}`).test(s.wxss)) e.push(`P4 ${k} 油墨色与图不一致`)
+  }
+  const pmCss = s.wxss.slice(s.wxss.indexOf('/* ── 邮戳系统'), s.wxss.indexOf('.holes {')).replace(/\/\*[\s\S]*?\*\//g, '')
+  if (/box-shadow|text-shadow|filter\s*:/.test(pmCss)) e.push('P4 邮戳样式里有发光 / 阴影 / 滤镜')
+  return e
+}
+
+const SIZES = Object.fromEntries(KINDS.map((k) => {
+  const p = join(MP, ASSETS, `${k}.png`)
+  return [k, existsSync(p) ? statSync(p).size : null]
+}))
+
+if (process.argv.includes('--selftest')) {
+  const base = check(SRC, SIZES)
+  if (base.length) { console.error('✗ 自检前提失败\n  - ' + base.join('\n  - ')); process.exit(1) }
+  const cases = [
+    ['运输中改成蓝戳', { pm: SRC.pm.replace("case 'shipped': kind = 'transit';", "case 'shipped': kind = 'office';") }, SIZES],
+    ['礼赠单不再用金戳', { pm: SRC.pm.replace('if (c.isGiftOrder && kind ===', 'if (false && c.isGiftOrder && kind ===') }, SIZES],
+    ['定金长文案塞进圆心', { pm: SRC.pm.replace('String(c.depositLabel).length <= 4', 'String(c.depositLabel).length <= 40') }, SIZES],
+    ['签收日期取下单日', { pm: SRC.pm.replace("when = (o && (o.receiveTime || o.pickupClaimedAt))", 'when = o && o.createTime') }, SIZES],
+    ['缺一张邮戳图', {}, { ...SIZES, gift: null }],
+    ['邮戳图过大', {}, { ...SIZES, transit: 40 * 1024 }],
+    ['签收后圆戳不让位', { wxml: SRC.wxml.replace(`wx:if="{{postmark && !(order.status === 'received' && journeyArrived)}}"`, 'wx:if="{{postmark}}"') }, SIZES],
+    ['邮戳挡点击', { wxss: SRC.wxss.replace(/(\.pm \{[^}]*)pointer-events: none;/, '$1') }, SIZES],
+    ['绿墨改色', { wxss: SRC.wxss.replace('.pm--transit .pm-face { color: rgb(104, 160, 118); }', '.pm--transit .pm-face { color: rgb(60, 200, 90); }') }, SIZES],
+  ]
+  let ok = true
+  for (const [name, patch, sizes] of cases) {
+    const m = { ...SRC, ...patch }
+    const caught = check(m, sizes).length > 0
+    console.log(`${caught ? '✓' : '✗'} 注入「${name}」${caught ? '被检出' : '未检出'}`)
+    if (!caught) ok = false
+  }
+  if (!ok) process.exit(1)
+  console.log(`✓ check:postmark 自检通过（${cases.length} 条内存注入，不写盘）`)
+} else {
+  const e = check(SRC, SIZES)
+  if (e.length) { console.error('✗ check:postmark\n  - ' + e.join('\n  - ')); process.exit(1) }
+  console.log(`✓ check:postmark：${CASES.length} 种状态落到规定的油墨 / 形状 / 中文 / 日期，7 枚邮戳图齐全且各 ≤16 KiB，一单一枚、签收让位、不挡点击、无发光`)
+}

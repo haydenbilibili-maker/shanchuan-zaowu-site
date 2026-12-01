@@ -419,6 +419,8 @@
     "check:empty-state:selftest": "node miniprogram/scripts/check-empty-state.mjs --selftest",
     "check:redirect-stubs": "node miniprogram/scripts/check-redirect-stubs.mjs",
     "check:redirect-stubs:selftest": "node miniprogram/scripts/check-redirect-stubs.mjs --selftest",
+    "check:postmark": "node miniprogram/scripts/check-postmark.mjs",
+    "check:postmark:selftest": "node miniprogram/scripts/check-postmark.mjs --selftest",
     "check:mp-caption-color": "node miniprogram/scripts/check-mp-caption-color.mjs",
     "check:mp-caption-color:selftest": "node miniprogram/scripts/check-mp-caption-color.mjs --selftest",
     "check:radius-roles": "node miniprogram/scripts/check-radius-roles.mjs",

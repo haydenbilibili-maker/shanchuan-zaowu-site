@@ -82,7 +82,10 @@
             </view>
             <text class="sj-sub">{{item.sub}}</text>
           </view>
-          <view class="sj-stamp {{arriveLive ? 'is-live' : ''}}" wx:if="{{item.key === 'arrive' && item.state === 'done'}}" aria-hidden="true">已签收</view>
+          <view class="sj-stamp pm pm--rect pm--arrive {{arriveLive ? 'is-live' : ''}}" wx:if="{{item.key === 'arrive' && item.state === 'done'}}" aria-hidden="true">
+            <image class="pm-art" src="/subpackages/business/assets/postmarks/arrive.png" mode="widthFix" />
+            <view class="pm-face"><text class="pm-label">已签收</text></view>
+          </view>
         </view>
       </view>
 
@@ -305,8 +308,19 @@
       </view>
     </view>
 
-    <view class="stamp-mark {{stampClass}} {{isDecrypted ? 'stamp-drop' : ''}}" wx:if="{{!(order.status === 'received' && journeyArrived)}}">
-      <view class="s-inner">{{stampText}}</view>
+    <!-- 邮戳（2026-12-01 产品负责人点名重做）：一单一枚；油墨与形状按状态取（./postmark.js），
+         图为油印骨架，中文状态与日期实时叠字；签收后由标本旅程「抵达」站的红色矩形戳接替 -->
+    <view
+      class="pm pm--{{postmark.shape}} pm--{{postmark.kind}} {{isDecrypted ? 'pm-drop' : ''}}"
+      wx:if="{{postmark && !(order.status === 'received' && journeyArrived)}}"
+      aria-role="img"
+      aria-label="邮戳：{{postmark.label}}"
+    >
+      <image class="pm-art" src="/subpackages/business/assets/postmarks/{{postmark.kind}}.png" mode="widthFix" binderror="onPostmarkArtError" />
+      <view class="pm-face">
+        <text class="pm-label">{{postmark.label}}</text>
+        <text class="pm-date" wx:if="{{postmark.date}}">{{postmark.date}}</text>
+      </view>
     </view>
 
     <view class="holes">

@@ -319,44 +319,76 @@ view, text, image, button { box-sizing: border-box; }
   font-family: var(--font-mono), monospace;
 }
 
-/* 印章：落在清单区上方，不挡 ARCHIVE/DATE */
-.stamp-mark {
+/* ── 邮戳系统（2026-12-01 产品负责人点名重做，规范见 ./postmark.js 与 docs/邮戳规范_2026-12-01.md） ──
+   图（assets/postmarks/*.png）= 油印骨架：双圈、弧形英文、星点、图标、注销波纹，油墨浓淡与漏墨已烤进图；
+   中文状态与日期实时叠字，用同一张油墨颗粒做 mask，与图的质感一致（不支持 mask 的机型退化为实色字）。
+   位置：面单右上、档案号虚线之下；一屏只有这一枚圆戳。 */
+.pm {
   position: absolute;
-  top: 200rpx;
-  right: 28rpx;
-  width: 168rpx;
-  height: 168rpx;
-  border-radius: 50%;
-  border: 6rpx double;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: rotate(-18deg) scale(2);
-  opacity: 0;
+  top: 132rpx;
+  right: 24rpx;
   z-index: 5;
-  mix-blend-mode: screen;
   pointer-events: none;
+  transform: rotate(-14deg);
+  transform-origin: 70% 50%;
+  opacity: 0;
 }
-.stamp-drop { animation: stampIn 0.28s ease-out forwards 0.16s; }
-@keyframes stampIn { to { opacity: 0.72; transform: rotate(-18deg) scale(1); } }
-
-.s-inner {
-  font-size: var(--fs-22);
+.pm--round { width: 168rpx; }
+.pm--transit {
+  /* 运输中：落在面单抬头「优先派送」与承运商之间的空档，圆略小（134），注销波纹从承运商字后穿过（抬头 z-index 高于邮戳） */
+  width: 205rpx;
+  top: 173rpx;
+  right: 139rpx;
+}
+.pm--transit .pm-label { font-size: 24rpx; }
+.pm--transit .pm-date { font-size: 14rpx; }
+.sl-header { position: relative; z-index: 6; }
+.pm--rect { width: 188rpx; }
+.pm-art { display: block; width: 100%; }
+.pm-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -16%);
+  -webkit-mask-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABIBAMAAACnw650AAAAMFBMVEX///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9gAvMAAAAEHRSTlPp1zcZAAAAAAAAAAAAAAAAAHgIowAAAs9JREFUeNqdlr123DYQhT8MVchNFmxzjtcQqnRh3v8l9gW0xlk3qkzI1aYgkAK/xFKxj1FIBDh7Z3Dv/FDZK0rzsIyrjxrhYBlINgKglIIjJAntWasBqWw7G/zoLlR/3Yqdu5mV4/XUw84rzBH/EGF7PJ0AvEo7lS72orNRzMfvEdSpx4l69eUHc489p8hUbEcJ9YDyOWbIlelpCKyudQaIHthkAv4+urefNWtCkw3koo/5WTsKgvraXthyHONXmBpPGw3qKkWeCGw9mfF9lI9KgdgquwZ46QOXJLOYaxbBhluYd3xHn3PKqlcpORZY1y+xsyl+9at9ApjiLZQ7Z/az9XLhYmts+WEB1DzvxDS2NyqbQaVlByRHuZtfLBhnOoaE313S4v7Qogb8/8v8kj8Zy2d5NLI/h93/SszBi5GUsxiTLS58BGrtgcNS1El7/f7dEnCD0QSof/59Tru7+vSMimPHULusUMaFH8G4465S4nAn1XuzHVLrkCp2nUyCnF1Fah0y0pVgKI1aPuZ3wu4yTPbcJBq3SeXz/e12baINBil3U0fpYW4AkwAPDO+ohk16gew++iXEcBCTcUNMTNtIQdWjnW55K/WFA7QGMFMfvkBI18vu1coEbuuG0i3BuEbmqtl2kwyMJKlcE88/pH6YLPehf8MU4Y3lWXsAWcUdpGAK6CI3K2I48xR7o1PXdDHXxZuAvaJe1NqSTBH8flwbcEg3sgL84TvVbAD37WaaLBJGRWpJO5lVGwTrMAMWIFw5S8lp6WPmnO6XxHES436kLEAoem6ACTLJpzsw30uDfwN49w1V35ToCOCHsXjStWKFKFkrJTmkJX0NqfpBdA2hzLsa0yXXqMrTLamnDaDjvm8AmkvJhOlP74H7HVo6qLvx8Nfb2xS7osndqRo9e1CuMicPVfbBRKiVIVP51Gt/H7vKZ3tUwYPRbfDzOf37D9EX5pRkNwjmAAAAAElFTkSuQmCC");
+  -webkit-mask-size: 72rpx 72rpx;
+  -webkit-mask-repeat: repeat;
+}
+.pm--transit .pm-face { left: 32.7%; }            /* 圆心在图宽 142 / 434 */
+.pm--rect .pm-face { transform: translate(-50%, -50%); }
+.pm-label {
+  font-family: var(--font-brand);
+  font-size: 28rpx;
   font-weight: 900;
-  letter-spacing: 1rpx;
-  font-family: var(--font-mono);
-  text-align: center;
-  border-top: 2rpx solid;
-  border-bottom: 2rpx solid;
-  padding: 6rpx 8rpx;
-  line-height: 1.25;
-  max-width: 132rpx;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
-.stamp-mark.warn { color: var(--color-primary); border-color: var(--color-primary); }    
-.stamp-mark.active { color: var(--color-success); border-color: var(--color-success); }  
-.stamp-mark.success { color: var(--color-primary); border-color: var(--color-primary); } 
-.stamp-mark.error { color: #ff4d4f; border-color: #ff4d4f; }   
-.stamp-mark.void { color: #A09A90; border-color: #6B6560; }          
+.pm--rect .pm-label { font-size: 28rpx; letter-spacing: 0.12em; }
+.pm-date {
+  margin-top: 6rpx;
+  font-family: var(--font-mono);
+  font-size: 16rpx;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+/* 五种油墨（与图同色；深色纸面上提亮过） */
+.pm--office .pm-face, .pm--returns .pm-face { color: rgb(98, 132, 190); }
+.pm--transit .pm-face { color: rgb(104, 160, 118); }
+.pm--delivered .pm-face, .pm--arrive .pm-face { color: rgb(204, 76, 60); }
+.pm--gift .pm-face { color: rgb(204, 170, 104); }
+.pm--void .pm-face { color: rgb(146, 138, 126); }
+
+.pm-drop { animation: pmIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards 0.16s; }
+@keyframes pmIn {
+  0% { opacity: 0; transform: rotate(-14deg) scale(1.7); }
+  60% { opacity: 0.94; transform: rotate(-14deg) scale(0.96); }
+  100% { opacity: 0.9; transform: rotate(-14deg) scale(1); }
+}
 
 .holes { display: flex; justify-content: space-between; margin-top: 40rpx; padding: 0 40rpx; }
 .hole { width: 20rpx; height: 20rpx; background: var(--color-bg); border-radius: 50%; box-shadow: inset 0 2rpx 6rpx rgba(0,0,0,0.8); }
@@ -959,20 +991,15 @@ view, text, image, button { box-sizing: border-box; }
   color: var(--color-text-secondary);
 }
 .sj-stamp {
+  /* 标本旅程「抵达」站：红色矩形邮戳（.pm 系统，图 arrive.png）；落在副标题一行，不压右上角时间 */
   position: absolute;
-  right: 0;
-  /* 落在副标题一行，不压右上角的时间（2026-11-30） */
-  top: 64rpx;
-  padding: 4rpx 12rpx;
-  border: 3rpx solid rgba(168, 53, 42, 0.85);
-  border-radius: 6rpx;
-  font-family: var(--font-brand);
-  font-size: var(--fs-24);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: rgba(196, 72, 58, 0.95);
+  right: -8rpx;
+  top: 52rpx;
+  width: 150rpx;
+  opacity: 0.92;
   transform: rotate(-10deg);
 }
+.sj-stamp .pm-label { font-size: 24rpx; }
 .sj-stamp.is-live { animation: sj-stamp-drop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.2s both; }
 @keyframes sj-breathe {
   0%, 100% { box-shadow: 0 0 0 0 rgba(196, 167, 108, 0.4); }
