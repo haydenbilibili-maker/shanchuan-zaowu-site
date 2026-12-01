@@ -178,8 +178,14 @@ async function runChecks() {
   ok('M4 去处 key 与博物君云函数一致', Object.keys(V.PLACE_LABELS).sort().join() === K.PLACE_KEYS.slice().sort().join())
   const wxml = read(P.wxml)
   const pageJs = read(P.page)
+  // M6 开关唯一（2026-12-01 产品负责人：开馆 / 闭馆只在「内容开关」一处）
+  ok('M6 博物君页不再开第二个开关：无开馆/闭馆按钮，只给「去内容开关」跳转',
+    !/gm-toggle/.test(wxml) && !/onToggle/.test(pageJs) && !/confirmToggle/.test(pageJs) &&
+    /goContentFlags/.test(pageJs) && /tab=16&title=内容开关/.test(pageJs) &&
+    /全站唯一开关/.test(wxml))
   ok('M4 界面无集合名 / 字段名、页面无原生弹窗、页内说明不记原文', !/museum_guide|openid|_id\b|created_at/.test(wxml) && !/wx\.show(Modal|Toast)/.test(pageJs) && /不记录问题与回答原文/.test(wxml))
-  ok('M4 开关两步确认（第一下只亮出确认）', /if \(!this\.data\.confirmToggle\) \{/.test(pageJs) && /再点一次确认闭馆/.test(wxml))
+  // 2026-12-01：本页不再承担开关（唯一开关在「内容开关」），原「两步确认」判据随之退役
+  ok('M4 开关已迁出：本页无两步确认 / 无闭馆动作', !/confirmToggle/.test(pageJs) && !/再点一次确认闭馆/.test(wxml))
 
   /* ---------------- M7 审核驳回（2026-11-26）：内容开关关掉后 C 端不得残留任何 AI 入口 ---------------- */
   const readM = (rel) => read(join(MP, rel))
@@ -196,9 +202,10 @@ async function runChecks() {
     /guideOpen: flags\.museumGuideOpen === true/.test(homeJs))
   ok('M7 首页头像印章随口播出现（闭馆时不留 AI 入口）',
     /wx:if="\{\{cast\.hello\}\}"[^>]*bindtap="onCastSealTap"/.test(homeWxml))
-  ok('M7 管理页说明「审核开关已关闭 → 开馆状态不生效」',
+  ok('M7 管理页说明「内容开关已关闭 → 入口隐藏，这里只管监测/额度」',
     /guideFlagOff/.test(readM('subpackages/manager/museum-guide-monitor/index.js')) &&
-    /审核开关里的「博物君」已关闭/.test(readM('subpackages/manager/museum-guide-monitor/index.wxml')))
+    /「内容开关」里的「博物君」已关闭/.test(readM('subpackages/manager/museum-guide-monitor/index.wxml')) &&
+    /只保留监测与额度设置/.test(readM('subpackages/manager/museum-guide-monitor/index.wxml')))
 
   /* ---------------- M5 开关落地 ---------------- */
   const flagDb = (cfg, patch) => memDb(Object.assign({ content_display_flags: { f1: Object.assign({ _id: 'f1', status: 'active', priority: 100, showAiIdentify: true }, patch || {}) } }, cfg ? { museum_guide_config: { main: cfg } } : {}))
@@ -293,7 +300,7 @@ const INJECTIONS = [
   { name: '非超管也放行', file: P.fn, find: 'if (!guard.ok) return fail(', replace: 'if (false) return fail(' },
   { name: '出错的票也算满意度', file: P.fn, find: "    if (r.status === 'ai_service') d.failed += 1", replace: "    if (r.status === 'ai_service' && r.vote) votes[r.vote] += 1\n    if (r.status === 'ai_service') d.failed += 1" },
   { name: '没数据编 0', file: P.view, find: "  return typeof r === 'number' ? `${r}%` : '—'", replace: "  return `${r || 0}%`" },
-  { name: '开关一下就改', file: P.page, find: '    if (!this.data.confirmToggle) {', replace: '    if (false) {' },
+  { name: '本页又出现开关动作', file: P.page, find: '  goContentFlags() {', replace: '  onToggle() { this.saveConfig({ enabled: false }) },\n  goContentFlags() {' },
   { name: '内容开关读不到就关', file: P.flagsFn, find: '  } catch (e) {\n    return true\n  }', replace: '  } catch (e) {\n    return false\n  }' },
   { name: '内容开关不带出博物君', file: P.flagsFn, find: 'flags: Object.assign({}, res.flags, { museumGuideOpen, museumGuideFlag: storedGuideOpen })', replace: 'flags: res.flags' },
   { name: '内容开关面板把闭馆结果写回原值', file: P.mgrCfg, find: 'museumGuideOpen: typeof flags.museumGuideFlag === \'boolean\'\n            ? flags.museumGuideFlag\n            : flags.museumGuideOpen !== false,', replace: 'museumGuideOpen: flags.museumGuideOpen !== false,' },
@@ -301,6 +308,8 @@ const INJECTIONS = [
   { name: '错误原文又渲染给超管', file: P.page, find: 'loadError: V.friendlyError(e)', replace: 'loadError: `没能取回报表：${(e && e.message) || e}`' },
   { name: '内容开关漏了博物君字段（保存会把它重置）', file: P.flagsFn, find: '    museumGuideOpen: incoming.museumGuideOpen,\n', replace: '' },
   { name: '内容开关页丢了博物君开关', file: P.subviews, find: 'data-field="museumGuideOpen"', replace: 'data-field="museumGuideOpenX"' },
+  { name: '博物君页又放开馆/闭馆按钮', file: P.wxml, find: '<view class="gm-go-switch"', replace: '<view class="gm-toggle" bindtap="onToggle">闭馆</view><view class="gm-go-switch"' },
+  { name: '博物君页跳错到别处', file: P.page, find: '?tab=16&title=内容开关', replace: '?tab=0' },
   { name: '磁贴处理函数不判权限', file: P.mgrCfg, find: '    if (!canSeeMenu(this.data.workspaceRole, MENU_KEYS.MUSEUM_GUIDE_MONITOR)) return;\n', replace: '' }
 ]
 

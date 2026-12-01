@@ -24,7 +24,6 @@ Page({
     loadError: '',
     tipText: '',
     tipTone: 'info',
-    confirmToggle: false,
     limitOptions: V.DAILY_LIMIT_OPTIONS,
     /** 首页口播 · 馆内通知草稿（3 格） */
     noticeDrafts: V.noticeDrafts([]),
@@ -96,17 +95,15 @@ Page({
     this.load()
   },
 
-  /** 开关：第一下只亮出「再点一次确认」，3 秒内再点才真的改 */
-  onToggle() {
-    if (this.data.saving || !this.data.view) return
-    if (!this.data.confirmToggle) {
-      this.setData({ confirmToggle: true })
-      clearTimeout(this._confirmTimer)
-      this._confirmTimer = setTimeout(() => this.setData({ confirmToggle: false }), 3000)
-      return
-    }
-    clearTimeout(this._confirmTimer)
-    this.saveConfig({ enabled: !this.data.view.config.enabled })
+  /**
+   * 2026-12-01：开馆 / 闭馆的唯一开关在「内容开关」页 —— 这里只做跳转，不再提供第二个开关。
+   * （后端 `setConfig` 仍兼容 `enabled`，但本页不再传；避免两处开关互相覆盖。）
+   */
+  goContentFlags() {
+    wx.navigateTo({
+      url: '/subpackages/manager/manager/index?tab=16&title=内容开关',
+      fail: () => this.showTip('打不开内容开关，请从工作台进入', 'warn')
+    })
   },
 
   onLimit(e) {
@@ -127,16 +124,14 @@ Page({
   },
 
   async saveConfig(patch) {
-    this.setData({ saving: true, confirmToggle: false })
+    this.setData({ saving: true })
     try {
       const cfg = await this.callFn(Object.assign({ action: 'setConfig' }, patch))
       const view = Object.assign({}, this.data.view, { config: V.buildView({ config: cfg }).config })
       const done = { view, saving: false }
       if (patch.notices) Object.assign(done, { noticeDirty: false, noticeDrafts: V.noticeDrafts(view.config.notices) })
       this.setData(done)
-      if (patch.enabled === false) this.showTip('已闭馆：「我的」里的入口会在下次刷新时隐藏，正在用的人提问会收到闭馆提示', 'warn')
-      else if (patch.enabled === true) this.showTip('已开馆')
-      else if (patch.notices) this.showTip(patch.notices.length ? `口播通知已保存（${patch.notices.length} 条），首页下次刷新时播出` : '口播通知已清空')
+      if (patch.notices) this.showTip(patch.notices.length ? `口播通知已保存（${patch.notices.length} 条），首页下次刷新时播出` : '口播通知已清空')
       else this.showTip(`每日额度已改为 ${patch.dailyLimit} 问`)
     } catch (e) {
       this.setData({ saving: false })

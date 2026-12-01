@@ -79,7 +79,7 @@ const HUB_KITS = [
     id: 'aiMonitorKit', label: 'AI 监测', sub: '鉴定·博物君', desc: '拍照鉴定和博物君用得怎么样', icon: ICON + 'camera.png', sec: 'system',
     children: [
       { id: 'aiIdentify', label: 'AI 鉴定', sub: '鉴定监测', desc: '拍照识别用得怎么样', alias: ['识别', '鉴定', '拍照'], icon: ICON + 'camera.png', keys: ['aiIdentifyMonitor'], tap: 'goIdentifyMonitorGuarded' },
-      { id: 'museumGuide', label: '博物君', sub: '开关·监测', desc: '博物君开不开、问得怎么样', alias: ['博物君', 'AI 馆员', '问答'], icon: ICON + 'knowledge.png', keys: ['museumGuideMonitor'], tap: 'goMuseumGuideMonitorGuarded' }
+      { id: 'museumGuide', label: '博物君', sub: '监测·额度', desc: '问得怎么样、每天几次', alias: ['博物君', 'AI 馆员', '问答'], icon: ICON + 'knowledge.png', keys: ['museumGuideMonitor'], tap: 'goMuseumGuideMonitorGuarded' }
     ]
   },
   {

@@ -1,4 +1,5 @@
-<!-- 超管工作台「博物君」：开关 / 每日额度 / 使用监测（2026-11-23）。只统计次数与状态，没有问答原文。 -->
+<!-- 超管工作台「博物君」：内容监测 + 功能细节（每日额度 / 首页口播）。
+     2026-12-01 产品负责人：**开关只在「内容开关」一处**，本页不再放开馆/闭馆按钮（避免两个开关互相打架）。 -->
 <view class="ops-boot" wx:if="{{!ready}}">柜门缓缓开启…</view>
 
 <view class="ops-page" wx:if="{{ready}}">
@@ -9,11 +10,12 @@
         <text class="ops-title">博物君</text>
         <text class="ops-meta-chip" wx:if="{{loading || saving}}">{{saving ? '保存中' : '刷新中'}}</text>
       </view>
-      <text class="ops-note">AI 馆员的开关、每日额度与使用情况。只统计次数与状态，不记录问题与回答原文。</text>
+      <text class="ops-note">内容监测与功能细节（每日额度 / 首页口播）。只统计次数与状态，不记录问题与回答原文；<text class="gm-only-switch">开馆 / 闭馆统一在「内容开关」里改</text>。</text>
     </view>
 
     <view class="ops-tip is-warn" wx:if="{{guideFlagOff}}">
-      <text>审核开关里的「博物君」已关闭：顾客端入口（首页口播 / 我的 / 藏品详情 / 识别结果）全部隐藏，这里显示的开馆状态不生效。</text>
+      <text>「内容开关」里的「博物君」已关闭：顾客端入口（首页口播 / 我的 / 藏品详情 / 识别结果）全部隐藏；这里只保留监测与额度设置。</text>
+      <view class="gm-go-switch" bindtap="goContentFlags" hover-class="tap-press" hover-stay-time="80" aria-role="button">去内容开关</view>
     </view>
     <view class="ops-tip is-{{tipTone}}" wx:if="{{tipText}}"><text>{{tipText}}</text></view>
 
@@ -24,11 +26,9 @@
           <view class="gm-lamp {{view.config.enabled ? 'is-on' : ''}}" aria-hidden="true"></view>
           <text class="gm-state">{{view.config.stateText}}</text>
         </view>
-        <view class="gm-toggle {{confirmToggle ? 'is-confirm' : ''}} {{view.config.enabled ? 'is-danger' : ''}}" bindtap="onToggle" hover-class="tap-press" hover-stay-time="80" aria-role="button">
-          {{confirmToggle ? (view.config.enabled ? '再点一次确认闭馆' : '再点一次确认开馆') : (view.config.enabled ? '闭馆' : '开馆')}}
-        </view>
+        <view class="gm-go-switch" bindtap="goContentFlags" hover-class="tap-press" hover-stay-time="80" aria-role="button" aria-label="去内容开关改开馆闭馆">去内容开关</view>
       </view>
-      <text class="gm-hint">{{view.config.enabled ? '闭馆后「我的」入口隐藏，正在用的人提问会收到闭馆提示。' : '闭馆中：入口已隐藏，提问一律收到闭馆提示。'}}</text>
+      <text class="gm-hint">开馆 / 闭馆只在「内容开关」里改（全站唯一开关）；本页负责每日额度、首页口播与使用监测。</text>
       <view class="gm-limit">
         <text class="gm-limit-k">每日额度 · {{view.config.limitText}}</text>
         <view class="ops-filter-row">
