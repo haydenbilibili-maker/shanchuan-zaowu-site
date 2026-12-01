@@ -183,7 +183,10 @@ async function runChecks() {
   ok('H4 轮播层必须是块级（swiper 无内在宽度，放进 flex 会被压成 0 宽 → 整行消失）',
     /\.hero-cast-line \{[^}]*display: block;/.test(wxss) && !/\.hero-cast-line \{[^}]*display: flex;/.test(wxss))
   ok('H4 叠层不拦头图点击（只有可点那一行接手）', /\.hero-cast-line \{[^}]*pointer-events: none;/.test(wxss) && /\.hero-cast-line \.home-cast-item \{ pointer-events: auto; \}/.test(wxss))
-  ok('H4 头图加高、口播带取消后头部更省', /\.hero-section\.has-cast \{ height: 560rpx; \}/.test(wxss))
+  // 2026-12-01 产品负责人「缩小头部间距，给图片更多空间」：560 → 600rpx。
+  // 判据只要求「加高到 ≥560」（比原 500 更高），不锁死具体像素 —— 否则每次调高度都要改守卫。
+  const heroH = (wxss.match(/\.hero-section\.has-cast \{ height: (\d+)rpx; \}/) || [])[1]
+  ok('H4 头图加高（≥560rpx）、口播带取消后头部更省', Number(heroH) >= 560)
   // 2026-11-25 产品负责人：口播这一个类型不够，升级成「信号灯」（不同颜色代表不同性质）
   const G2 = loadCjsModule(P.cast, { transform })
   const b2 = G2.buildBroadcast({ nick: '阿', greeting: { line: '营业中' }, notices: ['公告'] })
