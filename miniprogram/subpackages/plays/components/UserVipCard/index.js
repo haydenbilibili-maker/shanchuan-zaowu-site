@@ -14,6 +14,29 @@ const RITE_DONE_MS = 420;
 /** 手指按住信封时蝴蝶加速振翅的时长 */
 const BUTTERFLY_ALERT_MS = 620;
 
+/**
+ * 背板 = 藏家护照（2026-12-01 产品负责人点名）。数据与 CollectorJourney 同源：
+ * getUserAchievements { view: 'journey' }，本机缓存键 collector_journey_v1 两处共用（谁先取到谁写）。
+ */
+const PASSPORT_CACHE_KEY = 'collector_journey_v1';
+const PASSPORT_TTL_MS = 60 * 1000;
+const PASSPORT_URL = '/subpackages/extra/user/achievements/index?from=card';
+
+function readPassportCache() {
+  try {
+    const c = wx.getStorageSync(PASSPORT_CACHE_KEY);
+    if (c && c.data && Array.isArray(c.data.stages) && c.data.stages.length) return c;
+  } catch (e) { /* ignore */ }
+  return null;
+}
+
+function trackPassport(action, step) {
+  try {
+    const { trackBehavior } = require('../../../../utils/trackBehavior');
+    trackBehavior(action, 'journey', step || 'main', { step: step || '', source: 'card' });
+  } catch (e) { /* 埋点不得打断页面 */ }
+}
+
 Component({
   options: {
     addGlobalClass: true,
@@ -61,9 +84,17 @@ Component({
     /** 信封启封仪式：idle（封缄）→ seal（裂蜡）→ lid（掀盖）→ done（展信） */
     ritePhase: 'idle',
     /** 手指按住信封：蝴蝶加速振翅 */
-    butterflyAlert: false
+    butterflyAlert: false,
+    /** 背板藏家护照（rank / doneCount / total / stages / next）；取不到时背板显示空位骨架 */
+    passport: null,
+    /** 站点邮戳图加载失败的站（key → true） */
+    ppArtFail: {}
   },
   lifetimes: {
+    attached() {
+      const c = readPassportCache();
+      if (c) this.setData({ passport: c.data });
+    },
     detached() {
       this._cleared = true;
       this.clearGuestRite();
@@ -73,6 +104,17 @@ Component({
     /** 头像换新后重新给一次加载机会，否则一次失败会永久锁在占位图 */
     'userInfo.avatarUrl': function (url) {
       if (url && this.data.avatarBroken) this.setData({ avatarBroken: false })
+    },
+    /** 翻到背面才取护照（正面不需要）；缓存 1 分钟内不重取 */
+    cardFlipped: function (flipped) {
+      if (!flipped) return;
+      const c = readPassportCache();
+      if (c) this.setData({ passport: c.data });
+      if (!c || Date.now() - c.at > PASSPORT_TTL_MS) this.loadPassport();
+      if (!this._ppViewed) {
+        this._ppViewed = true;
+        trackPassport('user_journey_view', 'card');
+      }
     },
     /** 信封态结束（注册完成 / 重新进入成功）→ 仪式归零，避免下次进来停在「已开启」 */
     cardGuest: function (isGuest) {
@@ -88,6 +130,45 @@ Component({
     },
     onToggleFlip() {
       this.emit('toggleflip');
+    },
+    async loadPassport() {
+      if (this._ppLoading || this.properties.cardGuest) return;
+      this._ppLoading = true;
+      try {
+        const res = await wx.cloud.callFunction({ name: 'getUserAchievements', data: { view: 'journey' } });
+        const r = res && res.result;
+        const j = r && r.success && r.data && r.data.journey;
+        if (j && Array.isArray(j.stages) && j.stages.length) {
+          this.setData({ passport: j });
+          try { wx.setStorageSync(PASSPORT_CACHE_KEY, { at: Date.now(), data: j }); } catch (e) { /* ignore */ }
+        }
+      } catch (e) { /* 取不到：保留缓存 / 空位骨架 */ }
+      this._ppLoading = false;
+    },
+    _passportGo(url, navType, key) {
+      if (!url) return;
+      trackPassport('user_journey_go', key);
+      if (navType === 'tab') {
+        wx.switchTab({ url: url.split('?')[0] });
+        return;
+      }
+      wx.navigateTo({ url, fail: () => {} });
+    },
+    onPassportArtError(e) {
+      const key = e.currentTarget.dataset.key;
+      if (key && !this.data.ppArtFail[key]) this.setData({ [`ppArtFail.${key}`]: true });
+    },
+    onPassportOpen() {
+      this._passportGo(PASSPORT_URL, 'page', 'passport');
+    },
+    onPassportStage(e) {
+      const key = e.currentTarget.dataset.key;
+      const s = ((this.data.passport && this.data.passport.stages) || []).find((x) => x.key === key);
+      if (s) this._passportGo(s.url, s.navType, s.key);
+    },
+    onPassportNext() {
+      const n = this.data.passport && this.data.passport.next;
+      if (n) this._passportGo(n.url, n.navType, n.key);
     },
     onEasterEggLongPress(e) {
       this.triggerEvent('easteregg', { eggId: e.currentTarget.dataset.eggId });

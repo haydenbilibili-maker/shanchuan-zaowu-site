@@ -53,7 +53,7 @@
     <view aria-role="button" aria-label="关闭" class="onboard-banner-close" catchtap="dismissProfileHint" hover-class="tap-press" hover-stay-time="80">×</view>
   </view>
   
-  <!-- 会员卡在 plays 分包（分包异步化，2026-11-30 主包减重）：加载前由占位 view 撑住同样高度（卡槽 448 + 上下边距 80 = 528rpx），避免下方内容跳动 -->
+  <!-- 会员卡在 plays 分包（分包异步化，2026-11-30 主包减重）；背面 = 藏家护照（2026-12-01）：加载前由占位 view 撑住同样高度（卡槽 448 + 上下边距 80 = 528rpx），避免下方内容跳动 -->
   <user-vip-card
     style="display: block; min-height: 528rpx;"
     card-flipped="{{cardFlipped}}"
@@ -290,13 +290,6 @@
         <text class="wb-en">{{item.en}}</text>
       </view>
     </view>
-  </view>
-
-  <!-- 藏家护照（2026-12-01 产品负责人点名「个人成长线各功能串联」）：一行称号 / 已盖几枚 / 下一站；
-       左半进护照（成就页），右半去下一站；新走完一站时多一行「新盖一枚」。组件在 feature 分包，异步加载，
-       占位 view 撑住高度；未登录 / 退出本机 / 成就入口关闭时不出。 -->
-  <view class="journey-slot stagger-item" style="animation-delay: 0.18s;" wx:if="{{showAchievements && !isLocalLoggedOut && !cardGuest}}">
-    <collector-journey style="display: block; min-height: 120rpx;" mode="compact" from="user" />
   </view>
 
   <!-- 3. 馆藏与服务（2026-10-17 重置）：原一张卡里 14 条平铺 + 每行英文副标 → 三组。

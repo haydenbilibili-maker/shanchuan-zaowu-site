@@ -242,7 +242,7 @@
             catchtap="onToggleFlip"
             hover-class="card-flip-glyph-press"
             hover-stay-time="80"
-            aria-label="翻转铭牌"
+            aria-label="翻到藏家护照"
             wx:if="{{!cardPending}}"
           >
             <view class="flip-layer flip-layer-back"></view>
@@ -251,7 +251,9 @@
         </view>
       </view>
 
-      <!-- 背板 · 藏家铭牌 -->
+      <!-- 背板 · 藏家护照（2026-12-01 产品负责人点名「会员卡翻面即藏家护照」）：
+           六站邮戳一排（盖过的是油印戳，没盖的是虚线空位）+ 下一站；点戳 / 下一站去对应页，点其它处翻回正面。
+           原「藏家铭牌」的生日礼券 / 消费统计 / 偏好标签退场（档案入口保留在页脚）。 -->
       <view hover-class="tap-press-soft" hover-stay-time="80" class="vip-card vip-card-back {{cardSkinClass}}" bindtap="onToggleFlip">
         <view class="bg-texture"></view>
         <view class="card-grain" aria-hidden="true"></view>
@@ -261,56 +263,44 @@
         <view class="cb-stripe"></view>
 
         <view class="cb-body">
-          <view class="cb-head-row">
+          <view class="cb-head-row" catchtap="onPassportOpen" hover-class="tap-press" hover-stay-time="80" aria-role="button" aria-label="藏家护照，{{passport ? passport.rank + '，已盖 ' + passport.doneCount + ' 枚，共 ' + passport.total + ' 枚' : '加载中'}}">
             <view class="cb-head-main">
-              <text class="cb-overline">COLLECTOR PLATE</text>
-              <text class="cb-title">藏家铭牌</text>
+              <text class="cb-overline">COLLECTOR PASSPORT</text>
+              <text class="cb-title">藏家护照</text>
             </view>
-            <text class="cb-member">{{memberNo}}</text>
-          </view>
-
-          <view class="cb-row cb-birthday-row {{cardBirthday.isToday ? 'today' : ''}}">
-            <text class="cb-row-label">生日礼券</text>
-            <view class="cb-row-content" wx:if="{{cardBirthday.hasBirthday}}">
-              <text class="cb-row-val">{{cardBirthday.headline}}</text>
-              <text class="cb-row-sub">{{cardBirthday.subline}}</text>
-            </view>
-            <text class="cb-row-link" wx:else catchtap="onGoProfileFromCardBack" hover-class="tap-press" hover-stay-time="80">填写生日 →</text>
-            <!-- 需求 21：生日已填也保留档案入口（此前只在缺失时才出现，老用户背板无路可走） -->
-            <text class="cb-row-link" wx:if="{{cardBirthday.hasBirthday}}" catchtap="onGoProfileFromCardBack" hover-class="tap-press" hover-stay-time="80">档案 →</text>
-          </view>
-
-          <view class="cb-stats-row">
-            <view class="cb-stat-cell">
-              <text class="cb-stat-val">{{cardConsumptionDisplay}}</text>
-              <text class="cb-stat-label">累计消费</text>
-            </view>
-            <view class="cb-stat-cell">
-              <text class="cb-stat-val">{{statistics.orderCount || 0}}</text>
-              <text class="cb-stat-label">订单</text>
-            </view>
-            <view class="cb-stat-cell">
-              <text class="cb-stat-val">{{cardPointsDisplay}}</text>
-              <text class="cb-stat-label">积分</text>
+            <view class="cb-pp-rank" wx:if="{{passport}}">
+              <text class="cb-pp-rank-name">{{passport.rank}}</text>
+              <text class="cb-pp-rank-count">{{passport.doneCount}} / {{passport.total}}</text>
             </view>
           </view>
 
-          <view class="cb-tags-block">
-            <text class="cb-tags-label">偏好标签</text>
-            <scroll-view scroll-x class="cb-tag-scroll" enable-flex show-scrollbar="{{false}}" wx:if="{{cardInterestTags.length}}">
-              <view class="cb-tag-inner">
-                <text
-                  class="cb-tag"
-                  wx:for="{{cardInterestTags}}"
-                  wx:key="key"
-                  style="border-color: {{item.color}}44; color: {{item.color}}; background: {{item.color}}14;"
-                >{{item.label}}</text>
-              </view>
-            </scroll-view>
-            <text class="cb-persona" wx:if="{{cardPersona}}">{{cardPersona}}</text>
-            <text class="cb-tags-empty" wx:if="{{!cardInterestTags.length && !cardPersona}}" catchtap="onGoProfileFromCardBack" hover-class="tap-press" hover-stay-time="80">添加兴趣标签 →</text>
-            <!-- 需求 21：已有标签也保留入口，避免「背板只有展示、没有去处」 -->
-            <text class="cb-tags-link" wx:if="{{cardInterestTags.length || cardPersona}}" catchtap="onGoProfileFromCardBack" hover-class="tap-press" hover-stay-time="80">管理档案 →</text>
+          <view class="cb-pp-stamps" wx:if="{{passport}}">
+            <view
+              wx:for="{{passport.stages}}"
+              wx:key="key"
+              class="cb-pp-slot {{item.done ? 'is-done' : ''}} {{passport.next.key === item.key ? 'is-next' : ''}}"
+              data-key="{{item.key}}"
+              catchtap="onPassportStage"
+              hover-class="tap-press"
+              hover-stay-time="80"
+              aria-role="button"
+              aria-label="{{item.title}}，{{item.done ? '已盖戳' + (item.dateFull ? '，' + item.dateFull : '') : '未盖戳'}}"
+            >
+              <image wx:if="{{item.done && !ppArtFail[item.key]}}" class="cb-pp-stamp ink-{{item.key}}" src="/assets/postmarks/st-{{item.key}}.png" mode="aspectFit" binderror="onPassportArtError" data-key="{{item.key}}" />
+              <!-- 邮戳图加载失败：退化为一圈实线（已盖），不出破图 -->
+              <view wx:elif="{{item.done}}" class="cb-pp-empty is-inked" aria-hidden="true"></view>
+              <view wx:else class="cb-pp-empty" aria-hidden="true"></view>
+              <text class="cb-pp-short">{{item.short}}</text>
+            </view>
+          </view>
+          <view class="cb-pp-stamps is-skel" wx:else aria-hidden="true">
+            <view class="cb-pp-slot" wx:for="{{6}}" wx:key="*this"><view class="cb-pp-empty"></view><text class="cb-pp-short"> </text></view>
+          </view>
+
+          <view class="cb-pp-next" wx:if="{{passport}}" catchtap="onPassportNext" hover-class="tap-press" hover-stay-time="80" aria-role="button" aria-label="下一站，{{passport.next.title}}">
+            <text class="cb-pp-next-label">下一站</text>
+            <text class="cb-pp-next-title">{{passport.next.title}}</text>
+            <text class="cb-pp-next-arrow" aria-hidden="true">›</text>
           </view>
         </view>
 

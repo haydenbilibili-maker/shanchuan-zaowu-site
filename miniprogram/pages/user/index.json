@@ -1,7 +1,6 @@
 {
   "usingComponents": {
     "user-vip-card": "/subpackages/plays/components/UserVipCard/index",
-    "collector-journey": "/subpackages/feature/components/CollectorJourney/index",
     "member-level-modal": "/components/MemberLevelModal/index",
     "pass-redeem-card": "/components/PassRedeemCard/index",
     "easter-egg-note": "/components/EasterEggNote/index",
@@ -9,8 +8,7 @@
     "app-modal": "/components/AppModal/index"
   },
   "componentPlaceholder": {
-    "user-vip-card": "view",
-    "collector-journey": "view"
+    "user-vip-card": "view"
   },
   "navigationStyle": "custom",
   "enablePullDownRefresh": true,
