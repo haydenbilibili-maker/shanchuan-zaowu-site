@@ -16,7 +16,10 @@ function timeWord(hour) {
   return '晚上好';
 }
 
-/** { word, line }：word = 问候；line = 门店状态（无营业时间时为空串） */
+/**
+ * { word, line, short }：word = 问候；line = 门店状态（无营业时间时为空串）；
+ * short = 首页问候眉标用的短状态（2026-12-01 首页头部方案 B：开馆时间常驻眉标，口播不再重复播「今日开馆」）
+ */
 function buildHomeGreeting(store, now) {
   const d = now instanceof Date ? now : new Date();
   const word = timeWord(d.getHours());
@@ -25,12 +28,12 @@ function buildHomeGreeting(store, now) {
   const open = toMin(hours.open);
   const close = toMin(hours.close);
   const name = String(s.name || s.storeName || '').trim() || '门店';
-  if (open == null || close == null) return { word, line: '' };
+  if (open == null || close == null) return { word, line: '', short: '' };
   const mins = d.getHours() * 60 + d.getMinutes();
-  if (mins < open) return { word, line: `${name} ${hours.open} 开馆，先逛逛线上馆藏` };
-  if (mins >= close) return { word, line: `${name}已闭馆，明天 ${hours.open} 见` };
-  if (close - mins <= 60) return { word, line: `${name}营业中，${hours.close} 闭馆，还来得及` };
-  return { word, line: `${name}营业中，开到 ${hours.close}` };
+  if (mins < open) return { word, line: `${name} ${hours.open} 开馆，先逛逛线上馆藏`, short: `今日 ${hours.open} 开馆` };
+  if (mins >= close) return { word, line: `${name}已闭馆，明天 ${hours.open} 见`, short: `今日已闭馆 · 明天 ${hours.open} 见` };
+  if (close - mins <= 60) return { word, line: `${name}营业中，${hours.close} 闭馆，还来得及`, short: `营业中 · ${hours.close} 闭馆` };
+  return { word, line: `${name}营业中，开到 ${hours.close}`, short: `今日开馆 ${hours.open}–${hours.close}` };
 }
 
 module.exports = { buildHomeGreeting, timeWord };

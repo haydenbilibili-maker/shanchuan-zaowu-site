@@ -58,6 +58,12 @@ Page({
     if (q && options.auto === '1') this.ask(q)
   },
 
+  /** 当日额度留给首页（头像外的状态线：在线 / 还可问 N 次 / 明日再来），问完回首页立刻对得上 */
+  rememberQuota(q) {
+    if (!q || typeof q.left !== 'number') return
+    try { wx.setStorageSync('museum_guide_quota_v1', { left: q.left, cap: q.cap, day: new Date().toDateString() }) } catch (e) { /* 存不下首页就等云端 */ }
+  },
+
   /** 进页取一次状态：开没开、今天还剩几问（不计次）。内容开关关闭同样收起输入条。 */
   async loadStatus() {
     if (this._statusFlight) return this._statusFlight
@@ -78,6 +84,7 @@ Page({
     const patch = { closed: v.closed, closedText: v.closedText }
     if (v.quota && !this.data.quota) Object.assign(patch, { quota: v.quota, quotaText: G.quotaText(v.quota) })
     this.setData(patch)
+    this.rememberQuota(v.quota)
   },
 
   /**
@@ -142,6 +149,7 @@ Page({
     }
     const messages = this.data.messages.filter((m) => !m.pending).concat(reply.message)
     const quota = reply.quota || this.data.quota
+    this.rememberQuota(reply.quota)
     // 提问时才发现已闭馆（进页后超管刚关）：收起输入条
     if (reply.message.errorType === 'off') this.setData({ closed: true, closedText: reply.message.text })
     this.persist(messages)

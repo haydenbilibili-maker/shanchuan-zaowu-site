@@ -163,45 +163,73 @@ async function runChecks() {
   const js = read(P.homeJs)
   const wxml = read(P.homeWxml)
   const wxss = read(P.homeWxss)
-  // 第三版（2026-11-23）：有头图时叠在头图顶部；头图不出时才退回独立口播带（条件与头图互斥，不会两条同时出）
-  const heroCond = 'showBanners || (showLive && liveSession && liveSession.pullUrl)'
-  const heroAt = wxml.indexOf('class="hero-section')
-  const heroEnd = wxml.indexOf('class="dots-row"', heroAt)
-  const onLine = wxml.indexOf('<view class="hero-cast-line" wx:if="{{cast.hello}}">')
-  // 2026-11-25 第四版：问候移到头图**上方**，只有轮播那一行压在图顶（解决顶部拥挤）
-  ok('H4 问候与轮播拆开：问候在头图上方、轮播行仍在头图内（点位之前）并带顶部压暗',
-    /<view class="home-cast is-above" wx:if="\{\{cast\.hello && \(showBanners/.test(wxml) &&
-    /<view class="hero-cast-line" wx:if="\{\{cast\.hello\}\}">/.test(wxml) &&
-    onLine > heroAt && onLine < heroEnd &&
-    /<view class="hero-cast-scrim" wx:if="\{\{cast\.hello\}\}"><\/view>/.test(wxml) && !/class="home-greet"/.test(wxml))
-  ok('H4 无头图时退回独立口播带（与头图条件互斥）',
-    wxml.includes(`<view class="home-cast" wx:if="{{cast.hello && !(${heroCond})}}">`) && wxml.includes(`<view class="hero-section {{cast.hello ? 'has-cast' : ''}}" wx:if="{{${heroCond}}}">`))
-  ok('H4 两段结构各自复用：问候 greet 两处（上方 / 无头图带）、轮播 line 两处（头图内 / 无头图带）',
-    (wxml.match(/<template is="home-cast-greet" data="\{\{cast\}\}" \/>/g) || []).length === 2 &&
-    (wxml.match(/<template is="home-cast-line" data="\{\{cast\}\}" \/>/g) || []).length === 2 &&
-    /<template name="home-cast-greet">/.test(wxml) && /<template name="home-cast-line">/.test(wxml))
-  ok('H4 轮播层必须是块级（swiper 无内在宽度，放进 flex 会被压成 0 宽 → 整行消失）',
-    /\.hero-cast-line \{[^}]*display: block;/.test(wxss) && !/\.hero-cast-line \{[^}]*display: flex;/.test(wxss))
-  ok('H4 叠层不拦头图点击（只有可点那一行接手）', /\.hero-cast-line \{[^}]*pointer-events: none;/.test(wxss) && /\.hero-cast-line \.home-cast-item \{ pointer-events: auto; \}/.test(wxss))
-  // 2026-12-01 产品负责人「缩小头部间距，给图片更多空间」：560 → 600rpx。
-  // 判据只要求「加高到 ≥560」（比原 500 更高），不锁死具体像素 —— 否则每次调高度都要改守卫。
-  const heroH = (wxss.match(/\.hero-section\.has-cast \{ height: (\d+)rpx; \}/) || [])[1]
-  ok('H4 头图加高（≥560rpx）、口播带取消后头部更省', Number(heroH) >= 560)
-  // 2026-11-25 产品负责人：口播这一个类型不够，升级成「信号灯」（不同颜色代表不同性质）
+  // 2026-12-01 方案 B「问候即标题」：问候 + 口播都在头图**上方**，头图上不再叠任何口播层
+  const heroAt = wxml.indexOf('<view class="hero-section"')
+  const greetAt = wxml.indexOf('<view class="home-greet" wx:if="{{cast.hello}}">')
+  const railAt = wxml.indexOf('<view class="home-cast-rail" wx:if="{{cast.hello && cast.items.length}}">')
+  ok('H4 方案 B 结构：问候（眉标 + 主标 + 头像章）→ 口播行 → 头图，图上不叠口播 / 压暗层',
+    greetAt > 0 && railAt > greetAt && heroAt > railAt &&
+    !/hero-cast-line|hero-cast-scrim|home-cast is-above|has-cast/.test(wxml) &&
+    (wxml.match(/<template is="home-cast-line" data="\{\{cast\}\}" \/>/g) || []).length === 1 &&
+    /<view class="hero-top-fade" aria-hidden="true"><\/view>/.test(wxml))
+  ok('H4 口播行容器是块级（swiper 无内在宽度，放进 flex 不给宽会被压成 0 宽 → 整行消失）',
+    /\.home-cast-rail-line \{[^}]*display: block;/.test(wxss) && /\.home-cast-rail-line \{[^}]*flex: 1;/.test(wxss))
+  ok('H4 头图标题限宽两行（不再一行撑出屏外被截）',
+    /\.h-title \{[^}]*max-width: 100%;[^}]*-webkit-line-clamp: 2;/.test(wxss))
+  ok('H4 导航：品牌 +「搜索」小胶囊，下滑展开完整搜索框，限宽让出微信胶囊',
+    /<view class="nav-search \{\{isScrolled \? 'is-wide' : ''\}\}" bindtap="handleSearch"/.test(wxml) &&
+    /\{\{isScrolled \? '搜索藏品、文章' : '搜索'\}\}/.test(wxml) && /\.nav-search \{[^}]*max-width: 300rpx;/.test(wxss) && !/header-capsule/.test(wxml))
+  // H9 问候即标题：眉标 / 主标 / 长昵称两行 / 开馆短状态不与口播重复
+  const G9 = loadCjsModule(P.cast, { transform })
+  const HG = loadCjsModule(P.greet, { transform })
+  const st9 = { name: '主店', hours: { open: '10:00', close: '22:00' } }
+  const g9 = HG.buildHomeGreeting(st9, at(11, 1, 15))
+  const b9 = G9.buildBroadcast({ nick: '令狐冲大哥', now: at(11, 1, 20), greeting: g9 })
+  ok('H9 眉标：DEC 01 · TUE（等宽英文日期）+ 开馆短状态', b9.eyebrow === 'DEC 01 · TUE' && g9.short === '今日开馆 10:00–22:00' && b9.opening === g9.short)
+  ok('H9 开馆短状态在眉标里 → 口播不再重复播「今日开馆」；没有短状态时照旧播',
+    !b9.items.some((i) => i.kind === 'store') && G9.buildBroadcast({ now: at(11, 1, 20), greeting: { line: '营业中' } }).items.some((i) => i.kind === 'store'))
+  ok('H9 主标拆成问候词 + 昵称；访客为「欢迎来馆」；昵称 > 6 字两行',
+    b9.word === '晚上好' && b9.nick === '令狐冲大哥' && b9.nickLong === false &&
+    G9.buildBroadcast({ nick: '一二三四五六七', now: at(11, 1, 20) }).nickLong === true && G9.NICK_ONE_LINE === 6 &&
+    G9.buildBroadcast({ now: at(11, 1, 20) }).nick === '' &&
+    /<text class="home-greet-word">\{\{cast\.word\}\}，<\/text><text class="home-greet-nick">\{\{cast\.nick \|\| '欢迎来馆'\}\}<\/text>/.test(wxml) &&
+    /class="home-greet-title \{\{cast\.nickLong \? 'is-two' : ''\}\}"/.test(wxml) && /\.home-greet-title\.is-two \.home-greet-word \{ display: block; \}/.test(wxss))
+  ok('H9 开馆短状态可点去门店', /<text class="home-greet-open" wx:if="\{\{cast\.opening\}\}" bindtap="goToBooking"/.test(wxml))
+  ok('H9 博物君关馆 / 开关未到：问候照常出，头像与口播都收起（fail-closed，不留 AI 入口）',
+    /const guide = flags\.museumGuideOpen === true;/.test(js) && /if \(!guide\) cast\.items = \[\];/.test(js) && /cast\.guide = guide;/.test(js) &&
+    /class="home-cast-seal is-\{\{guideStatus\.tone\}\}" wx:if="\{\{cast\.guide\}\}"/.test(wxml))
+  // H10 博物君工作状态线（2026-12-01 产品负责人：头像外一圈动态线，红绿灯配色）
+  const S = G9.guideStatusOf
+  ok('H10 状态：额度未知 / 充足 = 绿在线；≤2 次或 ≤两成 = 琥珀「还可问 N 次」；0 = 朱红「明日再来」',
+    S(null).tone === 'online' && S({ left: 10, cap: 20 }).tone === 'online' && S({ left: 2, cap: 20 }).tone === 'low' &&
+    S({ left: 3, cap: 20 }).tone === 'low' && S({ left: 2, cap: 20 }).label === '还可问 2 次' &&
+    S({ left: 0, cap: 20 }).tone === 'rest' && S({ left: 0, cap: 20 }).label === '明日再来')
+  ok('H10 状态线接线：外圈静态淡环 + 旋转弧，琥珀转得慢、朱红不转；读屏带状态；减弱动效不转',
+    /<view class="home-cast-ring" aria-hidden="true"><view class="home-cast-ring-arc"><\/view><\/view>/.test(wxml) &&
+    /aria-label="打开博物君，\{\{guideStatus\.aria\}\}"/.test(wxml) &&
+    /\.home-cast-ring-arc \{[^}]*border-top-color: #7FA97A;[^}]*animation: home-cast-orbit/.test(wxss) &&
+    /\.home-cast-seal\.is-low \.home-cast-ring-arc \{[^}]*#D9A05B[^}]*animation-duration: 6s;/.test(wxss) &&
+    /\.home-cast-seal\.is-rest \.home-cast-ring-arc \{ display: none; \}/.test(wxss) &&
+    /prefers-reduced-motion: reduce\) \{\s*\.home-cast-ring-arc \{ animation: none; \}/.test(wxss) &&
+    !/\.home-cast-ring[^{]*\{[^}]*box-shadow/.test(wxss))
+  ok('H10 额度来源：先读博物君页留下的当日额度，再问云端 status（5 分钟一次，失败保持在线）；博物君页问完就记',
+    /wx\.getStorageSync\('museum_guide_quota_v1'\)/.test(js) && /now - this\._guideAt < 300000/.test(js) &&
+    /name: 'askMuseumGuide', data: \{ action: 'status' \}/.test(js) && /this\._castFlags = flags;\s*this\.refreshCast\(\);\s*this\.loadGuideStatus\(\);/.test(js) &&
+    /rememberQuota\(q\) \{[\s\S]{0,200}wx\.setStorageSync\('museum_guide_quota_v1'/.test(read(P.guidePage)) &&
+    (read(P.guidePage).match(/this\.rememberQuota\(/g) || []).length >= 2)
+  // 性质小灯（2026-11-25 红绿灯口径）随条目走；页码点跟着轮播
   const G2 = loadCjsModule(P.cast, { transform })
   const b2 = G2.buildBroadcast({ nick: '阿', greeting: { line: '营业中' }, notices: ['公告'] })
   const toneOf = (kind) => (b2.items.find((x) => x.kind === kind) || {}).tone
-  ok('H6 信号灯：条目带 tone（开馆=open / 通知=notice / 博物=fact / 提示=tip），signalOf 给对应短标',
+  ok('H6 性质小灯：条目带 tone（开馆=open / 通知=notice / 博物=fact / 提示=tip），每条前一盏灯按 tone 分色',
     toneOf('store') === 'open' && toneOf('notice') === 'notice' && toneOf('fact') === 'fact' && toneOf('tip') === 'tip' &&
-    G2.signalOf(b2.items, 0).label === G2.TONE_META[G2.signalOf(b2.items, 0).tone].label &&
-    G2.signalOf([], 0).tone === 'idle' && G2.signalOf([], 0).label === '口播')
-  ok('H6 信号灯接线：胶囊绑 castSignal、轮播切换更新、关闭时复位；样式按 tone 分色',
-    /class="home-cast-live is-\{\{cast\.signal\.tone\}\}"/.test(wxml) && /\{\{cast\.signal\.label\}\}/.test(wxml) &&
-    /bindchange="onCastSwiperChange"/.test(wxml) && /signalOf\(this\.data\.cast && this\.data\.cast\.items, i\)/.test(js) &&
-    /signal: \{ tone: 'idle', label: '口播' \}/.test(js) &&
-    /\.home-cast-live\.is-open \.home-cast-dot[^}]*#7FA97A/.test(wxss) && /\.home-cast-live\.is-notice \.home-cast-dot[^}]*#D9A05B/.test(wxss))
+    /<view class="home-cast-lamp is-\{\{item\.tone\}\}" aria-hidden="true"><\/view>/.test(wxml) &&
+    /\.home-cast-lamp\.is-open \{ background: #7FA97A; \}/.test(wxss) && /\.home-cast-lamp\.is-notice \{ background: #D9A05B; \}/.test(wxss))
+  ok('H6 页码点跟着轮播：切换更新 castIndex、重排时归零',
+    /bindchange="onCastSwiperChange"/.test(wxml) && /this\.setData\(\{ castIndex: i \}\)/.test(js) && /this\.setData\(\{ cast, castIndex: 0 \}\)/.test(js) &&
+    /class="home-cast-pip \{\{index === castIndex \? 'is-on' : ''\}\}"/.test(wxml))
   ok('H4 点头像进博物君（开关关闭时不出、也不跳）',
-    /<view class="home-cast-seal is-link" wx:if="\{\{cast\.hello\}\}" bindtap="onCastSealTap"/.test(wxml) &&
+    /<view class="home-cast-seal is-\{\{guideStatus\.tone\}\}" wx:if="\{\{cast\.guide\}\}" bindtap="onCastSealTap"/.test(wxml) &&
     /onCastSealTap\(\) \{[\s\S]{0,220}museumGuideOpen === false\) return/.test(js) &&
     /museum-guide\/index\?from=home/.test(js))
   ok('H4 点按走 onCastTap、可点条目带 ›（问答 / 门店 / 目标页三类都可点）',
@@ -214,7 +242,7 @@ async function runChecks() {
   ok('H4 开馆条走 goToBooking（门店开关在那里判）', /if \(item\.store\) \{ this\.goToBooking\(\); return; \}/.test(js))
   const castT = wxss.slice(wxss.indexOf('.home-cast-t {'), wxss.indexOf('}', wxss.indexOf('.home-cast-t {')))
   ok('H4 单行定高、不折行（轮播不跳）', /\.home-cast-swiper \{ height: 40rpx;/.test(wxss) && /white-space: nowrap;/.test(castT) && /text-overflow: ellipsis;/.test(castT))
-  ok('H4 无框口播带：不再套卡片底色 / 实心红印', !/#8E3B2E|--mat-seal\)/.test(wxss) && !/\.home-cast \{[^}]*background:/.test(wxss))
+  ok('H4 无框口播行：不套卡片底色 / 实心红印', !/#8E3B2E|--mat-seal\)/.test(wxss) && !/\.home-cast-rail \{[^}]*background:/.test(wxss))
   ok('H4 小程序端 / 超管页通知截断与云端同口径（22 字）', /\.slice\(0, 22\)\)\.slice\(0, 3\)/.test(read(P.flagsUtil)) && /const NOTICE_LEN = 22/.test(read(P.monView)))
   ok('H4 from=home 三端登记（页面白名单 / 云函数入口 / 超管报表标签）',
     /'workshop', 'home'\]\.indexOf\(options && options\.from\)/.test(read(P.guidePage)) &&
@@ -226,10 +254,10 @@ async function runChecks() {
   const avatarMod = loadCjsModule(P.avatar)
   const brassAvatar = avatarMod.avatarOf('#E0CFA3')
   ok('H5 口播印章用「科学家」头像（不是「博」字），颜色随印章铜金',
-    /<view class="home-cast-seal[^"]*"[^>]*><image class="home-cast-seal-icon" src="\{\{cast\.avatar\}\}"/.test(read(P.homeWxml)) &&
+    /<view class="home-cast-seal[^"]*"[^>]*>\s*<view class="home-cast-ring"[\s\S]{0,120}<image class="home-cast-seal-icon" src="\{\{cast\.avatar\}\}"/.test(read(P.homeWxml)) &&
     /castAvatar: avatarOf\('#E0CFA3'\)/.test(read(P.homeJs)) && /cast\.avatar = this\.data\.castAvatar;/.test(read(P.homeJs)) &&
     // 2026-12-01：去外圈金线、头像铺满印章位（原 36rpx 太小）
-    /\.home-cast-seal-icon \{[^}]*width: 100%;/.test(read(P.homeWxss)) &&
+    /\.home-cast-seal-icon \{[^}]*width: 92rpx;/.test(read(P.homeWxss)) &&
     !/\.home-cast-seal \{[^}]*inset 0 0 0 1rpx/.test(read(P.homeWxss)) &&
     /^data:image\/svg\+xml/.test(brassAvatar) && decodeURIComponent(brassAvatar.split(',')[1] || '').includes('fill="#E0CFA3"') &&
     !/<view class="home-cast-seal[^"]*"[^>]*><text>博<\/text>/.test(read(P.homeWxml)))
@@ -256,15 +284,24 @@ const INJECTIONS = [
   { name: '回到首页不重排', file: P.homeJs, find: '    // 口播每次回到首页重排一次：昵称（刚登录 / 刚改名）与时段问候跟着变\n    this.refreshCast();\n', replace: '' },
   { name: '每次都 setData', file: P.homeJs, find: 'if (sig === this._castSig) return;', replace: '' },
   { name: '开馆灯变提示色', file: P.cast, find: "const TONE_OF_KIND = { store: 'open'", replace: "const TONE_OF_KIND = { store: 'tip'" },
-  { name: '胶囊写死口播', file: P.homeWxml, find: '<text>{{cast.signal.label}}</text>', replace: '<text>口播</text>' },
-  { name: '头像不可点', file: P.homeWxml, find: 'class="home-cast-seal is-link" wx:if="{{cast.hello}}" bindtap="onCastSealTap"', replace: 'class="home-cast-seal"' },
-  { name: '轮播层改回 flex', file: P.homeWxss, find: '  display: block;\n  /* 口播层不拦头图点击', replace: '  display: flex;\n  /* 口播层不拦头图点击' },
-  { name: '旧问候行回来', file: P.homeWxml, find: '<view class="home-cast is-above" wx:if="{{cast.hello && (showBanners', replace: '<view class="home-greet" wx:if="{{homeGreeting.word}}"></view>\n    <view class="home-cast is-above" wx:if="{{cast.hello && (showBanners' },
-  { name: '有头图时独立口播带也出（两条重复）', file: P.homeWxml, find: '<view class="home-cast" wx:if="{{cast.hello && !(showBanners || (showLive && liveSession && liveSession.pullUrl))}}">', replace: '<view class="home-cast" wx:if="{{cast.hello}}">' },
-  { name: '叠层拦住头图点击', file: P.homeWxss, find: '  /* 口播层不拦头图点击：只有可点的那一行接手 */\n  pointer-events: none;\n', replace: '' },
-  { name: '口播不叠在头图上', file: P.homeWxml, find: '      <view class="hero-cast-line" wx:if="{{cast.hello}}">\n        <template is="home-cast-line" data="{{cast}}" />\n      </view>\n', replace: '' },
   { name: '口播文案折行', file: P.homeWxss, find: '  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n.home-cast-go', replace: '  overflow: hidden;\n}\n.home-cast-go' },
-  { name: '口播套回卡片底色', file: P.homeWxss, find: '  margin: 0 32rpx 20rpx;\n  padding: 10rpx 0 18rpx;\n}', replace: '  margin: 0 32rpx 20rpx;\n  padding: 10rpx 0 18rpx;\n  background: rgba(196, 167, 108, 0.1);\n}' },
+  { name: '头像不可点', file: P.homeWxml, find: 'wx:if="{{cast.guide}}" bindtap="onCastSealTap"', replace: 'wx:if="{{cast.guide}}"' },
+  { name: '口播行改回 flex 无宽', file: P.homeWxss, find: '.home-cast-rail-line { flex: 1; min-width: 0; display: block; }', replace: '.home-cast-rail-line { display: flex; }' },
+  { name: '口播又叠回头图', file: P.homeWxml, find: '<view class="hero-top-fade" aria-hidden="true"></view>', replace: '<view class="hero-cast-line"><template is="home-cast-line" data="{{cast}}" /></view>' },
+  { name: '口播行套回卡片底色', file: P.homeWxss, find: '  border-top: 1rpx solid rgba(196, 167, 108, 0.18);\n}', replace: '  border-top: 1rpx solid rgba(196, 167, 108, 0.18);\n  background: rgba(196, 167, 108, 0.1);\n}' },
+  { name: '头图标题回到一行撑出屏外', file: P.homeWxss, find: '  -webkit-line-clamp: 2;\n  overflow: hidden;\n}', replace: '  overflow: hidden;\n}' },
+  { name: '首屏回到大搜索框', file: P.homeWxml, find: "{{isScrolled ? '搜索藏品、文章' : '搜索'}}", replace: '搜索藏品…' },
+  { name: '口播又重复播开馆', file: P.cast, find: "if (line && !opening) push('store'", replace: "if (line) push('store'" },
+  { name: '长昵称不分两行', file: P.cast, find: 'nickLong: nick.length > NICK_ONE_LINE,', replace: 'nickLong: false,' },
+  { name: '关馆连问候也没了', file: P.homeWxml, find: '<view class="home-greet" wx:if="{{cast.hello}}">', replace: '<view class="home-greet" wx:if="{{cast.hello && cast.guide}}">' },
+  { name: '开关未到就露头像（fail-open）', file: P.homeJs, find: 'const guide = flags.museumGuideOpen === true;', replace: 'const guide = flags.museumGuideOpen !== false;' },
+  { name: '关馆仍留头像', file: P.homeWxml, find: 'class="home-cast-seal is-{{guideStatus.tone}}" wx:if="{{cast.guide}}"', replace: 'class="home-cast-seal is-{{guideStatus.tone}}"' },
+  { name: '额度用完仍显示在线', file: P.cast, find: "if (left <= 0) return { tone: 'rest'", replace: "if (left < 0) return { tone: 'rest'" },
+  { name: '休息时状态线还在转', file: P.homeWxss, find: '.home-cast-seal.is-rest .home-cast-ring-arc { display: none; }', replace: '.home-cast-seal.is-rest .home-cast-ring-arc { opacity: 0.5; }' },
+  { name: '状态线减弱动效仍转', file: P.homeWxss, find: '  .home-cast-ring-arc { animation: none; }\n', replace: '' },
+  { name: '博物君页问完不记额度', file: P.guidePage, find: '    this.rememberQuota(reply.quota)\n', replace: '' },
+  { name: '状态每次都打云函数', file: P.homeJs, find: 'if (this._guideAt && now - this._guideAt < 300000) return Promise.resolve();', replace: '' },
+  { name: '页码点不跟轮播', file: P.homeJs, find: 'this.setData({ castIndex: i });', replace: '' },
   { name: '通知放宽到 36 字', file: P.monFn, find: 'const NOTICE_LEN = 22', replace: 'const NOTICE_LEN = 36' },
   { name: '入口没登记 home', file: P.askFn, find: "'workshop', 'home', 'direct'", replace: "'workshop', 'direct'" },
   { name: '刷新冲掉草稿', file: P.monPage, find: 'if (!this.data.noticeDirty) patch.noticeDrafts', replace: 'patch.noticeDrafts' }

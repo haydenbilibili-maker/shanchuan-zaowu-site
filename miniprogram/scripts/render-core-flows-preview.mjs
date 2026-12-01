@@ -1150,11 +1150,26 @@ const SCENES = [
     }
   })() },
   // 2026-11-23 首页博物君口播（只看顶部一带；其余区块数据留空不渲染）
-  { name: 'home-cast', h: 700, wxml: 'pages/index/index', data: (() => {
-    const { buildBroadcast } = loadCjsModule(join(MP, 'pages/index/guideBroadcast.js'))
-    const cast = buildBroadcast({ nick: '蛋炒饭', now: new Date(2026, 10, 23, 20, 50), greeting: { line: '山川造物营业中，开到 22:00' }, notices: ['周六下午有标本体验课，欢迎来馆'], guideOpen: true })
-    return { cast, homeGreeting: { word: '晚上好', line: '' }, statusBarHeight: 88, navTop: 88, isSinglePage: false, showBanners: true, loadingBanners: false, currentBannerIndex: 0, banners: [{ id: 'b1', image: P[2], badge: '精选', title: '上传购物小票可自助认领会员积分', subtitle: '积分可兑换代金券' }], showLive: false, loading: false }
-  })() },
+  // 2026-12-01 首页头部方案 B「问候即标题」：首屏 / 余量少 / 明日再来 + 长昵称 / 下滑后 / 访客
+  ...(() => {
+    const G = loadCjsModule(join(MP, 'pages/index/guideBroadcast.js'))
+    const HG = loadCjsModule(join(MP, 'pages/index/homeGreeting.js'))
+    const now = new Date(2026, 11, 1, 20, 50)
+    const greet = HG.buildHomeGreeting({ name: '山川造物', hours: { open: '10:00', close: '22:00' } }, new Date(2026, 11, 1, 15, 0))
+    const avatar = loadCjsModule(join(MP, 'utils/guideAvatar.js')).avatarOf('#E0CFA3')
+    const mk = (nick, quota, extra) => {
+      const cast = G.buildBroadcast({ nick, now, greeting: greet, notices: [], guideOpen: true })
+      cast.guide = true; cast.avatar = avatar
+      return { cast, castIndex: 0, guideStatus: G.guideStatusOf(quota), isScrolled: false, homeGreeting: greet, statusBarHeight: 88, navTop: 88, isSinglePage: false, showBanners: true, loadingBanners: false, currentBannerIndex: 0,
+        banners: [{ id: 'b1', image: P[2], badge: '精选', title: '礼赠好友新选择，把山海带回家', subtitle: '生命中重要的人与日子，为 Ta 选一份山海' }, { id: 'b2', image: P[0] }, { id: 'b3', image: P[1] }], showLive: false, loading: false, ...(extra || {}) }
+    }
+    return [
+      { name: 'home-cast', h: 1000, wxml: 'pages/index/index', data: mk('令狐冲大哥', { left: 12, cap: 20 }) },
+      { name: 'home-cast-low', h: 1000, wxml: 'pages/index/index', data: mk('山海里的一只闪蝶', { left: 2, cap: 20 }) },
+      { name: 'home-cast-rest', h: 1000, wxml: 'pages/index/index', data: mk('', { left: 0, cap: 20 }) },
+      { name: 'home-cast-scrolled', h: 300, wxml: 'pages/index/index', data: mk('令狐冲大哥', null, { isScrolled: true }) }
+    ]
+  })(),
   // 2026-11-23 购物车（产品负责人点名：顶部上移、清单多出空间、质感细节）。px 按 2 倍代入（预览 1rpx = 1px）
   { name: 'cart', h: 1624, wxml: 'pages/cart/index', data: (() => {
     const items = [
