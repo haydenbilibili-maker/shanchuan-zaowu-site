@@ -89,6 +89,8 @@ Page({
     today: '',
     freshId: '',
     card: null,
+    // 戳图加载失败（分包资源缺失等）→ 整页不盖戳，签头恢复日期，不留破图
+    stampOff: false,
     echoBusy: false,
     showRegisterDialog: false,
     voiceMax: VOICE_MAX_SEC,
@@ -274,7 +276,8 @@ Page({
     const wall = this._wall || []
     const src = this.data.viewMode === 'mine' ? (this._mine || []) : wall
     const freshId = this.data.freshId
-    const mark = (l) => (freshId && l._id === freshId ? Object.assign({}, l, { fresh: true }) : l)
+    // 每张签渲染前按当前状态盖戳（isMine / hidden / 回响数随时会变，戳不缓存在数据源里）
+    const mark = (l) => L.withStamp(freshId && l._id === freshId ? Object.assign({}, l, { fresh: true }) : l)
     const peek = L.peekOf(wall, L.PEEK_COUNT)
     this.setData({
       peek: peek.list,
@@ -581,7 +584,7 @@ Page({
     const id = String(e.currentTarget.dataset.id || '')
     const label = this.findLabel(id)
     // 从露角点开的签可能按「想要人数」排，不在当前墙的顺序里 —— 那时不给翻页
-    if (label) this.setData({ card: label, cardPos: L.cardPager(this.currentList(), id) })
+    if (label) this.setData({ card: L.withStamp(label), cardPos: L.cardPager(this.currentList(), id) })
   },
 
   /** 签详情里翻到上一张 / 下一张（不关弹层；正在播放的声音先停） */
@@ -590,7 +593,11 @@ Page({
     const label = id && this.findLabel(id)
     if (!label) return
     this.stopPlay()
-    this.setData({ card: label, cardPos: L.cardPager(this.currentList(), id) })
+    this.setData({ card: L.withStamp(label), cardPos: L.cardPager(this.currentList(), id) })
+  },
+
+  onStampError() {
+    if (!this.data.stampOff) this.setData({ stampOff: true })
   },
 
   closeLabel() {
@@ -602,7 +609,7 @@ Page({
     const apply = (l) => (l && l._id === id ? Object.assign({}, l, patch) : l)
     this._wall = (this._wall || []).map(apply)
     this._mine = (this._mine || []).map(apply)
-    if (this.data.card && this.data.card._id === id) this.setData({ card: Object.assign({}, this.data.card, patch) })
+    if (this.data.card && this.data.card._id === id) this.setData({ card: L.withStamp(Object.assign({}, this.data.card, patch)) })
     this.applyView()
   },
 

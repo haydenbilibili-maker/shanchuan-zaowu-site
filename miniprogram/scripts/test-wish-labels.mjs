@@ -15,7 +15,7 @@
  *
  * 用法：node miniprogram/scripts/test-wish-labels.mjs [--selftest]
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -252,12 +252,39 @@ async function runChecks() {
   }
   ok('F8 试听结论条件更新（只改 pending）、驳回删文件', /where\(\{ _id: id, voiceStatus: VOICE_PENDING \}\)\.update/.test(fnSrc) && /cloud\.deleteFile\(\{ fileList: \[doc\.voiceFileID\] \}\)/.test(fnSrc))
   ok('F9 公开列表只给已通过的声音换链接', /attachVoiceUrls\(composed\.map\(mapPublicItem\), composed, \(d\) => d\.voiceStatus === VOICE_APPROVED\)/.test(fnSrc))
+  /* ---------------- G 风景日戳（2026-12-01） ---------------- */
+  {
+    const S = L.stampOf
+    ok('G1 油墨优先级：收起 > 我的 > 置顶/官方 > 有回响(≥3) > 默认',
+      S({ hidden: true, isMine: true, pinned: true }).ink === 'grey' && S({ isMine: true, pinned: true, echoCount: 9 }).ink === 'gold' &&
+      S({ pinned: true, echoCount: 9 }).ink === 'red' && S({ official: true }).ink === 'red' &&
+      S({ echoCount: L.WISH_STAMP_ECHO_MIN }).ink === 'green' && S({ echoCount: L.WISH_STAMP_ECHO_MIN - 1 }).ink === 'blue' && S({}).ink === 'blue')
+    const st = S({ echoCount: 5, date: '2026.12.01' })
+    ok('G2 读屏文案带展品名、状态与日期', st.aria === '邮戳：马上有 · 有回响 · 2026.12.01')
+    const inks = ['blue', 'green', 'red', 'gold', 'grey']
+    const dir = join(MP, 'subpackages/feature/assets/wish-postmarks')
+    const miss = inks.flatMap((k) => [`wish-${k}.png`, `wish-${k}-mini.png`]).filter((f) => !existsSync(join(dir, f)) || statSync(join(dir, f)).size > 16 * 1024)
+    ok(`G3 五种油墨大小戳图齐全且单张 ≤16 KiB${miss.length ? '（' + miss.join('、') + '）' : ''}`, !miss.length && inks.every((k) => S({}).src.startsWith('/subpackages/feature/assets/wish-postmarks/')))
+    ok('G4 渲染前盖戳：墙（applyView）与详情（打开 / 翻页 / 想要数变化）都走 withStamp', /const mark = \(l\) => L\.withStamp\(/.test(js) && (js.match(/card: L\.withStamp\(/g) || []).length >= 3)
+    const cardSheet = wxml.slice(wxml.indexOf('<!-- 签详情 -->'))
+    const compose = wxml.slice(0, wxml.indexOf('<!-- 签详情 -->'))
+    ok('G5 墙上小签有戳、详情签有大戳，写签纸上没有戳', /class="wl-stamp-mini" src="\{\{item\.stamp\.mini\}\}"/.test(wxml) && /class="wl-stamp wl-stamp--\{\{card\.stamp\.ink\}\}"/.test(cardSheet) && !/wl-stamp /.test(compose))
+    ok('G6 日期只在戳里出现一次（签头不再重复日期；戳图失败才回到签头）', cardSheet.includes('<text wx:if="{{!card.stamp || stampOff}}">{{card.date}}</text>'))
+    const rule = (sel) => (wxss.match(new RegExp('\\' + sel + '\\s*\\{([^}]*)\\}')) || [])[1] || ''
+    ok('G7 戳不挡点击、不发光；落印动效有减弱动效分支', /pointer-events:\s*none/.test(rule('.wl-stamp-mini')) && /pointer-events:\s*none/.test(rule('.wl-stamp')) &&
+      !/box-shadow|filter/.test(rule('.wl-stamp') + rule('.wl-stamp-mini')) && /prefers-reduced-motion[^{]*\{\s*\.wl-stamp\s*\{\s*animation:\s*none/.test(wxss))
+    ok('G8 签脚与详情网格给戳让位', /\.wl-label-by\s*\{[^}]*padding-right:\s*76rpx/.test(wxss) && /\.wl-paper\.is-view \.wl-paper-grid\s*\{\s*padding-right:\s*150rpx/.test(wxss))
+  }
   const rules = JSON.parse(readFileSync(join(MP, '../cloudbase/rules/wish_wall_echoes.json'), 'utf8'))
   ok('F5 echo 集合客户端不可读写', rules.read === false && rules.write === false)
   return fails
 }
 
 const INJECTIONS = [
+  { name: '日戳优先级颠倒（回响压过我的）', file: LABELS, find: "  else if (l.isMine) { ink = 'gold'; name = '我的心愿' }", replace: "  else if ((l.echoCount || 0) >= 1) { ink = 'green'; name = '有回响' }\n  else if (l.isMine) { ink = 'gold'; name = '我的心愿' }" },
+  { name: '想要数变化后戳不重算', file: PAGE + '.js', find: 'this.setData({ card: L.withStamp(Object.assign({}, this.data.card, patch)) })', replace: 'this.setData({ card: Object.assign({}, this.data.card, patch) })' },
+  { name: '签头重复日期', file: PAGE + '.wxml', find: '<text wx:if="{{!card.stamp || stampOff}}">{{card.date}}</text>', replace: '<text>{{card.date}}</text>' },
+  { name: '日戳挡点击', file: PAGE + '.wxss', find: 'transform: rotate(-12deg); opacity: .9; pointer-events: none; }', replace: 'transform: rotate(-12deg); opacity: .9; }' },
   { name: '编号改成流水号', file: LABELS, find: "return 'No.' + s.slice(-4).toUpperCase()", replace: "return 'No.0001'" },
   { name: '闸门关闭仍拉列表', file: PAGE + '.js', find: '    if (!allowed) return\n    void this.resolveExhibit()', replace: '    void this.refresh()\n    if (!allowed) return\n    void this.resolveExhibit()' },
   { name: '游客直接 post', file: PAGE + '.js', find: "    if (!resuming && await this.isGuestUser()) {", replace: '    if (false) {' },

@@ -26,6 +26,31 @@ function labelDate(value) {
   return `${d.getUTCFullYear()}.${pad(d.getUTCMonth() + 1)}.${pad(d.getUTCDate())}`
 }
 
+/**
+ * 风景日戳（2026-12-01）：每张心愿签盖一枚「马上有」纪念戳，油墨按签的状态分（规范见 docs/邮戳规范 §七）。
+ * 优先级：已收起 > 我的 > 置顶 / 官方 > 有回响（≥ WISH_STAMP_ECHO_MIN 人也想要）> 默认。
+ */
+const WISH_STAMP_ECHO_MIN = 3
+const WISH_STAMP_DIR = '/subpackages/feature/assets/wish-postmarks/'
+function stampOf(label) {
+  const l = label || {}
+  let ink = 'blue'
+  let name = '已寄出'
+  if (l.hidden) { ink = 'grey'; name = '已收起' }
+  else if (l.isMine) { ink = 'gold'; name = '我的心愿' }
+  else if (l.pinned || l.official) { ink = 'red'; name = '馆方精选' }
+  else if ((l.echoCount || 0) >= WISH_STAMP_ECHO_MIN) { ink = 'green'; name = '有回响' }
+  return {
+    ink,
+    src: `${WISH_STAMP_DIR}wish-${ink}.png`,
+    mini: `${WISH_STAMP_DIR}wish-${ink}-mini.png`,
+    aria: `邮戳：马上有 · ${name}${l.date ? ' · ' + l.date : ''}`
+  }
+}
+function withStamp(label) {
+  return label ? Object.assign({}, label, { stamp: stampOf(label) }) : label
+}
+
 /** 公开列表行 → 标签视图 */
 function toLabel(row, now, echoed) {
   const r = row || {}
@@ -138,6 +163,9 @@ function writeEchoed(storage, set) {
 }
 
 module.exports = {
+  WISH_STAMP_ECHO_MIN,
+  stampOf,
+  withStamp,
   PEEK_COUNT,
   ECHO_STORE_KEY,
   labelNo,

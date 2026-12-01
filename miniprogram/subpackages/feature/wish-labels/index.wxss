@@ -74,7 +74,7 @@ page {
 .wl-label-tag { padding: 0 8rpx; font-size: var(--fs-16); line-height: 26rpx; letter-spacing: .12em; color: var(--brass-700); border: 1rpx solid rgba(107,90,36,.5); }
 .wl-label-text { display: block; margin: 14rpx 0 18rpx; font-family: 'ShanhaiHand', "HanziPen SC", "Hannotate SC", "STKaiti", "Kaiti SC", KaiTi, "楷体", serif; font-size: 38rpx; line-height: 1.35; word-break: break-all; }
 .wl-label-text.is-long { font-size: var(--fs-30); }
-.wl-label-by { display: flex; justify-content: space-between; gap: 12rpx; padding-top: 12rpx; border-top: 1rpx solid rgba(138,117,48,.25); font-size: 17rpx; color: #7C6E55; }
+.wl-label-by { display: flex; justify-content: space-between; gap: 12rpx; padding-top: 12rpx; padding-right: 76rpx; border-top: 1rpx solid rgba(138,117,48,.25); font-size: 17rpx; color: #7C6E55; }
 .wl-label-author { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 空态 / 失败态：画成一张还没写的空白标本签（虚线发丝框 + 顶上一枚别针），而不是一行孤零零的字 */
@@ -159,3 +159,26 @@ page {
 .wl-pg-pos { font-family: var(--font-mono); font-size: var(--fs-22); color: var(--color-text-secondary); letter-spacing: .08em; }
 .wl-card-pager + .wl-card-acts { margin-top: 20rpx; }
 
+
+/* —— 风景日戳（2026-12-01）：「马上有」纪念戳，油墨按签的状态分；图由 scripts/design/gen-wish-postmarks.py 生成 —— */
+/* 墙上小签：签脚右侧，跨过分隔线；签脚文字右侧让出戳位 */
+.wl-label-meta { flex-shrink: 0; }
+.wl-stamp-mini { position: absolute; right: 12rpx; bottom: 8rpx; z-index: 1; width: 84rpx; height: 84rpx; transform: rotate(-12deg); opacity: .9; pointer-events: none; }
+/* 详情签：右下，压过「写签人 / 许给」分隔线；日期在戳的日期带里实时叠字（写签纸上没有戳，不让位） */
+.wl-paper.is-view .wl-paper-grid { padding-right: 150rpx; }
+.wl-stamp { position: absolute; right: 30rpx; bottom: 16rpx; z-index: 2; width: 160rpx; height: 160rpx; transform: rotate(-12deg); opacity: .92; pointer-events: none; animation: wl-stamp-in .46s cubic-bezier(.2,.9,.3,1.25) both; }
+.wl-stamp-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.wl-stamp-date {
+  position: absolute; left: 0; right: 0; top: 52.1%; transform: translateY(-50%);
+  text-align: center; font-family: var(--font-mono); font-size: 15rpx; line-height: 1; font-weight: 700; letter-spacing: .06em;
+  -webkit-mask-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABIBAMAAACnw650AAAAMFBMVEX///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9gAvMAAAAEHRSTlPp1zcZAAAAAAAAAAAAAAAAAHgIowAAAs9JREFUeNqdlr123DYQhT8MVchNFmxzjtcQqnRh3v8l9gW0xlk3qkzI1aYgkAK/xFKxj1FIBDh7Z3Dv/FDZK0rzsIyrjxrhYBlINgKglIIjJAntWasBqWw7G/zoLlR/3Yqdu5mV4/XUw84rzBH/EGF7PJ0AvEo7lS72orNRzMfvEdSpx4l69eUHc489p8hUbEcJ9YDyOWbIlelpCKyudQaIHthkAv4+urefNWtCkw3koo/5WTsKgvraXthyHONXmBpPGw3qKkWeCGw9mfF9lI9KgdgquwZ46QOXJLOYaxbBhluYd3xHn3PKqlcpORZY1y+xsyl+9at9ApjiLZQ7Z/az9XLhYmts+WEB1DzvxDS2NyqbQaVlByRHuZtfLBhnOoaE313S4v7Qogb8/8v8kj8Zy2d5NLI/h93/SszBi5GUsxiTLS58BGrtgcNS1El7/f7dEnCD0QSof/59Tru7+vSMimPHULusUMaFH8G4465S4nAn1XuzHVLrkCp2nUyCnF1Fah0y0pVgKI1aPuZ3wu4yTPbcJBq3SeXz/e12baINBil3U0fpYW4AkwAPDO+ohk16gew++iXEcBCTcUNMTNtIQdWjnW55K/WFA7QGMFMfvkBI18vu1coEbuuG0i3BuEbmqtl2kwyMJKlcE88/pH6YLPehf8MU4Y3lWXsAWcUdpGAK6CI3K2I48xR7o1PXdDHXxZuAvaJe1NqSTBH8flwbcEg3sgL84TvVbAD37WaaLBJGRWpJO5lVGwTrMAMWIFw5S8lp6WPmnO6XxHES436kLEAoem6ACTLJpzsw30uDfwN49w1V35ToCOCHsXjStWKFKFkrJTmkJX0NqfpBdA2hzLsa0yXXqMrTLamnDaDjvm8AmkvJhOlP74H7HVo6qLvx8Nfb2xS7osndqRo9e1CuMicPVfbBRKiVIVP51Gt/H7vKZ3tUwYPRbfDzOf37D9EX5pRkNwjmAAAAAElFTkSuQmCC");
+  -webkit-mask-size: 72rpx 72rpx;
+  -webkit-mask-repeat: repeat;
+}
+.wl-stamp--blue .wl-stamp-date { color: rgb(40, 78, 140); }
+.wl-stamp--green .wl-stamp-date { color: rgb(42, 112, 72); }
+.wl-stamp--red .wl-stamp-date { color: rgb(176, 50, 38); }
+.wl-stamp--gold .wl-stamp-date { color: rgb(150, 106, 30); }
+.wl-stamp--grey .wl-stamp-date { color: rgb(116, 108, 96); }
+@keyframes wl-stamp-in { 0% { opacity: 0; transform: rotate(-12deg) scale(1.35); } 60% { opacity: .92; transform: rotate(-12deg) scale(.96); } 100% { opacity: .92; transform: rotate(-12deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .wl-stamp { animation: none; } }
