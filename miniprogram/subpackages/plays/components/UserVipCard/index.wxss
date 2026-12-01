@@ -3,7 +3,9 @@
   width: 100%;
   height: 448rpx;
   margin-top: 30rpx;
-  margin-bottom: 50rpx;
+  /* 2026-12-01：卡底外距 50 → 24rpx —— 之前它和下方资产卡的 margin-top(20rpx) 叠加成 70rpx，
+     比线上版明显多出一条缝；现在卡底 24 + 卡顶 20 = 44rpx，接近线上观感 */
+  margin-bottom: 24rpx;
 }
 
 .vip-card-stage {

@@ -53,9 +53,9 @@
     <view aria-role="button" aria-label="关闭" class="onboard-banner-close" catchtap="dismissProfileHint" hover-class="tap-press" hover-stay-time="80">×</view>
   </view>
   
-  <!-- 会员卡在 plays 分包（分包异步化，2026-11-30 主包减重）；背面 = 藏家护照（2026-12-01）：加载前由占位 view 撑住同样高度（卡槽 448 + 上下边距 80 = 528rpx），避免下方内容跳动 -->
+  <!-- 会员卡在 plays 分包（分包异步化，2026-11-30 主包减重）；背面 = 藏家护照（2026-12-01）：加载前由占位 view 撑住同样高度（卡槽 448 + 上边距 30 + 卡底 24 = 502rpx），避免下方内容跳动 -->
   <user-vip-card
-    style="display: block; min-height: 528rpx;"
+    style="display: block; min-height: 502rpx;"
     card-flipped="{{cardFlipped}}"
     card-skin-class="{{cardSkinClass}}"
     specimen-emoji="{{specimenEmoji}}"
