@@ -3,6 +3,7 @@
   "styleIsolation": "apply-shared",
   "usingComponents": {
     "pass-redeem-card": "/components/PassRedeemCard/index",
-    "app-toast": "/components/AppToast/index"
+    "app-toast": "/components/AppToast/index",
+    "post-mark": "/components/Postmark/index"
   }
 }

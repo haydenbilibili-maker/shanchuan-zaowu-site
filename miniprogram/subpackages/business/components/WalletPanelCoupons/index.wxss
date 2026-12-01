@@ -672,31 +672,14 @@ view, text { box-sizing: border-box; }
   opacity: 0.35;
 }
 
-/* 斜章：盖在券面右侧，与打孔缺口同一套「机械标记」语言 */
+/* 斜章：盖在券面右侧，与打孔缺口同一套「机械标记」语言（2026-12-01 起章本体是 <post-mark kind="void">，这里只定位） */
 .void-stamp {
   position: absolute;
-  right: 24rpx;
+  right: 18rpx;
   top: 50%;
-  transform: translateY(-50%) rotate(-11deg);
-  padding: 8rpx 16rpx;
-  font-size: var(--fs-24);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 4rpx;
-  border: 2rpx dashed rgba(196, 167, 108, 0.5);
-  border-radius: var(--radius-sm);
-  color: rgba(196, 167, 108, 0.78);
-  background: rgba(196, 167, 108, 0.05);
+  transform: translateY(-50%);
   pointer-events: none;
   z-index: 4;
-}
-
-.void-stamp.is-expired {
-  /* 2026-09-21 分子级审计：原 fg rgba(160,154,144,.72) 叠在 4% 同色底上只有 3.78。
-     改为不透明 fg + 不透明底（色相不变，观感几乎不变）→ 8.46。 */
-  color: #C4BEB4;
-  border-color: rgba(160, 154, 144, 0.4);
-  background: #262320;
 }
 
 /* 让出章的位置：失效券的文字区右侧留白，避免日期被章压住 */

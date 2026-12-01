@@ -69,4 +69,5 @@ function resolvePostmark(o, ctx) {
   return { kind, shape: SHAPE[kind], label, date: md(when) }
 }
 
-module.exports = { resolvePostmark, POSTMARK_SHAPE: SHAPE }
+// postmarkDate：邮戳日期统一写法（MM·DD），票根 / 自取码等其它盖戳处共用
+module.exports = { resolvePostmark, POSTMARK_SHAPE: SHAPE, postmarkDate: md }

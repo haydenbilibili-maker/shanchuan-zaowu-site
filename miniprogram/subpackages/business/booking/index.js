@@ -33,9 +33,17 @@ function splitBookingDate(dateStr) {
   return { month: '', day: '' };
 }
 
+/** 历史行的邮戳（2026-12-01 邮戳体系统一）：核销 = 朱砂入馆戳，取消 = 旧墨灰注销戳；其它状态不盖（此前一律写「已使用」，取消的也算成了已使用） */
+function bookingStamp(status) {
+  if (status === 'used' || status === 'completed') return { kind: 'admit', label: '已使用' }
+  if (status === 'cancelled') return { kind: 'void', label: '已取消' }
+  return null
+}
+
 function decorateBookingRow(item) {
   return {
     ...item,
+    stamp: bookingStamp(item.status),
     ...splitBookingDate(item.date),
     title: item.title || BOOKING_TYPE_CN[item.type] || '到店参观',
     _id_short: (item.ticketCode && String(item.ticketCode).trim())

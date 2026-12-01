@@ -15,6 +15,7 @@ const { drawMemberQr } = require('../utils/qrCanvas');
 const { fetchStoreCatalog, findCatalogStore } = require('../../../utils/storeCatalog');
 const { ensureOpenId, canAccessOrder, denyOrderAccess } = require('../../../utils/orderScope');
 const { canUserRequestRefund } = require('../utils/refundPolicy');
+const { postmarkDate } = require('../order-detail/postmark');
 
 /** 店员核销后顾客端不必手动下拉：待领取期间每 3s 静默核对一次订单状态 */
 const PASS_POLL_MS = 3000;
@@ -33,6 +34,7 @@ Page({
     storeName: '山川造物',
     storeInfo: null,
     claimedAtText: '',
+    claimedDate: '',
     claimLive: false,
     qrReady: false,
     /** 二维码绘制失败：降级为口报自取码，不影响交付 */
@@ -216,6 +218,7 @@ Page({
         claimedAtText: order.pickupStatus === 'claimed' || order.status === 'received'
           ? formatPickupTime(claimedAt)
           : '',
+        claimedDate: postmarkDate(claimedAt),
         statusUnknown: false,
         loading: false,
         error: '',

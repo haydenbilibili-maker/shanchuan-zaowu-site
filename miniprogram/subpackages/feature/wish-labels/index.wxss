@@ -160,7 +160,7 @@ page {
 .wl-card-pager + .wl-card-acts { margin-top: 20rpx; }
 
 
-/* —— 风景日戳（2026-12-01）：「马上有」纪念戳，油墨按签的状态分；图由 scripts/design/gen-wish-postmarks.py 生成 —— */
+/* —— 风景日戳（2026-12-01）：「马上有」纪念戳，油墨按签的状态分；图由 scripts/design/gen-commem-postmarks.py 生成 —— */
 /* 墙上小签：签脚右侧，跨过分隔线；签脚文字右侧让出戳位 */
 .wl-label-meta { flex-shrink: 0; }
 .wl-stamp-mini { position: absolute; right: 12rpx; bottom: 8rpx; z-index: 1; width: 84rpx; height: 84rpx; transform: rotate(-12deg); opacity: .9; pointer-events: none; }

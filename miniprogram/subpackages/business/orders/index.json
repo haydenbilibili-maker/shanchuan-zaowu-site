@@ -2,7 +2,8 @@
   "usingComponents": {
     "app-modal": "/components/AppModal/index",
     "shan-img": "/components/ShanImage/index",
-    "empty-state": "/components/EmptyState/index"
+    "empty-state": "/components/EmptyState/index",
+    "post-mark": "/components/Postmark/index"
   },
   "backgroundColor": "#1A1814",
   "navigationBarBackgroundColor": "#1A1814",
