@@ -1,3 +1,5 @@
+<!-- 柜门轻掩（2026-12-01 再设计）：图虚化在后；两扇棱纹磨砂玻璃柜门 + 中梃黄铜门钮 + 馆签在前。
+     轻触开柜（门向两侧推开）；「掩上」合门。详情头图首次开柜后，底部一条不打断的「门边小签」问以后怎么展示。 -->
 <view class="sb-wrap sb-{{size}}">
   <view class="sb-media {{enabled && veiled ? 'is-blurred' : ''}}">
     <slot></slot>
@@ -5,17 +7,16 @@
 
   <block wx:if="{{enabled}}">
     <view
-      class="sb-veil {{veiled ? 'is-on' : 'is-off'}}"
+      class="sb-cabinet {{veiled ? 'is-closed' : 'is-open'}}"
       catchtap="onReveal"
-      hover-class="sb-veil-press"
-      hover-stay-time="80"
+      aria-role="button"
+      aria-label="柜门轻掩：敏感形态藏品，轻触开柜查看"
     >
-      <view class="sb-plate">
-        <view class="sb-plate-corner tl"></view>
-        <view class="sb-plate-corner tr"></view>
-        <view class="sb-plate-corner bl"></view>
-        <view class="sb-plate-corner br"></view>
-        <text class="sb-kicker">CABINET</text>
+      <view class="sb-door sb-door-l" aria-hidden="true"><view class="sb-door-frame"></view></view>
+      <view class="sb-door sb-door-r" aria-hidden="true"><view class="sb-door-frame"></view></view>
+      <view class="sb-knobs" aria-hidden="true"><view class="sb-knob"></view><view class="sb-knob"></view></view>
+      <view class="sb-label" aria-hidden="true">
+        <text class="sb-kicker" wx:if="{{size !== 'thumb'}}">{{kicker}}</text>
         <text class="sb-title">{{title}}</text>
         <text class="sb-sub" wx:if="{{sub}}">{{sub}}</text>
       </view>
@@ -28,32 +29,22 @@
       catchtap="onVeil"
       hover-class="sb-badge-press"
       hover-stay-time="80"
-    >{{badge}}</view>
+      aria-role="button"
+      aria-label="掩上柜门"
+    >
+      <view class="sb-badge-doors" aria-hidden="true"><view></view><view></view></view>
+      <text>{{badge}}</text>
+    </view>
+
+    <!-- 门边小签：只在详情头图、首次开柜后出现；9 秒不选自动收起（不记偏好） -->
+    <view class="sb-pref {{showPrefStrip ? 'is-in' : ''}}" wx:if="{{size === 'hero'}}" catchtap="noop" catchtouchmove="noop">
+      <view class="sb-pref-text">
+        <text class="sb-pref-title">{{prefTitle}}</text>
+        <text class="sb-pref-body">{{prefBody}}</text>
+      </view>
+      <view class="sb-pref-btn {{prefSaving ? 'is-busy' : ''}}" catchtap="onPrefClear" hover-class="sb-pref-press" hover-stay-time="80">{{prefClear}}</view>
+      <view class="sb-pref-btn is-keep {{prefSaving ? 'is-busy' : ''}}" catchtap="onPrefKeep" hover-class="sb-pref-press" hover-stay-time="80">{{prefKeep}}</view>
+      <view class="sb-pref-x" catchtap="onPrefDismiss" aria-role="button" aria-label="关闭">×</view>
+    </view>
   </block>
 </view>
-
-<!-- 首次启视：全局展示偏好（确认框形态，ui-pop-*：docs/弹层视觉规范_2026-10-13.md） -->
-<root-portal wx:if="{{showPrefModal}}">
-  <view class="ui-pop-mask is-center sb-pref-mask" catchtouchmove="noop" catchtap="noop">
-    <view class="ui-pop-dialog sb-pref-panel" catchtap="noop">
-      <view class="ui-pop-head is-center">
-        <text class="ui-pop-title">{{prefTitle}}</text>
-      </view>
-      <text class="sb-pref-body">{{prefBody}}</text>
-      <view class="ui-pop-foot">
-        <view
-          class="ui-pop-btn is-ghost sb-pref-btn {{prefSaving ? 'disabled' : ''}}"
-          catchtap="onPrefClear"
-          hover-class="tap-press"
-          hover-stay-time="80"
-        >{{prefClear}}</view>
-        <view
-          class="ui-pop-btn is-primary sb-pref-btn {{prefSaving ? 'disabled' : ''}}"
-          catchtap="onPrefKeep"
-          hover-class="tap-press"
-          hover-stay-time="80"
-        >{{prefKeep}}</view>
-      </view>
-    </view>
-  </view>
-</root-portal>

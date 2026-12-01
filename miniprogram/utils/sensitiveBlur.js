@@ -10,14 +10,19 @@
  * - 云库 users.sensitiveBlurPref：同值；未填视为 veil
  */
 
+// 2026-12-01 再设计：两扇磨砂玻璃柜门 + 馆签；「掩上」恒为动作词（旧「已启视」是状态词，点它却是掩上，易误解）
 const COPY = {
-  title: '柜门轻掩 · 点按启视',
-  sub: '敏感形态 · 可再掩上',
-  badge: '已启视',
-  prefTitle: '温馨提示',
-  prefBody: '后续此类藏品是否继续模糊展示？',
-  prefKeep: '继续模糊',
-  prefClear: '不再模糊'
+  kicker: 'CABINET',
+  title: '柜门轻掩',
+  sub: '敏感形态标本 · 轻触开柜',
+  heroTitle: '此柜藏有敏感形态标本',
+  heroSub: '轻触开柜 · 随时可再掩上',
+  thumbTitle: '开柜',
+  badge: '掩上',
+  prefTitle: '以后此类藏品',
+  prefBody: '随时可在「我的」里改',
+  prefKeep: '继续轻掩',
+  prefClear: '直接展示'
 }
 
 /** 本地偏好：veil=继续模糊；clear=商品流默认清晰 */
@@ -47,6 +52,20 @@ const revealedIds = new Set()
 const forcedVeilIds = new Set()
 
 const prefListeners = new Set()
+/** 同一商品在页面上可能出现多次（首页 + 推荐 + 详情）：开柜 / 掩上同步到所有实例 */
+const revealListeners = new Set()
+
+function notifyReveal(key) {
+  revealListeners.forEach((fn) => {
+    try { fn(key) } catch (e) { /* ignore */ }
+  })
+}
+
+function subscribeSensitiveReveal(fn) {
+  if (typeof fn !== 'function') return function noop() {}
+  revealListeners.add(fn)
+  return function unsubscribe() { revealListeners.delete(fn) }
+}
 
 function productIdKey(productOrId) {
   if (productOrId == null || productOrId === '') return ''
@@ -194,6 +213,7 @@ function markSensitiveRevealed(productOrId) {
   if (!key) return
   revealedIds.add(key)
   forcedVeilIds.delete(key)
+  notifyReveal(key)
 }
 
 function clearSensitiveRevealed(productOrId) {
@@ -203,6 +223,7 @@ function clearSensitiveRevealed(productOrId) {
   if (getSensitiveBlurPref() === PREF_CLEAR) {
     forcedVeilIds.add(key)
   }
+  notifyReveal(key)
 }
 
 /** 是否应对封面做模糊 */
@@ -230,6 +251,7 @@ function shouldVeilById(productId) {
 
 module.exports = {
   COPY,
+  subscribeSensitiveReveal,
   PREF_STORAGE_KEY,
   PREF_VEIL,
   PREF_CLEAR,

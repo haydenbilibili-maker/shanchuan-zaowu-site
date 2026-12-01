@@ -27,3 +27,4 @@ npm run check:hover-stay
 npm run check:image-quality
 npm run check:a11y-icon-buttons
 npm run check:empty-state
+npm run check:sensitive-gate

@@ -421,6 +421,8 @@
     "check:redirect-stubs:selftest": "node miniprogram/scripts/check-redirect-stubs.mjs --selftest",
     "check:postmark": "node miniprogram/scripts/check-postmark.mjs",
     "check:postmark:selftest": "node miniprogram/scripts/check-postmark.mjs --selftest",
+    "check:sensitive-gate": "node miniprogram/scripts/check-sensitive-gate.mjs",
+    "check:sensitive-gate:selftest": "node miniprogram/scripts/check-sensitive-gate.mjs --selftest",
     "check:mp-caption-color": "node miniprogram/scripts/check-mp-caption-color.mjs",
     "check:mp-caption-color:selftest": "node miniprogram/scripts/check-mp-caption-color.mjs --selftest",
     "check:radius-roles": "node miniprogram/scripts/check-radius-roles.mjs",
