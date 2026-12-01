@@ -188,22 +188,30 @@
                 </block>
               </view>
             </view>
-            <!-- 藏家护照翻面入口（2026-12-01 产品负责人点名：翻面没有任何提示，用户发现不了）：
-                 身份行右侧一枚黄铜描边签，「藏家护照 · FLIP」；没翻过之前四个字依次轻亮、小卡片图标每隔几秒翻一下，
-                 翻过一次（本机记住）后静止。无发光。 -->
+            <!-- 藏家护照入口（2026-12-01 方案 C「印章进度」，产品负责人审定）：
+                 身份行右侧直接露出护照里的六枚邮戳 —— 已盖的上色、没盖的灰，下方「藏家护照 n / 6 ›」；点一下卡翻到背面看护照。
+                 数据与卡背同源（collector_journey_v1，正面优先读缓存、后台更新）；没翻过之前已盖的邮戳依次落印作提示，翻过一次后静止。无发光。 -->
             <view
-              class="pp-flip {{flipHint ? 'is-hint' : ''}}"
+              class="pp-entry {{flipHint ? 'is-hint' : ''}}"
               wx:if="{{!cardPending}}"
               catchtap="onToggleFlip"
-              hover-class="pp-flip-press"
+              hover-class="pp-entry-press"
               hover-stay-time="80"
               aria-role="button"
-              aria-label="翻面查看藏家护照"
+              aria-label="翻面查看藏家护照{{passport ? '，已盖 ' + passport.doneCount + ' 枚，共 ' + passport.total + ' 枚' : ''}}"
             >
-              <view class="pp-flip-glyph" aria-hidden="true"><view class="pp-flip-card is-back"></view><view class="pp-flip-card is-front"></view></view>
-              <view class="pp-flip-text" aria-hidden="true">
-                <view class="pp-flip-cn"><text class="pp-ch c1">藏</text><text class="pp-ch c2">家</text><text class="pp-ch c3">护</text><text class="pp-ch c4">照</text></view>
-                <text class="pp-flip-en">FLIP ›</text>
+              <text class="pp-entry-eb" aria-hidden="true">COLLECTOR'S PASSPORT</text>
+              <view class="pp-entry-row" aria-hidden="true">
+                <block wx:if="{{passport}}">
+                  <view class="pp-entry-slot {{item.done ? 'is-done' : ''}}" wx:for="{{passport.stages}}" wx:key="key" style="animation-delay: {{index * 0.16}}s;">
+                    <image wx:if="{{!ppArtFail[item.key]}}" class="pp-entry-stamp" src="/assets/postmarks/st-{{item.key}}-mini.png" mode="aspectFit" binderror="onPassportArtError" data-key="{{item.key}}" />
+                  </view>
+                </block>
+                <block wx:else><view class="pp-entry-slot" wx:for="{{6}}" wx:key="*this"></view></block>
+              </view>
+              <view class="pp-entry-foot" aria-hidden="true">
+                <text class="pp-entry-cn">藏家护照</text>
+                <text class="pp-entry-n">{{passport ? passport.doneCount + ' / ' + passport.total : 'FLIP'}} ›</text>
               </view>
             </view>
             <!-- 2026-09-17：移除卡面「档案 xx% ›」入口 —— 资产区已有「我的档案」（带完成度角标），

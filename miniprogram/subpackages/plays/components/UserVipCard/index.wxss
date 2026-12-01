@@ -3022,62 +3022,50 @@
 .vip-card.level-skin-1 .cb-pp-stamp,
 .vip-card.level-skin-2 .cb-pp-stamp { background: none; }
 
-/* === 藏家护照翻面签（2026-12-01）：身份行右侧，黄铜发丝描边；提示态四字依次轻亮 + 小卡翻一下，翻过后静止；无发光 === */
-.pp-flip {
+/* === 藏家护照入口 · 印章进度（2026-12-01 方案 C）===
+   眉标（等宽英文）/ 六枚小邮戳（已盖上色、未盖去色淡显，深色卡面垫深底圆与卡背同口径）/ 「藏家护照 n / 6 ›」。
+   提示态（没翻过卡）：已盖的邮戳依次「落印」，6s 一轮；翻过一次本机记住后静止；减弱动效静止。无发光。 */
+.pp-entry {
   flex-shrink: 0;
   align-self: center;
   display: flex;
-  align-items: center;
-  gap: 12rpx;
+  flex-direction: column;
+  align-items: stretch;
   margin-left: 16rpx;
-  padding: 12rpx 18rpx 12rpx 14rpx;
-  border: 1rpx solid rgba(196, 167, 108, 0.55);
-  border-radius: 14rpx;
-  background: rgba(20, 18, 15, 0.38);
+  padding: 6rpx 0 6rpx 6rpx;
 }
-.pp-flip-press { opacity: 0.72; }
-.pp-flip-glyph { position: relative; width: 36rpx; height: 30rpx; perspective: 120rpx; }
-.pp-flip-card {
-  position: absolute;
-  width: 24rpx;
-  height: 18rpx;
-  border: 1rpx solid rgba(196, 167, 108, 0.85);
-  /* radius:object */ border-radius: 3rpx;
-  box-sizing: border-box;
+.pp-entry-press { background: rgba(196, 167, 108, 0.08); border-radius: 12rpx; }
+.pp-entry-eb { font-family: var(--font-mono); font-size: 16rpx; line-height: 1.3; letter-spacing: 0.24em; color: var(--brass-400); white-space: nowrap; }
+.pp-entry-row { display: flex; gap: 6rpx; margin-top: 10rpx; }
+.pp-entry-slot {
+  position: relative;
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 50%;
+  background: rgba(20, 18, 15, 0.72);
+  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.3);
 }
-.pp-flip-card.is-back { left: 10rpx; top: 0; background: rgba(196, 167, 108, 0.12); }
-.pp-flip-card.is-front { left: 2rpx; top: 10rpx; background: rgba(196, 167, 108, 0.32); transform-origin: 50% 50%; }
-.pp-flip-text { display: flex; flex-direction: column; align-items: flex-start; }
-.pp-flip-cn { display: flex; }
-.pp-ch { font-family: var(--font-brand); font-size: var(--fs-24); line-height: 1.15; letter-spacing: 0.06em; color: var(--brass-300); }
-.pp-flip-en { margin-top: 2rpx; font-family: var(--font-mono); font-size: 16rpx; letter-spacing: 0.2em; color: rgba(196, 167, 108, 0.75); white-space: nowrap; }
-
-/* 提示态：四字依次「亮一下」（透明度波），小卡做一次 Y 轴翻转；4.8s 一轮 */
-.pp-flip.is-hint .pp-ch { animation: ppWave 4.8s ease-in-out infinite; }
-.pp-flip.is-hint .pp-ch.c2 { animation-delay: 0.14s; }
-.pp-flip.is-hint .pp-ch.c3 { animation-delay: 0.28s; }
-.pp-flip.is-hint .pp-ch.c4 { animation-delay: 0.42s; }
-.pp-flip.is-hint .pp-flip-card.is-front { animation: ppCardFlip 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite 0.6s; }
-@keyframes ppWave {
-  0%, 18%, 100% { opacity: 0.55; }
-  8% { opacity: 1; }
+.pp-entry-stamp { width: 100%; height: 100%; display: block; filter: grayscale(1) brightness(0.75); opacity: 0.5; }
+.pp-entry-slot.is-done { box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.45); }
+.pp-entry-slot.is-done .pp-entry-stamp { filter: none; opacity: 1; }
+.pp-entry-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; margin-top: 10rpx; }
+.pp-entry-cn { font-family: var(--font-brand); font-size: var(--fs-24); line-height: 1.2; letter-spacing: 0.1em; color: var(--brass-100); white-space: nowrap; }
+.pp-entry-n { font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: 0.06em; color: var(--brass-300); white-space: nowrap; }
+.pp-entry.is-hint .pp-entry-slot.is-done { animation: ppLand 6s cubic-bezier(0.2, 0.9, 0.3, 1.2) infinite; }
+@keyframes ppLand {
+  0% { transform: scale(1.45) rotate(-12deg); opacity: 0; }
+  7% { transform: scale(0.94) rotate(0deg); opacity: 1; }
+  10%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
-/* 系统「减弱动态效果」：翻面签保持静止 */
 @media (prefers-reduced-motion: reduce) {
-  .pp-flip.is-hint .pp-ch { animation: none; opacity: 1; }
-  .pp-flip.is-hint .pp-flip-card.is-front { animation: none; }
+  .pp-entry.is-hint .pp-entry-slot.is-done { animation: none; }
 }
-@keyframes ppCardFlip {
-  0%, 22%, 100% { transform: rotateY(0deg); }
-  11% { transform: rotateY(180deg); }
-}
-
-/* 浅色卡面（Lv1 / Lv2）：深墨描边与字 */
-.vip-card.level-skin-1 .pp-flip,
-.vip-card.level-skin-2 .pp-flip { border-color: rgba(138, 117, 48, 0.6); background: rgba(255, 252, 245, 0.55); }
-.vip-card.level-skin-1 .pp-ch,
-.vip-card.level-skin-2 .pp-ch { color: #6E5A22; }
-.vip-card.level-skin-1 .pp-flip-en,
-.vip-card.level-skin-2 .pp-flip-en { color: rgba(110, 90, 34, 0.75); }
-.vip-card.level-skin-1 .pp-flip-card,
-.vip-card.level-skin-2 .pp-flip-card { border-color: rgba(110, 90, 34, 0.85); }
+/* 浅色卡面（Lv1 / Lv2）：不垫深底圆（与卡背同口径），深墨字 */
+.vip-card.level-skin-1 .pp-entry-slot,
+.vip-card.level-skin-2 .pp-entry-slot { background: rgba(255, 252, 245, 0.5); box-shadow: inset 0 0 0 1rpx rgba(110, 90, 34, 0.3); }
+.vip-card.level-skin-1 .pp-entry-eb,
+.vip-card.level-skin-2 .pp-entry-eb,
+.vip-card.level-skin-1 .pp-entry-n,
+.vip-card.level-skin-2 .pp-entry-n { color: #6E5A22; }
+.vip-card.level-skin-1 .pp-entry-cn,
+.vip-card.level-skin-2 .pp-entry-cn { color: #4A3F28; }
