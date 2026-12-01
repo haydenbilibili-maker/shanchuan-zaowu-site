@@ -1434,6 +1434,11 @@ Page(withAppModal({
     wx.navigateTo({ url });
   },
 
+  /** 1% 承诺卡 → 我的捐赠（2026-12-01 产品负责人：此处可直达捐赠进度） */
+  goDonations() {
+    wx.navigateTo({ url: '/subpackages/business/donations/index', fail: () => {} });
+  },
+
   toggleBrandNote(e) {
     const field = e.currentTarget.dataset.field;
     if (field !== 'ethicsExpanded' && field !== 'pledgeExpanded') return;

@@ -1960,3 +1960,16 @@ button.nav-share-btn::after { display: none; border: none; }
   z-index: 4;
   pointer-events: none;
 }
+
+/* 1% 承诺卡 → 我的捐赠（2026-12-01）：发丝线 + 右侧箭头，压过卡片时不改变卡面 */
+.brand-note-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid rgba(196, 167, 108, 0.16);
+}
+.brand-note-link-text { font-size: var(--fs-24); color: var(--brass-200); }
+.brand-note-link-arr { font-size: var(--fs-24); color: var(--brass-300); line-height: 1; }
+.brand-note-link-press { opacity: 0.72; }

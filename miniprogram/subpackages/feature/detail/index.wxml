@@ -602,6 +602,11 @@ module.exports.splitClause = splitClause;
         </view>
         <text class="brand-note-summary" wx:if="{{!pledgeExpanded}}">{{tool.splitClause(onePercentPledgeSummary).head}}<text wx:if="{{tool.splitClause(onePercentPledgeSummary).tail}}" class="brand-note-summary-tail">{{tool.splitClause(onePercentPledgeSummary).tail}}</text></text>
         <text class="brand-note-body" wx:else>{{onePercentPledgeNote}}</text>
+        <!-- 2026-12-01：1% 承诺卡加「查看我的捐赠」入口（catchtap：不触发卡片展开/收起） -->
+        <view class="brand-note-link" catchtap="goDonations" hover-class="brand-note-link-press" hover-stay-time="80" aria-role="button" aria-label="查看我的捐赠">
+          <text class="brand-note-link-text">查看我的捐赠</text>
+          <text class="brand-note-link-arr" aria-hidden="true">›</text>
+        </view>
       </view>
     </view>
 
