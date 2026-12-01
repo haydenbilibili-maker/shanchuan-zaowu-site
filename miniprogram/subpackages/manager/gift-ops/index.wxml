@@ -99,7 +99,9 @@
       </view>
 
       <!-- 高频操作：无需展开即可点 -->
-      <view class="card-actions" wx:if="{{item.canShip || bucket === 'pickup_verify' || item.shipBlockReason}}">
+      <!-- 2026-12-01：操作区**常显** —— 订单页直发后 canShip=false，原先整块消失，
+           导致本页看不到贺卡、也无法导出礼笺/贴纸；「去发货」仍只在自己的条件下出现 -->
+      <view class="card-actions">
         <text class="block-reason" wx:if="{{item.shipBlockReason && !item.canShip && bucket !== 'pickup_verify'}}">{{item.shipBlockReason}}</text>
         <!-- 2026-09-20 产品负责人：「优化这个位置的 button 排版，使其在一排」。
              原因：两个导出按钮各带一行副标题（A6 尺寸 / 贴纸尺寸）→ 高度与宽度都不一样，
@@ -125,6 +127,11 @@
 
       <view class="card-extra" wx:if="{{expandedId === item.orderId}}">
         <text class="extra-line" wx:if="{{item.recipientName}}">写给 · {{item.recipientName}}</text>
+        <!-- 贺卡内容（2026-12-01）：题记 + 落款，订单页直发后也看得到 -->
+        <view class="gift-card-copy" wx:if="{{item.cardBody || item.cardSignature}}">
+          <text class="extra-line">贺卡题记 · {{item.cardBody || '（未写题记）'}}</text>
+          <text class="extra-line" wx:if="{{item.cardSignature}}">落款 · {{item.cardSignature}}</text>
+        </view>
         <text class="extra-line" wx:if="{{item.storeName}}">门店 · {{item.storeName}}</text>
         <text class="extra-line" wx:if="{{item.claimCode}}">自提码 · {{item.claimCode}}</text>
         <block wx:if="{{item.address}}">

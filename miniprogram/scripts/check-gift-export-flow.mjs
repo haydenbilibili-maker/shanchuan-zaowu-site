@@ -48,6 +48,18 @@ const INJECTIONS = {
     from: "      // ⚠️ 这里**不再**自动存相册/上传：先生成到预览态，由运营看一眼再决定",
     to: "      try { await new Promise((ok, no) => wx.saveImageToPhotosAlbum({ filePath: path, success: ok, fail: no })) } catch (e) {}\n      // 注入：绕过预览直接落盘"
   },
+  // 操作区又被 canShip 门控：订单页直发后整块消失，运营看不到贺卡、也没法导出
+  'actions-gated': {
+    file: PAGE + '.wxml',
+    from: '<view class="card-actions">',
+    to: '<view class="card-actions" wx:if="{{item.canShip}}">'
+  },
+  // 服务端不再下发贺卡题记：能点导出，但看不到卡片内容
+  'no-card-body': {
+    file: 'miniprogram/cloudfunctions/manageGift/index.js',
+    from: "    cardBody: String(meta.cardBody || '').slice(0, 300),",
+    to: ''
+  },
   // 裸 toast 回归：与主视觉不一致，且阻塞
   'bare-toast': {
     file: PAGE + '.js',
@@ -327,6 +339,16 @@ function makeHarness() {
     '规格说明丢了 ⇒ 运营没法核对导出的到底是哪一版')
   check('文件名可复制（长按）', /bindlongpress="copyPrintFileName"/.test(wxml) && /copyPrintFileName\s*\(/.test(code))
   check('「最近导出」区块存在', /recentPrints/.test(wxml) && /recentPrints: \[\]/.test(code))
+  /* ── 2026-12-01 产品负责人：礼赠单在订单页直接发货后，本页看不到贺卡、也无法打印 ──
+   * 成因：导出按钮所在的 `.card-actions` 被 `item.canShip || pickup || shipBlockReason` 门控，
+   *      直发后 canShip=false → 整块消失。修法：操作区常显（「去发货」仍只在自己的条件下出现）。 */
+  check('★★ 操作区不得再按 canShip 门控（否则订单页直发后导出入口消失）',
+    /<view class="card-actions">/.test(stripComments(wxml)) &&
+    !/<view class="card-actions"[^>]*wx:if="[^"]*canShip/.test(stripComments(wxml)))
+  const giftFn = stripComments(readSrc('miniprogram/cloudfunctions/manageGift/index.js'))
+  check('★★ 礼赠看板项必须带贺卡题记/落款（cardBody / cardSignature）',
+    /cardBody: String\(meta\.cardBody/.test(giftFn) && /cardSignature: String\(meta\.cardSignature/.test(giftFn))
+  check('★ 展开区显示「贺卡题记」与落款', /贺卡题记/.test(wxml) && /落款/.test(wxml))
 }
 
 /* ------------------------------------------------------------------ *

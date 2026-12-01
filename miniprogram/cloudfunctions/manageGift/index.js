@@ -1451,6 +1451,9 @@ function mapBoardItem(order, { includeFullAddress = true } = {}) {
     productTitle: title,
     productImage: (products[0] && products[0].image) || '',
     recipientName: meta.recipientName || meta.salutation || '',
+    // 2026-12-01：礼赠看板也要能看/印贺卡 —— 题记与落款随列表下发（订单页直发后本页仍可导出）
+    cardBody: String(meta.cardBody || '').slice(0, 300),
+    cardSignature: String(meta.cardSignature || '').slice(0, 60),
     canShip: bucket === 'awaiting_ship',
     shipBlockReason:
       bucket === 'awaiting_address'
