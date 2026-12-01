@@ -10,6 +10,15 @@
 const { timeWord } = require('./homeGreeting');
 
 const NICK_MAX = 8;
+/** 首页问候标题（2026-12-01 方案 B）：昵称超过这个字数，「晚上好」单独一行、昵称换到第二行（不截断成一行） */
+const NICK_ONE_LINE = 6;
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+/** 问候眉标的日期段：DEC 01 · TUE（等宽英文，VIS3 眉标） */
+function eyebrowDate(d) {
+  return `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')} · ${WEEKDAYS[d.getDay()]}`;
+}
 
 /** 博物一知：每条带一个点了之后预填给博物君的问题（只预填、不自动提问，不占次数） */
 const FACTS = [
@@ -200,7 +209,10 @@ function buildBroadcast(o) {
   const now = opt.now instanceof Date ? opt.now : new Date();
   const open = opt.guideOpen !== false;
   const nick = cleanNick(opt.nick);
-  const hello = `${timeWord(now.getHours())}，${nick || '欢迎来馆'}`;
+  const word = timeWord(now.getHours());
+  const hello = `${word}，${nick || '欢迎来馆'}`;
+  // 方案 B：开馆短状态常驻在问候眉标里 → 口播不再重复播「今日开馆」（没有短状态时仍照旧播）
+  const opening = String((opt.greeting && opt.greeting.short) || '');
   const items = [];
   // 2026-11-25：口播升级为「信号灯」——每条带 tone（开馆 / 通知 / 知识 / 提示），灯色与右侧短标随条目切换
   const push = (kind, tag, text, q, store, path) => {
@@ -232,7 +244,7 @@ function buildBroadcast(o) {
     (Array.isArray(opt.notices) ? opt.notices : []).slice(0, 3).forEach((t) => push('notice', '馆内通知', String(t || '').trim(), '', false));
   }
   const line = opt.greeting && opt.greeting.line;
-  if (line) push('store', '今日开馆', line, '', true);
+  if (line && !opening) push('store', '今日开馆', line, '', true);
 
   const di = dayIndex(now);
   const a = FACTS[di % FACTS.length];
@@ -244,7 +256,34 @@ function buildBroadcast(o) {
   const tip = band[di % band.length];
   push('tip', '趣味提示', tip.t, tip.q, false, tip && tip.path);
 
-  return { hello, items };
+  return {
+    hello,
+    word,
+    nick,
+    nickLong: nick.length > NICK_ONE_LINE,
+    eyebrow: eyebrowDate(now),
+    opening,
+    items
+  };
+}
+
+/**
+ * 博物君工作状态（2026-12-01 产品负责人：头像外一圈动态线，红绿灯配色表示博物君此刻的工作状态）
+ *   online 绿 · 在线：今天还能问（额度未知时也按在线 —— 不把「没取到」说成「没额度」）
+ *   low    琥珀 · 还可问 N 次：今日额度只剩少量（≤ 2 次，或 ≤ 两成）
+ *   rest   朱红 · 明日再来：今日额度已用完，博物君休息
+ * 博物君关馆时整个头像都不出（审核口径：关掉后首页不得残留 AI 入口），所以这里不处理「关闭」。
+ * @param {{left:number, cap?:number}|null} quota
+ */
+const GUIDE_LOW_LEFT = 2;
+function guideStatusOf(quota) {
+  const q = quota && typeof quota.left === 'number' ? quota : null;
+  if (!q) return { tone: 'online', label: '在线', aria: '博物君在线' };
+  const left = Math.max(0, Math.floor(q.left));
+  if (left <= 0) return { tone: 'rest', label: '明日再来', aria: '博物君今日已答满，明天见' };
+  const cap = Number(q.cap) || 0;
+  if (left <= GUIDE_LOW_LEFT || (cap > 0 && left / cap <= 0.2)) return { tone: 'low', label: `还可问 ${left} 次`, aria: `博物君今日还可问 ${left} 次` };
+  return { tone: 'online', label: '在线', aria: '博物君在线' };
 }
 
 /** 点口播去博物君：只预填问题（from=home），不自动提问 */
@@ -252,4 +291,4 @@ function guideUrl(q) {
   return `/subpackages/feature/museum-guide/index?from=home&q=${encodeURIComponent(q)}`;
 }
 
-module.exports = { buildBroadcast, guideUrl, cleanNick, signalOf, toneOfKind, TONE_META, FACTS, TIPS, NICK_MAX, LINE_MAX };
+module.exports = { buildBroadcast, guideUrl, cleanNick, signalOf, toneOfKind, eyebrowDate, guideStatusOf, GUIDE_LOW_LEFT, TONE_META, FACTS, TIPS, NICK_MAX, NICK_ONE_LINE, LINE_MAX };

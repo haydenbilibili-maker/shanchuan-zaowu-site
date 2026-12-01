@@ -1284,7 +1284,7 @@ if (process.argv.includes('--selftest')) {
     ['档案降分也弹', 'pfJs', (t) => t.replace('if (gain > 0) this.bumpScore(gain)', 'if (gain !== 0) this.bumpScore(gain)')],
     ['社区发布改回 toast', 'pubWxml', (t) => t.replace('exhibit-mask" wx:if="{{exhibitTag.show}}"', 'exhibit-mask" wx:if="{{false}}"')],
     ['陪伴天数拿创建时间兜底', 'careSpecJs', (t) => t.replace('const raw = order && order.receiveTime', 'const raw = order && (order.receiveTime || order.updateTime)')],
-    ['首页问候缺营业时间也报营业中', 'homeGreetJs', (t) => t.replace("if (open == null || close == null) return { word, line: '' };", "if (open == null || close == null) return { word, line: `${name}营业中` };")],
+    ['首页问候缺营业时间也报营业中', 'homeGreetJs', (t) => t.replace("if (open == null || close == null) return { word, line: '', short: '' };", "if (open == null || close == null) return { word, line: `${name}营业中`, short: '' };")],
     ['礼笺封缄改成延时跳转', 'gcJs', (t) => t.replace('    navigateToConfirmOrder([{', '    setTimeout(() => navigateToConfirmOrder([{')],
     ['封条打开详情不复位', 'shipJs', (t) => t.replace("      detailBusy: false,\n      sealLive: false\n", "      detailBusy: false\n")],
     ['较昨日除以 0', 'dayDeltaJs', (t) => t.replace('  if (yest <= 0) {', '  if (yest < 0) {')],

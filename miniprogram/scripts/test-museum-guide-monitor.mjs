@@ -200,8 +200,9 @@ async function runChecks() {
     /guideOpen: payload\.flags\.museumGuideOpen === true/.test(detailJs) &&
     /museumGuideOpen: false,/.test(userJs) && /museumGuideOpen: flags\.museumGuideOpen === true/.test(userJs) &&
     /guideOpen: flags\.museumGuideOpen === true/.test(homeJs))
-  ok('M7 首页头像印章随口播出现（闭馆时不留 AI 入口）',
-    /wx:if="\{\{cast\.hello\}\}"[^>]*bindtap="onCastSealTap"/.test(homeWxml))
+  // 2026-12-01 首页方案 B：问候升为页面标题（关馆也出），头像章与口播改由 cast.guide 控制（只有开关确认开着才为 true）
+  ok('M7 首页头像印章只在博物君确认开着时出现（闭馆 / 开关未到不留 AI 入口）',
+    /wx:if="\{\{cast\.guide\}\}"[^>]*bindtap="onCastSealTap"/.test(homeWxml) && /const guide = flags\.museumGuideOpen === true;/.test(homeJs) && /if \(!guide\) cast\.items = \[\];/.test(homeJs))
   ok('M7 管理页说明「内容开关已关闭 → 入口隐藏，这里只管监测/额度」',
     /guideFlagOff/.test(readM('subpackages/manager/museum-guide-monitor/index.js')) &&
     /「内容开关」里的「博物君」已关闭/.test(readM('subpackages/manager/museum-guide-monitor/index.wxml')) &&

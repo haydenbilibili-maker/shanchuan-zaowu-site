@@ -1,22 +1,15 @@
 <wxs src="../../utils/latinDisplay.wxs" module="latin" />
-<!-- 博物君口播（2026-11-25 第四版）：拆成两段，解决顶部拥挤 ——
-     ① greet：印章 + 问候 + 「口播」签，放**头图上方**（页面底色上）；
-     ② line：轮播里的「今日开馆 / 馆内通知 / 博物一知 / 趣味提示」，**叠在头图上**。
-     无头图时两段并回一条独立口播带。 -->
-<template name="home-cast-greet">
-  <view class="home-cast-seal is-link" wx:if="{{cast.hello}}" bindtap="onCastSealTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="打开博物君"><image class="home-cast-seal-icon" src="{{cast.avatar}}" mode="aspectFit"></image></view>
-  <view class="home-cast-main">
-    <view class="home-cast-head">
-      <text class="home-cast-hello">{{cast.hello}}</text>
-      <view class="home-cast-live is-{{cast.signal.tone}}" aria-hidden="true"><view class="home-cast-dot"></view><text>{{cast.signal.label}}</text></view>
-    </view>
-  </view>
-</template>
+<!-- 首页头部（2026-12-01 方案 B「问候即标题」）：
+     ① 导航：品牌章 + 山海造物 +「搜索」小胶囊（下滑后展开成完整搜索框）；
+     ② 问候：眉标（日期 · 星期 · 开馆短状态）+ 主标「晚上好，昵称」，博物君头像章在右，外圈一道状态线（绿 在线 / 琥珀 余量少 / 朱红 明日再来）；
+     ③ 口播：主标下一行细字轮播，每条带性质小灯（开馆 / 通知 / 博物 / 提示 / 来信），右侧页码点。
+     头图不再叠任何口播层。博物君关馆时只留问候，头像与口播都收起（不留 AI 入口）。 -->
 <template name="home-cast-line">
   <swiper class="home-cast-swiper" vertical autoplay="{{cast.items.length > 1}}" circular interval="4200" duration="520" wx:if="{{cast.items.length}}" bindchange="onCastSwiperChange">
     <swiper-item wx:for="{{cast.items}}" wx:key="key">
       <view class="home-cast-item" data-i="{{index}}" bindtap="onCastTap" hover-class="{{item.q || item.store || item.path ? 'tap-press-soft' : ''}}" hover-stay-time="80">
-        <text class="home-cast-tag is-{{item.kind}}">{{item.tag}}</text><text class="home-cast-sep">·</text>
+        <view class="home-cast-lamp is-{{item.tone}}" aria-hidden="true"></view>
+        <text class="home-cast-tag is-{{item.kind}}">{{item.tag}}</text>
         <text class="home-cast-t">{{item.text}}</text>
         <text class="home-cast-go" wx:if="{{item.q || item.store || item.path}}">›</text>
       </view>
@@ -31,16 +24,14 @@
   
   <view class="nav-fixed-wrapper" wx:if="{{!isSinglePage}}" style="top: {{navTop}}px;">
     <view class="nav-bar">
-      <view class="header-capsule {{isScrolled ? 'hidden' : ''}}" bindtap="handleSearch" hover-class="header-capsule-press" hover-stay-time="80">
-        <view class="brand-part" catchlongpress="onEasterEggLongPress" data-egg-id="zhulong">
-          <image class="brand-mark" src="/assets/brand/seal-outline.png" mode="aspectFit"></image>
-          <text class="brand-cn">山海造物</text>
-        </view>
-        <view class="v-divider"></view>
-        <view class="search-part">
-          <icon type="search" size="12" color="rgba(255,255,255,0.6)"></icon>
-          <text>搜索藏品…</text>
-        </view>
+      <view class="brand-part" catchlongpress="onEasterEggLongPress" data-egg-id="zhulong">
+        <image class="brand-mark" src="/assets/brand/seal-outline.png" mode="aspectFit"></image>
+        <text class="brand-cn">山海造物</text>
+      </view>
+      <!-- 搜索：首屏是小胶囊（使用率低，退为次要入口），下滑后展开成完整搜索框 -->
+      <view class="nav-search {{isScrolled ? 'is-wide' : ''}}" bindtap="handleSearch" hover-class="nav-search-press" hover-stay-time="80" aria-role="button" aria-label="搜索藏品">
+        <icon type="search" size="12" color="{{isScrolled ? 'rgba(255,255,255,0.55)' : '#D4BC85'}}"></icon>
+        <text class="nav-search-t">{{isScrolled ? '搜索藏品、文章' : '搜索'}}</text>
       </view>
     </view>
   </view>
@@ -74,21 +65,34 @@
     bindrefresherrefresh="onHomeRefresherRefresh"
   >
     
-    <!-- 博物君口播（2026-11-23）：问候 + 昵称 + 单行轮播（馆内通知 / 今日开馆 / 博物一知 / 趣味提示），条目来自 guideBroadcast.js。
-         第三版（产品负责人「与顶部头图模块融合，部分内容叠加在图片上，提升头部空间利用率」）：
-         有头图时叠在头图顶部（见 hero-section 内 is-on-hero）；头图关掉 / 无数据时才退回这条独立口播带。 -->
-    <view class="home-cast" wx:if="{{cast.hello && !(showBanners || (showLive && liveSession && liveSession.pullUrl))}}">
-      <template is="home-cast-greet" data="{{cast}}" />
-      <template is="home-cast-line" data="{{cast}}" />
+    <!-- 问候即标题（2026-12-01 方案 B）：页面唯一主角 -->
+    <view class="home-greet" wx:if="{{cast.hello}}">
+      <view class="home-greet-main">
+        <view class="home-greet-eyebrow">
+          <text class="home-greet-date">{{cast.eyebrow}}</text>
+          <text class="home-greet-open" wx:if="{{cast.opening}}" bindtap="goToBooking" hover-class="tap-press-soft" hover-stay-time="80">· {{cast.opening}}</text>
+        </view>
+        <view class="home-greet-title {{cast.nickLong ? 'is-two' : ''}}" aria-label="{{cast.hello}}">
+          <text class="home-greet-word">{{cast.word}}，</text><text class="home-greet-nick">{{cast.nick || '欢迎来馆'}}</text>
+        </view>
+      </view>
+      <!-- 博物君头像章：外圈状态线（绿 在线 / 琥珀 还可问 N 次 / 朱红 明日再来），下方一行状态字 -->
+      <view class="home-cast-seal is-{{guideStatus.tone}}" wx:if="{{cast.guide}}" bindtap="onCastSealTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="打开博物君，{{guideStatus.aria}}">
+        <view class="home-cast-ring" aria-hidden="true"><view class="home-cast-ring-arc"></view></view>
+        <image class="home-cast-seal-icon" src="{{cast.avatar}}" mode="aspectFit"></image>
+        <text class="home-cast-state" aria-hidden="true">{{guideStatus.label}}</text>
+      </view>
     </view>
-
-    <!-- 头图上方：只留问候与「口播」签，和图片分开，缓解顶部拥挤 -->
-    <view class="home-cast is-above" wx:if="{{cast.hello && (showBanners || (showLive && liveSession && liveSession.pullUrl))}}">
-      <template is="home-cast-greet" data="{{cast}}" />
+    <!-- 口播：主标下一行细字（性质小灯 + 标签 + 文案），右侧页码点 -->
+    <view class="home-cast-rail" wx:if="{{cast.hello && cast.items.length}}">
+      <view class="home-cast-rail-line"><template is="home-cast-line" data="{{cast}}" /></view>
+      <view class="home-cast-pager" wx:if="{{cast.items.length > 1}}" aria-hidden="true">
+        <view class="home-cast-pip {{index === castIndex ? 'is-on' : ''}}" wx:for="{{cast.items}}" wx:key="key"></view>
+      </view>
     </view>
 
     <!-- 轮播图模块：有直播时首位抢插「直播中」帧；无直播时恢复 baseBanners -->
-    <view class="hero-section {{cast.hello ? 'has-cast' : ''}}" wx:if="{{showBanners || (showLive && liveSession && liveSession.pullUrl)}}">
+    <view class="hero-section" wx:if="{{showBanners || (showLive && liveSession && liveSession.pullUrl)}}">
       <!-- 骨架屏 -->
       <view class="skeleton-banner" wx:if="{{loadingBanners}}">
         <view class="sk-banner-item"></view>
@@ -141,11 +145,8 @@
           </swiper-item>
         </block>
       </swiper>
-      <!-- 博物君口播叠在头图顶部：顶部压暗渐变把图融进导航区；口播层本身不拦点击，只有可点的那一行接手 -->
-      <view class="hero-cast-scrim" wx:if="{{cast.hello}}"></view>
-      <view class="hero-cast-line" wx:if="{{cast.hello}}">
-        <template is="home-cast-line" data="{{cast}}" />
-      </view>
+      <!-- 顶部从页面底色渐入（方案 B：头图上不再叠口播） -->
+      <view class="hero-top-fade" aria-hidden="true"></view>
       <view class="dots-row">
         <block wx:for="{{banners}}" wx:key="id">
            <view class="dot-line {{currentBannerIndex === index ? 'active' : ''}} {{item.isLive ? 'live' : ''}}">

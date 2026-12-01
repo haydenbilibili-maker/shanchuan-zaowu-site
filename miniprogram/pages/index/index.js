@@ -180,7 +180,11 @@ Page({
     /** 馆员问候（homeGreeting.js）：门店数据到了才有 word */
     homeGreeting: { word: '', line: '' },
     /** 博物君口播（guideBroadcast.js，2026-11-23）：问候 + 昵称 + 轮播（馆内通知 / 今日开馆 / 博物一知 / 小提示） */
-    cast: { hello: '', items: [], signal: { tone: 'idle', label: '口播' } },
+    cast: { hello: '', items: [] },
+    /** 口播当前条（右侧页码点跟着走；2026-12-01 方案 B） */
+    castIndex: 0,
+    /** 博物君工作状态（头像外一圈动态线：online 绿 / low 琥珀 / rest 朱红；guideBroadcast.guideStatusOf） */
+    guideStatus: { tone: 'online', label: '在线', aria: '博物君在线' },
     showExploreStore: false,
     loadingExploreStore: false,
 
@@ -300,6 +304,7 @@ Page({
         if (flags.showMaShangYou === true) this.loadWishWallMarquee();
         this._castFlags = flags;
         this.refreshCast();
+        this.loadGuideStatus();
         return flags.showLive === true;
       };
       const { flags } = await fetchContentDisplayFlags({
@@ -410,6 +415,7 @@ Page({
     // 口播每次回到首页重排一次：昵称（刚登录 / 刚改名）与时段问候跟着变
     this.refreshCast();
     this.loadMailUnread();
+    this.loadGuideStatus();
     if (this.data.showLive) this.loadActiveLive();
     wx.nextTick(() => this._setupFeedScrollGuard());
   },
@@ -1401,20 +1407,16 @@ Page({
     if (blockIfSinglePage()) return;
     wx.switchTab({ url: e.currentTarget.dataset.url });
   },
-  /** 博物君口播：重排条目（纯函数 guideBroadcast.buildBroadcast；内容相同不 setData，避免轮播跳回第一条） */
+  /** 博物君口播：重排条目（纯函数 guideBroadcast.buildBroadcast；内容相同不 setData，避免轮播跳回第一条）
+   *  2026-12-01 方案 B：问候升为页面主标题 → 博物君关馆时问候照常出，只收起头像与口播（不留 AI 入口） */
   refreshCast() {
     try {
       const { buildBroadcast } = require('./guideBroadcast');
       const { resolvePrefillNickName } = require('../../utils/profileHelper');
       const flags = this._castFlags || {};
-      // 2026-11-25 审核驳回：博物君关掉后，首页不得残留任何 AI 入口（含口播带）→ 直接清空
-      if (flags.museumGuideOpen === false) {
-        if (this._castSig !== '{"closed":true}') {
-          this._castSig = '{"closed":true}';
-          this.setData({ cast: { hello: '', items: [], signal: { tone: 'idle', label: '口播' } } });
-        }
-        return;
-      }
+      // 2026-11-25 审核驳回：博物君关掉后，首页不得残留任何 AI 入口（含口播带、头像）。
+      // fail-closed（M7）：只有云端确认 museumGuideOpen===true 才露头像与口播；开关还没到时只出问候
+      const guide = flags.museumGuideOpen === true;
       const cast = buildBroadcast({
         nick: resolvePrefillNickName(getApp()),
         greeting: this.data.homeGreeting,
@@ -1422,31 +1424,59 @@ Page({
         guideOpen: flags.museumGuideOpen === true,
         mailUnread: this.data.mailUnread || 0
       });
-      // 信号灯：默认指向第一条（开馆 / 通知 / 博物 / 提示 由条目 kind 决定）
-      const { signalOf } = require('./guideBroadcast');
+      if (!guide) cast.items = [];
+      cast.guide = guide;
       const sig = JSON.stringify(cast);
       if (sig === this._castSig) return;
       // 头像不进签名（8KB data URI 会让每次刷新都重算签名），只在真正 setData 时挂上
       cast.avatar = this.data.castAvatar;
       this._castSig = sig;
       this._castIndex = 0;
-      cast.signal = signalOf(cast.items, 0);
-      this.setData({ cast });
+      this.setData({ cast, castIndex: 0 });
     } catch (e) { /* 口播是装饰层，出错不影响首页 */ }
+  },
+
+  /**
+   * 博物君工作状态（头像外的动态线）：先用博物君页留下的当日额度（问完回首页立刻对），
+   * 再轻量问一次云端 status（不计次，5 分钟内不重复）；取不到就保持「在线」，不把失败说成没额度。
+   */
+  loadGuideStatus() {
+    const flags = this._castFlags || {};
+    if (flags.museumGuideOpen !== true) return Promise.resolve();
+    const today = new Date().toDateString();
+    try {
+      const c = wx.getStorageSync('museum_guide_quota_v1');
+      if (c && c.day === today && typeof c.left === 'number') this.applyGuideQuota(c);
+    } catch (e) { /* 读不到就等云端 */ }
+    const now = Date.now();
+    if (this._guideAt && now - this._guideAt < 300000) return Promise.resolve();
+    this._guideAt = now;
+    if (!wx.cloud || typeof wx.cloud.callFunction !== 'function') return Promise.resolve();
+    return wx.cloud.callFunction({ name: 'askMuseumGuide', data: { action: 'status' } }).then((res) => {
+      const r = (res && res.result) || {};
+      if (!r.success || !r.quota || typeof r.quota.left !== 'number') return;
+      const q = { left: r.quota.left, cap: r.quota.cap, day: today };
+      try { wx.setStorageSync('museum_guide_quota_v1', q); } catch (e) { /* ignore */ }
+      this.applyGuideQuota(q);
+    }).catch(() => {});
+  },
+
+  applyGuideQuota(q) {
+    const { guideStatusOf } = require('./guideBroadcast');
+    const st = guideStatusOf(q);
+    const cur = this.data.guideStatus || {};
+    if (cur.tone === st.tone && cur.label === st.label) return;
+    this.setData({ guideStatus: st });
   },
 
   /** 点口播：博物一知 / 小提示 → 博物君（只预填问题）；今日开馆 → 门店；馆内通知只读 */
   /** 点口播头像 = 进博物君（2026-11-25 产品负责人：这个头像可以跳转到博物君入口） */
-  /** 口播轮播切换 → 信号灯跟着当前条目变（开馆 / 通知 / 博物 / 提示） */
+  /** 口播轮播切换 → 右侧页码点跟着当前条走（条目自带 tone 小灯，不再单独出信号灯胶囊） */
   onCastSwiperChange(e) {
     const i = Number(e && e.detail && e.detail.current) || 0;
     if (i === this._castIndex) return;
     this._castIndex = i;
-    try {
-      const { signalOf } = require('./guideBroadcast');
-      const cast = Object.assign({}, this.data.cast, { signal: signalOf(this.data.cast && this.data.cast.items, i) });
-      this.setData({ cast });
-    } catch (err) { /* ignore */ }
+    this.setData({ castIndex: i });
   },
 
   /**

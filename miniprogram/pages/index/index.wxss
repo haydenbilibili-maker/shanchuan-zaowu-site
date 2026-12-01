@@ -94,36 +94,30 @@ page {
   position: relative; /* 🔧 重写：使用相对定位 */
 }
 
-/* 核心：导航胶囊 — 柜木深底 + 细黄铜边 */
-.header-capsule {
-  display: inline-flex; align-items: center;
-  background: rgba(31, 29, 26, 0.9);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1rpx solid rgba(196, 167, 108, 0.22);
-  border-radius: 32rpx;
-  height: 64rpx; 
-  padding: 0 16rpx 0 24rpx;
-  transition: opacity var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard), background-color var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard);
-  max-width: 420rpx;
-}
-.header-capsule.hidden { opacity: 0; transform: translateY(-20px); pointer-events: none; }
-.header-capsule:active,
-.header-capsule-press { background: rgba(38, 35, 32, 0.92); transform: scale(0.98); }
-
-/* 品牌部分 */
+/* 导航（2026-12-01 方案 B）：品牌章 + 字标 +「搜索」小胶囊；下滑（isScrolled）后胶囊展开成完整搜索框。
+   右侧让出微信胶囊：完整搜索框限宽 300rpx（320 宽机型上也不压到胶囊）。 */
 /* VIS 3.0：方寸篆印朱文描边版（实心金只留给主按钮）+ 中文字标（中英不同行，顶栏只留中文） */
-.brand-part { display: flex; flex-direction: row; align-items: center; margin-right: 16rpx; }
-.brand-mark { width: 36rpx; height: 36rpx; flex-shrink: 0; margin-right: 12rpx; }
-.brand-cn { font-family: var(--font-brand); font-size: var(--fs-24); color: var(--color-text-primary); font-weight: 600; letter-spacing: 0.16em; line-height: 1; white-space: nowrap; }
-
-/* 分割线 */
-.v-divider { width: 1px; height: 24rpx; background: rgba(196, 167, 108, 0.28); margin-right: 16rpx; }
-
-/* 搜索部分 */
-.search-part { display: flex; align-items: center; opacity: 0.8; }
-.search-part icon { margin-right: 8rpx; }
-.search-part text { font-size: var(--fs-24); color: var(--color-text-secondary); letter-spacing: 1rpx; }
+.brand-part { display: flex; flex-direction: row; align-items: center; flex-shrink: 0; }
+.brand-mark { width: 40rpx; height: 40rpx; flex-shrink: 0; margin-right: 14rpx; }
+.brand-cn { font-family: var(--font-brand); font-size: var(--fs-28); color: var(--brass-100); font-weight: 600; letter-spacing: 0.18em; line-height: 1; white-space: nowrap; }
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-left: 24rpx;
+  height: 52rpx;
+  padding: 0 22rpx 0 18rpx;
+  box-sizing: border-box;
+  border-radius: 26rpx;
+  border: 1rpx solid rgba(196, 167, 108, 0.34);
+  max-width: 300rpx;
+  overflow: hidden;
+  transition: background-color var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard);
+}
+.nav-search-t { font-size: var(--fs-24); color: var(--brass-300); letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-search.is-wide { flex: 1; height: 60rpx; border-radius: 30rpx; background: rgba(31, 29, 26, 0.9); padding: 0 22rpx; }
+.nav-search.is-wide .nav-search-t { color: var(--color-text-secondary); letter-spacing: 0.04em; }
+.nav-search-press { background: rgba(196, 167, 108, 0.1); }
 
 /* ==================== 2. Banner ==================== */
 /* 首屏 Hero：约 38vh，留出下方内容自然露出 */
@@ -336,17 +330,23 @@ page {
   background: rgba(196, 167, 108, 0.35);
 }
 .h-title {
-  font-size: var(--fs-44);
+  /* 2026-12-01：不再一行撑出屏外（「把山海」被截）—— 限宽最多两行 */
+  max-width: 100%;
+  font-size: var(--fs-40, 40rpx);
   font-weight: 700;
   color: var(--color-text-primary);
-  line-height: 1.15;
-  margin-bottom: 8rpx;
+  line-height: 1.3;
+  margin-bottom: 10rpx;
   font-family: var(--font-brand);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .hero-live .h-title {
   text-shadow: 0 2rpx 16rpx rgba(26, 24, 20, 0.75);
 }
-.h-sub { font-size: var(--fs-20); color: var(--color-text-body); letter-spacing: 2rpx; font-family: var(--font-mono); }
+.h-sub { max-width: 100%; font-size: var(--fs-22); color: var(--color-text-body); letter-spacing: 2rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hero-live .h-sub {
   color: var(--color-text-body);
   text-shadow: 0 1rpx 10rpx rgba(26, 24, 20, 0.65);
@@ -1093,104 +1093,79 @@ page {
   }
 }
 
-/* 馆员问候（2026-10-18）：banner 上方一行，衬线问候 + 次级状态 */
-/* 博物君口播（2026-11-23 第二版）：无框口播带，像展厅入口的导览广播。
- * 左：描边铜印「博」；右上：问候（品牌字）+ 口播呼吸灯；右下：「小签 · 文案」单行竖向轮播。
- * 底部一道向右淡出的细铜线，把它和下面的轮播图分开，而不是再套一个盒子。 */
-.home-cast {
-  position: relative;
+/* 首页问候即标题（2026-12-01 方案 B）
+ * 眉标：等宽英文日期 + 开馆短状态（铜 400）；主标：品牌宋体 50rpx，昵称浅铜；昵称 > 6 字时「晚上好，」与昵称分两行。
+ * 右侧博物君头像章 92rpx，外圈状态线 = 静态淡环 + 旋转弧（绿 在线 / 琥珀 余量少 / 朱红 明日再来，休息时不转）；下方一行状态字。
+ * 口播：主标下一行细字，顶部一根铜发丝线与问候分开；每条带性质小灯；右侧页码点。不发光（VIS3）。 */
+.home-greet {
   display: flex;
-  align-items: center;
-  gap: 20rpx;
-  margin: 0 32rpx 20rpx;
-  padding: 10rpx 0 18rpx;
+  align-items: flex-end;
+  gap: 24rpx;
+  margin: 28rpx 32rpx 0;
 }
-.home-cast::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1rpx;
-  background: linear-gradient(90deg, rgba(196, 167, 108, 0.45) 0%, rgba(196, 167, 108, 0.12) 55%, rgba(196, 167, 108, 0) 100%);
-}
+.home-greet-main { flex: 1; min-width: 0; }
+.home-greet-eyebrow { display: flex; align-items: center; gap: 10rpx; white-space: nowrap; overflow: hidden; }
+.home-greet-date { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--fs-18); line-height: 1.4; letter-spacing: 0.26em; color: var(--brass-400); }
+.home-greet-open { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-20); line-height: 1.4; letter-spacing: 0.1em; color: var(--brass-400); }
+.home-greet-title { margin-top: 12rpx; font-family: var(--font-brand); font-size: 50rpx; line-height: 1.25; font-weight: 600; letter-spacing: 0.06em; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-greet-nick { color: var(--brass-200); }
+.home-greet-title.is-two { white-space: normal; }
+.home-greet-title.is-two .home-greet-word { display: block; }
+/* 博物君头像章 + 状态线 */
 .home-cast-seal {
+  position: relative;
   flex-shrink: 0;
-  width: 64rpx;
-  height: 64rpx;
+  width: 92rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.home-cast-seal-icon { position: relative; z-index: 1; width: 92rpx; height: 92rpx; display: block; }
+.home-cast-ring { position: absolute; left: -8rpx; top: -8rpx; width: 108rpx; height: 108rpx; border-radius: 50%; box-sizing: border-box; border: 2rpx solid rgba(127, 169, 122, 0.28); }
+.home-cast-ring-arc {
+  position: absolute; left: -2rpx; top: -2rpx; right: -2rpx; bottom: -2rpx;
   border-radius: 50%;
+  box-sizing: border-box;
+  border: 3rpx solid transparent;
+  border-top-color: #7FA97A;
+  border-right-color: rgba(127, 169, 122, 0.55);
+  animation: home-cast-orbit 3.6s linear infinite;
+}
+.home-cast-state { margin-top: 14rpx; font-size: var(--fs-16, 16rpx); line-height: 1.2; letter-spacing: 0.12em; color: #A8C6A2; white-space: nowrap; }
+.home-cast-seal.is-low .home-cast-ring { border-color: rgba(217, 160, 91, 0.3); }
+.home-cast-seal.is-low .home-cast-ring-arc { border-top-color: #D9A05B; border-right-color: rgba(217, 160, 91, 0.55); animation-duration: 6s; }
+.home-cast-seal.is-low .home-cast-state { color: #D9A05B; }
+.home-cast-seal.is-rest .home-cast-ring { border-color: rgba(201, 104, 88, 0.5); }
+.home-cast-seal.is-rest .home-cast-ring-arc { display: none; }
+.home-cast-seal.is-rest .home-cast-state { color: #D08A7C; }
+.home-cast-seal.is-rest .home-cast-seal-icon { opacity: 0.72; }
+@keyframes home-cast-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+/* 口播行 */
+.home-cast-rail {
   display: flex;
   align-items: center;
-  justify-content: center;
-  /* 2026-12-01：去掉外围金线与内圈底 —— 头像本身就是圆形徽章，再套一圈会把它压得很小 */
-  box-shadow: none;
-  background: transparent;
-  color: var(--brass-200);
-  font-family: var(--font-brand);
-  font-size: var(--fs-28);
+  gap: 16rpx;
+  margin: 26rpx 32rpx 0;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(196, 167, 108, 0.18);
 }
-.home-cast-seal-icon {
-  /* 头像铺满整个印章位（图形自带圆形边界），不再留内圈留白 */
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.home-cast-main { flex: 1; min-width: 0; }
-.home-cast-head { display: flex; align-items: center; gap: 16rpx; }
-.home-cast-hello {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-brand);
-  font-size: var(--fs-28);
-  color: var(--brass-100);
-  letter-spacing: 0.04em;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.home-cast-live {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  font-size: var(--fs-18);
-  color: var(--color-text-secondary);
-  letter-spacing: 0.2em;
-}
-.home-cast-dot {
-  width: 10rpx;
-  height: 10rpx;
-  border-radius: 50%;
-  background: var(--brass-400);
-  animation: home-cast-breath 2.4s ease-in-out infinite;
-}
-/* 信号灯（2026-11-25）：灯色表达「这条是什么性质」，右侧短标同步 ——
-   open 开馆（绿）/ notice 通知（琥珀）/ fact 博物（铜金）/ tip 提示（灰）/ idle 无条目（口播） */
-.home-cast-live.is-open .home-cast-dot { background: #7FA97A; box-shadow: 0 0 0 4rpx rgba(127, 169, 122, 0.16); }
-.home-cast-live.is-open text { color: #A8C6A2; }
-.home-cast-live.is-notice .home-cast-dot { background: #D9A05B; box-shadow: 0 0 0 4rpx rgba(217, 160, 91, 0.16); }
-.home-cast-live.is-notice text { color: #D9A05B; }
-.home-cast-live.is-fact .home-cast-dot { background: var(--brass-400); box-shadow: 0 0 0 4rpx rgba(196, 167, 108, 0.16); }
-.home-cast-live.is-fact text { color: var(--brass-200); }
-.home-cast-live.is-mail .home-cast-dot { background: #7FA3B8; box-shadow: 0 0 0 4rpx rgba(127, 163, 184, 0.18); }
-.home-cast-live.is-mail text { color: #A9C4D4; }
-.home-cast-live.is-tip .home-cast-dot { background: #948C80; box-shadow: none; animation: none; }
-.home-cast-live.is-tip text { color: #A79E90; }
-.home-cast-live.is-idle .home-cast-dot { animation: none; opacity: 0.6; }
-@keyframes home-cast-breath {
-  0%, 100% { opacity: 0.35; box-shadow: 0 0 0 0 rgba(196, 167, 108, 0); }
-  50% { opacity: 1; box-shadow: 0 0 0 6rpx rgba(196, 167, 108, 0.16); }
-}
+/* 必须是块级容器：里面的 swiper 没有内在宽度，放进 flex 不给宽会被压成 0 宽 → 整行不可见 */
+.home-cast-rail-line { flex: 1; min-width: 0; display: block; }
 /* 单行定高：轮播不跳、不折行（文案上限 22 字，guideBroadcast.LINE_MAX） */
-.home-cast-swiper { height: 40rpx; margin-top: 6rpx; }
-.home-cast-item { display: flex; align-items: center; gap: 14rpx; height: 40rpx; }
+.home-cast-swiper { height: 40rpx; }
+.home-cast-item { display: flex; align-items: center; gap: 12rpx; height: 40rpx; }
+.home-cast-lamp { flex-shrink: 0; width: 10rpx; height: 10rpx; border-radius: 50%; background: #948C80; }
+/* 性质小灯（2026-11-25 红绿灯口径沿用）：open 开馆（绿）/ notice 通知（琥珀）/ fact 博物（铜金）/ tip 提示（灰）/ mail 来信（蓝灰） */
+.home-cast-lamp.is-open { background: #7FA97A; }
+.home-cast-lamp.is-notice { background: #D9A05B; }
+.home-cast-lamp.is-fact { background: var(--brass-400); }
+.home-cast-lamp.is-mail { background: #7FA3B8; }
 .home-cast-tag {
   flex-shrink: 0;
-  font-size: var(--fs-20);
+  font-size: var(--fs-22);
   color: var(--brass-400);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
-.home-cast-sep { flex-shrink: 0; margin-left: -6rpx; color: rgba(196, 167, 108, 0.45); font-size: var(--fs-20); }
 .home-cast-tag.is-notice { color: var(--brass-200); font-weight: 600; }
 .home-cast-t {
   flex: 1;
@@ -1202,51 +1177,24 @@ page {
   text-overflow: ellipsis;
 }
 .home-cast-go { flex-shrink: 0; font-size: var(--fs-24); color: rgba(196, 167, 108, 0.7); line-height: 1; }
-
-/* —— 第三版（2026-11-23，产品负责人「与顶部头图融合，部分内容叠加在图片上」）——
- * 口播叠在头图顶部：头图略加高（500 → 560rpx）而独立口播带（约 120rpx）取消，头部总高省约 80rpx、图反而更大；
- * 顶部一层由页面底色渐隐的压暗，把图融进导航区，同时保证口播文字在任何图上都读得清。 */
-.hero-section.has-cast { height: 600rpx; }
-.hero-section.has-cast .skeleton-banner { height: 100%; }
-.hero-cast-scrim {
+.home-cast-pager { flex-shrink: 0; display: flex; align-items: center; gap: 6rpx; }
+.home-cast-pip { width: 8rpx; height: 8rpx; border-radius: 4rpx; background: rgba(196, 167, 108, 0.3); transition: width var(--dur-base) var(--ease-standard), background-color var(--dur-base) var(--ease-standard); }
+.home-cast-pip.is-on { width: 20rpx; background: var(--brass-400); }
+/* 头图顶部从页面底色渐入（方案 B：图上不再叠口播） */
+.hero-section { margin-top: 28rpx; }
+.hero-top-fade {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 210rpx;
+  height: 96rpx;
   z-index: 3;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--color-bg) 0%, rgba(26, 24, 20, 0.78) 34%, rgba(26, 24, 20, 0.32) 70%, rgba(26, 24, 20, 0) 100%);
+  background: linear-gradient(180deg, var(--color-bg) 0%, rgba(26, 24, 20, 0) 100%);
 }
-/* 第四版（2026-11-25）：问候与轮播拆开 —— 问候放到头图上方，只有轮播那一行压在图顶 */
-/* 2026-12-01 产品负责人「缩小头部间距，给图片留更多空间」：
-   问候行收紧（印章 64→52、行高与上下留白减半），把省下的高度给头图（560→600rpx） */
-.home-cast.is-above {
-  margin: 0 32rpx 2rpx;
-  padding: 0 0 4rpx;
-}
-.home-cast.is-above .home-cast-seal { width: 64rpx; height: 64rpx; }
-.home-cast.is-above .home-cast-hello { font-size: var(--fs-26); }
-.home-cast.is-above .home-cast-live { font-size: var(--fs-16, 16rpx); }
-.home-cast.is-above::after { display: none; }
-.hero-cast-line {
-  position: absolute;
-  top: 12rpx;
-  left: 32rpx;
-  right: 32rpx;
-  z-index: 4;
-  /* 必须是块级：里面的 swiper 没有内在宽度，放进 flex 会被压成 0 宽 → 轮播整行不可见 */
-  display: block;
-  /* 口播层不拦头图点击：只有可点的那一行接手 */
-  pointer-events: none;
-}
-.hero-cast-line .home-cast-item { pointer-events: auto; }
-.hero-cast-line .home-cast-t,
-.hero-cast-line .home-cast-tag,
-.hero-cast-line .home-cast-sep,
-.hero-cast-line .home-cast-go { text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.6); }
 
-/* 减弱动效：口播呼吸灯停在常亮 */
+/* 减弱动效：状态线不转（弧停在右上），页码点不过渡 */
 @media (prefers-reduced-motion: reduce) {
-  .home-cast-dot { animation: none; opacity: 1; }
+  .home-cast-ring-arc { animation: none; }
+  .home-cast-pip { transition: none; }
 }
