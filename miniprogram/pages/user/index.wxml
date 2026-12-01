@@ -292,6 +292,13 @@
     </view>
   </view>
 
+  <!-- 藏家护照主入口（2026-12-01 产品负责人点名：卡背护照没有主入口就没人发现 → 馆藏与内容上方常驻）：
+       两层 —— 称号与已盖几枚（进护照）/ 下一站（去下一站）；新走完一站时最上多一行「新盖一枚」。
+       会员卡背面是同一份护照（卡面右侧「藏家护照 · FLIP」签提示翻面）。组件在 feature 分包，异步加载 + 占位撑高。 -->
+  <view class="journey-slot stagger-item" style="animation-delay: 0.18s;" wx:if="{{showAchievements && !isLocalLoggedOut && !cardGuest}}">
+    <collector-journey style="display: block; min-height: 196rpx;" mode="compact" from="user" />
+  </view>
+
   <!-- 3. 馆藏与服务（2026-10-17 重置）：原一张卡里 14 条平铺 + 每行英文副标 → 三组。
        「馆藏与内容」是常去的地方，做成三列宫格；「履约与消息」「支持与品牌」是两栏行（只留中文，眉标只在组头）。
        事件 / data-path / 条件与角标口径（styles/badges.wxss）不变。 -->

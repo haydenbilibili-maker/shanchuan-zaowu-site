@@ -21,6 +21,8 @@ const BUTTERFLY_ALERT_MS = 620;
 const PASSPORT_CACHE_KEY = 'collector_journey_v1';
 const PASSPORT_TTL_MS = 60 * 1000;
 const PASSPORT_URL = '/subpackages/extra/user/achievements/index?from=card';
+/** 翻过一次卡后不再做提示动画 */
+const FLIP_SEEN_KEY = 'vip_card_flip_seen_v1';
 
 function readPassportCache() {
   try {
@@ -88,10 +90,15 @@ Component({
     /** 背板藏家护照（rank / doneCount / total / stages / next）；取不到时背板显示空位骨架 */
     passport: null,
     /** 站点邮戳图加载失败的站（key → true） */
-    ppArtFail: {}
+    ppArtFail: {},
+    /** 还没翻过卡：护照签做提示动画（翻过一次后本机记住，静止） */
+    flipHint: false
   },
   lifetimes: {
     attached() {
+      let seen = false;
+      try { seen = !!wx.getStorageSync(FLIP_SEEN_KEY); } catch (e) { /* ignore */ }
+      this.setData({ flipHint: !seen });
       const c = readPassportCache();
       if (c) this.setData({ passport: c.data });
     },
@@ -129,6 +136,10 @@ Component({
       if (!this.data.avatarBroken) this.setData({ avatarBroken: true });
     },
     onToggleFlip() {
+      if (this.data.flipHint) {
+        this.setData({ flipHint: false });
+        try { wx.setStorageSync(FLIP_SEEN_KEY, Date.now()); } catch (e) { /* ignore */ }
+      }
       this.emit('toggleflip');
     },
     async loadPassport() {

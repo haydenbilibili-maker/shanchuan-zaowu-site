@@ -31,7 +31,7 @@
       </view>
     </view>
     <!-- 下：下一站独占一行（不再与称号挤在一行被截断） -->
-    <view class="cj-compact-next" bindtap="onNext" hover-class="cj-press" hover-stay-time="80" aria-role="button" aria-label="下一站，{{j.next.title}}">
+    <view class="cj-compact-next" wx:if="{{j.next}}" bindtap="onNext" hover-class="cj-press" hover-stay-time="80" aria-role="button" aria-label="下一站，{{j.next.title}}">
       <text class="cj-compact-label">下一站</text>
       <text class="cj-compact-title">{{j.next.title}}</text>
       <text class="cj-chevron" aria-hidden="true">›</text>
@@ -75,7 +75,7 @@
       </view>
     </view>
 
-    <view class="cj-next">
+    <view class="cj-next" wx:if="{{j.next}}">
       <view class="cj-next-text">
         <text class="cj-next-label">下一站{{j.nextRank ? ' · 盖完可升「' + j.nextRank + '」' : ''}}</text>
         <text class="cj-next-hint">{{j.next.hint}}</text>
