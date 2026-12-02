@@ -515,6 +515,7 @@ Page({
       if (isSender) {
         let product = (gift.products && gift.products[0]) || null
         product = await this._enrichProtectionType(product)
+        const sensitiveEnabled = require('../../../../utils/sensitiveBlurCard').sensitiveEnabledOf(product)
         const sender = this._buildSenderStatus(gift)
         const receipt = senderReceiptOf(sender.senderPhase, gift.orderId || this._orderId)
         const token = String(gift.shareToken || this._token || '').trim()
@@ -530,6 +531,7 @@ Page({
           cardSignature: gift.cardSignature || '',
           recipientName: gift.recipientName || gift.salutation || '',
           product,
+          sensitiveEnabled,
           accepted: gift.acceptStatus === 'accepted',
           addressDone: gift.addressStatus === 'submitted',
           addressMaskedLine: (gift.addressMasked && gift.addressMasked.line) || '',
@@ -565,6 +567,8 @@ Page({
       }
       let product = (gift.products && gift.products[0]) || null
       product = await this._enrichProtectionType(product)
+      const sensitiveEnabled = require('../../../../utils/sensitiveBlurCard').sensitiveEnabledOf(product)
+      this.setData({ sensitiveEnabled })
       const voiceDuration = Math.min(60, Math.max(0, parseInt(gift.voiceDuration, 10) || 0))
       const accepted = gift.acceptStatus === 'accepted'
       const deliveryType = gift.deliveryType || 'invite_address'

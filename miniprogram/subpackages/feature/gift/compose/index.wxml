@@ -66,7 +66,14 @@
     <view class="section sec-specimen">
       <view class="product-row {{activeNotePresetId || selfTreat ? 'is-for' : ''}}">
         <view class="product-cover-wrap">
-          <shan-img ext-class="product-cover" src="{{cover}}" mode="aspectFill" />
+          <!-- 2026-12-02：与首页一致的敏感形态展示（柜门轻掩 + 点按启视） -->
+          <sensitive-blur-gate
+            enabled="{{sensitiveEnabled}}"
+            product-id="{{product._id}}"
+            size="card"
+          >
+            <shan-img ext-class="product-cover" src="{{cover}}" mode="aspectFill" />
+          </sensitive-blur-gate>
           <protected-badge product="{{product}}" size="xs" corner="bl" />
         </view>
         <view class="product-meta">

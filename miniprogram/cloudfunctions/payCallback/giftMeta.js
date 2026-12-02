@@ -164,6 +164,8 @@ function buildProductSnapshot(products, { hidePrice = true } = {}) {
       count: p.count || 1,
       price: hidePrice ? undefined : p.price,
       productId: p.productId || p.id || p._id || '',
+      // 2026-12-02：礼赠页要与首页同一套敏感形态展示 —— 快照必须带出该标记
+      sensitiveBlur: p.sensitiveBlur === true || p.contentWarning === true,
       ...(hasType ? { protectionType: String(rawType).trim() } : {})
     }
   })

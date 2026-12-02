@@ -25,6 +25,14 @@ const P = {
   framerJs: 'subpackages/business/framer/index.js',
   framerWxml: 'subpackages/business/framer/index.wxml',
   manageStaff: 'cloudfunctions/manageStaff/index.js',
+  // 2026-12-02：礼赠页与首页同一套敏感形态展示（选礼 / 收礼两页 + 两处云端载荷）
+  giftComposeWxml: 'subpackages/feature/gift/compose/index.wxml',
+  giftComposeJs: 'subpackages/feature/gift/compose/index.js',
+  giftReceiveWxml: 'subpackages/feature/gift/receive/index.wxml',
+  giftReceiveJs: 'subpackages/feature/gift/receive/index.js',
+  giftHubJs: 'subpackages/feature/gift/hub/index.js',
+  giftMeta: 'cloudfunctions/manageGift/giftMeta.js',
+  giftSceneFn: 'cloudfunctions/getGiftSceneProducts/index.js',
 }
 const SRC = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, readFileSync(join(MP, p), 'utf8')]))
 
@@ -56,6 +64,25 @@ function check(s) {
   if (!/sensitiveBlur: item\.sensitiveBlur === true \|\| item\.contentWarning === true/.test(s.manageStaff)) {
     e.push('G6 getPublicFramer 的作品白名单没下发 sensitiveBlur（客户端永远判不出敏感）')
   }
+  // G7 礼赠页（2026-12-02 产品负责人：礼赠页敏感商品对齐主页交互）
+  if (!/<sensitive-blur-gate[^>]*enabled="\{\{sensitiveEnabled\}\}"[^>]*product-id="\{\{product\._id\}\}"/.test(s.giftComposeWxml)) {
+    e.push('G7 选礼页商品封面没挂柜门')
+  }
+  if (!/sensitiveEnabledOf\(product\)/.test(s.giftComposeJs) || !/setData\(\{ sensitiveEnabled \}\)/.test(s.giftComposeJs)) {
+    e.push('G7 选礼页没按商品算敏感标记')
+  }
+  if ((s.giftReceiveWxml.match(/<sensitive-blur-gate[^>]*enabled="\{\{sensitiveEnabled\}\}"/g) || []).length < 2) {
+    e.push('G7 收礼页两处商品图没都挂柜门')
+  }
+  if ((s.giftReceiveJs.match(/sensitiveEnabledOf\(product\)/g) || []).length < 2) {
+    e.push('G7 收礼页（送礼人 / 收礼人两条分支）没都算敏感标记')
+  }
+  if (!/sensitiveBlur: p\.sensitiveBlur === true \|\| p\.contentWarning === true/.test(s.giftMeta)) {
+    e.push('G7 礼赠快照缺 sensitiveBlur（收礼页永远判不出敏感）')
+  }
+  if (!/sensitiveBlur: row\.sensitiveBlur === true \|\| row\.contentWarning === true/.test(s.giftSceneFn)) {
+    e.push('G7 礼赠场景列表缺 sensitiveBlur（选礼页永远判不出敏感）')
+  }
   const noMedia = css.replace(/\.sb-[a-z]+ \.sb-media\.is-blurred \{[^}]*\}|\.sb-media\.is-blurred \{[^}]*\}|\.sb-media \{[^}]*\}/g, '')
   if (/box-shadow|text-shadow|filter\s*:/.test(noMedia)) e.push('G5 门 / 签 / 角标 / 小签里有发光、阴影或滤镜')
   return e
@@ -75,6 +102,8 @@ if (process.argv.includes('--selftest')) {
     ['档案页去掉敏感标记', { framerJs: SRC.framerJs.split('attachSensitiveFlags').join('identity') }],
     ['档案页作品卡拆掉柜门', { framerWxml: SRC.framerWxml.replace('<sensitive-blur-gate', '<view').replace('</sensitive-blur-gate>', '</view>') }],
     ['服务端白名单漏掉 sensitiveBlur', { manageStaff: SRC.manageStaff.replace('sensitiveBlur: item.sensitiveBlur === true || item.contentWarning === true', '') }],
+    ['选礼页封面拆掉柜门', { giftComposeWxml: SRC.giftComposeWxml.replace('<sensitive-blur-gate', '<view').replace('</sensitive-blur-gate>', '</view>') }],
+    ['礼赠快照漏掉敏感标记', { giftMeta: SRC.giftMeta.replace('sensitiveBlur: p.sensitiveBlur === true || p.contentWarning === true,', '') }],
     ['馆签加了阴影', { wxss: SRC.wxss.replace('  background: rgba(22, 20, 17, 0.82);\n  text-align: center;', '  background: rgba(22, 20, 17, 0.82);\n  box-shadow: 0 0 20rpx #C4A76C;\n  text-align: center;') }],
   ]
   let ok = true

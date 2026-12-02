@@ -62,6 +62,8 @@ function leanProduct(row, matchSource) {
     giftScenes: scenes,
     giftEligible: isGiftEligible(row),
     protectionType: row.protectionType || 'none',
+    // 2026-12-02：礼赠页与首页同一套敏感形态展示 —— 列表项必须带出该标记
+    sensitiveBlur: row.sensitiveBlur === true || row.contentWarning === true,
     matchSource: matchSource || 'scene',
     sales: Number(row.sales) || 0
   }

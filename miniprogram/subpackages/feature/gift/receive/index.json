@@ -5,6 +5,7 @@
   "backgroundColor": "#1A1814",
   "usingComponents": {
     "protected-badge": "/components/ProtectedBadge/index",
+    "sensitive-blur-gate": "/components/SensitiveBlurGate/index",
     "phone-sheet": "/subpackages/feature/gift/phone-sheet/index",
     "reg-card": "/subpackages/feature/gift/reg-card/index",
     "register-auth-dialog": "/subpackages/feature/components/RegisterAuthDialog/index",

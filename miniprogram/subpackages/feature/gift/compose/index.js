@@ -731,6 +731,8 @@ Page({
         this.setData({ loading: false, loadError: '这件藏品已不在柜中' })
         return
       }
+      const sensitiveEnabled = require('../../../../utils/sensitiveBlurCard').sensitiveEnabledOf(product)
+      this.setData({ sensitiveEnabled })
       if (product.giftEligible === false) {
         this.setData({ loading: false, loadError: '这件暂不适合礼赠，请另选一件' })
         return

@@ -18,7 +18,9 @@
 
       <view class="specimen sender-specimen" wx:if="{{product}}">
         <view class="specimen-img-wrap">
-          <shan-img ext-class="specimen-img" src="{{product.image}}" mode="aspectFill" wx:if="{{product.image}}" />
+          <sensitive-blur-gate enabled="{{sensitiveEnabled}}" product-id="{{product.productId}}" size="card" wx:if="{{product.image}}">
+            <shan-img ext-class="specimen-img" src="{{product.image}}" mode="aspectFill" />
+          </sensitive-blur-gate>
           <protected-badge product="{{product}}" size="xs" corner="bl" />
         </view>
         <view class="specimen-meta">
@@ -191,7 +193,9 @@
 
     <view class="specimen" wx:if="{{product}}">
       <view class="specimen-img-wrap">
-        <shan-img ext-class="specimen-img" src="{{product.image}}" mode="aspectFill" wx:if="{{product.image}}" />
+        <sensitive-blur-gate enabled="{{sensitiveEnabled}}" product-id="{{product.productId}}" size="card" wx:if="{{product.image}}">
+          <shan-img ext-class="specimen-img" src="{{product.image}}" mode="aspectFill" />
+        </sensitive-blur-gate>
         <protected-badge product="{{product}}" size="xs" corner="bl" />
       </view>
       <view class="specimen-meta">
