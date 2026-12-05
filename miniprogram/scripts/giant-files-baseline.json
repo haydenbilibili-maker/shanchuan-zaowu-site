@@ -1,0 +1,15 @@
+{
+  "_doc": "巨型文件行数基线（check:giant-files）：只许变小，--update 收紧。新功能拆到新模块 / 组件。",
+  "updatedAt": "2026-12-05",
+  "files": {
+    "subpackages/manager/manager/managerPageConfig.js": 12968,
+    "subpackages/manager/manager/index.wxss": 6633,
+    "subpackages/manager/manager/workspace/_subviews.wxml": 4520,
+    "cloudfunctions/manageGift/index.js": 3554,
+    "pages/user/index.js": 3257,
+    "subpackages/feature/detail/index.js": 3197,
+    "subpackages/plays/components/UserVipCard/index.wxss": 3072,
+    "cloudfunctions/getAnalyticsDashboard/index.js": 2595
+  },
+  "_note": "manageGift 基线 3554 = main 3482 + 在途 PR #43（礼赠送达后揭晓）净增 72 行；合入后可 --update 收紧。"
+}

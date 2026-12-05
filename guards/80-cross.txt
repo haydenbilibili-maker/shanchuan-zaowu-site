@@ -99,3 +99,5 @@ npm run check:inapp-message-sync
 npm run check:redirect-stubs
 # 2026-12-05：云函数不得把客户端传来的集合名直通 db.collection()（toggleWant 跨集合写口，小程序全面审计 S1）；4 注入 + 3 不误报对照，临时目录不写真源
 npm run check:cf-client-collection
+# 2026-12-05：巨型文件棘轮（登记的 8 个巨型文件只许变小、余地 +30 行；新文件 > 2500 行即红；纯数据文件逐条豁免）；小程序全面审计 M2 / 第三轮
+npm run check:giant-files
