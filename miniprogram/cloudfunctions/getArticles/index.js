@@ -87,13 +87,24 @@ exports.main = async (event, context) => {
 
       const article = doc.data
 
-      // 增加浏览量
-      await db.collection('articles').doc(articleId).update({
-        data: {
-          'stats.views': _.inc(1),
-          updateTime: Date.now()
+      // 增加浏览量（2026-12-05 小程序全面审计 L2）：
+      // 只计小程序内真实用户（有 OPENID）的打开；控制台 / SCF 直调等无微信身份的调用不计数。
+      // 计数是旁路：失败不影响读文章。
+      const { OPENID } = cloud.getWXContext() || {}
+      let counted = false
+      if (OPENID) {
+        try {
+          await db.collection('articles').doc(articleId).update({
+            data: {
+              'stats.views': _.inc(1),
+              updateTime: Date.now()
+            }
+          })
+          counted = true
+        } catch (e) {
+          console.warn('[getArticles] 浏览量计数失败', e && e.message)
         }
-      })
+      }
 
       // 格式化数据
       const articleData = {
@@ -109,7 +120,7 @@ exports.main = async (event, context) => {
         images: article.images || (article.coverImage ? [article.coverImage] : []),
         isUGC: !!article.isUGC,
         stats: {
-          views: (article.stats?.views || 0) + 1,
+          views: (article.stats?.views || 0) + (counted ? 1 : 0),
           likes: article.stats?.likes || 0,
           comments: article.stats?.comments || 0
         },

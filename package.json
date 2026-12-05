@@ -471,6 +471,8 @@
     "check:cloudfn-no-wx:selftest": "node miniprogram/scripts/check-cloudfn-no-wx.mjs --selftest",
     "check:cloudfn-require-scope": "node miniprogram/scripts/check-cloudfn-require-scope.mjs",
     "check:cloudfn-require-scope:selftest": "node miniprogram/scripts/check-cloudfn-require-scope.mjs --selftest",
+    "check:cf-client-collection": "node miniprogram/scripts/check-cf-client-collection.mjs",
+    "check:cf-client-collection:selftest": "node miniprogram/scripts/check-cf-client-collection.mjs --selftest",
     "check:undefined-names": "node miniprogram/scripts/check-undefined-names.mjs",
     "check:undefined-names:selftest": "node miniprogram/scripts/check-undefined-names.mjs --selftest",
     "check:sensitive-rules": "node miniprogram/scripts/check-sensitive-rules.mjs",
