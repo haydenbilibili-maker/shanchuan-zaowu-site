@@ -14,7 +14,6 @@ Page({
     errorMsg: '',
 
     // 视差滚动相关
-    headerOpacity: 0,    // 导航栏背景透明度
     parallaxStyle: '',   // 头部图片的样式 (transform)
 
     // 数据实体
@@ -67,24 +66,14 @@ Page({
 
   // 🟢 核心：页面滚动监听 (实现视差与渐变)
   onPageScroll(e) {
-    const scrollTop = e.scrollTop;
-    
-    // A. 导航栏渐变逻辑
-    // 当滚动超过 200px 时，透明度达到 1 (完全不透明)
-    let opacity = scrollTop / 200;
-    if (opacity > 1) opacity = 1;
-    if (opacity < 0) opacity = 0;
-
-    // B. 头部图片视差逻辑
-    // 图片移动速度比页面慢一半 (0.5)，产生视差感
-    // 只有当 scrollTop > 0 时才移动，防止下拉刷新时图片跳动
-    let translateY = 0;
-    if (scrollTop > 0) {
-      translateY = scrollTop * 0.5;
-    }
-
+    // 头部图片视差：移动速度为页面一半，只有 scrollTop > 0 时才移动（防下拉刷新时图片跳动）。
+    // 2026-12-05 小程序审计第三轮：原先每个滚动事件都 setData（含模板未使用的 headerOpacity），滚动掉帧。
+    // 现在：头图（700rpx）滚出视口后不再更新；位移取整，值不变就不 setData。
+    const scrollTop = Math.max(0, (e && e.scrollTop) || 0);
+    const translateY = Math.round(Math.min(scrollTop, 480) * 0.5);
+    if (translateY === this._parallaxY) return;
+    this._parallaxY = translateY;
     this.setData({
-      headerOpacity: opacity,
       parallaxStyle: `transform: translateY(${translateY}px) scale(1.05);` // 略微放大防止边缘露白
     });
   },
