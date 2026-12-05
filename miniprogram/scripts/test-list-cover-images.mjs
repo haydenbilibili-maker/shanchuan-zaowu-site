@@ -162,7 +162,7 @@ check('★ 详情页 360°/SKU 两处改用 imgView 映射（不再直绑 cloud:
 // 本棘轮：**新出现**一个既无 :host、又不自撑开的此类组件时，守卫报错要求复核（不允许静默长出来）。
 {
   const COMPONENT_DIRS = [
-    'components/ProductFilterPanel', 'components/ProductCard', 'components/MemberLevelModal',
+    'subpackages/plays/components/ProductFilterPanel', 'components/ProductCard', 'subpackages/plays/components/MemberLevelModal',
     'subpackages/plays/components/UserVipCard', 'components/SensitiveBlurGate',
     'subpackages/business/components/WalletPanelPoints', 'subpackages/business/components/WalletPanelWallet',
     'subpackages/business/components/WalletPanelCoupons', 'subpackages/business/components/CouponPrintMint',

@@ -7,7 +7,7 @@ const {
   PRICE_PRESETS,
   isChannelEligibleRoot,
   isCraftEligibleRoot
-} = require('../../config/productTaxonomy')
+} = require('../../../../config/productTaxonomy')
 
 Component({
   properties: {
@@ -69,7 +69,7 @@ Component({
         if (!this._taxonomyProbing) {
           this._taxonomyProbing = true
           try {
-            const { ensureProductTaxonomy } = require('../../utils/productTaxonomySync')
+            const { ensureProductTaxonomy } = require('../../../../utils/productTaxonomySync')
             Promise.resolve(ensureProductTaxonomy())
               .then(() => { if (this.properties.visible) this.syncTaxonomyOptions() })
               .catch(() => { /* 拉不到就用内置的 9 / 11 项，不打断筛选 */ })

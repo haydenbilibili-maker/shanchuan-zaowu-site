@@ -259,6 +259,24 @@ function diffCaseFailures(diffFn, catalog) {
 }
 
 // ─────────────────────────── 跑检查 ───────────────────────────
+/**
+ * 2026-12-05 小程序审计第二轮：音频改为云存储播放、源文件不随包。
+ * 判据：① project.config.json 的 packOptions.ignore 排除了音频目录（否则 340 KB 又回到 manager 分包）；
+ *       ② audioPath 产出 cloud://…/work-notice/<file>（否则排除后本地路径播不出声）。
+ */
+const PROJECT_CONFIG = path.join(MP, 'project.config.json')
+const AUDIO_IGNORE_VALUE = 'subpackages/manager/assets/audio'
+function audioShippingProblem(catalog, projectConfig) {
+  const ignore = ((projectConfig && projectConfig.packOptions && projectConfig.packOptions.ignore) || [])
+  const excluded = ignore.some((r) => r && r.type === 'folder' && String(r.value || '').replace(/\/+$/, '') === AUDIO_IGNORE_VALUE)
+  if (!excluded) return `packOptions.ignore 未排除 ${AUDIO_IGNORE_VALUE}（音频会随 manager 分包上传）`
+  const dir = String(catalog.AUDIO_CLOUD_DIR || '')
+  if (!/^cloud:\/\/[^/]+\/work-notice$/.test(dir)) return `AUDIO_CLOUD_DIR 不是 cloud://<env>.<bucket>/work-notice：${dir}`
+  const bad = catalog.listAudioEntries().filter((t) => catalog.audioPath(t.type) !== `${dir}/${t.file}`)
+  if (bad.length) return `audioPath 未指向云存储：${bad.map((t) => t.type).join(', ')}`
+  return ''
+}
+
 function catalogHash(text) {
   return require('crypto').createHash('sha256').update(String(text), 'utf8').digest('hex').slice(0, 16)
 }
@@ -281,7 +299,10 @@ function collect(deps) {
   check('音频资产与 manifest 一一对应（含体积一致、无孤儿文件）', ap.length === 0, ap.slice(0, 3).join(' / '))
   const tp = textHashProblems(catalog, manifest, d.hashFn || catalogHash)
   check('音频文案与清单同源（改文案必须重录）', tp.length === 0, tp.slice(0, 3).join(' / '))
-  check('音频目录随包发货（manager 分包内）', fs.existsSync(AUDIO_DIR) && fs.existsSync(MANIFEST_FILE), AUDIO_DIR)
+  check('音频源文件与 manifest 在仓库内（TTS 产物，供上传云存储）', fs.existsSync(AUDIO_DIR) && fs.existsSync(MANIFEST_FILE), AUDIO_DIR)
+  const projectConfig = d.projectConfig !== undefined ? d.projectConfig : JSON.parse(fs.readFileSync(PROJECT_CONFIG, 'utf8'))
+  const shipProblem = audioShippingProblem(catalog, projectConfig)
+  check('音频不随包上传、播放走云存储 work-notice/', shipProblem === '', shipProblem)
   check('组件四件套齐备（js/json/wxml/wxss）',
     ['index.js', 'index.json', 'index.wxml', 'index.wxss'].every((f) => fs.existsSync(path.join(COMPONENT_DIR, f))),
     COMPONENT_DIR)
@@ -347,6 +368,14 @@ function runSelfTest() {
     ['标本师工作台漏掉成功判断（半截计数会误报）',
       () => artisanWiringProblem("require('../utils/workNoticeVoice')\nthis.syncWorkNoticeVoice()") !== ''],
     ['页面 json 未注册组件', () => !jsonRegistersComponent('{"usingComponents":{}}')],
+    ['音频目录又被打进包（packOptions.ignore 漏排除）',
+      () => audioShippingProblem(catalog, { packOptions: { ignore: [] } }) !== ''],
+    ['audioPath 退回本地分包路径（排除后播不出声）',
+      () => audioShippingProblem({ ...catalog, audioPath: (t) => `${catalog.AUDIO_DIR}/${catalog.getType(t).file}` },
+        { packOptions: { ignore: [{ value: AUDIO_IGNORE_VALUE, type: 'folder' }] } }) !== ''],
+    ['云目录写错（不是 work-notice/）',
+      () => audioShippingProblem({ ...catalog, AUDIO_CLOUD_DIR: 'cloud://x.y/audio' },
+        { packOptions: { ignore: [{ value: AUDIO_IGNORE_VALUE, type: 'folder' }] } }) !== ''],
     ['声音 chip 又被加回文字（会挤成竖排）',
       () => iconOnlyProblem('<view class="wnv"><text class="wnv-icon">🔔</text><text class="wnv-text">声音</text></view>', '.wnv-text{font-size:22rpx}') !== ''],
     ['声音 chip 写死了文字',

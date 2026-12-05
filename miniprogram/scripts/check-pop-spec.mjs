@@ -43,7 +43,7 @@ export const MIGRATED = [
   ['subpackages/feature/identify/result/index.wxml', 'unlockSheet.show'],
   ['subpackages/feature/collection/index.wxml', 'unlockSheet.show'],
   ['subpackages/feature/collection/detail/index.wxml', 'justUnlocked'],
-  ['components/MemberLevelModal/index.wxml', 'visible'],
+  ['subpackages/plays/components/MemberLevelModal/index.wxml', 'visible'],
   ['subpackages/feature/components/RegisterAuthDialog/index.wxml', 'show'],
   ['subpackages/business/components/WalletPanelCoupons/index.wxml', 'showUseSheet'],
   ['subpackages/business/components/WalletPanelCoupons/index.wxml', 'showPassModal'],

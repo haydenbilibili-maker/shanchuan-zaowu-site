@@ -37,7 +37,7 @@ const MP_DEFAULT = resolve(HERE, '..')
 const BASELINE_DEFAULT = join(HERE, 'subpackage-size-baseline.json')
 const WECHAT_SUB_LIMIT_BYTES = 2000000
 const MIN_MARGIN_BYTES = 50 * 1024
-const WARN_MARGIN_BYTES = 150 * 1024
+const WARN_MARGIN_BYTES = 250 * 1024 // 2026-12-05 小程序审计第二轮：150 → 250，提早报警（manager 曾跌到 74.7 KiB 才被看到）
 const STALE_DRIFT_BYTES = 200 * 1024
 const WECHAT_CLI = '/Applications/wechatwebdevtools.app/Contents/MacOS/cli'
 
@@ -192,7 +192,7 @@ function selftest() {
   const f = runFake({ subs: [S], pads: { [S]: 1 * KB }, baseline: { [S]: { compiledBytes: 100 * KB, rawBytes: 1 * KB }, [T]: { compiledBytes: 100 * KB, rawBytes: 1 * KB } } })
   if (f.status === 0 || !/subpackages\/extra 已不在 app\.json/.test(f.out)) fail('基线残留分包未失败', f.out)
 
-  // ⑦ 余量介于 50–150 KiB → 只警告不失败
+  // ⑦ 余量介于 50–250 KiB → 只警告不失败
   const g = runFake({ subs: [S], pads: { [S]: 1 * KB }, baseline: { [S]: { compiledBytes: 1860 * KB, rawBytes: 1 * KB } } })
   if (g.status !== 0 || !/⚠ 分包 subpackages\/feature 余量/.test(g.out)) fail('警告带内应只警告不失败', g.out)
 

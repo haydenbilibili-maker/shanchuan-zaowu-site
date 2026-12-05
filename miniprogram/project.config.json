@@ -135,6 +135,10 @@
       {
         "value": "assets/icons/src",
         "type": "folder"
+      },
+      {
+        "value": "subpackages/manager/assets/audio",
+        "type": "folder"
       }
     ],
     "include": []

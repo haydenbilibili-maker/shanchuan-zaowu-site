@@ -1,11 +1,6 @@
 [
   {
     "source": "subpackages/feature/gift/giftShareCard.js",
-    "mirror": "subpackages/business/gift/giftShareCard.js",
-    "identical": true
-  },
-  {
-    "source": "subpackages/feature/gift/giftShareCard.js",
     "mirror": "subpackages/manager/utils/giftShareCard.js",
     "identical": true
   },

@@ -41,7 +41,6 @@ const P = {
   composeWxml: resolve(MP, 'subpackages/feature/gift/compose/index.wxml'),
   successJs: resolve(MP, 'subpackages/feature/gift/success/index.js'),
   shareCard: resolve(MP, 'subpackages/feature/gift/giftShareCard.js'),
-  shareCardBiz: resolve(MP, 'subpackages/business/gift/giftShareCard.js'),
   shareCardMgr: resolve(MP, 'subpackages/manager/utils/giftShareCard.js')
 }
 
@@ -248,12 +247,14 @@ async function runChecks() {
     ok(/buildGoodsInfo\(cloud, isGift \? \[\{ title: '山海造物 · 待揭晓礼物' \}\] : order\.products\)/.test(wx), 'E 礼赠物流轨迹：物品信息只写通用名')
     const card = read(P.shareCard)
     ok(/function paintSealedThumb\(/.test(card) && /options\.sealed \? '' :/.test(card), 'E 分享卡：sealed 时不加载藏品图，改画封缄占位')
-    ok(card === read(P.shareCardBiz) && card === read(P.shareCardMgr), 'E 分享卡三份副本必须一致')
+    // 2026-12-05 审计第二轮：business 副本已删，订单详情改 require.async 加载 feature 真源 → 剩两份
+    ok(card === read(P.shareCardMgr), 'E 分享卡两份副本（feature 真源 / manager）必须一致')
     const succ = read(P.successJs)
     ok(/_prepareShareImage\(\{[\s\S]{0,120}sealed: true/.test(succ) && !/specimenFileID/.test(succ), 'E 成功页分享卡：sealed，不传藏品图')
     const od = read(P.orderDetailJs)
     const j = od.indexOf('async _prepareGiftShareImage()')
     ok(j > 0 && /sealed: true/.test(od.slice(j, j + 900)) && !/specimenFileID/.test(od.slice(j, j + 900)), 'E 订单详情分享卡：sealed，不传藏品图')
+    ok(j > 0 && /require\.async\('\.\.\/\.\.\/feature\/gift\/giftShareCard\.js'\)/.test(od.slice(j, j + 900)), 'E 订单详情分享卡：加载的是 feature 真源（带 sealed 封缄画法的那一份）')
   }
 
   // ---------------- F 页面
