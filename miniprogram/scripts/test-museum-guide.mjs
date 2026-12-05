@@ -188,7 +188,7 @@ async function runChecks() {
   ok('C3 问题在调模型之前过内容安全；回答也过一次，有风险换固定回复', iSec > 0 && iModel > iSec && /await checkText\(OPENID, reply\.answer/.test(src) && /reply = \{ answer: SAFE_ANSWER/.test(src))
   ok('C4 密钥只从环境变量读、源码无明文 key', /process\.env\.DASHSCOPE_API_KEY/.test(src) && !/sk-[A-Za-z0-9]{12,}/.test(src + read(P.knowledge) + read(P.persona)))
   const setBlock = (src.match(/\.set\(\{ data: \{([^}]*)\}/) || [])[1] || ''
-  const LOG_KEYS = 'a_len,actions,created_at,day,duration_ms,entry,history_len,model,openid,q_len,species,status'
+  const LOG_KEYS = 'a_len,actions,created_at,day,duration_ms,entry,err_kind,history_len,model,openid,q_len,species,status'
   const fakeLog = T.buildLog({ openid: 'o1', dayText: '2026-11-23', status: 'ok', question: '原文问题', answer: '原文回答', species: [{ no: '001', zh: '大蓝闪蝶' }], actions: ['atlas'], qLen: 4, aLen: 4, entry: 'evil', now: 1 })
   ok('C5 计数集合只记 openid / day / count / updatedAt；运营日志字段白名单、不存问题与回答原文、入口只认白名单',
     /openid/.test(setBlock) && /count/.test(setBlock) && !/question|answer|history|content/.test(setBlock) &&
@@ -314,8 +314,9 @@ async function runChecks() {
   reply = Object.assign(new Error('cloud.callFunction:fail -501000 FUNCTION_NOT_FOUND'), { errCode: -501000 })
   await page.ask('第二个问题')
   const last2 = page.data.messages[page.data.messages.length - 1]
-  ok('F3 云函数未部署 → 「还在布展」错误气泡，不进下一次历史；上一条的追问收起', last2.isError && last2.text === G.ERROR_COPY.not_deployed &&
-    !G.historyForRequest(page.data.messages).some((x) => x.content === G.ERROR_COPY.not_deployed) && !page.data.messages[2].followUps.length)
+  ok('F3 云函数未部署 → 「还在布展」错误气泡（可点重试），不进下一次历史；上一条的追问收起',
+    last2.isError && /还在布展/.test(last2.text) && last2.retryQuestion === '第二个问题' &&
+    !G.historyForRequest(page.data.messages).some((x) => /还在布展/.test(x.content)) && !page.data.messages[2].followUps.length)
   // F5 逐字显示：新回答先 revealing，点气泡立刻写完；写完前不出追问 / 去处 / 图鉴链接
   const lastIdx = page.data.messages.length - 1
   const pg = Object.assign({}, cfg, { data: JSON.parse(JSON.stringify(cfg.data)), setData(p, cb) { for (const k of Object.keys(p)) { const m = k.match(/^messages\[(\d+)\]\.(\w+)$/); if (m) this.data.messages[+m[1]][m[2]] = p[k]; else this.data[k] = p[k] } if (cb) cb() } })
@@ -382,7 +383,28 @@ async function runChecks() {
   ok('F10 推荐回来时这条回答已换掉就不贴（防串到别的回答上）', /if \(!goods\.length \|\| !cur \|\| cur\.id !== msg\.id\) return/.test(read(P.page)))
   ok('F10 云端 JSON 模式：带 response_format，参数不被接受（400）时同模型去掉再试',
     JSON.stringify(T.modelParams(true).response_format) === JSON.stringify({ type: 'json_object' }) && !('response_format' in T.modelParams(false)) &&
-    /for \(const jsonMode of \[true, false\]\)/.test(src) && /if \(!\(jsonMode && e\.statusCode === 400\)\) break/.test(src))
+    /for \(const jsonMode of \[true, false\]\)/.test(src) &&
+    /if \(jsonMode && kind === 'http_400'\) \{ again = true; break \}/.test(src) &&
+    /if \(again\) \{ tryPlain = true; continue \}/.test(src))
+  // F11 模型失败：分类可诊断 + 命中图鉴时本地兜底作答（2026-12-05 真机「经常性报错」）
+  ok('F16 失败气泡点一下就地重试（不重新打字），闭馆/额度/风险不重试',
+    /RETRY_TYPES = \['ai_service', 'network', 'not_deployed'\]/.test(read(P.page)) &&
+    /if \(cur && cur\.isError && cur\.retryQuestion && !this\.data\.sending\) \{\s*this\.ask\(cur\.retryQuestion\)/.test(read(P.page)) &&
+    /retryQuestion: c\.question/.test(read(P.page)))
+  ok('F11 失败分类只给码（timeout / auth / rate / 5xx / 400 / empty / network）',
+    T.classifyErr({ statusCode: 429 }) === 'rate' && T.classifyErr({ statusCode: 503 }) === 'http_5xx' &&
+    T.classifyErr({ statusCode: 400 }) === 'http_400' && T.classifyErr(new Error('ETIMEDOUT')) === 'timeout' &&
+    T.classifyErr(new Error('empty reply')) === 'empty' && T.classifyErr({ statusCode: 401 }) === 'auth')
+  const localAns = T.localSpeciesAnswer([{ zh: '白水晶', latin: 'Quartz', category: '矿物', origin: '巴西', habit: '', essay: '石头的截面。' }])
+  ok('F12 兜底作答只引用图鉴已公开字段，并注明「先给图鉴原文」',
+    /白水晶/.test(localAns) && /巴西/.test(localAns) && /图鉴/.test(localAns) && T.localSpeciesAnswer([]) === '')
+  ok('F13 模型失败/空回复时先走 fallback（success=true, status=fallback），不再一律报错',
+    /localSpeciesAnswer\(matched\)/.test(src) && /finish\('fallback'/.test(src) && /fallback: true/.test(src))
+  ok('F15 超时 / 5xx / 网络抖动：同模型重试一次（250ms 退避）',
+    /if \(!retried && \(kind === 'timeout' \|\| kind === 'http_5xx' \|\| kind === 'network'\)\)/.test(src) &&
+    /await new Promise\(\(ok\) => setTimeout\(ok, 250\)\)/.test(src) && /retried = true/.test(src))
+  ok('F14 运营日志只记错误分类码，不记供应商报文 / 问题 / 回答',
+    /err_kind: String\(o\.errKind \|\| ''\)\.slice\(0, 24\)/.test(src) && !/errMsg|err_message|e\.message/.test(src.slice(src.indexOf('function buildLog'), src.indexOf('function buildLog') + 900)))
   // F9 页面优化（2026-11-23）：开场问题卡两列带门类、科普置顶；问过之后卷首收紧；往上翻远了出「回到最新」，滚动时状态不变不 setData
   const cards = G.starterCards(Date.UTC(2026, 10, 23, 4))
   const pj = Object.assign({}, cfg, { data: JSON.parse(JSON.stringify(cfg.data)), setData(p, cb) { this._sets = (this._sets || 0) + 1; Object.assign(this.data, p); if (cb) cb() } })
@@ -619,9 +641,10 @@ const INJECTIONS = [
   { name: '馆藏推荐进了存储', file: P.chat, find: '    delete base.goods\n', replace: '' },
   { name: '推荐串到别的回答', file: P.page, find: 'if (!goods.length || !cur || cur.id !== msg.id) return', replace: 'if (!goods.length) return' },
   { name: '不开 JSON 模式', file: P.fn, find: "  if (jsonMode) p.response_format = { type: 'json_object' }\n", replace: '' },
-  { name: '超时也同模型重试', file: P.fn, find: '        if (!(jsonMode && e.statusCode === 400)) break', replace: '        if (!jsonMode) break' },
+  { name: '错误气泡不再可重试', file: P.page, find: 'if (cur && cur.isError && cur.retryQuestion && !this.data.sending) {', replace: 'if (false) {' },
+  { name: '超时不再同模型重试', file: P.fn, find: "          if (!retried && (kind === 'timeout' || kind === 'http_5xx' || kind === 'network')) {", replace: "          if (false) {" },
   { name: '提示词不禁英文单词', file: P.persona, find: '；除拉丁学名外不要夹带英文单词。', replace: '。' },
-  { name: '点气泡不跳过', file: P.page, find: '    if (cur && cur.revealing) this.finishReveal(index)', replace: '' },
+  { name: '点气泡不跳过', file: P.page, find: '    if (cur && cur.revealing) { this.finishReveal(index); return }', replace: '' },
   { name: '页脚丢了 AI 声明', file: P.wxml, find: 'AI 生成，仅供参考', replace: '仅供参考' },
   { name: '宫格博物君图标退回旧图', file: P.userWxml, find: 'src="/assets/icons/museum-guide.png"', replace: 'src="/assets/icons/knowledge.png"' },
   { name: 'askMuseumGuide 漏登记 cloudbaserc', file: P.cloudrc, find: '"name": "askMuseumGuide"', replace: '"name": "askMuseumGuideX"' },

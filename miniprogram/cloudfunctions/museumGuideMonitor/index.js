@@ -97,9 +97,10 @@ function viewConfig(doc) {
   }
 }
 
-const ANSWERED = ['ok', 'answer_risky']
+// 2026-12-05：模型失败但用图鉴资料兜底作答的（fallback）也算「答上了」
+const ANSWERED = ['ok', 'answer_risky', 'fallback']
 /** 计入成功率分母：真正问到模型那一步的（额度满 / 闭馆 / 入参不合法不算） */
-const COUNTED = ['ok', 'answer_risky', 'ai_service', 'risky']
+const COUNTED = ['ok', 'answer_risky', 'fallback', 'ai_service', 'risky']
 
 function topOf(counter, n) {
   return Object.keys(counter).map((key) => ({ key, n: counter[key] })).sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1)).slice(0, n)
@@ -153,6 +154,7 @@ function summarize(rows, now, days) {
       if (r.vote === 'up' || r.vote === 'down') votes[r.vote] += 1
     }
     if (r.status === 'ai_service') d.failed += 1
+    if (r.status === 'fallback') d.fallback = (d.fallback || 0) + 1
     if (r.status === 'risky' || r.status === 'answer_risky') d.risky += 1
     if (r.status === 'quota') d.quota += 1
     if (r.status === 'off') d.off += 1

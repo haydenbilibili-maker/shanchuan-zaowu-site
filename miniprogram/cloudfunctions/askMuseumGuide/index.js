@@ -91,6 +91,9 @@ function buildLog(o) {
     a_len: o.aLen | 0,
     history_len: o.historyLen | 0,
     entry: entryOf(o.entry),
+    // 2026-12-05：模型失败时记**错误分类**（timeout/rate/http_5xx/empty…），
+    // 只记分类与状态码，不记问题、回答原文或供应商原始报文
+    err_kind: String(o.errKind || '').slice(0, 24),
     created_at: o.now
   }
 }
@@ -171,6 +174,23 @@ function usableAnswer(a) {
 }
 
 /** 解析模型输出：优先 JSON；不是 JSON 时整段当回答，但先摘掉正文后面的 follow_ups / actions 字段行（见 salvageFields）。去处只认白名单，追问最多 3 个。 */
+/**
+ * 本地兜底（2026-12-05）：模型失败 / 空回复，但问题里点到了图鉴物种 → 用图鉴里**已经公开**的资料
+ * 拼一段确定性回答（不编、不猜），并注明来自图鉴。命中不到物种时仍按失败处理。
+ */
+function localSpeciesAnswer(matched) {
+  const sp = (matched || [])[0]
+  if (!sp || !sp.zh) return ''
+  const bits = []
+  const head = [sp.zh, sp.latin ? `（${sp.latin}）` : '', sp.category ? `属${sp.category}` : ''].join('')
+  if (sp.origin) bits.push(`见于${sp.origin}。`)
+  if (sp.habit) bits.push(`习性：${sp.habit}。`)
+  if (sp.essay) bits.push(sp.essay)
+  const body = bits.join('')
+  if (!body && !head) return ''
+  return `${head}。${body}${body ? '' : ''}\n（博物君这次没能连上，先给你图鉴里的原文，稍后再问可以展开聊。）`.trim()
+}
+
 function parseReply(text) {
   const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
   let obj = null
@@ -247,26 +267,65 @@ function modelParams(jsonMode) {
   return p
 }
 
+/**
+ * 模型失败分类（2026-12-05）：只用于运营日志与是否重试，不含任何用户内容。
+ * 供应商报文可能回显参数，故一律不落库。
+ */
+function classifyErr(e) {
+  const msg = String((e && e.message) || '').toLowerCase()
+  const status = Number(e && e.statusCode) || 0
+  if (/timeout|etimedout/.test(msg)) return 'timeout'
+  if (status === 401 || status === 403) return 'auth'
+  if (status === 429) return 'rate'
+  if (status >= 500) return 'http_5xx'
+  if (status === 400) return 'http_400'
+  if (/empty reply/.test(msg)) return 'empty'
+  if (/econn|enotfound|socket/.test(msg)) return 'network'
+  return 'unknown'
+}
+
+/** 供应商偶发超时/5xx：同模型再试一次（不改变模型链顺序） */
+async function askModelOnce(model, jsonMode, messages, apiKey) {
+  const res = await httpsPostJson(TEXT_PATH, {
+    model,
+    input: { messages },
+    parameters: modelParams(jsonMode)
+  }, { Authorization: `Bearer ${apiKey}` })
+  return extractText(res)
+}
+
 async function askModel(messages, apiKey) {
   let lastErr = null
-  for (const model of modelChain(process.env.MUSEUM_GUIDE_MODELS)) {
+  const models = modelChain(process.env.MUSEUM_GUIDE_MODELS)
+  for (const model of models) {
+    // 先要 JSON（页面要 follow_ups / actions）；模型不接受这个参数时再退普通文本
+    let tryPlain = false
     for (const jsonMode of [true, false]) {
-      try {
-        const res = await httpsPostJson(TEXT_PATH, {
-          model,
-          input: { messages },
-          parameters: modelParams(jsonMode)
-        }, { Authorization: `Bearer ${apiKey}` })
-        const text = extractText(res)
-        if (text) return { text, model }
-        lastErr = new Error('empty reply')
-        break
-      } catch (e) {
-        lastErr = e
-        console.warn(`博物君 模型[${model}]${jsonMode ? '(json)' : ''} 失败`, e.message)
-        // 只有「参数不被接受」才同模型降级重试；超时 / 鉴权 / 限流直接换下一个模型
-        if (!(jsonMode && e.statusCode === 400)) break
+      if (!jsonMode && !tryPlain) break
+      let retried = false
+      let again = false
+      for (;;) {
+        try {
+          const text = await askModelOnce(model, jsonMode, messages, apiKey)
+          if (text) return { text, model }
+          lastErr = new Error('empty reply')
+          break
+        } catch (e) {
+          lastErr = e
+          const kind = classifyErr(e)
+          console.warn(`博物君 模型[${model}]${jsonMode ? '(json)' : ''} 失败`, kind)
+          if (!retried && (kind === 'timeout' || kind === 'http_5xx' || kind === 'network')) {
+            retried = true
+            await new Promise((ok) => setTimeout(ok, 250))
+            continue
+          }
+          // 仅「参数不被接受」才同模型降级为普通文本；其它错误直接换下一个模型
+          if (jsonMode && kind === 'http_400') { again = true; break }
+          break
+        }
       }
+      if (again) { tryPlain = true; continue }
+      break
     }
   }
   throw lastErr || new Error('all models failed')
@@ -716,11 +775,36 @@ exports.main = async (event) => {
     reply = parseReply(got.text)
   } catch (e) {
     await bumpUsage(usageId, OPENID, day, -1)
-    return finish('ai_service', { success: false, error_type: 'ai_service', msg: '博物君一时没翻到答案，请稍后再试', quota: { left: cap - used, cap } })
+    const kind = classifyErr(e)
+    const local = localSpeciesAnswer(matched)
+    if (local) {
+      return finish('fallback', {
+        success: true,
+        answer: local,
+        followUps: [],
+        actions: matched.length ? ['atlas'] : [],
+        species: matched.map((sp) => ({ no: sp.no, zh: sp.zh })),
+        quota: { left: Math.max(0, cap - used), cap },
+        fallback: true
+      }, { model, errKind: kind })
+    }
+    return finish('ai_service', { success: false, error_type: 'ai_service', msg: '博物君一时没翻到答案，请稍后再试', quota: { left: cap - used, cap } }, { errKind: kind })
   }
   if (!reply.answer) {
     await bumpUsage(usageId, OPENID, day, -1)
-    return finish('ai_service', { success: false, error_type: 'ai_service', msg: '博物君一时没翻到答案，请稍后再试', quota: { left: cap - used, cap } }, { model })
+    const local = localSpeciesAnswer(matched)
+    if (local) {
+      return finish('fallback', {
+        success: true,
+        answer: local,
+        followUps: [],
+        actions: matched.length ? ['atlas'] : [],
+        species: matched.map((sp) => ({ no: sp.no, zh: sp.zh })),
+        quota: { left: Math.max(0, cap - used), cap },
+        fallback: true
+      }, { model, errKind: 'parse' })
+    }
+    return finish('ai_service', { success: false, error_type: 'ai_service', msg: '博物君一时没翻到答案，请稍后再试', quota: { left: cap - used, cap } }, { model, errKind: 'parse' })
   }
 
   // 回答再过一次内容安全：有风险就换成固定回复
@@ -739,4 +823,4 @@ exports.main = async (event) => {
   }, { model, species, actions: reply.actions, aLen: reply.answer.length })
 }
 
-exports._test = { modelParams, salvageFields, speciesFor, VOTES, modelChain, dailyLimit, effectiveConfig, buildLog, entryOf, dayKey, sanitizeInput, parseReply, plainAnswer, usableAnswer, extractText, SAFE_ANSWER, QUESTION_MAX, HISTORY_MAX }
+exports._test = { modelParams, salvageFields, speciesFor, VOTES, modelChain, dailyLimit, effectiveConfig, buildLog, entryOf, dayKey, sanitizeInput, parseReply, plainAnswer, usableAnswer, extractText, SAFE_ANSWER, QUESTION_MAX, HISTORY_MAX, classifyErr, localSpeciesAnswer }

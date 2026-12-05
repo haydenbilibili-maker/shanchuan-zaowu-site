@@ -12,6 +12,14 @@ const { thumbUrl } = require('../../../utils/imageUrl')
 
 const app = getApp()
 
+/** 可点一下重试的失败类型（额度满 / 闭馆 / 内容风险重问也没用，不在此列） */
+const RETRY_TYPES = ['ai_service', 'network', 'not_deployed']
+const RETRY_COPY = {
+  ai_service: '博物君一时没翻到答案，点一下再试',
+  network: '网络不太稳，点一下再发一次',
+  not_deployed: '博物君还在布展，点一下再试'
+}
+
 Page({
   data: {
     guideAvatar: GUIDE_AVATAR,
@@ -149,7 +157,14 @@ Page({
       reply = G.replyToMessage(res && res.result)
     } catch (err) {
       const type = G.isNotDeployed(err) ? 'not_deployed' : 'network'
-      reply = { message: G.makeMessage('guide', G.ERROR_COPY[type], { isError: true, errorType: type }), quota: null }
+      reply = { message: G.makeMessage('guide', RETRY_COPY[type] || G.ERROR_COPY[type], { isError: true, errorType: type, retryQuestion: c.question }), quota: null }
+    }
+    // 云端回的业务失败（ai_service 等）：同样允许点气泡重发这一次提问
+    if (reply.message && reply.message.isError && RETRY_TYPES.indexOf(reply.message.errorType) >= 0) {
+      reply.message = Object.assign({}, reply.message, {
+        text: RETRY_COPY[reply.message.errorType] || reply.message.text,
+        retryQuestion: c.question
+      })
     }
     const messages = this.data.messages.filter((m) => !m.pending).concat(reply.message)
     const quota = reply.quota || this.data.quota
@@ -271,7 +286,12 @@ Page({
   onTapBubble(e) {
     const index = Number(e.currentTarget.dataset.index)
     const cur = this.data.messages[index]
-    if (cur && cur.revealing) this.finishReveal(index)
+    if (cur && cur.revealing) { this.finishReveal(index); return }
+    // 2026-12-05：模型偶发失败时，点一下错误气泡就地重发这条问题（不用重新打字）
+    if (cur && cur.isError && cur.retryQuestion && !this.data.sending) {
+      this.ask(cur.retryQuestion)
+      return
+    }
   },
 
   onUnload() {
