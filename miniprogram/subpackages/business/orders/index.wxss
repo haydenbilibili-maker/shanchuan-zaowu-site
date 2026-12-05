@@ -84,6 +84,13 @@ view, text, image, scroll-view { box-sizing: border-box; }
 .prod-img { display: block; width: 140rpx; height: 140rpx; background: #1A1814; border-radius: var(--radius-md); border: 1px solid #262320; }
 .prod-img-ph { display: flex; align-items: center; justify-content: center; }
 .prod-img-ph-icon { width: 48rpx; height: 48rpx; opacity: 0.4; }
+
+/* 送达后揭晓（2026-12-05）：封缄占位（十字黄铜束带 + 结），不露藏品 */
+.prod-img-sealed { position: relative; overflow: hidden; background: linear-gradient(160deg, #2A2620 0%, #1F1D1A 100%); border-color: rgba(196, 167, 108, 0.35); box-sizing: border-box; }
+.prod-img-sealed .sealed-band-h, .prod-img-sealed .sealed-band-v { position: absolute; background: rgba(196, 167, 108, 0.5); }
+.prod-img-sealed .sealed-band-h { left: 0; right: 0; top: 50%; height: 6rpx; margin-top: -3rpx; }
+.prod-img-sealed .sealed-band-v { top: 0; bottom: 0; left: 50%; width: 6rpx; margin-left: -3rpx; }
+.prod-img-sealed .sealed-knot { position: absolute; left: 50%; top: 50%; width: 18rpx; height: 18rpx; margin: -9rpx 0 0 -9rpx; border-radius: 50%; background: #C4A76C; }
 .prod-more {
   position: absolute; right: 6rpx; bottom: 6rpx;
   padding: 2rpx 10rpx; border-radius: var(--radius-sm);

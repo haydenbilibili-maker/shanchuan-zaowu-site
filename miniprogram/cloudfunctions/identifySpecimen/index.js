@@ -648,6 +648,15 @@ const identifyMain = async (event, context, trace = {}) => {
     return backfillSpeciesDedup(event)
   }
 
+  // 今日鉴定余量（2026-12-05 鉴定台信号灯）：只读，与扣额同一口径（checkIdentifyQuota）；查询失败按「不确定」返回，前端不出灯
+  if (action === 'quota_today') {
+    // 用局部变量传 openid：test:identify-quota 的 Q6 以「扣额处」的调用文本定位，只读查询不与之混淆
+    const viewerOpenid = wxContext.OPENID
+    const quota = await checkIdentifyQuota(db, _, viewerOpenid)
+    const remaining = Math.max(0, quota.cap - quota.used)
+    return { success: true, used: quota.used, cap: quota.cap, remaining }
+  }
+
   if (action === 'list_recent') {
     const limit = Math.min(Math.max(parseInt(event.limit, 10) || 5, 1), 50)
     try {

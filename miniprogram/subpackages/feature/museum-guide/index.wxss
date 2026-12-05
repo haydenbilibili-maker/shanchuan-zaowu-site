@@ -246,3 +246,14 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
   color: var(--mat-ink);
   background: var(--mat-brass);
 }
+
+/* 离屏分享封面画布（2026-12-05） */
+.brand-share-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 500px;
+  height: 400px;
+  pointer-events: none;
+  opacity: 0;
+}

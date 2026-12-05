@@ -400,6 +400,13 @@
         </view>
         <view class="switch {{hidePrice ? 'on' : ''}}" aria-hidden="true"><view class="switch-knob"></view></view>
       </view>
+      <!-- 送达后揭晓（2026-12-05）：固定规则，不是开关 —— 送达前受礼人只看到「待揭晓礼物」 -->
+      <view class="switch-row is-locked">
+        <view class="switch-main">
+          <text class="switch-label">礼物送达后揭晓</text>
+          <text class="switch-sub">送达前 TA 只看到「待揭晓礼物」，藏品名称与图片留到签收那一刻</text>
+        </view>
+      </view>
     </view>
     <view class="scroll-pad"></view>
   </scroll-view>
