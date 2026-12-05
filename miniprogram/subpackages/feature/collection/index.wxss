@@ -598,3 +598,14 @@ page {
 
 /* 藏家成长线一行（审计 J） */
 .journey-slot { margin-top: 32rpx; }
+
+/* 离屏分享封面画布（2026-12-05） */
+.brand-share-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 500px;
+  height: 400px;
+  pointer-events: none;
+  opacity: 0;
+}

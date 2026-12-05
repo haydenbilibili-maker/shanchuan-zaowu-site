@@ -168,3 +168,6 @@
 </view>
 
 <app-modal id="appModal" />
+
+<!-- 离屏：分享封面（品牌封面，不截页面，避免露出个人信息） -->
+<canvas type="2d" id="brandShareCanvas" class="brand-share-canvas" style="width: 500px; height: 400px;"></canvas>

@@ -136,6 +136,65 @@ async function loadOrder(orderId) {
   }
 }
 
+/**
+ * 送达后揭晓（2026-12-05）：礼物送达前，受礼人看不到藏品详情（名称 / 图片 / 学名 / 价格），
+ * 只见「待揭晓礼物 · 送达后揭晓」；送礼人始终看完整信息。
+ * 「送达」= 物流签收或确认收货（订单状态 received），或门店自提已核销。
+ * 客户端 utils/giftReveal.js 与 managerShipOrder 内同名判定保持同一口径。
+ */
+const GIFT_REVEALED_STATUSES = ['received']
+const SEALED_GIFT_TITLE = '待揭晓礼物'
+
+function isGiftRevealed(order) {
+  if (!order) return false
+  const meta = order.giftMeta || {}
+  if (GIFT_REVEALED_STATUSES.indexOf(order.status) !== -1) return true
+  if (meta.claimStatus === 'claimed' || order.pickupStatus === 'claimed') return true
+  return false
+}
+
+function giftRevealHint(order) {
+  const meta = (order && order.giftMeta) || {}
+  return meta.deliveryType === 'store_pickup' ? '到店领取时揭晓' : '送达后揭晓'
+}
+
+function sealedItemCount(order) {
+  return (order.products || []).reduce((n, p) => n + (parseInt(p && p.count, 10) || 1), 0) || 1
+}
+
+/** 受礼侧快照：只留件数，不带任何可识别藏品的字段 */
+function sealedProductSnapshot(order) {
+  return [{
+    sealed: true,
+    title: SEALED_GIFT_TITLE,
+    latinName: '',
+    image: '',
+    skuLabel: '',
+    count: sealedItemCount(order),
+    price: undefined,
+    productId: '',
+    sensitiveBlur: false
+  }]
+}
+
+/** 受礼侧原始订单（订单列表合并用）：去掉藏品明细与包装实拍 */
+function sealOrderForReceiver(order) {
+  if (!order || isGiftRevealed(order)) return order
+  const sealed = { ...order }
+  sealed.products = [{
+    id: 'sealed',
+    sealed: true,
+    title: SEALED_GIFT_TITLE,
+    latin: '',
+    image: '',
+    count: sealedItemCount(order)
+  }]
+  delete sealed.packagePhotos
+  sealed.giftSealed = true
+  sealed.giftRevealHint = giftRevealHint(order)
+  return sealed
+}
+
 function isExpired(order) {
   const meta = order.giftMeta || {}
   if (order.status === 'expired_refunding' || order.status === 'refunded' || order.status === 'cancelled') {
@@ -148,7 +207,10 @@ function isExpired(order) {
 function publicGiftView(order, { role = 'receiver', includeVoiceMeta = true } = {}) {
   const meta = order.giftMeta || {}
   const hidePrice = meta.hidePrice !== false
-  const products = buildProductSnapshot(order.products || [], { hidePrice })
+  const sealed = role !== 'giver' && !isGiftRevealed(order)
+  const products = sealed
+    ? sealedProductSnapshot(order)
+    : buildProductSnapshot(order.products || [], { hidePrice })
   const expired = isExpired(order)
   // 以 addressStatus / needsAddressBeforeShip 为准；勿仅凭 status 判定（填址后 status 偶发未翻转为 paid）
   const awaiting = needsAddressBeforeShip(order)
@@ -173,6 +235,10 @@ function publicGiftView(order, { role = 'receiver', includeVoiceMeta = true } = 
     expireAt: meta.expireAt || null,
     addressTimeoutDays: meta.addressTimeoutDays || DEFAULT_ADDRESS_TIMEOUT_DAYS,
     products,
+    /** 送达后揭晓：受礼侧送达前 true，products 只剩占位 */
+    sealed,
+    revealHint: giftRevealHint(order),
+    giftRevealed: isGiftRevealed(order),
     giverIsSelf: role === 'giver',
     /** sender=送礼人；receiver=收件人/持卡访客（与 PRD Two Audiences 对齐） */
     viewerRole: role === 'giver' ? 'sender' : 'receiver',
@@ -1882,7 +1948,10 @@ function mapMineItem(order, role) {
   const deliveryType = meta.deliveryType || 'invite_address'
   const progress = classifyMineProgress(order, role)
   const hidePrice = role === 'receiver' ? meta.hidePrice !== false : false
-  const products = buildProductSnapshot(order.products || [], { hidePrice })
+  const sealed = role === 'receiver' && !isGiftRevealed(order)
+  const products = sealed
+    ? sealedProductSnapshot(order)
+    : buildProductSnapshot(order.products || [], { hidePrice })
   const title = (products[0] && products[0].title) || '礼赠标本'
   const shareToken = meta.shareToken || ''
   const expire = buildExpireHint(meta, progress)
@@ -1936,6 +2005,8 @@ function mapMineItem(order, role) {
     deliveryLabel: DELIVERY_LABELS[deliveryType] || deliveryType,
     productTitle: title,
     productImage: (products[0] && products[0].image) || '',
+    sealed,
+    revealHint: sealed ? giftRevealHint(order) : '',
     cardSnippet: snippetCardBody(meta.cardBody),
     hasVoice,
     voiceDuration,
@@ -2518,7 +2589,8 @@ async function listReceivedOrders(event, openid) {
     return giver !== openid
   })
   await healSubmittedStillAwaiting(list)
-  return { success: true, list }
+  // 送达后揭晓：受礼人在订单列表里也只见「待揭晓礼物」
+  return { success: true, list: list.map(sealOrderForReceiver) }
 }
 
 /**

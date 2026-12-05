@@ -300,7 +300,10 @@ function assertCarriedIntoMessage() {
 
   check('发货侧归一化 packagePhotos', /const photos = pickPackagePhotos\(packagePhotos\)/.test(ship))
   check('发货侧把 photos 放进信件 vars', /photos\s*\n?\s*\}/.test(ship) || ship.includes('photos'))
-  eq('发货侧 dispatchInAppMessage 传 photos 的次数（买家 + 受赠人）', (ship.match(/^\s+photos,$/gm) || []).length, 2)
+  // 2026-12-05 送达后揭晓：受赠人那条「已启程」不带包装实拍（实拍会露出藏品），只有买家那条带图；
+  // 受赠人侧的遮挡由 check:gift-sealed-reveal 守
+  eq('发货侧 dispatchInAppMessage 传 photos 的次数（只买家；受赠人送达后揭晓）', (ship.match(/^\s+photos,$/gm) || []).length, 1)
+  check('受赠人那条显式不带包装实拍', /vars: receiverVars,\s*photos: \[\],/.test(ship))
   check('messageWrite 主路径把 photos 交给 dispatchMessage', /photos: vars\.photos/.test(mw))
   check('messageWrite 顶层透传 photos', /action: 'dispatch'[\s\S]{0,400}photos/.test(mw))
   check(

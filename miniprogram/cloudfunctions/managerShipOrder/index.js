@@ -1895,14 +1895,23 @@ exports.main = async (event) => {
     if (giftOrder) {
       const receiverOpenid = order.giftMeta && order.giftMeta.receiverOpenid
       if (receiverOpenid && receiverOpenid !== buyerOpenid) {
+        // 送达后揭晓（2026-12-05）：受礼人的启程通知不带藏品名与包装实拍，送达后再在礼笺里揭晓
+        const sealedCount = (order.products || []).reduce((n, p) => n + (parseInt(p && p.count, 10) || 1), 0) || 1
+        const receiverVars = Object.assign({}, shipVars, {
+          products: [{ title: '待揭晓礼物', count: sealedCount }],
+          photos: [],
+          // 店长备注是写给下单人的（可能提到藏品），受礼人这条不带
+          note: ''
+        })
+        const receiverRendered = renderMiniMessage(shipEventType, orderId, receiverVars) || {}
         await dispatchInAppMessage(db, {
           eventType: 'gift_shipped',
           openid: receiverOpenid,
           relatedId: orderId,
-          vars: shipVars,
-          photos,
-          title: shipRendered.title,
-          content: shipRendered.content
+          vars: receiverVars,
+          photos: [],
+          title: receiverRendered.title,
+          content: receiverRendered.content
         }).catch(() => {})
       }
     }

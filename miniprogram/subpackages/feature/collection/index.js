@@ -1,3 +1,4 @@
+const { renderBrandShareImage, shareImagePayload } = require('../../../utils/brandShareCard')
 const { trackBehavior } = require('../../../utils/trackBehavior')
 const {
   callAtlas,
@@ -348,10 +349,10 @@ Page({
       total > 0
         ? `山海图鉴 · 已点亮 ${unlocked || 0}/${total}`
         : '山海图鉴 · 把山海带回家'
-    return {
-      title,
-      path: '/subpackages/feature/collection/index'
-    }
+    // 分享封面：品牌封面，不截页面（页面上是个人收藏进度）
+    return shareImagePayload(this, { title, path: '/subpackages/feature/collection/index' },
+      () => renderBrandShareImage('#brandShareCanvas', this, { kicker: 'SHANHAI ATLAS', line: '山海图鉴 · 点亮你的自然收藏' })
+        .then((p) => { if (p) this._shareImageUrl = p; return p }))
   },
 
   onShareTimeline() {
