@@ -529,7 +529,6 @@ App({
           if (isLocalLoggedOut()) return;
         } catch (e) { /* ignore */ }
         if (res.result && res.result.openid) {
-          console.log('[云函数] [login] user openid: ', res.result.openid);
           this.globalData.openid = res.result.openid;
           try {
             const { refreshCartTabBadge } = require('./utils/cartHelper');
