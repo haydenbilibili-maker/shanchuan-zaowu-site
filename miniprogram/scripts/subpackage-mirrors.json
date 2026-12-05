@@ -348,5 +348,110 @@
     "source": "subpackages/manager/components/WorkNoticeVoice/index.wxss",
     "mirror": "subpackages/b2bdesk/components/WorkNoticeVoice/index.wxss",
     "identical": true
+  },
+  {
+    "source": "subpackages/business/utils/petMemorialDefaults.js",
+    "mirror": "subpackages/manager/utils/petMemorialDefaults.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/extra/user/user-account.wxss",
+    "mirror": "subpackages/content/user/user-account.wxss",
+    "identical": true
+  },
+  {
+    "source": "subpackages/extra/care/care-common.wxss",
+    "mirror": "subpackages/content/care/care-common.wxss",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/utils/pageNav.js",
+    "mirror": "subpackages/content/utils/pageNav.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/utils/orderStatus.js",
+    "mirror": "subpackages/extra/utils/orderStatus__from-feature.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/business/utils/cacheInvalidate.js",
+    "mirror": "subpackages/feature/utils/cacheInvalidate.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/CouponPrintMint/index.wxss",
+    "mirror": "subpackages/business/components/CouponPrintMint/index.wxss",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/CouponPrintMint/index.js",
+    "mirror": "subpackages/business/components/CouponPrintMint/index.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/CouponPrintMint/index.wxml",
+    "mirror": "subpackages/business/components/CouponPrintMint/index.wxml",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/utils/couponPrintLamp.js",
+    "mirror": "subpackages/business/utils/couponPrintLamp.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/utils/customHelper.js",
+    "mirror": "subpackages/business/utils/customHelper.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/utils/customHelper.js",
+    "mirror": "subpackages/manager/utils/customHelper.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/utils/petMemorialHelper.js",
+    "mirror": "subpackages/business/utils/petMemorialHelper.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/utils/petMemorialHelper.js",
+    "mirror": "subpackages/manager/utils/petMemorialHelper.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/business/utils/pageNav.js",
+    "mirror": "subpackages/manager/utils/pageNav.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/mp-html/parser.js",
+    "mirror": "subpackages/content/components/mp-html/parser.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/mp-html/index.js",
+    "mirror": "subpackages/content/components/mp-html/index.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/mp-html/index.wxml",
+    "mirror": "subpackages/content/components/mp-html/index.wxml",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/mp-html/node/node.wxss",
+    "mirror": "subpackages/content/components/mp-html/node/node.wxss",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/mp-html/node/node.js",
+    "mirror": "subpackages/content/components/mp-html/node/node.js",
+    "identical": true
+  },
+  {
+    "source": "subpackages/feature/components/mp-html/node/node.wxml",
+    "mirror": "subpackages/content/components/mp-html/node/node.wxml",
+    "identical": true
   }
 ]
