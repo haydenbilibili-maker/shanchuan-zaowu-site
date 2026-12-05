@@ -1278,7 +1278,9 @@ Page(withAppModal({
 
   async _prepareGiftShareImage() {
     try {
-      const { renderGiftShareImage } = require('../gift/giftShareCard');
+      // 2026-12-05 小程序审计第二轮：business 分包余量告急，礼笺分享图渲染器（51 KB）不再在 business 留副本，
+      // 改为分包异步化加载 feature 分包的同一份真源（失败落到下方 catch，与原先渲染失败同样只少一张分享图）
+      const { renderGiftShareImage } = await require.async('../../feature/gift/giftShareCard.js');
       const order = this.data.order || {};
       const products = order.products || [];
       const p0 = products[0] || {};
