@@ -1198,3 +1198,14 @@ page {
   .home-cast-ring-arc { animation: none; }
   .home-cast-pip { transition: none; }
 }
+
+/* 离屏分享封面画布（2026-12-05）：不参与布局、不可见 */
+.brand-share-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 500px;
+  height: 400px;
+  pointer-events: none;
+  opacity: 0;
+}

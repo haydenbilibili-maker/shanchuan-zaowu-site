@@ -274,6 +274,13 @@ view, text, image, button { box-sizing: border-box; }
 }
 
 .m-img { width: 100rpx; height: 100rpx; background: var(--color-bg-elevated); border-radius: var(--radius-md); margin-right: 20rpx; flex-shrink: 0; border: 1px solid var(--color-bg-elevated); }
+
+/* 送达后揭晓（2026-12-05）：封缄占位（十字黄铜束带 + 结），不露藏品 */
+.m-img-sealed { position: relative; overflow: hidden; background: linear-gradient(160deg, #2A2620 0%, #1F1D1A 100%); border-color: rgba(196, 167, 108, 0.35); box-sizing: border-box; }
+.m-img-sealed .sealed-band-h, .m-img-sealed .sealed-band-v { position: absolute; background: rgba(196, 167, 108, 0.5); }
+.m-img-sealed .sealed-band-h { left: 0; right: 0; top: 50%; height: 6rpx; margin-top: -3rpx; }
+.m-img-sealed .sealed-band-v { top: 0; bottom: 0; left: 50%; width: 6rpx; margin-left: -3rpx; }
+.m-img-sealed .sealed-knot { position: absolute; left: 50%; top: 50%; width: 18rpx; height: 18rpx; margin: -9rpx 0 0 -9rpx; border-radius: 50%; background: #C4A76C; }
 .m-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .m-title { font-size: var(--fs-26); color: var(--color-text-primary); font-weight: bold; }
 .m-latin { font-size: var(--fs-20); color: var(--color-primary); font-style: italic; font-family: var(--font-latin); }

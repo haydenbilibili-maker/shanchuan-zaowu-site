@@ -22,7 +22,7 @@
 | `joinGroupBuying` | 拼团加入 | 同上 |
 | `seckillOrder` | 秒杀下单 | 同上 |
 | `transferCoupon` | 转赠优惠券；无客户端调用 | 确认无运营依赖后再处理 |
-| `toggleWant` | 想要/想买开关 | 确认无旧版入口 |
+| ~~`toggleWant`~~ | 想要/想买开关；接受客户端 `collection` 对任意集合任意文档 `_.inc(1)` | **2026-12-05 已从仓库移除**（小程序全面审计 S1）；**控制台需手动删除已部署的同名函数**；`check:cf-client-collection` 防再现 |
 | `updateCollectionFolder` | 收藏夹更新；客户端无 callFunction，现用 `createCollectionFolder` / `moveCollectionItems` | 确认无旧客户端后再处理 |
 | `getCollections` | 收藏列表；现多用客户端直读 / 其它函数 | 确认无旧客户端 |
 | `getArchiveData` | 归档数据 | 确认无运营脚本 |

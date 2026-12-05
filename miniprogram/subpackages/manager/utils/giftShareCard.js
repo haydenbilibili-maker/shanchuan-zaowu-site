@@ -110,6 +110,42 @@ function resolveLocalImage(fileOrUrl) {
  * @param {WechatMiniprogram.Canvas} canvas
  * @param {{ cardBody?: string, cardSignature?: string, hasVoice?: boolean, specimenImage?: CanvasImageSource|null }} opts
  */
+/** 封缄占位：素笺底 + 十字黄铜束带 + 中央蝴蝶结 + 「送达后揭晓」 */
+function paintSealedThumb(ctx, x, y, size) {
+  ctx.save()
+  roundRect(ctx, x, y, size, size, 8)
+  ctx.fillStyle = '#EAE3D6'
+  ctx.fill()
+  ctx.clip()
+  const cx = x + size / 2
+  const cy = y + size / 2 - 8
+  ctx.fillStyle = 'rgba(196, 167, 108, 0.55)'
+  ctx.fillRect(x, cy - 2, size, 4)
+  ctx.fillRect(cx - 2, y, 4, size)
+  ctx.strokeStyle = '#B08840'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.ellipse(cx - 10, cy, 10, 6, -0.35, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.ellipse(cx + 10, cy, 10, 6, 0.35, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.fillStyle = '#B08840'
+  ctx.beginPath()
+  ctx.arc(cx, cy, 3.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#8A7530'
+  ctx.font = '400 11px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.fillText('送达后揭晓', cx, y + size - 14)
+  ctx.textAlign = 'left'
+  ctx.restore()
+  ctx.strokeStyle = '#E0CFA3'
+  ctx.lineWidth = 1.5
+  roundRect(ctx, x, y, size, size, 8)
+  ctx.stroke()
+}
+
 function paintGiftShareCard(canvas, opts) {
   const dpr = Math.min(3, (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || 2)
   canvas.width = W * dpr
@@ -144,7 +180,9 @@ function paintGiftShareCard(canvas, opts) {
   ctx.textAlign = 'left'
   ctx.fillText('SEALED LETTER', cardX + 22, cardY + 26)
 
-  const hasImg = !!(opts && opts.specimenImage)
+  // 送达后揭晓（2026-12-05）：sealed 时不画藏品图，改画封缄占位（素笺 + 黄铜束带 + 结），受礼人在聊天里看不到是什么
+  const sealed = !!(opts && opts.sealed)
+  const hasImg = !!(opts && opts.specimenImage) || sealed
   const thumb = 96
   const textRight = hasImg ? cardX + cardW - 22 - thumb - 16 : cardX + cardW - 22
   const textWidth = textRight - (cardX + 22)
@@ -153,7 +191,9 @@ function paintGiftShareCard(canvas, opts) {
   ctx.font = '600 22px serif'
   ctx.fillText('山海造物 · 礼笺', cardX + 22, cardY + 68)
 
-  if (hasImg) {
+  if (sealed) {
+    paintSealedThumb(ctx, cardX + cardW - 22 - thumb, cardY + 52, thumb)
+  } else if (hasImg) {
     const ix = cardX + cardW - 22 - thumb
     const iy = cardY + 52
     ctx.save()
@@ -208,7 +248,7 @@ function paintGiftShareCard(canvas, opts) {
 /**
  * @param {string} selector
  * @param {WechatMiniprogram.Page.Instance} page
- * @param {{ cardBody?: string, cardSignature?: string, hasVoice?: boolean, specimenFileID?: string, specimenUrl?: string }} opts
+ * @param {{ cardBody?: string, cardSignature?: string, hasVoice?: boolean, sealed?: boolean, specimenFileID?: string, specimenUrl?: string }} opts
  */
 function renderGiftShareImage(selector, page, opts) {
   const options = opts || {}
@@ -226,7 +266,7 @@ function renderGiftShareImage(selector, page, opts) {
           }
 
           let specimenImage = null
-          const remote = options.specimenFileID || options.specimenUrl || ''
+          const remote = options.sealed ? '' : (options.specimenFileID || options.specimenUrl || '')
           if (remote) {
             try {
               const local = await resolveLocalImage(remote)
@@ -241,6 +281,7 @@ function renderGiftShareImage(selector, page, opts) {
               cardBody: options.cardBody,
               cardSignature: options.cardSignature,
               hasVoice: options.hasVoice,
+              sealed: !!options.sealed,
               specimenImage
             })
           } catch (e) {

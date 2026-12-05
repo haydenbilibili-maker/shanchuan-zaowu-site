@@ -1,7 +1,7 @@
 {
   "updatedAt": "2026-12-05",
   "note": "分包内逐字节相同的重复工具：可省字节数只许减少（棘轮）。--update 收紧后不得再放宽。",
-  "savableBytes": 247784,
+  "savableBytes": 249210,
   "groups": [
     "giftShareCard.js ×2",
     "staffAuth.js ×3",

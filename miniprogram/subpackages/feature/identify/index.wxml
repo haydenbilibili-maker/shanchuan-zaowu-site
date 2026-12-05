@@ -4,10 +4,36 @@
   <view class="head" catchlongpress="onEasterEggLongPress" data-egg-id="lingyu">
     <view class="head-top">
       <text class="head-eyebrow">AI SPECIMEN LAB · 鉴定台</text>
-      <text class="head-free">当前免费</text>
+      <!-- 2026-12-05 VI 再设计：「当前免费」签换成信号灯 + 今日余量（绿 充足 / 琥珀 不足三成 / 红 用完） -->
+      <view class="head-status">
+        <view class="signal-light {{quotaLamp}}"></view>
+        <text>{{quotaText}}</text>
+      </view>
     </view>
     <text class="head-title">拍一张，读懂它</text>
     <text class="head-sub">识别物种 · 写一页博物手记 · 关联馆藏与图鉴。结果仅供参考，以实物为准。</text>
+  </view>
+
+  <!-- 门类提示：可选，选了识别更准 -->
+  <view class="hint-block" wx:if="{{!busy}}">
+    <view class="hint-head">
+      <text class="hint-title">它大概是</text>
+      <text class="hint-note">可选 · 选了识别更准</text>
+    </view>
+    <!-- 2026-12-05：拍前选门类（挪到取景框之前）；两行换行不再横滑截字；每个门类带品类色点 -->
+    <view class="hint-scroll">
+      <view class="hint-inner">
+        <view
+          class="hint-chip {{categoryHint === item.id ? 'active' : ''}}"
+          wx:for="{{categoryHints}}"
+          wx:key="id"
+          bindtap="onCategoryHint"
+          data-id="{{item.id}}"
+          hover-class="tap-press"
+          hover-stay-time="80"
+        ><view class="hint-dot {{item.dot}}"></view><text>{{item.label}}</text></view>
+      </view>
+    </view>
   </view>
 
   <!-- 取景框：四角括线 + 中心提示；整框可点 = 拍照 -->
@@ -24,6 +50,11 @@
     <view class="frame-corner is-bl" aria-hidden="true"></view>
     <view class="frame-corner is-br" aria-hidden="true"></view>
     <view class="frame-cross" aria-hidden="true"></view>
+    <!-- 取景就绪信号灯（绿灯慢呼吸；鉴定中转琥珀）—— 信号灯属 R2 光源豁免 -->
+    <view class="frame-ready" aria-hidden="true">
+      <view class="signal-light {{busy ? 'lamp-warn' : 'lamp-success'}} frame-ready-lamp"></view>
+      <text>{{busy ? 'ANALYZING' : 'READY'}}</text>
+    </view>
     <image class="frame-ico" src="/assets/icons/camera.png" mode="aspectFit"></image>
     <text class="frame-t">把标本放进框里</text>
     <text class="frame-s">正对 · 柔光 · 主体占满</text>
@@ -37,30 +68,9 @@
   </view>
 
   <view class="actions">
-    <view class="album-link" bindtap="onChooseAlbum" hover-class="tap-press" hover-stay-time="80" aria-role="button">从相册选一张 ›</view>
+    <view class="album-link" bindtap="onChooseAlbum" hover-class="tap-press" hover-stay-time="80" aria-role="button"><image class="album-ico" src="/assets/icons/camera.png" mode="aspectFit"></image><text>从相册选一张</text></view>
     <!-- 原独立「三步」区块收成一行小字（2026-11-23）：等待卡上仍有入镜 → 归档 → 解读三步 -->
     <text class="act-meta">入镜 → 归档 → 解读 · 约 15–60 秒给出物种与手记</text>
-  </view>
-
-  <!-- 门类提示：可选，选了识别更准 -->
-  <view class="hint-block" wx:if="{{!busy}}">
-    <view class="hint-head">
-      <text class="hint-title">它大概是</text>
-      <text class="hint-note">可选 · 选了识别更准</text>
-    </view>
-    <scroll-view scroll-x class="hint-scroll" enable-flex show-scrollbar="{{false}}">
-      <view class="hint-inner">
-        <view
-          class="hint-chip {{categoryHint === item.id ? 'active' : ''}}"
-          wx:for="{{categoryHints}}"
-          wx:key="id"
-          bindtap="onCategoryHint"
-          data-id="{{item.id}}"
-          hover-class="tap-press"
-          hover-stay-time="80"
-        >{{item.label}}</view>
-      </view>
-    </scroll-view>
   </view>
 
   <view class="recent" wx:if="{{recentList.length && !busy}}">
@@ -73,6 +83,8 @@
         <text>全部记录 ›</text>
       </view>
     </view>
+    <!-- 2026-12-05：最近鉴定改横排档案卡（编号 · 可信度信号灯 · 门类色点）；缩略图 binderror 退回占位格不变 -->
+    <view class="recent-list">
     <view
       class="recent-item"
       wx:for="{{recentList}}"
@@ -83,12 +95,23 @@
       hover-stay-time="80"
     >
       <image wx:if="{{item.thumb}}" class="recent-thumb" src="{{item.thumb}}" mode="aspectFill" data-index="{{index}}" binderror="onRecentThumbError"></image>
-      <view wx:else class="recent-thumb is-empty"></view>
+      <view wx:else class="recent-thumb is-empty"><view class="hint-dot {{item.catDot || 'cat-any'}}"></view></view>
       <view class="recent-body">
-        <text class="recent-name">{{item.name}}</text>
+        <view class="recent-meta">
+          <text class="recent-no">{{item.archiveNo}}</text>
+          <text class="recent-time">{{item.timeText}}</text>
+        </view>
+        <view class="recent-name-row">
+          <view class="hint-dot {{item.catDot}}" wx:if="{{item.catDot}}"></view>
+          <text class="recent-name">{{item.name}}</text>
+        </view>
         <text class="recent-latin" wx:if="{{item.latin}}">{{item.latin}}</text>
+        <view class="recent-conf" wx:if="{{item.confLamp}}">
+          <view class="signal-light {{item.confLamp}}"></view>
+          <text>{{item.confText}}</text>
+        </view>
       </view>
-      <text class="recent-time">{{item.timeText}}</text>
+    </view>
     </view>
   </view>
 

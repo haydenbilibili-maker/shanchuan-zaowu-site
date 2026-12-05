@@ -412,7 +412,9 @@ async function syncWxExpress(cloud, order, { carrier, trackingNumber } = {}) {
     }
   }
 
-  const goodsInfo = await buildGoodsInfo(cloud, order.products)
+  // 送达后揭晓（2026-12-05）：礼赠单的物流轨迹受礼人也能打开，物品信息只写通用名，不带藏品名与图
+  const isGift = !!(order && (order.source === 'gift' || order.giftMeta))
+  const goodsInfo = await buildGoodsInfo(cloud, isGift ? [{ title: '山海造物 · 待揭晓礼物' }] : order.products)
   const payload = buildPayload(order, { trackingNumber: tracking, deliveryId, goodsInfo })
   const details = {}
 

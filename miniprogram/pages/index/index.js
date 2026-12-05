@@ -21,6 +21,7 @@ const { resolveBannerNav, openBannerItem } = require('../../utils/bannerNav');
 const { isSinglePageMode, blockIfSinglePage } = require('../../utils/singlePageMode');
 const { navigateToProductDetail } = require('../../utils/productDetailNav');
 const { todayKey, isActivityExpired } = require('../../utils/activityExpiry');
+const { renderBrandShareImage, shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../utils/brandShareCard');
 const FRAMER_RECRUIT_PATH = '/subpackages/business/framer-recruit/index';
 /** 库为空时的视觉占位（无跳转），不写死业务 banner */
 const EMPTY_BANNER_FALLBACK = {
@@ -354,6 +355,11 @@ Page({
       patch.currentBannerIndex = 0;
     }
     this.setData(patch);
+    // 头图到位后预画分享封面（点分享时即可直接用，不必等）
+    if (!this._shareImageUrl && merged.some((b) => b && !b.isLive && b.image)) {
+      clearTimeout(this._brandShareTimer);
+      this._brandShareTimer = setTimeout(() => this._renderBrandShare(), 1200);
+    }
   },
 
   async setBaseBanners(list) {
@@ -426,6 +432,7 @@ Page({
   },
 
   onUnload() {
+    clearTimeout(this._brandShareTimer);
     this._teardownFeedScrollGuard();
     if (this._categoryPrefetchTimer) clearTimeout(this._categoryPrefetchTimer);
   },
@@ -1625,16 +1632,37 @@ Page({
     this.setData({ currentBannerIndex: current });
   },
 
+  /**
+   * 分享封面（2026-12-05）：不给 imageUrl 时微信会截首页顶部当封面，
+   * 会把「早上好，XX」与博物君状态发出去 —— 改为固定的品牌封面（精选头图 + 品牌铭牌），不含任何个人信息
+   */
+  _renderBrandShare() {
+    if (this._brandSharePending) return this._brandSharePending
+    const banners = this.data.banners || []
+    const pick = banners.find((b) => b && !b.isLive && b.image) || null
+    this._brandSharePending = renderBrandShareImage('#brandShareCanvas', this, {
+      photoSrc: pick ? pick.image : '',
+      kicker: "NATURE'S CREATIONS",
+      line: '自然标本 · 博物美学'
+    }).then((path) => {
+      if (path) this._shareImageUrl = path
+      this._brandSharePending = null
+      return path
+    })
+    return this._brandSharePending
+  },
+
   onShareAppMessage() {
-    return {
+    return shareImagePayload(this, {
       title: '山海造物 · 把山海带回家',
       path: '/pages/index/index'
-    }
+    }, () => this._renderBrandShare())
   },
 
   onShareTimeline() {
     return {
-      title: '山海造物 · 把山海带回家'
+      title: '山海造物 · 把山海带回家',
+      imageUrl: this._shareImageUrl || BRAND_FALLBACK_IMAGE
     }
   }
 });

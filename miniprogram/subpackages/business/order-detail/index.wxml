@@ -163,10 +163,17 @@
       <block wx:if="{{order.products && order.products.length}}">
         <block wx:for="{{order.products}}" wx:key="id" wx:for-index="prodIndex">
           <view class="manifest-item" bindtap="goToProduct" data-id="{{item.id || item.productId || item._id}}" hover-class="manifest-item-press" hover-stay-time="80">
-            <shan-img src="{{item.image}}" mode="aspectFill" ext-class="m-img" />
+            <!-- 送达后揭晓：受礼人送达前只见封缄占位 -->
+            <view class="m-img m-img-sealed" wx:if="{{item.sealed}}" aria-hidden="true">
+              <view class="sealed-band-h"></view>
+              <view class="sealed-band-v"></view>
+              <view class="sealed-knot"></view>
+            </view>
+            <shan-img src="{{item.image}}" mode="aspectFill" ext-class="m-img" wx:else />
             <view class="m-info">
               <text class="m-title">{{item.title}}</text>
-              <text class="m-latin">{{item.latin}}</text>
+              <text class="m-latin" wx:if="{{item.sealed}}">{{giftRevealHint}}</text>
+              <text class="m-latin" wx:else>{{item.latin}}</text>
               <view class="m-meta">
                 <text class="m-qty"><text class="en-label">QTY:</text> 数量 {{item.count || 1}}</text>
                 <text class="m-price" wx:if="{{showOrderPrice}}">¥ {{item.price}}</text>

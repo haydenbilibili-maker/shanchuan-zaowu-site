@@ -194,11 +194,13 @@ const scenes = [
   { name: 'atelier', page: 'atelier', h: 1500, data: atelierData() },
   { name: 'identify-loading', page: 'identify', h: 1334, data: { busy: true, loadingText: '正在归档这件标本…', loadingStep: 2, uploadProgress: 62, recentList: [] } },
   // 2026-10-17 鉴定台重构：空闲态（取景框 / 门类 / 三步 / 最近鉴定 / 建议）
-  { name: 'identify-idle', page: 'identify', h: 2600, data: { busy: false, categoryHint: '昆虫',
-    categoryHints: [{ id: '', label: '不限' }, { id: '昆虫', label: '昆虫' }, { id: '矿石', label: '矿石' }, { id: '植物', label: '植物' }, { id: '海洋', label: '海洋' }, { id: '动物', label: '动物' }, { id: '衍生品', label: '衍生品' }],
+  { name: 'identify-idle', page: 'identify', h: 2200, data: { busy: false, categoryHint: '昆虫', quotaLamp: 'lamp-success', quotaText: '今日还可鉴定 17 次',
+    categoryHints: [{ id: '', label: '不限', dot: 'cat-any' }, { id: '昆虫', label: '昆虫', dot: 'cat-insecta' }, { id: '矿石', label: '矿石', dot: 'cat-minerals' }, { id: '植物', label: '植物', dot: 'cat-plantae' }, { id: '海洋', label: '海洋', dot: 'cat-marine' }, { id: '动物', label: '动物', dot: 'cat-wood' }, { id: '衍生品', label: '衍生品', dot: 'cat-brass' }],
     flowSteps: [{ k: '入镜', v: '拍一张或选一张' }, { k: '归档', v: '照片存入你的鉴定记录' }, { k: '解读', v: '约 15–60 秒，给出物种与手记' }],
     photoTips: [{ k: '正对', v: '正对藏品主体，避免倾斜过大' }, { k: '柔光', v: '均匀柔光，减少玻璃罩与强反光' }, { k: '占满', v: '看翅脉或纹理时，让主体占满画面再拍' }, { k: '简洁', v: '背景简洁，主体占画面六成以上' }],
-    recentList: [{ _id: 'r1', name: '大蓝闪蝶', latin: 'Morpho menelaus', thumb: '', timeText: '12 分钟前' }, { _id: 'r2', name: '紫水晶', latin: 'Amethyst', thumb: '', timeText: '10/14' }] } },
+    recentList: [{ _id: 'r1', name: '大蓝闪蝶', latin: 'Morpho menelaus', thumb: '', timeText: '12 分钟前', archiveNo: 'No.7A3F', confLamp: 'lamp-success', confText: '高可信', catDot: 'cat-insecta' },
+      { _id: 'r2', name: '紫水晶', latin: 'Amethyst', thumb: '', timeText: '10/14', archiveNo: 'No.19C2', confLamp: 'lamp-warn', confText: '中可信', catDot: 'cat-minerals' },
+      { _id: 'r3', name: '褐翼蝙蝠', latin: 'Glauconycteris argentata', thumb: '', timeText: '11/24', archiveNo: 'No.0B5E', confLamp: 'lamp-error', confText: '待复核', catDot: '' }] } },
   {
     name: 'collection-detail', page: 'wiki', h: 1700,
     data: {

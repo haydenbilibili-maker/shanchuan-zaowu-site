@@ -5,7 +5,13 @@
         hover-stay-time="80"
       >
         <view class="cover-wrap">
-          <shan-img ext-class="cover" src="{{item.productImage}}" mode="aspectFill" wx:if="{{item.productImage}}" />
+          <!-- 送达后揭晓：受礼侧送达前只见封缄占位 -->
+          <view class="cover sealed" wx:if="{{item.sealed}}" aria-hidden="true">
+            <view class="sealed-band-h"></view>
+            <view class="sealed-band-v"></view>
+            <view class="sealed-knot"></view>
+          </view>
+          <shan-img ext-class="cover" src="{{item.productImage}}" mode="aspectFill" wx:elif="{{item.productImage}}" />
           <view class="cover placeholder" wx:else>
             <view class="cover-plate"></view>
           </view>
@@ -22,7 +28,7 @@
             </view>
             <text class="expire {{item.expireUrgent ? 'urgent' : ''}}" wx:if="{{item.expireHint}}">{{item.expireHint}}</text>
           </view>
-          <text class="title">{{item.productTitle}}</text>
+          <text class="title">{{item.productTitle}}<text class="sealed-tag" wx:if="{{item.sealed && item.revealHint}}"> · {{item.revealHint}}</text></text>
           <!-- 送出侧：受赠人是这张卡的身份，**不因为有礼笺摘句就不显示**（原来摘句把「致 XX」顶掉了） -->
           <text class="meta recipient" wx:if="{{item.flowTab === 'sent' && item.recipientName}}">致 {{item.recipientName}}</text>
           <!-- 领取核验（送出侧，只显示尾号；TA 领取前可设置 / 修改） -->

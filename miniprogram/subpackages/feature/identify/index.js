@@ -14,15 +14,34 @@ const CLOUD_PREFIX = 'identify'
 const HAS_RECORD_KEY = 'identify_has_record_v1'
 const IDENTIFY_CF_TIMEOUT_MS = 60000
 
+/* 门类 → 品类色点（VI v1 §3.4：品类色只做 6px 色点，不做大面积底色） */
 const CATEGORY_HINTS = [
-  { id: '', label: '不限' },
-  { id: '昆虫', label: '昆虫' },
-  { id: '矿石', label: '矿石' },
-  { id: '植物', label: '植物' },
-  { id: '海洋', label: '海洋' },
-  { id: '动物', label: '动物' },
-  { id: '衍生品', label: '衍生品' }
+  { id: '', label: '不限', dot: 'cat-any' },
+  { id: '昆虫', label: '昆虫', dot: 'cat-insecta' },
+  { id: '矿石', label: '矿石', dot: 'cat-minerals' },
+  { id: '植物', label: '植物', dot: 'cat-plantae' },
+  { id: '海洋', label: '海洋', dot: 'cat-marine' },
+  { id: '动物', label: '动物', dot: 'cat-wood' },
+  { id: '衍生品', label: '衍生品', dot: 'cat-brass' }
 ]
+const CATEGORY_DOT = CATEGORY_HINTS.reduce((m, c) => { if (c.id) m[c.id] = c.dot; return m }, {})
+
+/* 鉴定可信度 → 信号灯（红绿灯口径：高 = 绿、中 = 琥珀、低 = 红；见 signal-lamp.md） */
+const CONFIDENCE_LAMP = {
+  high: { lamp: 'lamp-success', text: '高可信' },
+  medium: { lamp: 'lamp-warn', text: '中可信' },
+  low: { lamp: 'lamp-error', text: '待复核' }
+}
+
+/** 今日余量 → 信号灯：充足绿、余量不足三成琥珀、用完红 */
+function quotaSignal(remaining, cap) {
+  if (!(cap > 0)) return { quotaLamp: 'lamp-success', quotaText: '当前免费' }
+  if (remaining <= 0) return { quotaLamp: 'lamp-error', quotaText: '今日次数已用完' }
+  return {
+    quotaLamp: remaining / cap <= 0.3 ? 'lamp-warn' : 'lamp-success',
+    quotaText: `今日还可鉴定 ${remaining} 次`
+  }
+}
 
 /* 拍摄建议（2026-10-17 鉴定台重构：一条一格，2×2 发丝网格；文案口径不变）。
    需求 2：原为「可再拍一张细节图」——拍摄与相册均只支持**一张图**，改为单图内可执行的构图建议。 */
@@ -49,7 +68,10 @@ Page({
     photoTips: PHOTO_TIPS,
     /** 拍摄建议展开：没有鉴定记录（第一次来）时展开，有记录时收起；用户手动点过就不再自动改 */
     tipsOpen: true,
-    entryBlocked: false
+    entryBlocked: false,
+    /** 页头信号灯：今日鉴定余量（取不到时退回「当前免费」绿灯） */
+    quotaLamp: 'lamp-success',
+    quotaText: '当前免费'
   },
 
   onLoad(options) {
@@ -84,6 +106,16 @@ Page({
   onShow() {
     if (this.data.entryBlocked) return
     this.loadRecent()
+    this.loadQuota()
+  },
+
+  async loadQuota() {
+    try {
+      const res = await wx.cloud.callFunction({ name: 'identifySpecimen', data: { action: 'quota_today' } })
+      const r = (res && res.result) || {}
+      if (!r.success) return
+      this.setData(quotaSignal(Number(r.remaining), Number(r.cap)))
+    } catch (e) { /* 取不到余量：保留「当前免费」 */ }
   },
 
   onToggleTips() {
@@ -102,13 +134,21 @@ Page({
         data: { action: 'list_recent', limit: 5 }
       })
       // 缩略图直接用记录里的 cloud:// fileID（<image> 原生支持）；读不到就退回占位格（onRecentThumbError）
-      const list = ((res.result && res.result.data) || []).slice(0, 3).map((doc) => ({
-        _id: doc._id,
-        name: (doc.species_info && doc.species_info.species_name_zh) || '未知物种',
-        latin: (doc.species_info && doc.species_info.species_name_latin) || '',
-        thumb: /^cloud:\/\//.test(String(doc.image_url || '')) ? doc.image_url : '',
-        timeText: this.formatTime(doc.created_at)
-      }))
+      const list = ((res.result && res.result.data) || []).slice(0, 3).map((doc) => {
+        const conf = CONFIDENCE_LAMP[doc.confidence_level] || null
+        return {
+          _id: doc._id,
+          name: (doc.species_info && doc.species_info.species_name_zh) || '未知物种',
+          latin: (doc.species_info && doc.species_info.species_name_latin) || '',
+          thumb: /^cloud:\/\//.test(String(doc.image_url || '')) ? doc.image_url : '',
+          timeText: this.formatTime(doc.created_at),
+          // 档案卡：编号取记录 id 末 4 位；可信度信号灯；门类色点（选过门类才有）
+          archiveNo: `No.${String(doc._id || '').slice(-4).toUpperCase()}`,
+          confLamp: conf ? conf.lamp : '',
+          confText: conf ? conf.text : '',
+          catDot: CATEGORY_DOT[doc.category_hint] || ''
+        }
+      })
       const patch = { recentList: list }
       if (!this._tipsTouched) patch.tipsOpen = list.length === 0
       this.setData(patch)
