@@ -299,7 +299,6 @@ Page({
       const cardBody = gift.cardBody || ''
       const cardSignature = gift.cardSignature || ''
       const product0 = (gift.products && gift.products[0]) || null
-      const specimenFileID = (product0 && (product0.image || (product0.images && product0.images[0]))) || ''
       this.setData({
         ready: true,
         orderId: this._orderId,
@@ -339,11 +338,12 @@ Page({
         if (showPickupClaim && !claimed && this.data.claimQrPayload) {
           drawMemberQr('#giftClaimQr', this.data.claimQrPayload, this, 160).catch(() => {})
         }
+        // 送达后揭晓：分享卡是发给受礼人的，不画藏品图，只画封缄占位
         this._prepareShareImage({
           cardBody,
           cardSignature,
           hasVoice,
-          specimenFileID
+          sealed: true
         })
       })
 

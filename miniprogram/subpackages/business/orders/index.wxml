@@ -52,7 +52,13 @@
               <block wx:for="{{item.products}}" wx:key="id" wx:for-item="prod">
                 <block wx:if="{{index < 1}}">
                 <view class="prod-img-wrap">
-                  <shan-img wx:if="{{prod.image}}" src="{{prod.image}}" mode="aspectFill" ext-class="prod-img" />
+                  <!-- 送达后揭晓：收到的礼物送达前只见封缄占位 -->
+                  <view wx:if="{{prod.sealed}}" class="prod-img prod-img-sealed" aria-hidden="true">
+                    <view class="sealed-band-h"></view>
+                    <view class="sealed-band-v"></view>
+                    <view class="sealed-knot"></view>
+                  </view>
+                  <shan-img wx:elif="{{prod.image}}" src="{{prod.image}}" mode="aspectFill" ext-class="prod-img" />
                   <view wx:else class="prod-img prod-img-ph">
                     <image class="prod-img-ph-icon" src="/assets/icons/box.png" mode="aspectFit"></image>
                   </view>
@@ -60,6 +66,7 @@
                 </view>
                 <view class="prod-info">
                   <text class="prod-name">{{prod.title}}</text>
+                  <text class="prod-latin" wx:if="{{prod.sealed && item.giftRevealHint}}">{{item.giftRevealHint}}</text>
                   <text class="prod-latin" wx:if="{{prod.latin && !item.isVoucherOrder}}">{{prod.latin}}</text>
                   <view class="sku-tag">× {{prod.count || item.count || 1}}</view>
                   <view class="sku-tag gift" wx:if="{{item.giftTag}}">{{item.giftTag}}</view>

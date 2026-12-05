@@ -23,6 +23,7 @@ const { PRODUCTION_STATUS_LABELS } = require('../utils/customDefaults');
 const { resolveCareContext, confirmReceiptOnOrder } = require('../utils/careHelper');
 const { buildGuideUrl } = require('../utils/careDefaults');
 const { ensureOpenId, isOrderOwnedBy, isGiftReceiverOf, canAccessOrder, denyOrderAccess } = require('../../../utils/orderScope');
+const { isGiftRevealed, revealHintOf, sealedProducts } = require('../utils/giftReveal');
 const { formatPickupTime } = require('../utils/pickupPass');
 const { resolveCertRole } = require('../utils/giftHolder');
 const { resolvePostmark } = require('./postmark')
@@ -147,6 +148,8 @@ Page(withAppModal({
     hasEvidenceBlock: false,
     /** 当前用户是否为礼赠受赠人（非付款人） */
     isGiftReceiver: false,
+    giftSealed: false,
+    giftRevealHint: '',
     certRole: 'holder',
     /** 标本旅程四站（specimenJourney.js）；arriveLive 只在本页亲手签收那一刻为 true */
     journey: [],
@@ -252,6 +255,8 @@ Page(withAppModal({
       const giftMeta = data.giftMeta || {};
       const hidePriceForViewer =
         isReceiver && giftMeta.hidePrice !== false;
+      // 送达后揭晓：受礼人在送达前只见「待揭晓礼物」，不露藏品名 / 图 / 包装实拍
+      const giftSealed = isReceiver && !isGiftRevealed(data);
       
       const dateObj = data.createTime ? new Date(data.createTime) : new Date();
 
@@ -420,7 +425,7 @@ Page(withAppModal({
           })
         : []
       // 包装实拍：cloud fileID → https（云函数/文档里存的是 fileID；不转换就是真机空白图）
-      const packagePhotos = (Array.isArray(data.packagePhotos) ? data.packagePhotos : [])
+      const packagePhotos = (giftSealed ? [] : (Array.isArray(data.packagePhotos) ? data.packagePhotos : []))
         .map((u) => cloudIdToHttps(String(u || '')))
         .filter(Boolean)
 
@@ -459,7 +464,7 @@ Page(withAppModal({
           },
           address: data.address || { name: '—', phone: '', region: [], detail: '' },
           addressLine: formatAddressLine(data.address),
-          products: productsForView
+          products: giftSealed ? sealedProducts(data.products) : productsForView
         };
 
       const careContext = await resolveCareContext(orderPayload);
@@ -525,6 +530,8 @@ Page(withAppModal({
           : '',
         isGiftOrder: data.source === 'gift' || !!data.giftMeta,
         isGiftReceiver: isReceiver,
+        giftSealed,
+        giftRevealHint: giftSealed ? revealHintOf(data) : '',
         // 礼赠签收后：受礼人 holder（收藏证书 + 养护），送礼人 giver（赠予凭证）；非礼赠恒为 holder
         certRole: resolveCertRole(data, openid),
         showOrderPrice: !hidePriceForViewer,
@@ -1132,6 +1139,10 @@ Page(withAppModal({
   // 点击商品卡片跳转详情
   goToProduct(e) {
     const id = e.currentTarget.dataset.id;
+    if (this.data.giftSealed || id === 'sealed') {
+      wx.showToast({ title: this.data.giftRevealHint || '送达后揭晓', icon: 'none' });
+      return;
+    }
     if (id) {
       wx.navigateTo({
         url: `/subpackages/feature/detail/index?id=${id}`,
@@ -1279,15 +1290,12 @@ Page(withAppModal({
   async _prepareGiftShareImage() {
     try {
       const { renderGiftShareImage } = require('../gift/giftShareCard');
-      const order = this.data.order || {};
-      const products = order.products || [];
-      const p0 = products[0] || {};
-      const specimenFileID = p0.image || (p0.images && p0.images[0]) || '';
+      // 送达后揭晓：礼笺分享卡给的是受礼人，不画藏品图，只画封缄占位
       const path = await renderGiftShareImage('#giftShareCanvas', this, {
         cardBody: this.data.giftCardBody,
         cardSignature: this.data.giftCardSignature,
         hasVoice: this.data.giftHasVoice,
-        specimenFileID
+        sealed: true
       });
       if (path) this.setData({ giftShareImageUrl: path });
     } catch (e) {

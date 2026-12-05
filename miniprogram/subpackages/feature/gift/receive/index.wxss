@@ -921,6 +921,40 @@ page { background: var(--color-bg); color: #fff; }
 }
 .specimen-hint { display: block; font-size: var(--fs-22); color: var(--color-text-muted); }
 
+/* 送达后揭晓（2026-12-05）：封缄卡 —— 素笺 + 十字黄铜束带 + 结，不露藏品 */
+.specimen.is-sealed { align-items: center; }
+.sealed-thumb {
+  background: linear-gradient(135deg, #2A2620 0%, #211E19 100%);
+  border: 1px solid rgba(196, 167, 108, 0.28);
+}
+.sealed-band-h, .sealed-band-v { position: absolute; background: rgba(196, 167, 108, 0.55); }
+.sealed-band-h { left: 0; right: 0; top: 50%; height: 6rpx; margin-top: -3rpx; }
+.sealed-band-v { top: 0; bottom: 0; left: 50%; width: 6rpx; margin-left: -3rpx; }
+.sealed-bow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.sealed-loop {
+  position: absolute; top: -12rpx;
+  width: 26rpx; height: 20rpx;
+  border: 4rpx solid #C4A76C;
+  border-radius: 50%;
+}
+.sealed-loop.is-l { left: -30rpx; transform: rotate(-20deg); }
+.sealed-loop.is-r { left: 4rpx; transform: rotate(20deg); }
+.sealed-knot {
+  position: absolute; left: -7rpx; top: -7rpx;
+  width: 14rpx; height: 14rpx; border-radius: 50%;
+  background: #C4A76C;
+}
+.sealed-hint {
+  display: inline-block;
+  margin-bottom: 10rpx;
+  padding: 2rpx 14rpx;
+  font-size: var(--fs-22);
+  color: var(--color-primary);
+  border: 1px solid rgba(196, 167, 108, 0.45);
+  border-radius: 999rpx;
+}
+.sender-sealed-note { display: block; margin-top: 6rpx; font-size: var(--fs-22); color: var(--color-primary); }
+
 .share-lock {
   margin-bottom: 20rpx;
   padding: 28rpx;
