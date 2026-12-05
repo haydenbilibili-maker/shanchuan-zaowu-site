@@ -124,6 +124,7 @@ Page({
     senderCanShare: false,
     senderCanNudge: false,
     shareTitle: '请拆开这封山海礼笺',
+    shareImageUrl: '',
     sharePath: ''
   },
 
@@ -564,6 +565,8 @@ Page({
           setTimeout(() => { try { wx.vibrateShort({ type: 'light' }) } catch (e) { /* 低版本基础库无 type 参数 */ } }, 280)
         }
         this._hydrateProductCover(product)
+      setTimeout(() => this._prepareShareImage(), 600)
+        setTimeout(() => this._prepareShareImage(), 600)
         return
       }
 
@@ -743,7 +746,29 @@ Page({
       `/subpackages/feature/gift/receive/index?orderId=${this.data.orderId || this._orderId || ''}&token=${this.data.token || this._token || ''}`
     return {
       title: this.data.shareTitle || '请拆开这封山海礼笺',
-      path
+      path,
+      // 封缄礼笺封面（无图时回落品牌兜底图；绝不让微信截页面）
+      imageUrl: this.data.shareImageUrl || '/assets/brand/share-fallback.jpg'
+    }
+  },
+
+  /** 礼笺分享封面：与成功页同一张封缄卡（sealed，不画藏品） */
+  async _prepareShareImage() {
+    if (this._shareImageBusy || this.data.shareImageUrl) return
+    this._shareImageBusy = true
+    try {
+      const { renderGiftShareImage } = require('../giftShareCard')
+      const path = await renderGiftShareImage('#giftShareCanvas', this, {
+        cardBody: this.data.cardBody,
+        cardSignature: this.data.cardSignature,
+        hasVoice: !!this.data.hasVoice,
+        sealed: true
+      })
+      if (path) this.setData({ shareImageUrl: path })
+    } catch (e) {
+      console.warn('receive share image', e)
+    } finally {
+      this._shareImageBusy = false
     }
   },
 

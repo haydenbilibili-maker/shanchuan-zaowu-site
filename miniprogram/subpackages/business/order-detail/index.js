@@ -1139,10 +1139,8 @@ Page(withAppModal({
   // 点击商品卡片跳转详情
   goToProduct(e) {
     const id = e.currentTarget.dataset.id;
-    if (this.data.giftSealed || id === 'sealed') {
-      wx.showToast({ title: this.data.giftRevealHint || '送达后揭晓', icon: 'none' });
-      return;
-    }
+    // 送达后揭晓：占位卡上已写明「送达后揭晓」，点了不跳详情（不另弹原生提示，守弹窗棘轮）
+    if (this.data.giftSealed || id === 'sealed') return;
     if (id) {
       wx.navigateTo({
         url: `/subpackages/feature/detail/index?id=${id}`,

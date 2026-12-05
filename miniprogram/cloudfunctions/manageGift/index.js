@@ -139,10 +139,10 @@ async function loadOrder(orderId) {
 /**
  * 送达后揭晓（2026-12-05）：礼物送达前，受礼人看不到藏品详情（名称 / 图片 / 学名 / 价格），
  * 只见「待揭晓礼物 · 送达后揭晓」；送礼人始终看完整信息。
- * 「送达」= 物流签收或确认收货（received / signed 及其后续态），或门店自提已核销。
+ * 「送达」= 物流签收或确认收货（订单状态 received），或门店自提已核销。
  * 客户端 utils/giftReveal.js 与 managerShipOrder 内同名判定保持同一口径。
  */
-const GIFT_REVEALED_STATUSES = ['received', 'signed', 'completed', 'reviewed']
+const GIFT_REVEALED_STATUSES = ['received']
 const SEALED_GIFT_TITLE = '待揭晓礼物'
 
 function isGiftRevealed(order) {

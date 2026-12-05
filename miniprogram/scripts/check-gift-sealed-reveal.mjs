@@ -3,7 +3,7 @@
  * 礼赠 · 送达后揭晓守卫（2026-12-05，参照微信「送礼物」：礼物送达前对受礼人隐藏商品详情）
  *
  * 规则：送达前，受礼人在任何入口都只看到「待揭晓礼物」，看不到藏品名 / 图 / 学名 / 价格 / 包装实拍；
- *       送达（received / signed 及其后续态，或门店自提已核销）后照常揭晓；送礼人始终看完整信息。
+ *       送达（订单状态 received，或门店自提已核销）后照常揭晓；送礼人始终看完整信息。
  *
  * 用**真源码** + 桩数据库跑 manageGift（不联网、不写盘）：
  *   A getShare（礼笺页）：受礼人送达前只拿到占位，出参里搜不到真实藏品名 / 图 / 学名 / 商品 id；
@@ -142,7 +142,6 @@ async function runChecks() {
     order('S1', 'shipped'),
     order('S2', 'paid'),
     order('R1', 'received'),
-    order('R2', 'signed'),
     order('K1', 'ready_pickup', { deliveryType: 'store_pickup', claimStatus: 'ready', storeName: '山海造物' }),
     order('K2', 'ready_pickup', { deliveryType: 'store_pickup', claimStatus: 'claimed', storeName: '山海造物' })
   ]
@@ -175,7 +174,7 @@ async function runChecks() {
     const s1 = await call(RECV, { action: 'getShare', orderId: 'S1', token: 'tok_S1' })
     ok(s1 && s1.gift && s1.gift.revealHint === '送达后揭晓', 'A 快递礼赠：提示「送达后揭晓」')
   }
-  for (const id of ['R1', 'R2', 'K2']) {
+  for (const id of ['R1', 'K2']) {
     const r = await call(RECV, { action: 'getShare', orderId: id, token: `tok_${id}` })
     const p0 = ((r && r.gift && r.gift.products) || [])[0] || {}
     ok(r && r.success && !r.gift.sealed && p0.title === SECRET.title, `A ${id} 已送达 / 已核销：受礼人照常揭晓藏品`)
@@ -192,7 +191,7 @@ async function runChecks() {
     const r = await call(RECV, { action: 'listMine', tab: 'received', pageSize: 40 })
     const list = (r && r.list) || []
     const byId = (id) => list.find((x) => x.orderId === id) || {}
-    ok(list.length >= 5, 'B 收到的礼赠列表能列出夹具订单')
+    ok(list.length >= 4, 'B 收到的礼赠列表能列出夹具订单')
     ;['S1', 'S2', 'K1'].forEach((id) => {
       const it = byId(id)
       ok(it.sealed === true && it.productTitle === '待揭晓礼物' && !it.productImage && !leaks(it).length, `B ${id} 收到的（送达前）：只见占位，不露藏品`)
@@ -225,7 +224,7 @@ async function runChecks() {
     const c = /const REVEALED_STATUSES = (\[[^\]]*\])/.exec(clientSrc)
     ok(m && c && JSON.stringify(eval(m[1])) === JSON.stringify(eval(c[1])), 'D 客户端与云函数的「已送达」状态集必须逐项一致')
     for (const o of orders) {
-      const serverRevealed = ['R1', 'R2', 'K2'].includes(o._id)
+      const serverRevealed = ['R1', 'K2'].includes(o._id)
       ok(R.isGiftRevealed(o) === serverRevealed, `D ${o._id} 客户端揭晓判定与云函数不一致`)
     }
     const sp = R.sealedProducts(orders[0].products)
@@ -234,7 +233,7 @@ async function runChecks() {
     ok(/const giftSealed = isReceiver && !isGiftRevealed\(data\)/.test(od), 'D 订单详情：受礼人且未送达才遮（送礼人不遮）')
     ok(/products: giftSealed \? sealedProducts\(data\.products\)/.test(od), 'D 订单详情：受礼人送达前清单用占位')
     ok(/giftSealed \? \[\]/.test(od), 'D 订单详情：受礼人送达前不给包装实拍')
-    ok(/if \(this\.data\.giftSealed \|\| id === 'sealed'\)/.test(od), 'D 订单详情：占位藏品点了不跳商品详情')
+    ok(/if \(this\.data\.giftSealed \|\| id === 'sealed'\) return;/.test(od), 'D 订单详情：占位藏品点了不跳商品详情')
   }
 
   // ---------------- E 其它出口
@@ -266,7 +265,7 @@ async function runChecks() {
     ok(/待揭晓礼物/.test(rw.slice(a, b)) && /\{\{revealHint\}\}/.test(rw.slice(a, b)), 'F 领取页封缄卡：「待揭晓礼物」+ 揭晓提示')
     ok(/senderSealedNote/.test(rw) && /senderSealedNote: gift\.giftRevealed/.test(read(P.receiveJs)), 'F 送礼人视图：提示 TA 送达前只看到「待揭晓礼物」')
     ok(/wx:if="\{\{item\.sealed\}\}"/.test(read(P.myGiftsWxml)), 'F 我的礼赠：封缄占位')
-    ok(/wx:if="\{\{prod\.sealed\}\}"/.test(read(P.ordersWxml)), 'F 订单列表：封缄占位')
+    ok(/wx:elif="\{\{prod\.sealed\}\}"/.test(read(P.ordersWxml)), 'F 订单列表：封缄占位')
     ok(/wx:if="\{\{item\.sealed\}\}"/.test(read(P.orderDetailWxml)), 'F 订单详情：封缄占位')
     ok(/礼物送达后揭晓/.test(read(P.composeWxml)), 'F 送礼页：写明「礼物送达后揭晓」规则')
   }
@@ -276,13 +275,13 @@ async function runChecks() {
 const INJECTIONS = [
   { name: 'getShare 不遮', file: P.gift, find: "const sealed = role !== 'giver' && !isGiftRevealed(order)", replace: 'const sealed = false' },
   { name: '送礼人也被遮', file: P.gift, find: "const sealed = role !== 'giver' && !isGiftRevealed(order)", replace: 'const sealed = !isGiftRevealed(order)' },
-  { name: '发货即揭晓', file: P.gift, find: "const GIFT_REVEALED_STATUSES = ['received', 'signed', 'completed', 'reviewed']", replace: "const GIFT_REVEALED_STATUSES = ['shipped', 'received', 'signed', 'completed', 'reviewed']" },
+  { name: '发货即揭晓', file: P.gift, find: "const GIFT_REVEALED_STATUSES = ['received']", replace: "const GIFT_REVEALED_STATUSES = ['shipped', 'received']" },
   { name: '自提核销不揭晓', file: P.gift, find: "if (meta.claimStatus === 'claimed' || order.pickupStatus === 'claimed') return true\n  return false\n}\n\nfunction giftRevealHint", replace: "return false\n}\n\nfunction giftRevealHint" },
   { name: '占位漏学名', file: P.gift, find: "    latinName: '',\n    image: '',\n    skuLabel: '',", replace: "    latinName: (order.products[0] || {}).latinName,\n    image: '',\n    skuLabel: ''," },
   { name: '我的礼赠不遮', file: P.gift, find: "const sealed = role === 'receiver' && !isGiftRevealed(order)", replace: 'const sealed = false' },
   { name: '订单列表不遮', file: P.gift, find: 'list: list.map(sealOrderForReceiver)', replace: 'list' },
   { name: '订单列表漏包装实拍', file: P.gift, find: '  delete sealed.packagePhotos\n', replace: '' },
-  { name: '客户端状态集漂移', file: P.reveal, find: "const REVEALED_STATUSES = ['received', 'signed', 'completed', 'reviewed']", replace: "const REVEALED_STATUSES = ['received', 'signed']" },
+  { name: '客户端状态集漂移', file: P.reveal, find: "const REVEALED_STATUSES = ['received']", replace: "const REVEALED_STATUSES = ['received', 'shipped']" },
   { name: '订单详情不遮', file: P.orderDetailJs, find: 'const giftSealed = isReceiver && !isGiftRevealed(data);', replace: 'const giftSealed = false;' },
   { name: '站内信带藏品', file: P.ship, find: "          products: [{ title: '待揭晓礼物', count: sealedCount }],", replace: '          products: order.products,' },
   { name: '站内信带包装实拍', file: P.ship, find: '          vars: receiverVars,\n          photos: [],', replace: '          vars: receiverVars,\n          photos,' },

@@ -350,6 +350,9 @@
   </view>
 </view>
 
+<!-- 离屏：礼笺分享封面（送达后揭晓：画封缄占位，不画藏品；也不截页面，避免露出送礼人侧信息） -->
+<canvas type="2d" id="giftShareCanvas" class="share-canvas-off" style="width: 500px; height: 400px;"></canvas>
+
 <phone-sheet
   show="{{verifySheet}}"
   title="输入手机号核验"

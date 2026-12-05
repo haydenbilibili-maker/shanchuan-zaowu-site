@@ -1,10 +1,10 @@
 /**
  * 送达后揭晓（2026-12-05）：礼物送达前，受礼人看不到藏品详情，只见「待揭晓礼物 · 送达后揭晓」。
  * 与云函数 manageGift 的 isGiftRevealed 同一口径：
- *   物流签收 / 确认收货（received、signed 及其后续态），或门店自提已核销，才算送达。
+ *   物流签收 / 确认收货（订单状态 received），或门店自提已核销，才算送达。
  * 受礼人在订单详情里是直接读库，所以客户端也要按同一规则遮住。
  */
-const REVEALED_STATUSES = ['received', 'signed', 'completed', 'reviewed']
+const REVEALED_STATUSES = ['received']
 const SEALED_TITLE = '待揭晓礼物'
 
 function isGiftRevealed(order) {
