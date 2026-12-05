@@ -137,9 +137,12 @@ await db.collection(targetCollection).doc(productId).update({ data: { wantCount:
 
 ### 第一轮 · 止血（一个 PR，0.5 天）
 
+> **进度（2026-12-05）**：1–4 已完成，分支 `batch/stop-bleed-round1`。待办：控制台手动删除已部署的 `toggleWant`、部署 `getArticles`。
+> 施工中另见：`getArticles.get_detail` 不校验 `status`，未发布文章凭 id 可读（是否允许作者预览需产品确认，本轮未改）。
+
 1. 下线 `toggleWant`（S1）。
 2. 删 `app.js:532` 的 openid 打印（L1）。
-3. `getArticles.get_detail` 自增加 openid + 时间窗去重（L2，可选）。
+3. `getArticles.get_detail` 浏览量只计有 OPENID 的调用、计数失败不影响读（L2；时间窗去重需新集合，暂缓）。
 4. 新增守卫 `check:cf-client-collection`：禁止云函数把 `event.collection` 直接传给 `db.collection()`。防止 S1 这类写口再出现。
 
 ### 第二轮 · 体积（主包回到 1.5 MB 内，manager 余量回到 300 KiB 以上）
