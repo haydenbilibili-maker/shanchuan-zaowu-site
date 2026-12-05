@@ -26,15 +26,18 @@
   color: var(--brass-300);
 }
 
-/* 免费：发丝描边小签（信息性，不是待办红 / 新点亮金） */
-.head-free {
-  padding: 0 12rpx;
-  line-height: 34rpx;
+/* 页头信号灯：今日鉴定余量（2026-12-05；灯色 = 绿 充足 / 琥珀 不足三成 / 红 用完） */
+.head-status {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 0 14rpx;
+  height: 40rpx;
   font-size: var(--fs-20);
-  color: var(--brass-300);
-  border: 1rpx solid rgba(196, 167, 108, 0.36);
-  border-radius: 4rpx;
-  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+  border: 1rpx solid rgba(196, 167, 108, 0.24);
+  border-radius: var(--r-pill, 999rpx);
+  letter-spacing: 0.04em;
 }
 
 .head-title {
@@ -62,12 +65,36 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 600rpx;
-  margin-top: 40rpx;
+  height: 440rpx;
+  margin-top: 28rpx;
   padding-bottom: 96rpx;
   box-sizing: border-box;
-  background: radial-gradient(circle at 50% 45%, rgba(196, 167, 108, 0.08), rgba(26, 24, 20, 0) 70%), #1D1B17;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(196, 167, 108, 0.07), rgba(26, 24, 20, 0) 65%),
+    repeating-linear-gradient(0deg, rgba(196, 167, 108, 0.035) 0 1rpx, transparent 1rpx 48rpx),
+    repeating-linear-gradient(90deg, rgba(196, 167, 108, 0.035) 0 1rpx, transparent 1rpx 48rpx),
+    #1D1B17;
+  border: 1rpx solid rgba(196, 167, 108, 0.16);
   border-radius: 8rpx;
+}
+
+/* 取景就绪：左上角信号灯 + 等宽小字（绿灯慢呼吸，鉴定中转琥珀） */
+.frame-ready {
+  position: absolute;
+  top: 34rpx;
+  left: 104rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  font-family: var(--font-mono);
+  font-size: var(--fs-18);
+  letter-spacing: 0.24em;
+  color: var(--color-text-secondary);
+}
+.frame-ready-lamp { animation: frame-ready-breathe 2.4s ease-in-out infinite; }
+@keyframes frame-ready-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 .frame-press { opacity: 0.88; }
@@ -91,7 +118,7 @@
 .frame-cross {
   position: absolute;
   /* 框底让出 96rpx 给拍照胶囊后，内容列整体上移 48rpx；十字跟着上移，仍落在图标与标题之间 */
-  top: calc(50% - 48rpx);
+  top: calc(50% - 40rpx);
   left: 50%;
   width: 40rpx;
   height: 40rpx;
@@ -103,9 +130,9 @@
 
 .frame-ico {
   position: relative;
-  width: 64rpx;
-  height: 64rpx;
-  margin-bottom: 92rpx;
+  width: 52rpx;
+  height: 52rpx;
+  margin-bottom: 56rpx;
   filter: brightness(0) saturate(100%) invert(72%) sepia(14%) saturate(1004%) hue-rotate(2deg) brightness(92%) contrast(92%);
 }
 
@@ -127,7 +154,7 @@
 .frame-cta {
   position: absolute;
   left: 50%;
-  bottom: 48rpx;
+  bottom: 40rpx;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -160,8 +187,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20rpx;
-  margin-top: 28rpx;
+  gap: 16rpx;
+  margin-top: 24rpx;
 }
 
 .act-meta {
@@ -171,13 +198,27 @@
 }
 
 .album-link {
-  padding: 8rpx 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 72rpx;
+  padding: 0 40rpx;
+  box-sizing: border-box;
   font-size: var(--fs-26);
-  color: var(--brass-200);
+  color: var(--color-text-body);
+  border: 1rpx solid rgba(196, 167, 108, 0.5);
+  border-radius: var(--r-pill, 999rpx);
+  white-space: nowrap;
+}
+
+.album-ico {
+  width: 30rpx;
+  height: 30rpx;
+  filter: brightness(0) saturate(100%) invert(72%) sepia(14%) saturate(1004%) hue-rotate(2deg) brightness(92%) contrast(92%);
 }
 
 /* —— 门类提示 —— */
-.hint-block { margin-top: 48rpx; }
+.hint-block { margin-top: 36rpx; }
 
 .hint-head {
   display: flex;
@@ -197,23 +238,22 @@
   color: var(--color-text-secondary);
 }
 
-.hint-scroll {
-  white-space: nowrap;
-  margin: 0 -32rpx;
-  width: calc(100% + 64rpx);
-}
+.hint-scroll { width: 100%; }
 
 .hint-inner {
   display: flex;
+  flex-wrap: wrap;
   gap: 12rpx;
-  padding: 0 32rpx;
 }
 
 .hint-chip {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
   height: 60rpx;
   line-height: 58rpx;
-  padding: 0 24rpx;
+  padding: 0 22rpx;
   box-sizing: border-box;
   font-size: var(--fs-24);
   color: var(--color-text-body);
@@ -227,6 +267,23 @@
   background: rgba(196, 167, 108, 0.12);
   box-shadow: var(--ring-brass);
 }
+
+/* 品类色点（VI v1 §3.4：6px 色点，只做标识，不做大面积底色） */
+.hint-dot {
+  flex-shrink: 0;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.hint-dot.cat-any { border: 2rpx solid var(--color-text-muted); }
+.hint-dot.cat-insecta { background: var(--color-insecta); }
+.hint-dot.cat-minerals { background: var(--color-minerals); }
+.hint-dot.cat-plantae { background: var(--color-plantae); }
+.hint-dot.cat-marine { background: var(--color-marine); }
+.hint-dot.cat-wood { background: var(--color-wood); }
+.hint-dot.cat-brass { background: var(--color-primary); }
+.hint-chip.active .hint-dot.cat-any { border-color: var(--color-primary); }
 
 /* —— 三步 —— */
 /* —— 最近鉴定 —— */
@@ -257,38 +314,81 @@
   color: var(--brass-300);
 }
 
-.recent-item {
-  display: flex;
-  align-items: center;
-  gap: 24rpx;
-  padding: 20rpx 0;
-  border-top: 1rpx solid rgba(196, 167, 108, 0.14);
+.recent-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16rpx;
 }
 
-.recent-item:last-child { border-bottom: 1rpx solid rgba(196, 167, 108, 0.14); }
+/* 档案卡：上图下签，发丝金描边 + 卡面内描 */
+.recent-item {
+  display: flex;
+  flex-direction: column;
+  border: 1rpx solid rgba(196, 167, 108, 0.18);
+  border-radius: 8rpx;
+  overflow: hidden;
+  background: #1F1D1A;
+}
 
 .recent-item-press { opacity: 0.8; }
 
 .recent-thumb {
-  flex-shrink: 0;
-  width: 96rpx;
-  height: 96rpx;
-  border-radius: 4rpx;
-  background: #1F1D1A;
+  display: block;
+  width: 100%;
+  height: 160rpx;
+  background: #262320;
 }
 
-.recent-thumb.is-empty { border: 1rpx dashed rgba(196, 167, 108, 0.24); }
+.recent-thumb.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(45deg, #262320 0 12rpx, #221F1B 12rpx 24rpx);
+}
+.recent-thumb.is-empty .hint-dot { width: 20rpx; height: 20rpx; }
 
 .recent-body {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6rpx;
+  gap: 4rpx;
+  padding: 14rpx 14rpx 16rpx;
+}
+
+.recent-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8rpx;
+}
+
+.recent-no {
+  font-family: var(--font-mono);
+  font-size: var(--fs-18);
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+
+.recent-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+  margin-top: 4rpx;
+}
+
+.recent-conf {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 6rpx;
+  font-size: var(--fs-18);
+  color: var(--color-text-secondary);
 }
 
 .recent-name {
-  font-size: var(--fs-28);
+  min-width: 0;
+  font-size: var(--fs-26);
   color: var(--color-text-body);
   white-space: nowrap;
   overflow: hidden;
@@ -298,7 +398,7 @@
 .recent-latin {
   font-family: var(--font-latin);
   font-style: italic;
-  font-size: var(--fs-22);
+  font-size: var(--fs-20);
   color: var(--brass-300);
   white-space: nowrap;
   overflow: hidden;
@@ -308,7 +408,7 @@
 .recent-time {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: var(--fs-22);
+  font-size: var(--fs-18);
   color: var(--color-text-secondary);
 }
 
@@ -514,6 +614,7 @@
 /* 减弱动效（契约 C7 §5.3 / VI 规范 v1 §10.3）：系统开启「减少动态效果」时，无限循环动画停在静止态 */
 @media (prefers-reduced-motion: reduce) {
   .scan-photo { animation: none; }
+  .frame-ready-lamp { animation: none; }
   .scan-line {
     animation: none;
   }

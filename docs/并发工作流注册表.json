@@ -164,7 +164,7 @@
       ],
       "consumes": [
         "miniprogram/subpackages/feature/components/RegisterAuthDialog",
-        "miniprogram/components/MemberLevelModal",
+        "miniprogram/subpackages/plays/components/MemberLevelModal",
         "miniprogram/components/SensitiveBlurGate"
       ],
       "guards": [

@@ -110,6 +110,7 @@ Page({
     pickupHint: '',
     hidePrice: true,
     specimenHint: '',
+    revealHint: '送达后揭晓',
     priceLabel: '',
     needFriendShare: false,
     /** 当前访客角色：sender=送礼人（等待/回执态）；receiver=收件人开盒 */
@@ -119,9 +120,11 @@ Page({
     senderOverline: '',
     senderTitle: '',
     senderDesc: '',
+    senderSealedNote: '',
     senderCanShare: false,
     senderCanNudge: false,
     shareTitle: '请拆开这封山海礼笺',
+    shareImageUrl: '',
     sharePath: ''
   },
 
@@ -551,6 +554,10 @@ Page({
           hidePrice: gift.hidePrice !== false,
           needFriendShare: false,
           shareTitle: '请拆开这封山海礼笺',
+          // 送达后揭晓：提醒送礼人 TA 现在看到的是封缄卡（自送自收不提示）
+          senderSealedNote: gift.giftRevealed
+            ? ''
+            : `TA 在${gift.deliveryType === 'store_pickup' ? '到店领取' : '送达'}前只会看到「待揭晓礼物」`,
           ...sender,
           ...receipt
         })
@@ -558,6 +565,8 @@ Page({
           setTimeout(() => { try { wx.vibrateShort({ type: 'light' }) } catch (e) { /* 低版本基础库无 type 参数 */ } }, 280)
         }
         this._hydrateProductCover(product)
+      setTimeout(() => this._prepareShareImage(), 600)
+        setTimeout(() => this._prepareShareImage(), 600)
         return
       }
 
@@ -640,6 +649,8 @@ Page({
         hidePrice,
         specimenHint,
         priceLabel,
+        // 送达后揭晓：送达前云函数只回占位（product.sealed），页面画封缄卡
+        revealHint: gift.revealHint || '送达后揭晓',
         needFriendShare,
         // 持有期服务：受礼人收下后即为持有人；签收后可看自己的收藏证书与养护指南
         holderCard: isInvite ? accepted : (claimLink ? linkClaimed : true),
@@ -735,7 +746,29 @@ Page({
       `/subpackages/feature/gift/receive/index?orderId=${this.data.orderId || this._orderId || ''}&token=${this.data.token || this._token || ''}`
     return {
       title: this.data.shareTitle || '请拆开这封山海礼笺',
-      path
+      path,
+      // 封缄礼笺封面（无图时回落品牌兜底图；绝不让微信截页面）
+      imageUrl: this.data.shareImageUrl || '/assets/brand/share-fallback.jpg'
+    }
+  },
+
+  /** 礼笺分享封面：与成功页同一张封缄卡（sealed，不画藏品） */
+  async _prepareShareImage() {
+    if (this._shareImageBusy || this.data.shareImageUrl) return
+    this._shareImageBusy = true
+    try {
+      const { renderGiftShareImage } = require('../giftShareCard')
+      const path = await renderGiftShareImage('#giftShareCanvas', this, {
+        cardBody: this.data.cardBody,
+        cardSignature: this.data.cardSignature,
+        hasVoice: !!this.data.hasVoice,
+        sealed: true
+      })
+      if (path) this.setData({ shareImageUrl: path })
+    } catch (e) {
+      console.warn('receive share image', e)
+    } finally {
+      this._shareImageBusy = false
     }
   },
 

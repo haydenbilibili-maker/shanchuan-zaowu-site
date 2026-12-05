@@ -27,8 +27,19 @@ const ROLE = {
   SPECIMEN_ARTISAN: 'specimen_artisan'
 }
 
-/** 音频目录（放在 manager 分包内：只有工作台会播，不占主包体积） */
+/**
+ * 音频**源文件**目录（仓库内的生成产物 + manifest，TTS 脚本与守卫以它为准）。
+ * 2026-12-05 小程序审计第二轮：该目录已由 project.config.json 的 packOptions.ignore 排除，**不再随包上传**
+ * （17 个音频约 340 KB，曾让 manager 分包只剩 74.7 KiB 余量）。播放走云存储 AUDIO_CLOUD_DIR。
+ */
 const AUDIO_DIR = '/subpackages/manager/assets/audio/work-notice'
+
+/**
+ * 音频**播放**目录：云存储 work-notice/（InnerAudioContext.src 原生支持 cloud:// fileID）。
+ * 上传：`npm run upload:work-notice-audio`（读 admin/.env 的 TCB 凭据，上传后逐个校验可取到临时链接）。
+ * 也顺带修好 b2bdesk / extra 两份副本原先引用 manager 分包私有路径、manager 未下载时播不出声的问题。
+ */
+const AUDIO_CLOUD_DIR = 'cloud://cloud1-8gnkty5bfff9f0bf.636c-cloud1-8gnkty5bfff9f0bf-1387508856/work-notice'
 
 /**
  * 通知类型清单。`priority` 越小越先播（一次最多播 3 条，先播最要紧的）。
@@ -228,7 +239,7 @@ function getType(type) {
 function audioPath(entry) {
   const t = typeof entry === 'string' ? getType(entry) : entry
   if (!t || !t.file) return ''
-  return `${AUDIO_DIR}/${t.file}`
+  return `${AUDIO_CLOUD_DIR}/${t.file}`
 }
 
 /** 该角色能听到的类型（按 priority 升序） */
@@ -278,6 +289,7 @@ function buildSnapshot(data, role) {
 module.exports = {
   ROLE,
   AUDIO_DIR,
+  AUDIO_CLOUD_DIR,
   NOTICE_TYPES,
   PREVIEW_TYPE,
   MAX_ANNOUNCE_PER_CYCLE,

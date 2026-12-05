@@ -44,7 +44,7 @@ const REL = {
   feedTaxonomy: 'cloudfunctions/getEncyclopediaFeed/productTaxonomy.js',
   artisanFn: 'cloudfunctions/manageArtisanCommission/index.js',
   // C 端「馆藏 → 筛选」面板（2026-09-20：这里的装裱/工艺曾经是**硬编码**的冻结常量）
-  filterPanel: 'components/ProductFilterPanel/index.js',
+  filterPanel: 'subpackages/plays/components/ProductFilterPanel/index.js',
   appJs: 'app.js',
   cloudbaserc: 'cloudbaserc.json'
 }
@@ -513,7 +513,7 @@ function check (root) {
 
   /* ── ⑤-j C 端「馆藏 → 筛选」的装裱/工艺必须**跟后台实时对齐**（2026-09-20 产品负责人）──
    * 「馆藏的筛选项目，装裱方式和生产工艺没有跟后台的字段实时对齐，核查是不是硬编码」
-   * ——**是硬编码**：`components/ProductFilterPanel/index.js` 把冻结常量直接塞进 `data`，
+   * ——**是硬编码**：`subpackages/plays/components/ProductFilterPanel/index.js` 把冻结常量直接塞进 `data`，
    *   那是**构造那一刻的快照**：后台在「选项维护」里增删/改名之后它永远不变（也看不到自定义项）。
    * 判据：必须导入**访问器**、`data` 里不许放冻结常量、且**每次打开面板都重新现取**。 */
   {
@@ -636,13 +636,13 @@ function selftest () {
       },
       {
         name: '馆藏筛选面板退回"冻结常量硬编码"（后台改完字典它不更新）',
-        file: 'components/ProductFilterPanel/index.js',
+        file: 'subpackages/plays/components/ProductFilterPanel/index.js',
         mutate: (s) => s.replace('    craftOptions: [],', '    craftOptions: CRAFT_TYPE_OPTIONS,'),
         expect: /冻结常量|硬编码/
       },
       {
         name: '馆藏筛选面板打开时不再重取字典（只是构造时取一次）',
-        file: 'components/ProductFilterPanel/index.js',
+        file: 'subpackages/plays/components/ProductFilterPanel/index.js',
         mutate: (s) => s.replace('        this.syncTaxonomyOptions()\n        this.openDraft()', '        this.openDraft()'),
         expect: /没有重取字典|syncTaxonomyOptions/
       },

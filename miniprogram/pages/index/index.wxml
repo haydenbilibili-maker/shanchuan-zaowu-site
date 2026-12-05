@@ -432,4 +432,6 @@
     <view class="scroll-bottom-pad"></view>
   </scroll-view>
   <easter-egg-note id="easterEggNote" />
+  <!-- 离屏：分享封面（品牌封面，不含问候 / 昵称等个人信息；见 utils/brandShareCard.js） -->
+  <canvas type="2d" id="brandShareCanvas" class="brand-share-canvas" style="width: 500px; height: 400px;"></canvas>
 </view>

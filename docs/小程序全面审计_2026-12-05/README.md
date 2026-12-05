@@ -152,7 +152,7 @@ await db.collection(targetCollection).doc(productId).update({ data: { wantCount:
 
 ### 第二轮 · 体积（主包回到 1.5 MB 内，manager 余量回到 300 KiB 以上）
 
-> **进度（2026-12-05，PR #45）**：1、3、4（giftShareCard）、5 已完成 —— 主包 1,545,493 → 1,479,135 B；manager 源码 −331.5 KiB（音频改云存储）；
+> **进度（2026-12-05，PR #45）**：1、3、4（giftShareCard）、5 已完成 —— 主包 1,545,493 → 1,479,135 B（#43 品牌分享封面又加回 23 KB 后，再把馆藏筛选面板改分包异步化，合并后 1,480,894 B）；manager 源码 −331.5 KiB（音频改云存储）；
 > business 估算余量 147.8 → 197.4 KiB。2（拆 managerPageConfig）不减体积且属稳定期后台重构，转第三轮守则（只许变小）；
 > 4 的 `qrcodeGen.js` 改异步会动自提码绘制（同步接口），未做。上线前须先 `npm run upload:work-notice-audio`，并用 `--measure` 重测分包基线。
 

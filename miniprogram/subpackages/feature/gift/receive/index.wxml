@@ -27,6 +27,7 @@
           <text class="specimen-title">{{product.title}}</text>
           <text class="specimen-latin" wx:if="{{latin.display(product.latinName)}}">{{latin.display(product.latinName)}}</text>
           <text class="specimen-hint">已备妥的藏品</text>
+          <text class="sender-sealed-note" wx:if="{{senderSealedNote}}">{{senderSealedNote}}</text>
         </view>
       </view>
 
@@ -191,7 +192,24 @@
       </view>
     </view>
 
-    <view class="specimen" wx:if="{{product}}">
+    <!-- 送达后揭晓（2026-12-05）：送达前只见封缄占位，不露藏品名 / 图 / 学名 / 价格 -->
+    <view class="specimen is-sealed" wx:if="{{product && product.sealed}}">
+      <view class="specimen-img-wrap sealed-thumb" aria-hidden="true">
+        <view class="sealed-band-h"></view>
+        <view class="sealed-band-v"></view>
+        <view class="sealed-bow">
+          <view class="sealed-loop is-l"></view>
+          <view class="sealed-loop is-r"></view>
+          <view class="sealed-knot"></view>
+        </view>
+      </view>
+      <view class="specimen-meta">
+        <text class="specimen-title">待揭晓礼物</text>
+        <text class="sealed-hint">{{revealHint}}</text>
+        <text class="specimen-hint">先读礼笺里的心意，藏品留到见面那一刻</text>
+      </view>
+    </view>
+    <view class="specimen" wx:elif="{{product}}">
       <view class="specimen-img-wrap">
         <sensitive-blur-gate enabled="{{sensitiveEnabled}}" product-id="{{product.productId}}" size="card" wx:if="{{product.image}}">
           <shan-img ext-class="specimen-img" src="{{product.image}}" mode="aspectFill" />
@@ -331,6 +349,9 @@
     <text class="muted">礼笺正从柜中取出…</text>
   </view>
 </view>
+
+<!-- 离屏：礼笺分享封面（送达后揭晓：画封缄占位，不画藏品；也不截页面，避免露出送礼人侧信息） -->
+<canvas type="2d" id="giftShareCanvas" class="share-canvas-off" style="width: 500px; height: 400px;"></canvas>
 
 <phone-sheet
   show="{{verifySheet}}"

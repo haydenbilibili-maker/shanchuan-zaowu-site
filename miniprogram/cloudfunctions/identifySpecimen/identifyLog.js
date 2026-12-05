@@ -18,7 +18,8 @@ const NON_IDENTIFY_ACTIONS = [
   'mark_shared',
   'save_atlas',
   'submit_feedback',
-  'get_species_profile'
+  'get_species_profile',
+  'quota_today' // 2026-12-05 鉴定台信号灯：只读余量；不列入会被当成一次鉴定记日志，反过来吃掉用户的当日额度
 ]
 
 function isIdentifyCall(event) {

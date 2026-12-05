@@ -34,7 +34,7 @@ const PROFILE_WXSS = 'miniprogram/subpackages/extra/user/profile/index.wxss'
 const GIFT_RITE_JS = 'miniprogram/subpackages/feature/gift/receive/index.js'
 const GIFT_RITE_WXSS = 'miniprogram/subpackages/feature/gift/receive/index.wxss'
 const HELPER_JS = 'miniprogram/utils/profileHelper.js'
-const BUTTERFLY = 'miniprogram/assets/envelope/butterfly_pink.png'
+const BUTTERFLY = 'miniprogram/subpackages/plays/assets/envelope/butterfly_pink.png'
 
 let passed = 0
 let failed = 0
@@ -92,7 +92,7 @@ const INJECTIONS = {
   },
   'butterfly-wrong-asset': {
     file: CARD_WXML,
-    from: 'src="/assets/envelope/butterfly_pink.png"',
+    from: 'src="/subpackages/plays/assets/envelope/butterfly_pink.png"',
     to: 'src="/assets/icons/user.png"'
   },
   'butterfly-static': {
@@ -387,7 +387,7 @@ check(
 }
 check(
   '★ 蝴蝶用专供素材（主包 envelope）',
-  /class="ge-butterfly-img" src="\/assets\/envelope\/butterfly_pink\.png"/.test(cardWxml)
+  /class="ge-butterfly-img" src="\/subpackages\/plays\/assets\/envelope\/butterfly_pink\.png"/.test(cardWxml)
 )
 check('信封有封缄红蜡（阴刻「山海」）', /class="ge-seal"[\s\S]*?山海/.test(cardWxml))
 
