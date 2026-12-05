@@ -77,7 +77,7 @@
       <!-- 停驻蝴蝶：idle 漂浮 + 振翅 + 暖光；按住加速；启封后振翅飞离（对齐礼赠） -->
       <view class="ge-butterfly {{butterflyAlert ? 'is-alert' : ''}}" aria-hidden="true">
         <view class="ge-butterfly-glow"></view>
-        <image class="ge-butterfly-img" src="/assets/envelope/butterfly_pink.png" mode="aspectFit"></image>
+        <image class="ge-butterfly-img" src="/subpackages/plays/assets/envelope/butterfly_pink.png" mode="aspectFit"></image>
       </view>
 
       <!-- 封缄态手势提示（启封时淡出）：只写一个手势；2026-12-01 从描边胶囊改为签纸下方一行铜字 + 发丝下划线，
