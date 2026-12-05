@@ -60,7 +60,7 @@
   "lazyCodeLoading": "requiredComponents",
   "preloadRule": {
     "pages/index/index": { "network": "wifi", "packages": ["feature", "plays"] },
-    "pages/category/index": { "network": "wifi", "packages": ["feature"] },
+    "pages/category/index": { "network": "wifi", "packages": ["feature", "plays"] },
     "pages/cart/index": { "network": "all", "packages": ["business"] }
   },
   "singlePage": {

@@ -4,7 +4,7 @@
  "counts": {
   "app.wxss": 3,
   "subpackages/plays/components/MemberLevelModal/index.wxss": 7,
-  "components/ProductFilterPanel/index.wxss": 2,
+  "subpackages/plays/components/ProductFilterPanel/index.wxss": 2,
   "subpackages/plays/components/UserVipCard/index.wxss": 6,
   "pages/atelier/index.wxss": 2,
   "pages/cart/index.wxss": 1,

@@ -11,8 +11,11 @@
   "usingComponents": {
     "post-mark": "/components/Postmark/index",
     "easter-egg-note": "/components/EasterEggNote/index",
-    "product-filter-panel": "/components/ProductFilterPanel/index",
+    "product-filter-panel": "/subpackages/plays/components/ProductFilterPanel/index",
     "protected-badge": "/components/ProtectedBadge/index",
     "sensitive-blur-gate": "/components/SensitiveBlurGate/index"
+  },
+  "componentPlaceholder": {
+    "product-filter-panel": "view"
   }
 }
