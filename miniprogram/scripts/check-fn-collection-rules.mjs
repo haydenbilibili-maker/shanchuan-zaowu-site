@@ -38,7 +38,6 @@ const DYNAMIC_NAMES = new Set([
   'collectionName', // 同上
   'name', // 循环变量 / 参数
   'otherCol', // getUserMessages 在 user_messages 与 notification_logs 之间**运行时**二选一
-  'targetCollection', // toggleWant：按内容类型选集合
 ])
 
 /**

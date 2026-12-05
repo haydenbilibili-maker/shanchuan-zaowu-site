@@ -955,13 +955,6 @@
       "installDependency": true
     },
     {
-      "name": "toggleWant",
-      "timeout": 20,
-      "runtime": "Nodejs16.13",
-      "handler": "index.main",
-      "installDependency": true
-    },
-    {
       "name": "trackUserBehavior",
       "timeout": 20,
       "runtime": "Nodejs16.13",
