@@ -21,7 +21,7 @@
 | **K2** | **两个分包余量已低于 150 KiB 预警线**：`manager` 1878 KiB（余 74.7 KiB）、`business` 1805 KiB（余 147.8 KiB）。按近两个月的增长速度，`manager` 大约再做 2–3 轮功能就会撞 2 MB 硬线 | 本地实测：`npm run check:subpackage-size` | **P1** |
 | **M1** | 跨分包**完全相同的副本 67 组，冗余约 693 KB**。最大几组：`giftShareCard.js` 49 KB×3、`qrcodeGen.js` 55 KB×2、`careDefaults.js` 24 KB×3、`staffAuth.js` 24 KB×3、`storeLedger.js` 35 KB×2。这是分包无法跨包 require 的既定代价，但副本已明显超出 `duplicate-modules` 基线登记的 15 组 | 本地实测：md5 去重脚本 | **P2** |
 | **M2** | 巨型文件：`managerPageConfig.js` 12,967 行、`manager/index.wxss` 6,632 行、`workspace/_subviews.wxml` 4,519 行、`pages/user/index.js` 3,256 行、`detail/index.js` 3,196 行、`UserVipCard` wxss 3,071 行。前两者同时是 `manager` 分包体积的主要来源 | 本地实测：行数统计 | **P2** |
-| **M3** | 9 个页面已注册但**零入站引用**：`extra/artisan/{concept,profile,commission}`、`extra/supplier/{catalog,buyer-cart,buyer-orders,orders,ship,settlement}`。从命名看已被 `b2bdesk` 和 `artisan-commission` 取代 | 本地实测：app.json 注册表 × 全仓 url 引用比对；**未验证**是否有外部入口（扫码、公众号菜单、ERP 跳转） | **P2** |
+| ~~**M3**~~ | **【第三轮复核撤回：误报】** 这 9 页是迁页后保留的**旧地址跳转页**，已在 `check:redirect-stubs` 台账登记保留理由（站内信 / messageHelper 历史映射 / 2027-03 后看访问量再下线），不是孤儿页。原判：9 个页面已注册但**零入站引用**：`extra/artisan/{concept,profile,commission}`、`extra/supplier/{catalog,buyer-cart,buyer-orders,orders,ship,settlement}`。从命名看已被 `b2bdesk` 和 `artisan-commission` 取代 | 本地实测：app.json 注册表 × 全仓 url 引用比对；**未验证**是否有外部入口（扫码、公众号菜单、ERP 跳转） | **P2** |
 | **L1** | `app.js:532` 在每次启动 `console.log` 打印用户 openid，正式版也会输出 | 代码读到 | **P2** |
 | **L2** | `getArticles` 的 `get_detail` 无鉴权自增阅读数，可被刷 | 代码读到 | **P3** |
 
@@ -116,10 +116,15 @@ await db.collection(targetCollection).doc(productId).update({ data: { wantCount:
 
 其余 public-read / `write:false` 规则抽查无问题。
 
-## 6. 孤儿页面（M3）
+## 6. 孤儿页面（M3）—— 第三轮复核撤回
 
-| 页面 | 推测替代 |
-|---|---|
+原判的 9 个「零入站引用」页面（`extra/artisan/{concept,profile,commission}`、`extra/supplier/*` 6 页）实为**迁页后的旧地址跳转页**：
+每页只有一个 `onLoad` 原样带参 `redirectTo` 到新地址，供已发出的站内信、收藏入口和旧版本使用；
+它们已登记在 `miniprogram/scripts/check-redirect-stubs.mjs` 的 `STUBS` 台账（守卫 R1–R3 保证目标存在、参数不丢、清单一致），
+下线时机按台账：`producer` 类等来源清零，`recent` 类 2027-03 后看 We 分析访问量。**本轮不动。**
+跳转页体积很小（每页 3 个文件），对 `extra` 余量无实质影响 —— 原报告「释放 80–120 KiB」的估计也一并撤回。
+
+---|---|
 | `extra/artisan/concept`、`profile`、`commission` | `b2bdesk/artisan/*`、`artisan-commission` |
 | `extra/supplier/catalog`、`buyer-cart`、`buyer-orders`、`orders`、`ship`、`settlement` | `b2bdesk` 采购 / 供货台 |
 
@@ -147,6 +152,10 @@ await db.collection(targetCollection).doc(productId).update({ data: { wantCount:
 
 ### 第二轮 · 体积（主包回到 1.5 MB 内，manager 余量回到 300 KiB 以上）
 
+> **进度（2026-12-05，PR #45）**：1、3、4（giftShareCard）、5 已完成 —— 主包 1,545,493 → 1,479,135 B；manager 源码 −331.5 KiB（音频改云存储）；
+> business 估算余量 147.8 → 197.4 KiB。2（拆 managerPageConfig）不减体积且属稳定期后台重构，转第三轮守则（只许变小）；
+> 4 的 `qrcodeGen.js` 改异步会动自提码绘制（同步接口），未做。上线前须先 `npm run upload:work-notice-audio`，并用 `--measure` 重测分包基线。
+
 1. **主包**：统计主包 `utils/` 中仅被分包引用的模块，下沉到分包；目标先回到 1.5 MB 以内。
 2. **manager**：拆 `managerPageConfig.js`（12,967 行）。按功能分块后，只在主包外的 manager 页面里按需 require；`manager/index.wxss`（6,632 行）按子视图拆分。
 3. **manager 音频**：17 个 mp3（320 KB）改为云存储按需下载，可直接释放约 300 KB。
@@ -154,6 +163,13 @@ await db.collection(targetCollection).doc(productId).update({ data: { wantCount:
 5. `check:subpackage-size` 的预警线从 150 KiB 提到 250 KiB，提早报警。
 
 ### 第三轮 · 结构（并入日常功能 PR 逐步做）
+
+> **进度（2026-12-05）**：
+> 1 撤回（见 §6，是跳转页不是孤儿页）；
+> 2 完成 —— 21 份未登记的逐字节副本（customHelper ×3、petMemorialHelper ×3、CouponPrintMint、mp-html、pageNav、care-common 等）登记进 `subpackage-mirrors.json`，`check:subpackage-refs` 从此拦漂移；
+> 3 以守卫落地 —— 新增 `check:giant-files`：8 个巨型文件行数只许变小（余地 +30），新文件 > 2500 行即红；真正拆分随各模块功能改动做；
+> 4 依赖 PR #43 的 `brandShareCard`，待 #43 合入后补；
+> 5 完成 —— 4 页中只有 `content/collection-detail` 每个滚动事件都 setData（还带着模板没用到的 `headerOpacity`），已改为取整去重、头图滚出视口后停止更新；其余 3 页已有节流 / 状态比较 / 不 setData。
 
 1. 孤儿页面确认后下线（M3）。
 2. 副本收敛：把 67 组重复文件纳入 `duplicate-modules` 基线并加同步校验，至少保证副本之间不漂移。
