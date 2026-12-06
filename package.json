@@ -476,6 +476,8 @@
     "check:cf-client-collection": "node miniprogram/scripts/check-cf-client-collection.mjs",
     "check:cf-client-collection:selftest": "node miniprogram/scripts/check-cf-client-collection.mjs --selftest",
     "check:giant-files": "node miniprogram/scripts/check-giant-files.mjs",
+    "check:calendar-data": "node miniprogram/scripts/check-calendar-data.mjs",
+    "check:calendar-data:selftest": "node miniprogram/scripts/check-calendar-data.mjs --selftest",
     "check:giant-files:update": "node miniprogram/scripts/check-giant-files.mjs --update",
     "check:giant-files:selftest": "node miniprogram/scripts/check-giant-files.mjs --selftest",
     "check:undefined-names": "node miniprogram/scripts/check-undefined-names.mjs",

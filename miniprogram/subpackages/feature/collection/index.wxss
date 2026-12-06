@@ -609,3 +609,13 @@ page {
   pointer-events: none;
   opacity: 0;
 }
+
+/* 博物日历入口（2026-12-06） */
+.cover-calendar {
+  display: inline-block;
+  margin-top: 20rpx;
+  padding: 12rpx 0;
+  font-size: var(--fs-24);
+  color: var(--color-text-secondary);
+  border-bottom: 1rpx solid var(--color-border-highlight);
+}

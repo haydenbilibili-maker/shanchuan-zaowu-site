@@ -105,3 +105,5 @@ npm run check:redirect-stubs
 npm run check:cf-client-collection
 # 2026-12-05：巨型文件棘轮（登记的 8 个巨型文件只许变小、余地 +30 行；新文件 > 2500 行即红；纯数据文件逐条豁免）；小程序全面审计 M2 / 第三轮
 npm run check:giant-files
+# 2026-12-06：2027 博物日历数据与联动（365 天连续、一天一种、图鉴 165 日与云端副本一致、节气候应重算一致、农历节日抽验、点亮只认服务端日期）；11 条注入只改内存
+npm run check:calendar-data

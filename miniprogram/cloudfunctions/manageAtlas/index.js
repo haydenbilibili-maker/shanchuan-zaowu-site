@@ -18,7 +18,8 @@ const {
   collectBySpot,
   collectByPhoto,
   collectByPurchase,
-  collectEncounter
+  collectEncounter,
+  collectCalendarDay
 } = require('./collectCore')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
@@ -224,6 +225,26 @@ exports.main = async (event) => {
         return collectEncounter(db, openid, event.storeName || '')
       }
       return fail('这一次采集还缺一点线索')
+    }
+
+    // 博物日历（2026-12-06）：当天日签点亮图鉴；日期只取服务端「今天」
+    if (action === 'collectCalendarDay') {
+      return collectCalendarDay(db, openid)
+    }
+
+    // 博物日历：按日签上的物种名找在售藏品（只读；名字只作检索词，长度与个数受限）
+    if (action === 'calendarRelated') {
+      const names = (Array.isArray(event.names) ? event.names : [])
+        .map((n) => String(n || '').trim())
+        .filter((n) => n.length >= 2 && n.length <= 40)
+        .slice(0, 3)
+      if (!names.length) return ok({ products: [] })
+      const speciesId = String(event.speciesId || '')
+      const atlasSp = /^\d{3}$/.test(speciesId) ? getSpeciesById(speciesId) : null
+      const products = await findRelatedProducts(
+        atlasSp || { id: 'calendar', nameZh: names[0], nameLatin: names[1] || '', aliases: names.slice(2) }
+      )
+      return ok({ products })
     }
 
     if (action === 'collectAfterVisit') {
