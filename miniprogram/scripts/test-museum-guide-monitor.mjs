@@ -293,7 +293,7 @@ async function runChecks() {
 }
 
 const INJECTIONS = [
-  { name: '成功率分母含额度满', file: P.fn, find: "const COUNTED = ['ok', 'answer_risky', 'ai_service', 'risky']", replace: "const COUNTED = ['ok', 'answer_risky', 'ai_service', 'risky', 'quota', 'off']" },
+  { name: '成功率分母含额度满', file: P.fn, find: "const COUNTED = ['ok', 'answer_risky', 'fallback', 'ai_service', 'risky']", replace: "const COUNTED = ['ok', 'answer_risky', 'fallback', 'ai_service', 'risky', 'quota', 'off']" },
   { name: '出错的也算物种', file: P.fn, find: "      ;(r.species || []).forEach((sp) => {", replace: "    }\n    {\n      ;(r.species || []).forEach((sp) => {" },
   { name: '额度不设上限', file: P.fn, find: 'n < LIMIT_MIN || n > LIMIT_MAX', replace: 'n < LIMIT_MIN' },
   { name: '审计失败照写配置', file: P.fn, find: "    return fail('AUDIT_FAILED', `修改须先记审计日志，写入失败：${(e && e.message) || e}`)", replace: '    console.warn(e)' },
