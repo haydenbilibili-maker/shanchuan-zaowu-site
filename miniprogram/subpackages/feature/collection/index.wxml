@@ -13,6 +13,8 @@
       <view class="tick {{item.lit ? 'is-lit' : ''}}" wx:for="{{ticks}}" wx:key="no"></view>
     </view>
     <text class="cover-hint" wx:if="{{!loading && nextHint}}">{{nextHint}}</text>
+    <!-- 博物日历（2026-12-06）：165 页图鉴物种分布在 2027 年的日签里，当天打开即点亮 -->
+    <text class="cover-calendar" bindtap="onOpenCalendar" hover-class="tap-press" hover-stay-time="80">博物日历 · 每天翻一页，遇见当天的物种 ›</text>
   </view>
 
   <!-- 藏家成长线（2026-11-30 审计 J）：图鉴只是六站中的一站，这里给一行称号与下一步 -->

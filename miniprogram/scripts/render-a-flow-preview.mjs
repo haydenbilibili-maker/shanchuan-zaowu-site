@@ -181,11 +181,31 @@ const PAGES = {
   atelier: { wxml: 'pages/atelier/index.wxml', wxss: 'pages/atelier/index.wxss' },
   identify: { wxml: 'subpackages/feature/identify/index.wxml', wxss: 'subpackages/feature/identify/index.wxss' },
   wiki: { wxml: 'subpackages/content/collection-detail/index.wxml', wxss: 'subpackages/content/collection-detail/index.wxss' },
-  detail: { wxml: 'subpackages/feature/detail/index.wxml', wxss: 'subpackages/feature/detail/index.wxss' }
+  detail: { wxml: 'subpackages/feature/detail/index.wxml', wxss: 'subpackages/feature/detail/index.wxss' },
+  calendar: { wxml: 'subpackages/content/calendar/index/index.wxml', wxss: 'subpackages/content/calendar/index/index.wxss' }
+}
+
+// 2026-12-06 博物日历：数据从真源现读（与页面同一个 calendarData）
+function calendarScene(date, extra = {}) {
+  const m = { exports: {} }
+  const load = (rel) => {
+    const mm = { exports: {} }
+    const src = read(join(MP, 'subpackages/content/calendar', rel))
+    new Function('module', 'exports', 'require', src)(mm, mm.exports, (r) => load(join(dirname(rel), r).replace(/\.js$/, '') + '.js'))
+    return mm.exports
+  }
+  const cd = load('utils/calendarData.js')
+  void m
+  const day = cd.dayView(date)
+  return { day, view: 'day', grid: cd.monthGrid(day.month), isToday: false, preview: true, gift: false, atlasNote: day.atlasId ? `这一种在山海图鉴第 ${day.atlasId} 页 · 在当天打开日签可以点亮` : '', atlasLit: false,
+    related: [{ _id: 'p1', title: day.nameZh + ' · 玻璃罩标本', latinName: day.nameLatin, price: 268, image: pics[0] }], ...extra }
 }
 
 const scenes = [
   { name: 'home', page: 'home', h: 3600, data: homeData() },
+  { name: 'calendar-day', page: 'calendar', h: 2200, data: calendarScene('2027-03-21') },
+  { name: 'calendar-gift', page: 'calendar', h: 2200, data: calendarScene('2027-06-09', { gift: true, preview: false }) },
+  { name: 'calendar-month', page: 'calendar', h: 1500, data: calendarScene('2027-02-06', { view: 'month' }) },
   { name: 'category-all', page: 'category', h: 1700, data: categoryData() },
   {
     name: 'category-filter-empty', page: 'category', h: 1100,

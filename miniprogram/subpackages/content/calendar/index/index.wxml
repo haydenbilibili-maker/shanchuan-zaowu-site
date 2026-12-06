@@ -1,0 +1,139 @@
+<!-- 山海造物 · 2027 博物日历：夜墨展厅里放一张宣纸日签（VI §2 纸品仪式面）；左右滑动翻日，月历可跳转。 -->
+<view class="page">
+  <view class="cal-ribbon" wx:if="{{gift}}">
+    <text class="cal-ribbon-en">A DAY FOR YOU</text>
+    <text class="cal-ribbon-tx">有人把这一天送给你</text>
+  </view>
+  <view class="cal-preview" wx:if="{{preview && !gift}}">
+    <text class="cal-preview-tx">2027 年 1 月 1 日起每日一页。现在可以先翻看。</text>
+  </view>
+
+  <!-- 顶栏：年 / 月 / 视图切换 -->
+  <view class="cal-head">
+    <view class="cal-head-l">
+      <text class="cal-eyebrow">NATURE'S ALMANAC · 2027</text>
+      <text class="cal-title">博物日历</text>
+    </view>
+    <view class="cal-switch" bindtap="onToggleView" hover-class="tap-press" hover-stay-time="80">
+      <text class="cal-switch-tx">{{view === 'day' ? '月历' : '日签'}}</text>
+    </view>
+  </view>
+
+  <!-- 日签 -->
+  <block wx:if="{{view === 'day' && day}}">
+    <view class="sheet" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+      <view class="sheet-top">
+        <text class="sheet-month">2027 · {{day.monthCn}}</text>
+        <text class="sheet-month-en">{{day.monthEn}}</text>
+        <text class="sheet-no">No.{{day.no}} / {{day.total}}</text>
+      </view>
+      <text class="sheet-day">{{day.day}}</text>
+      <text class="sheet-sub">{{day.weekday}} · 农历{{day.lunar}} · {{day.ganzhiYear}}</text>
+      <view class="sheet-seal">
+        <text class="sheet-seal-tx">{{day.term}} · {{day.houIdx}} · {{day.hou}}</text>
+      </view>
+      <text class="sheet-fest" wx:if="{{day.festival || day.jieqi}}">{{day.jieqi ? day.jieqi + '交节' : ''}}{{day.jieqi && day.festival ? ' · ' : ''}}{{day.festival}}</text>
+      <view class="sheet-rule"></view>
+      <view class="sheet-species">
+        <text class="sheet-name">{{day.nameZh}}</text>
+        <text class="sheet-latin">{{day.nameLatin}}</text>
+        <view class="sheet-meta">
+          <view class="cat-dot cat-{{day.tone}}"></view>
+          <text class="sheet-meta-tx">{{day.category}} · {{day.origin}}</text>
+        </view>
+      </view>
+      <text class="sheet-essay">{{day.essay}}</text>
+      <text class="sheet-habit">习性　{{day.habit}}</text>
+      <view class="sheet-foot">
+        <text class="sheet-foot-tx">山海造物 · 博物日历</text>
+        <view class="sheet-stamp"><text class="sheet-stamp-tx">山海</text></view>
+      </view>
+    </view>
+
+    <!-- 翻日 -->
+    <view class="pager">
+      <view class="pager-btn {{day.index === 0 ? 'is-off' : ''}}" bindtap="onPrev" hover-class="tap-press" hover-stay-time="80">
+        <text class="pager-tx">‹ 前一天</text>
+      </view>
+      <view class="pager-btn" bindtap="onToday" hover-class="tap-press" hover-stay-time="80" wx:if="{{!isToday}}">
+        <text class="pager-tx">{{preview ? '回到 1 月 1 日' : '回到今天'}}</text>
+      </view>
+      <view class="pager-btn {{day.index === 364 ? 'is-off' : ''}}" bindtap="onNext" hover-class="tap-press" hover-stay-time="80">
+        <text class="pager-tx">后一天 ›</text>
+      </view>
+    </view>
+
+    <!-- 图鉴联动 -->
+    <view class="atlas-row" wx:if="{{atlasNote}}" bindtap="onOpenAtlas" hover-class="tap-press-soft" hover-stay-time="80">
+      <view class="signal-light {{atlasLit && isToday ? 'lamp-success' : 'lamp-muted'}}"></view>
+      <text class="atlas-tx">{{atlasNote}}</text>
+      <text class="atlas-go">翻开 ›</text>
+    </view>
+
+    <!-- 送出 / 保存 -->
+    <view class="actions">
+      <button class="btn-primary act-btn" open-type="share" hover-class="tap-press" hover-stay-time="80">送出这一天</button>
+      <view class="btn-ghost act-btn" bindtap="onSavePoster" hover-class="tap-press" hover-stay-time="80">
+        <text>{{saving ? '正在画日签…' : '保存日签'}}</text>
+      </view>
+    </view>
+    <view class="notice" wx:if="{{notice}}">
+      <text class="notice-tx">{{notice}}</text>
+      <text class="notice-link" wx:if="{{needAlbumAuth}}" bindtap="onOpenSetting">去打开相册权限 ›</text>
+    </view>
+
+    <!-- 馆藏里的它 -->
+    <view class="related" wx:if="{{related.length}}">
+      <view class="sec-head">
+        <text class="sec-en">IN THE COLLECTION</text>
+        <text class="sec-cn">馆藏里的它</text>
+      </view>
+      <view class="rel-item" wx:for="{{related}}" wx:key="_id" data-id="{{item._id}}" bindtap="onOpenProduct" hover-class="tap-press-soft" hover-stay-time="80">
+        <image class="rel-img" src="{{item.image}}" mode="aspectFill" lazy-load wx:if="{{item.image}}" data-index="{{index}}" binderror="onRelImgError" />
+        <view class="rel-img rel-img-empty" wx:else></view>
+        <view class="rel-body">
+          <text class="rel-title">{{item.title}}</text>
+          <text class="rel-latin" wx:if="{{item.latinName}}">{{item.latinName}}</text>
+        </view>
+        <text class="rel-price" wx:if="{{item.price}}">¥{{item.price}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 月历 -->
+  <view class="month" wx:if="{{view === 'month' && grid}}">
+    <view class="month-head">
+      <view class="month-step {{grid.month === 1 ? 'is-off' : ''}}" data-delta="-1" bindtap="onMonthStep" hover-class="tap-press" hover-stay-time="80"><text>‹</text></view>
+      <view class="month-title">
+        <text class="month-cn">{{grid.monthCn}}</text>
+        <text class="month-en">{{grid.monthEn}} · 2027</text>
+      </view>
+      <view class="month-step {{grid.month === 12 ? 'is-off' : ''}}" data-delta="1" bindtap="onMonthStep" hover-class="tap-press" hover-stay-time="80"><text>›</text></view>
+    </view>
+    <view class="week">
+      <text class="week-d" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view class="grid">
+      <view
+        wx:for="{{grid.cells}}"
+        wx:key="key"
+        class="cell {{item.empty ? 'is-empty' : ''}} {{item.date === day.date ? 'is-current' : ''}}"
+        data-date="{{item.date}}"
+        bindtap="onPickDay"
+        hover-class="{{item.empty ? 'none' : 'tap-press'}}"
+        hover-stay-time="80"
+      >
+        <block wx:if="{{!item.empty}}">
+          <text class="cell-d">{{item.day}}</text>
+          <text class="cell-n {{item.atlas ? 'is-atlas' : ''}}">{{item.name}}</text>
+          <text class="cell-m" wx:if="{{item.mark}}">{{item.mark}}</text>
+        </block>
+      </view>
+    </view>
+    <text class="month-note">名字下带细线的日子属于山海图鉴，在当天打开日签可以点亮那一页。</text>
+  </view>
+
+  <!-- 离屏：转发封面（5:4）与保存日签（2:3），都不含用户信息 -->
+  <canvas type="2d" id="calendarCanvas" class="offscreen" style="width: 500px; height: 400px;"></canvas>
+  <canvas type="2d" id="posterCanvas" class="offscreen" style="width: 600px; height: 900px;"></canvas>
+</view>

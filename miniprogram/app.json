@@ -196,7 +196,8 @@
         "comment/index",
         "collection-detail/index",
         "user/legal/index",
-        "live/watch/index"
+        "live/watch/index",
+        "calendar/index/index"
       ]
     },
     {

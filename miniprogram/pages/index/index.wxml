@@ -174,6 +174,13 @@
       />
     </view>
 
+    <!-- 博物日历入口（2026-12-06）：一行铭牌，点进分包 calendar；首页不加载日历数据 -->
+    <view class="calendar-entry-home" bindtap="goToCalendar" hover-class="tap-press-soft" hover-stay-time="80">
+      <text class="cal-entry-en">NATURE'S ALMANAC · 2027</text>
+      <text class="cal-entry-cn">博物日历 · {{calendarEntryText}}</text>
+      <text class="cal-entry-go">›</text>
+    </view>
+
     <!-- 灵动球（博物标本室） -->
     <view class="section-box orbs-section orbs-first" wx:if="{{showCategories}}">
       <view class="section-header-row section-header-compact">

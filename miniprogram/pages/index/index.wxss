@@ -134,6 +134,31 @@ page {
   margin: 6rpx 32rpx 52rpx;
 }
 
+/* 博物日历入口（2026-12-06）：铭牌式一行，发丝线描边，不用亮金面 */
+.calendar-entry-home {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 0 32rpx 40rpx;
+  padding: 22rpx 28rpx;
+  border: 1rpx solid var(--color-border-highlight);
+  border-radius: var(--r-card);
+}
+.cal-entry-en {
+  font-size: var(--fs-18);
+  letter-spacing: 3rpx;
+  color: var(--color-primary);
+}
+.cal-entry-cn {
+  flex: 1;
+  font-size: var(--fs-24);
+  color: var(--color-text-body);
+}
+.cal-entry-go {
+  font-size: var(--fs-28);
+  color: var(--color-text-secondary);
+}
+
 /* 直播 Banner：扫描线 / 信号条（克制、真机友好） */
 @keyframes hero-live-scan {
   0% { top: 6%; opacity: 0; }

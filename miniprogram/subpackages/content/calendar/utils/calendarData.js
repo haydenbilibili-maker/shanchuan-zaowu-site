@@ -1,0 +1,130 @@
+/**
+ * 博物日历 · 数据读取（2026-12-06）
+ * 数据真源：../data/calendar2027.js（365 天）；这里只做查询与展示字段的整理，不改数据。
+ */
+const { YEAR, DAYS } = require('../data/calendar2027')
+
+const WEEK = ['日', '一', '二', '三', '四', '五', '六']
+const MONTH_CN = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
+const MONTH_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER']
+
+/** 门类 → 品类色令牌（VI §3.4：只做 6px 色点） */
+const CATEGORY_TONE = {
+  昆虫: 'insecta',
+  植物: 'plantae',
+  海洋: 'marine',
+  鸟类: 'wood',
+  兽类: 'wood',
+  两栖爬行: 'plantae',
+  鱼类: 'marine',
+  其他: 'wood'
+}
+
+const INDEX = {}
+DAYS.forEach((d, i) => {
+  INDEX[d.d] = i
+})
+
+/** 公历星期（0 = 周日）；用 UTC 构造，避开时区换算 */
+function weekdayOf(y, m, d) {
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+}
+
+function pad2(n) {
+  return (n < 10 ? '0' : '') + n
+}
+
+/** 北京时间的「今天」：YYYY-MM-DD */
+function todayCst(now) {
+  const d = now instanceof Date ? now : new Date()
+  const cst = new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 8 * 3600000)
+  return `${cst.getFullYear()}-${pad2(cst.getMonth() + 1)}-${pad2(cst.getDate())}`
+}
+
+/** 2027 年内的日期原样返回；年前落到 1 月 1 日、年后落到 12 月 31 日 */
+function clampDate(dateStr) {
+  const s = String(dateStr || '')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${YEAR}-01-01`
+  if (s < `${YEAR}-01-01`) return `${YEAR}-01-01`
+  if (s > `${YEAR}-12-31`) return `${YEAR}-12-31`
+  return INDEX[s.slice(5, 7) + s.slice(8, 10)] === undefined ? `${YEAR}-01-01` : s
+}
+
+function indexOfDate(dateStr) {
+  const s = clampDate(dateStr)
+  return INDEX[s.slice(5, 7) + s.slice(8, 10)]
+}
+
+function dateOfIndex(i) {
+  const k = Math.max(0, Math.min(DAYS.length - 1, i))
+  const d = DAYS[k].d
+  return `${YEAR}-${d.slice(0, 2)}-${d.slice(2)}`
+}
+
+/** 页面展示用的一天 */
+function dayView(dateStr) {
+  const i = indexOfDate(dateStr)
+  const raw = DAYS[i]
+  const date = dateOfIndex(i)
+  const month = Number(raw.d.slice(0, 2))
+  const day = Number(raw.d.slice(2))
+  const weekday = WEEK[weekdayOf(YEAR, month, day)]
+  return {
+    index: i,
+    no: String(i + 1).padStart(3, '0'),
+    date,
+    month,
+    day,
+    monthCn: MONTH_CN[month - 1],
+    monthEn: MONTH_EN[month - 1],
+    weekday: `星期${weekday}`,
+    lunar: raw.l,
+    ganzhiYear: date < `${YEAR}-02-06` ? '丙午马年' : '丁未羊年',
+    term: raw.t,
+    hou: raw.h,
+    houIdx: raw.hi,
+    jieqi: raw.j || '',
+    festival: raw.f || '',
+    nameZh: raw.n,
+    nameLatin: raw.la,
+    category: raw.c,
+    tone: CATEGORY_TONE[raw.c] || 'wood',
+    origin: raw.o,
+    habit: raw.hb,
+    essay: raw.e,
+    speciesId: raw.s,
+    atlasId: raw.a || '',
+    total: DAYS.length
+  }
+}
+
+/** 月历格：周日起排；每格带日期、物种名与是否交节 / 节日 */
+function monthGrid(month) {
+  const m = Math.max(1, Math.min(12, Number(month) || 1))
+  const first = weekdayOf(YEAR, m, 1)
+  const cells = []
+  for (let k = 0; k < first; k++) cells.push({ empty: true, key: `e${k}` })
+  DAYS.forEach((d, i) => {
+    if (Number(d.d.slice(0, 2)) !== m) return
+    cells.push({
+      key: d.d,
+      date: dateOfIndex(i),
+      day: Number(d.d.slice(2)),
+      name: d.n,
+      mark: d.j || d.f || '',
+      atlas: !!d.a
+    })
+  })
+  return { month: m, monthCn: MONTH_CN[m - 1], monthEn: MONTH_EN[m - 1], cells }
+}
+
+module.exports = {
+  YEAR,
+  DAYS,
+  todayCst,
+  clampDate,
+  indexOfDate,
+  dateOfIndex,
+  dayView,
+  monthGrid
+}

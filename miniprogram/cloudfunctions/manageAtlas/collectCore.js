@@ -7,7 +7,8 @@ const {
   matchSpeciesByNames,
   parseSpotCode,
   publicSpecies,
-  isFrostDescent
+  isFrostDescent,
+  toCst
 } = require('./catalog')
 
 const COL_ATLAS = 'user_atlas'
@@ -266,8 +267,41 @@ async function collectEncounter(db, openid, storeName) {
   }
 }
 
+/**
+ * 博物日历（2026-12-06）：打开当天日签 → 点亮当天的图鉴物种（偶遇采集）。
+ * 只认服务端的「今天」（北京时间）：客户端不能指定日期，翻到别的日子不会点亮。
+ * 已点亮过则直接返回，不再写足迹（避免每天打开都刷一条日志）。
+ */
+async function collectCalendarDay(db, openid, now) {
+  const { CALENDAR_ATLAS_DAYS } = require('./calendarDays')
+  const cst = toCst(now || new Date())
+  if (cst.getFullYear() !== 2027) return { success: true, matched: false, reason: 'out_of_year' }
+  const mmdd = String(cst.getMonth() + 1).padStart(2, '0') + String(cst.getDate()).padStart(2, '0')
+  const speciesId = CALENDAR_ATLAS_DAYS[mmdd]
+  if (!speciesId) return { success: true, matched: false, reason: 'not_atlas_day', mmdd }
+  const species = getSpeciesById(speciesId)
+  if (!species) return { success: true, matched: false, reason: 'unknown_species', mmdd }
+  const existing = await findUnlock(db, openid, species.id)
+  if (existing) {
+    return { success: true, matched: true, already: true, first: false, method: 'encounter', mmdd, species: publicSpecies(species, true) }
+  }
+  const result = await unlockSpecies(db, openid, species, { method: 'encounter', source: 'calendar', place: '博物日历' })
+  if (result.success === false) return result
+  return {
+    success: true,
+    matched: true,
+    already: false,
+    first: true,
+    method: 'encounter',
+    mmdd,
+    species: publicSpecies(species, true),
+    msg: `今天的日签，翻开了图鉴第 ${species.no} 页。`
+  }
+}
+
 module.exports = {
   COL_ATLAS,
+  collectCalendarDay,
   COL_LOGS,
   isMissingCol,
   listUnlocks,

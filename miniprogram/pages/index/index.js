@@ -125,9 +125,18 @@ async function hydrateBannerImages(list) {
   });
 }
 
+/** 博物日历入口文案：2027 年内显示「今天 M 月 D 日」，年前为预告（北京时间） */
+function calendarEntryText() {
+  const now = new Date();
+  const cst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
+  if (cst.getFullYear() !== 2027) return '一天一种动植物';
+  return `今天 ${cst.getMonth() + 1} 月 ${cst.getDate()} 日这一页`;
+}
+
 Page({
   behaviors: [easterEggHost],
   data: {
+    calendarEntryText: calendarEntryText(),
     castAvatar: avatarOf('#E0CFA3'),
     navTop: 40,
     isScrolled: false,
@@ -1528,6 +1537,10 @@ Page({
     if (!item.q || blockIfSinglePage()) return;
     const { guideUrl } = require('./guideBroadcast');
     wx.navigateTo({ url: guideUrl(item.q) });
+  },
+
+  goToCalendar() {
+    wx.navigateTo({ url: '/subpackages/content/calendar/index/index' });
   },
 
   goToBooking() {

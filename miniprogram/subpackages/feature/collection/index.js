@@ -206,6 +206,10 @@ Page({
     this.setData({ seriesFilter: next, filter: 'all' }, () => this.applyFilter())
   },
 
+  onOpenCalendar() {
+    wx.navigateTo({ url: '/subpackages/content/calendar/index/index' })
+  },
+
   onOpen(e) {
     const id = e.currentTarget.dataset.id
     if (!id) return
