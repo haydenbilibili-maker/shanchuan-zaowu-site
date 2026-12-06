@@ -46,7 +46,7 @@
       <text class="sheet-habit">习性　{{day.habit}}</text>
       <view class="sheet-foot">
         <text class="sheet-foot-tx">山海造物 · 博物日历</text>
-        <view class="sheet-stamp"><text class="sheet-stamp-tx">山海</text></view>
+        <image class="sheet-seal-img" src="/subpackages/content/calendar/assets/seal-cinnabar.png" mode="aspectFit" aria-label="山海造物 · 方寸篆印" />
       </view>
     </view>
 

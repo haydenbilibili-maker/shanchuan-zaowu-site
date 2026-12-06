@@ -5,12 +5,13 @@
  * 首页截到的是「早上好，XX」问候与博物君状态，等于把分享人的昵称发给了别人。
  * 这里在页面里一块离屏 2d canvas 上画一张固定的品牌封面（5:4，500×400），不含任何用户信息：
  *   有配图（如首页精选头图）→ 满版照片 + 底部暗渐变 + 品牌铭牌；
- *   没配图 / 取图失败 → 纯品牌卡（墨底 + 黄铜双框 + 篆印「山海」）。
+ *   没配图 / 取图失败 → 纯品牌卡（墨底 + 黄铜双框 + 方寸篆印）。
  *
  * 用法（页面 wxml 放一块离屏 canvas：<canvas type="2d" id="brandShareCanvas" class="brand-share-canvas" />）：
  *   const { renderBrandShareImage } = require('../../utils/brandShareCard')
  *   const path = await renderBrandShareImage('#brandShareCanvas', this, { photo, kicker, line })
  */
+const { drawBrandSeal } = require('./brandSeal')
 const W = 500
 const H = 400
 
@@ -54,20 +55,9 @@ function drawCover(ctx, img, x, y, w, h) {
   ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h)
 }
 
+/** 方寸篆印（VIS 3.0 方案 B）实心朱砂钤印：分享卡是赠予性质的纸品面，几何与 utils/brandSeal.js 同源 */
 function drawSeal(ctx, cx, cy, size) {
-  ctx.save()
-  ctx.fillStyle = '#9E3B2E'
-  ctx.fillRect(cx - size / 2, cy - size / 2, size, size)
-  ctx.strokeStyle = 'rgba(242, 237, 228, 0.85)'
-  ctx.lineWidth = 1.5
-  ctx.strokeRect(cx - size / 2 + 3, cy - size / 2 + 3, size - 6, size - 6)
-  ctx.fillStyle = '#F2EDE4'
-  ctx.font = `600 ${Math.round(size * 0.36)}px serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('山', cx, cy - size * 0.18)
-  ctx.fillText('海', cx, cy + size * 0.2)
-  ctx.restore()
+  drawBrandSeal(ctx, cx, cy, size, { color: '#9E3B2E', ground: '#F2EDE4', rotate: -6 })
 }
 
 /**

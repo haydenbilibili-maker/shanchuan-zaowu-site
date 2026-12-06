@@ -448,5 +448,10 @@
     "source": "subpackages/feature/components/mp-html/node/node.wxml",
     "mirror": "subpackages/content/components/mp-html/node/node.wxml",
     "identical": true
+  },
+  {
+    "source": "subpackages/feature/utils/brandSeal.js",
+    "mirror": "utils/brandSeal.js",
+    "identical": true
   }
 ]

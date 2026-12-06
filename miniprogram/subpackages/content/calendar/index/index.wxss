@@ -205,21 +205,11 @@
   letter-spacing: 2rpx;
   color: var(--brass-700);
 }
-.sheet-stamp {
-  width: 64rpx;
-  height: 64rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1rpx solid #9e3b2e;
-}
-.sheet-stamp-tx {
-  width: 40rpx;
-  font-family: var(--font-brand);
-  font-size: var(--fs-20);
-  line-height: 1.1;
-  text-align: center;
-  color: #9e3b2e;
+/* 落款：方寸篆印（VIS 3.0 方案 B）实心朱砂钤印，略斜如手钤 */
+.sheet-seal-img {
+  width: 72rpx;
+  height: 72rpx;
+  transform: rotate(-6deg);
 }
 
 /* —— 翻日 —— */
