@@ -13,6 +13,7 @@ const {
 
 const COL_ATLAS = 'user_atlas'
 const COL_LOGS = 'atlas_logs'
+const COL_STAMPS = 'calendar_stamps'
 
 function isMissingCol(e) {
   const msg = (e && (e.message || e.errMsg)) || ''
@@ -272,21 +273,61 @@ async function collectEncounter(db, openid, storeName) {
  * 只认服务端的「今天」（北京时间）：客户端不能指定日期，翻到别的日子不会点亮。
  * 已点亮过则直接返回，不再写足迹（避免每天打开都刷一条日志）。
  */
+/**
+ * 博物日历集章册：当天打开日签 = 盖一枚日戳（2026-12-07）。一人一年一份文档，days[MMDD] = 盖戳时间。
+ * 日期只由服务端判定（与点亮图鉴同口径）；集合未创建时静默跳过，不影响点亮图鉴。
+ */
+async function stampCalendarDay(db, openid, mmdd, now) {
+  const id = `${openid}_2027`
+  const at = now || Date.now()
+  try {
+    const col = db.collection(COL_STAMPS)
+    const got = await col.where({ _id: id }).limit(1).get()
+    const doc = got && got.data && got.data[0]
+    if (doc) {
+      const days = doc.days || {}
+      const had = Object.keys(days).length
+      if (days[mmdd]) return { stamped: true, first: false, count: had }
+      await col.doc(id).update({ data: { [`days.${mmdd}`]: at, updatedAt: at } })
+      return { stamped: true, first: true, count: had + 1 }
+    }
+    await col.add({ data: { _id: id, _openid: openid, year: 2027, days: { [mmdd]: at }, createdAt: at, updatedAt: at } })
+    return { stamped: true, first: true, count: 1 }
+  } catch (e) {
+    if (isMissingCol(e)) return { stamped: false, skipped: true }
+    console.warn('stampCalendarDay', e && e.message)
+    return { stamped: false }
+  }
+}
+
+/** 集章册：本人 2027 年已盖的日戳（MMDD → 时间） */
+async function listCalendarStamps(db, openid) {
+  try {
+    const got = await db.collection(COL_STAMPS).where({ _id: `${openid}_2027` }).limit(1).get()
+    const doc = got && got.data && got.data[0]
+    return { days: (doc && doc.days) || {} }
+  } catch (e) {
+    if (isMissingCol(e)) return { days: {}, skipped: true }
+    throw e
+  }
+}
+
 async function collectCalendarDay(db, openid, now) {
   const { CALENDAR_ATLAS_DAYS } = require('./calendarDays')
   const cst = toCst(now || new Date())
   if (cst.getFullYear() !== 2027) return { success: true, matched: false, reason: 'out_of_year' }
   const mmdd = String(cst.getMonth() + 1).padStart(2, '0') + String(cst.getDate()).padStart(2, '0')
+  const stamp = await stampCalendarDay(db, openid, mmdd, now ? now.getTime() : Date.now())
   const speciesId = CALENDAR_ATLAS_DAYS[mmdd]
-  if (!speciesId) return { success: true, matched: false, reason: 'not_atlas_day', mmdd }
+  if (!speciesId) return { success: true, matched: false, reason: 'not_atlas_day', mmdd, stamp }
   const species = getSpeciesById(speciesId)
-  if (!species) return { success: true, matched: false, reason: 'unknown_species', mmdd }
+  if (!species) return { success: true, matched: false, reason: 'unknown_species', mmdd, stamp }
   const existing = await findUnlock(db, openid, species.id)
   if (existing) {
-    return { success: true, matched: true, already: true, first: false, method: 'encounter', mmdd, species: publicSpecies(species, true) }
+    return { success: true, matched: true, already: true, first: false, method: 'encounter', mmdd, stamp, species: publicSpecies(species, true) }
   }
   const result = await unlockSpecies(db, openid, species, { method: 'encounter', source: 'calendar', place: '博物日历' })
-  if (result.success === false) return result
+  if (result.success === false) return Object.assign({}, result, { stamp })
   return {
     success: true,
     matched: true,
@@ -294,6 +335,7 @@ async function collectCalendarDay(db, openid, now) {
     first: true,
     method: 'encounter',
     mmdd,
+    stamp,
     species: publicSpecies(species, true),
     msg: `今天的日签，翻开了图鉴第 ${species.no} 页。`
   }
@@ -302,6 +344,8 @@ async function collectCalendarDay(db, openid, now) {
 module.exports = {
   COL_ATLAS,
   collectCalendarDay,
+  listCalendarStamps,
+  COL_STAMPS,
   COL_LOGS,
   isMissingCol,
   listUnlocks,

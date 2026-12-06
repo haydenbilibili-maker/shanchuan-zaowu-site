@@ -1,11 +1,12 @@
-<!-- 山海造物 · 2027 博物日历：夜墨展厅里放一张宣纸日签（VI §2 纸品仪式面）；左右滑动翻日，月历可跳转。 -->
+<!-- 山海造物 · 2027 博物日历：夜墨展厅里放一张宣纸日签（VI §2 纸品仪式面）；左右滑动翻日，月历可跳转。
+     2.0：刻版线描 / 日戳 / 节气印 / 纪念邮票 / 古名典籍 · 物候 · 标本笔记 / 馆藏同种 → 同类 / 节气礼盒 / 当月藏品 / 集章册 -->
 <view class="page">
   <view class="cal-ribbon" wx:if="{{gift}}">
     <text class="cal-ribbon-en">A DAY FOR YOU</text>
     <text class="cal-ribbon-tx">有人把这一天送给你</text>
   </view>
   <view class="cal-preview" wx:if="{{preview && !gift}}">
-    <text class="cal-preview-tx">2027 年 1 月 1 日起每日一页。现在可以先翻看。</text>
+    <text class="cal-preview-tx">2027 年 1 月 1 日起每日一页，当天打开日签就盖一枚日戳。现在可以先翻看。</text>
   </view>
 
   <!-- 顶栏：年 / 月 / 视图切换 -->
@@ -14,8 +15,13 @@
       <text class="cal-eyebrow">NATURE'S ALMANAC · 2027</text>
       <text class="cal-title">博物日历</text>
     </view>
-    <view class="cal-switch" bindtap="onToggleView" hover-class="tap-press" hover-stay-time="80">
-      <text class="cal-switch-tx">{{view === 'day' ? '月历' : '日签'}}</text>
+    <view class="cal-head-r">
+      <view class="cal-switch" bindtap="onOpenStampBook" hover-class="tap-press" hover-stay-time="80" aria-label="集章册">
+        <text class="cal-switch-tx">集章册</text>
+      </view>
+      <view class="cal-switch" bindtap="onToggleView" hover-class="tap-press" hover-stay-time="80">
+        <text class="cal-switch-tx">{{view === 'day' ? '月历' : '日签'}}</text>
+      </view>
     </view>
   </view>
 
@@ -27,12 +33,62 @@
         <text class="sheet-month-en">{{day.monthEn}}</text>
         <text class="sheet-no">No.{{day.no}} / {{day.total}}</text>
       </view>
-      <text class="sheet-day">{{day.day}}</text>
-      <text class="sheet-sub">{{day.weekday}} · 农历{{day.lunar}} · {{day.ganzhiYear}}</text>
-      <view class="sheet-seal">
-        <text class="sheet-seal-tx">{{day.term}} · {{day.houIdx}} · {{day.hou}}</text>
+
+      <view class="hero">
+        <view class="hero-l">
+          <text class="sheet-day">{{day.day}}</text>
+          <text class="sheet-sub">{{day.weekday}}</text>
+          <text class="sheet-sub">农历{{day.lunar}}</text>
+          <text class="sheet-sub">{{day.ganzhiYear}}</text>
+        </view>
+        <view class="hero-r">
+          <!-- 节日 / 自然纪念日：纪念邮票（齿孔 + 当天刻版线描） -->
+          <view class="fstamp fstamp-{{fest.kind}}" wx:if="{{fest}}" aria-label="{{fest.title}}纪念邮票">
+            <view class="fstamp-in">
+              <view class="fstamp-top">
+                <text class="fstamp-brand">山海造物 2027</text>
+                <text class="fstamp-val">{{fest.value}}</text>
+              </view>
+              <image class="fstamp-img" src="{{fest.plate}}" mode="aspectFit" wx:if="{{fest.plate}}" binderror="onPlateError" />
+              <text class="fstamp-title">{{fest.title}}</text>
+              <text class="fstamp-line">{{fest.line}}</text>
+            </view>
+          </view>
+          <block wx:else>
+            <image class="plate" src="{{plate}}" mode="aspectFit" wx:if="{{plate}}" aria-label="{{day.nameZh}}刻版线描" binderror="onPlateError" />
+            <text class="plate-no">PLATE No.{{day.no}}</text>
+          </block>
+        </view>
+        <!-- 日戳：当天打开才盖（服务端判日期），进集章册 -->
+        <view class="pm {{stampFresh ? 'is-fresh' : ''}} {{fest ? 'on-stamp' : ''}}" wx:if="{{postmark}}" aria-label="日戳 {{postmark.date}}">
+          <image class="pm-waves" src="{{postmark.waves}}" mode="aspectFit" binderror="onPlateError" />
+          <view class="pm-disc">
+            <view class="pm-ring"></view>
+            <view class="pm-ring2"></view>
+            <text class="pm-ch" wx:for="{{postmark.top}}" wx:key="key" style="{{item.style}}">{{item.ch}}</text>
+            <text class="pm-ch pm-ch-b" wx:for="{{postmark.bottom}}" wx:key="key" style="{{item.style}}">{{item.ch}}</text>
+            <text class="pm-sub">{{postmark.sub}}</text>
+            <view class="pm-band"><text class="pm-date">{{postmark.date}}</text></view>
+            <text class="pm-no">{{postmark.no}}</text>
+          </view>
+        </view>
       </view>
-      <text class="sheet-fest" wx:if="{{day.festival || day.jieqi}}">{{day.jieqi ? day.jieqi + '交节' : ''}}{{day.jieqi && day.festival ? ' · ' : ''}}{{day.festival}}</text>
+
+      <!-- 节气 · 候应；交节日钤节气印（白文） -->
+      <view class="term-row">
+        <view class="tseal tseal-{{termSeal.shape}} is-solid" wx:if="{{termSeal}}" aria-label="{{termSeal.name}}节气印">
+          <text class="tseal-ch" wx:for="{{termSeal.chars}}" wx:key="*this">{{item}}</text>
+        </view>
+        <view class="term-tx-wrap" wx:if="{{termSeal}}">
+          <text class="term-tx">{{day.jieqi}}交节 · {{termSeal.ord}}</text>
+          <text class="term-sub">{{day.houIdx}} · {{day.hou}}</text>
+        </view>
+        <view class="sheet-seal" wx:else>
+          <text class="sheet-seal-tx">{{day.term}} · {{day.houIdx}} · {{day.hou}}</text>
+        </view>
+      </view>
+      <text class="sheet-fest" wx:if="{{day.festival}}">{{day.festival}}</text>
+
       <view class="sheet-rule"></view>
       <view class="sheet-species">
         <text class="sheet-name">{{day.nameZh}}</text>
@@ -43,7 +99,37 @@
         </view>
       </view>
       <text class="sheet-essay">{{day.essay}}</text>
-      <text class="sheet-habit">习性　{{day.habit}}</text>
+
+      <!-- 古名典籍 · 物候观察 · 标本笔记（发丝线两栏行，同图鉴详页） -->
+      <view class="notes">
+        <view class="note" wx:if="{{day.alias}}">
+          <text class="note-k">古名</text>
+          <view class="note-v">
+            <text class="note-tx">{{day.alias.text}}</text>
+            <text class="note-src" wx:if="{{day.alias.src}}">{{day.alias.src}}</text>
+          </view>
+        </view>
+        <view class="note" wx:if="{{day.classic}}">
+          <text class="note-k">典籍</text>
+          <view class="note-v">
+            <text class="note-tx note-classic">{{day.classic.text}}</text>
+            <text class="note-src" wx:if="{{day.classic.src}}">—— {{day.classic.src}}</text>
+          </view>
+        </view>
+        <view class="note">
+          <text class="note-k">物候</text>
+          <view class="note-v"><text class="note-tx">{{day.observe}}</text></view>
+        </view>
+        <view class="note">
+          <text class="note-k">标本</text>
+          <view class="note-v"><text class="note-tx">{{day.specimen}}</text></view>
+        </view>
+        <view class="note">
+          <text class="note-k">习性</text>
+          <view class="note-v"><text class="note-tx">{{day.habit}}</text></view>
+        </view>
+      </view>
+
       <view class="sheet-foot">
         <text class="sheet-foot-tx">山海造物 · 博物日历</text>
         <image class="sheet-seal-img" src="/subpackages/content/calendar/assets/seal-cinnabar.png" mode="aspectFit" aria-label="山海造物 · 方寸篆印" />
@@ -69,6 +155,12 @@
       <text class="atlas-tx">{{atlasNote}}</text>
       <text class="atlas-go">翻开 ›</text>
     </view>
+    <!-- 集章册 -->
+    <view class="atlas-row" bindtap="onOpenStampBook" hover-class="tap-press-soft" hover-stay-time="80">
+      <view class="signal-light {{stamped ? 'lamp-success' : 'lamp-muted'}}"></view>
+      <text class="atlas-tx">{{stamped ? '这一天的日戳已在集章册里' : (isToday ? '今天打开日签，就盖一枚日戳' : '日戳只在当天打开日签时盖上')}}{{stampCount ? ' · 已集 ' + stampCount + ' 枚' : ''}}</text>
+      <text class="atlas-go">集章册 ›</text>
+    </view>
 
     <!-- 送出 / 保存 -->
     <view class="actions">
@@ -82,7 +174,18 @@
       <text class="notice-link" wx:if="{{needAlbumAuth}}" bindtap="onOpenSetting">去打开相册权限 ›</text>
     </view>
 
-    <!-- 馆藏里的它 -->
+    <!-- 节气礼盒（交节日）：走既有礼赠编排页 -->
+    <view class="gift-card" wx:if="{{termGift}}" bindtap="onTermGift" hover-class="tap-press-soft" hover-stay-time="80">
+      <view class="gift-l">
+        <text class="sec-en">SOLAR TERM GIFT</text>
+        <text class="gift-theme">{{termGift.theme}}</text>
+        <text class="gift-note">{{termGift.note}}</text>
+        <text class="gift-go">{{termGift.product ? '以这件藏品礼赠 ›' : '去礼赠挑一件 ›'}}</text>
+      </view>
+      <image class="gift-img" wx:if="{{termGift.product && termGift.product.image}}" src="{{termGift.product.image}}" mode="aspectFill" data-list="gift" binderror="onRelImgError" />
+    </view>
+
+    <!-- 馆藏里的它：同种在前，同类在后，照实标注 -->
     <view class="related" wx:if="{{related.length}}">
       <view class="sec-head">
         <text class="sec-en">IN THE COLLECTION</text>
@@ -92,6 +195,7 @@
         <image class="rel-img" src="{{item.image}}" mode="aspectFill" lazy-load wx:if="{{item.image}}" data-index="{{index}}" binderror="onRelImgError" />
         <view class="rel-img rel-img-empty" wx:else></view>
         <view class="rel-body">
+          <text class="rel-tag {{item.tagKin ? 'is-kin' : ''}}">{{item.tag}}</text>
           <text class="rel-title">{{item.title}}</text>
           <text class="rel-latin" wx:if="{{item.latinName}}">{{item.latinName}}</text>
         </view>
@@ -117,7 +221,7 @@
       <view
         wx:for="{{grid.cells}}"
         wx:key="key"
-        class="cell {{item.empty ? 'is-empty' : ''}} {{item.date === day.date ? 'is-current' : ''}}"
+        class="cell {{item.empty ? 'is-empty' : ''}} {{item.date === day.date ? 'is-current' : ''}} {{item.jieqi ? 'is-term' : ''}}"
         data-date="{{item.date}}"
         bindtap="onPickDay"
         hover-class="{{item.empty ? 'none' : 'tap-press'}}"
@@ -130,10 +234,28 @@
         </block>
       </view>
     </view>
-    <text class="month-note">名字下带细线的日子属于山海图鉴，在当天打开日签可以点亮那一页。</text>
+    <text class="month-note">名字下带细线的日子属于山海图鉴，在当天打开日签可以点亮那一页；节气日格子带一道朱线。</text>
+
+    <!-- 当月藏品 -->
+    <view class="related" wx:if="{{monthPick}}">
+      <view class="sec-head">
+        <text class="sec-en">THIS MONTH IN THE COLLECTION</text>
+        <text class="sec-cn">当月藏品 · {{monthPick.theme}}</text>
+        <text class="sec-note">{{monthPick.note}}</text>
+      </view>
+      <view class="pick-grid" wx:if="{{monthPicks.length}}">
+        <view class="pick" wx:for="{{monthPicks}}" wx:key="_id" data-id="{{item._id}}" bindtap="onOpenProduct" hover-class="tap-press-soft" hover-stay-time="80">
+          <image class="pick-img" src="{{item.image}}" mode="aspectFill" lazy-load wx:if="{{item.image}}" data-index="{{index}}" data-list="month" binderror="onRelImgError" />
+          <view class="pick-img rel-img-empty" wx:else></view>
+          <text class="pick-title">{{item.title}}</text>
+          <text class="pick-price" wx:if="{{item.price}}">¥{{item.price}}</text>
+        </view>
+      </view>
+      <text class="sec-note" wx:elif="{{!monthPicksLoading}}">这个月的藏品还在整理，先翻翻日签。</text>
+    </view>
   </view>
 
-  <!-- 离屏：转发封面（5:4）与保存日签（2:3），都不含用户信息 -->
+  <!-- 离屏：转发封面（5:4）与保存日签（3:5），都不含用户信息 -->
   <canvas type="2d" id="calendarCanvas" class="offscreen" style="width: 500px; height: 400px;"></canvas>
-  <canvas type="2d" id="posterCanvas" class="offscreen" style="width: 600px; height: 900px;"></canvas>
+  <canvas type="2d" id="posterCanvas" class="offscreen" style="width: 600px; height: 1000px;"></canvas>
 </view>

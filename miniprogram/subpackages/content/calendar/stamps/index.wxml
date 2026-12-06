@@ -1,0 +1,73 @@
+<!-- 博物日历 · 集章册：一月一页宣纸，日戳 / 节气印 / 纪念邮票；当天打开日签才盖，不能补盖 -->
+<view class="page">
+  <view class="head">
+    <text class="eyebrow">STAMP BOOK · 2027</text>
+    <text class="title">集章册</text>
+    <text class="lead">{{preview ? '2027 年 1 月 1 日起，每天打开日签就盖一枚日戳。下面一月页上是几枚示例。' : '当天打开日签才盖，过了这一天就盖不上了。'}}</text>
+  </view>
+
+  <view class="sum" wx:if="{{sum}}">
+    <view class="sum-i">
+      <text class="sum-n">{{sum.days}}</text>
+      <text class="sum-k">日戳 / {{sum.totalDays}}</text>
+    </view>
+    <view class="sum-i">
+      <text class="sum-n">{{sum.terms}}</text>
+      <text class="sum-k">节气印 / {{sum.totalTerms}}</text>
+    </view>
+    <view class="sum-i">
+      <text class="sum-n">{{sum.fests}}</text>
+      <text class="sum-k">纪念邮票 / {{sum.totalFests}}</text>
+    </view>
+  </view>
+
+  <scroll-view class="tabs" scroll-x enable-flex>
+    <view class="tab {{item.m === month ? 'is-on' : ''}}" wx:for="{{months}}" wx:key="m" data-m="{{item.m}}" bindtap="onPickMonth" hover-class="tap-press" hover-stay-time="80">
+      <text class="tab-cn">{{item.cn}}</text>
+      <text class="tab-n">{{item.full ? '月满' : item.count + '/' + item.total}}</text>
+    </view>
+  </scroll-view>
+
+  <view class="sheet" wx:if="{{page}}">
+    <view class="sheet-top">
+      <text class="sheet-cn">{{page.cn}}</text>
+      <text class="sheet-en">{{page.en}} · 2027</text>
+      <text class="sheet-cnt">{{page.count}} / {{page.total}}</text>
+    </view>
+    <text class="sheet-terms" wx:if="{{page.terms}}">本月节气　{{page.terms}}</text>
+    <view class="week">
+      <text class="week-d" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view class="grid">
+      <view wx:for="{{page.cells}}" wx:key="key" class="cell {{item.empty ? 'is-empty' : ''}} {{item.future ? 'is-future' : ''}}" data-date="{{item.got ? item.date : ''}}" bindtap="onOpenDay" hover-class="{{item.got ? 'tap-press' : 'none'}}" hover-stay-time="80">
+        <block wx:if="{{!item.empty}}">
+          <text class="cell-d">{{item.day}}</text>
+          <view class="mini-pm {{item.got ? 'is-got' : ''}}">
+            <text class="mini-pm-tx" wx:if="{{item.got}}">{{item.label}}</text>
+          </view>
+          <view class="mini-seal mini-seal-{{item.term.shape}} {{item.got ? 'is-got' : ''}}" wx:if="{{item.term}}">
+            <text class="mini-seal-ch" wx:for="{{item.term.chars}}" wx:for-item="c" wx:key="*this">{{c}}</text>
+          </view>
+          <view class="mini-stamp {{item.got ? 'is-got' : ''}}" wx:if="{{item.fest}}" style="{{item.got ? 'color:' + item.fest.ink + ';border-color:' + item.fest.ink : ''}}">
+            <text class="mini-stamp-tx">{{item.fest.title}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+    <view class="sheet-foot">
+      <text class="foot-tx">{{page.full ? '这个月一天不落，钤一枚「月满」。' : '山海造物 · 博物日历集章册'}}</text>
+      <image class="foot-seal {{page.full ? 'is-full' : ''}}" src="/subpackages/content/calendar/assets/seal-cinnabar.png" mode="aspectFit" aria-label="方寸篆印" />
+    </view>
+    <text class="demo-mark" wx:if="{{preview}}">示 例</text>
+  </view>
+
+  <view class="actions">
+    <view class="btn-ghost act-btn" bindtap="onSavePage" hover-class="tap-press" hover-stay-time="80">
+      <text>{{saving ? '正在画这一页…' : '保存这一页'}}</text>
+    </view>
+    <button class="btn-primary act-btn" open-type="share" hover-class="tap-press" hover-stay-time="80">分享集章册</button>
+  </view>
+  <text class="notice" wx:if="{{notice}}">{{notice}}</text>
+
+  <canvas type="2d" id="stampCanvas" class="offscreen" style="width: 600px; height: 900px;"></canvas>
+</view>

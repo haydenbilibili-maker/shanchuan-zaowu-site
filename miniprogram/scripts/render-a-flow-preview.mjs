@@ -187,30 +187,65 @@ const PAGES = {
   identify: { wxml: 'subpackages/feature/identify/index.wxml', wxss: 'subpackages/feature/identify/index.wxss' },
   wiki: { wxml: 'subpackages/content/collection-detail/index.wxml', wxss: 'subpackages/content/collection-detail/index.wxss' },
   detail: { wxml: 'subpackages/feature/detail/index.wxml', wxss: 'subpackages/feature/detail/index.wxss' },
-  calendar: { wxml: 'subpackages/content/calendar/index/index.wxml', wxss: 'subpackages/content/calendar/index/index.wxss' }
+  calendar: { wxml: 'subpackages/content/calendar/index/index.wxml', wxss: 'subpackages/content/calendar/index/index.wxss' },
+  stamps: { wxml: 'subpackages/content/calendar/stamps/index.wxml', wxss: 'subpackages/content/calendar/stamps/index.wxss' }
 }
 
-// 2026-12-06 博物日历：数据从真源现读（与页面同一个 calendarData）
+// 2026-12-06 博物日历：数据从真源现读（与页面同一个 calendarData）；2026-12-07 2.0：刻版线描 / 日戳 / 节气印 / 纪念邮票同源计算
+function calLoad(rel) {
+  const mm = { exports: {} }
+  const src = read(join(MP, 'subpackages/content/calendar', rel))
+  new Function('module', 'exports', 'require', src)(mm, mm.exports, (r) => calLoad(join(dirname(rel), r).replace(/\.js$/, '') + '.js'))
+  return mm.exports
+}
+
 function calendarScene(date, extra = {}) {
-  const m = { exports: {} }
-  const load = (rel) => {
-    const mm = { exports: {} }
-    const src = read(join(MP, 'subpackages/content/calendar', rel))
-    new Function('module', 'exports', 'require', src)(mm, mm.exports, (r) => load(join(dirname(rel), r).replace(/\.js$/, '') + '.js'))
-    return mm.exports
-  }
-  const cd = load('utils/calendarData.js')
-  void m
+  const cd = calLoad('utils/calendarData.js')
+  const st = calLoad('utils/stamps.js')
+  const pl = calLoad('plates/index.js')
+  const cfg = calLoad('data/almanacConfig.js')
   const day = cd.dayView(date)
-  return { day, view: 'day', grid: cd.monthGrid(day.month), isToday: false, preview: true, gift: false, atlasNote: day.atlasId ? `这一种在山海图鉴第 ${day.atlasId} 页 · 在当天打开日签可以点亮` : '', atlasLit: false,
-    related: [{ _id: 'p1', title: day.nameZh + ' · 玻璃罩标本', latinName: day.nameLatin, price: 268, image: pics[0] }], ...extra }
+  const plate = pl.plateUri(day.mmdd)
+  const stamped = !!extra.stamped
+  return { day, plate, view: 'day', grid: cd.monthGrid(day.month), isToday: false, preview: true, gift: false,
+    atlasNote: day.atlasId ? `这一种在山海图鉴第 ${day.atlasId} 页 · 在当天打开日签可以点亮` : '', atlasLit: false,
+    stamped, postmark: stamped ? st.postmarkView(day, 200) : null, stampCount: stamped ? 12 : 0,
+    termSeal: day.jieqi ? st.termSealView(day.jieqi, true) : null, fest: st.festStampView(day, plate),
+    termGift: day.jieqi ? Object.assign({ term: day.jieqi }, cfg.TERM_GIFTS[day.jieqi], { product: { _id: 'g1', image: pics[1] } }) : null,
+    monthPick: cfg.MONTH_PICKS[day.month - 1],
+    monthPicks: [{ _id: 'm1', title: '大蓝闪蝶玻璃罩（单只）', price: 268, image: pics[0] }, { _id: 'm2', title: '天堂凤蝶实木框', price: 468, image: pics[1] }],
+    related: [{ _id: 'p1', title: day.nameZh + ' · 玻璃罩标本', latinName: day.nameLatin, price: 268, image: pics[0], tag: '同种', tagKin: false },
+      { _id: 'p2', title: '国内杂蝶（约30种）相框', latinName: '', price: 198, image: pics[1], tag: '同类 · 蝴蝶', tagKin: true }], ...extra }
+}
+
+function stampsScene(month, stamps, preview) {
+  let def = null
+  const prev = globalThis.Page
+  globalThis.Page = (o) => { def = o }
+  try { calLoad('stamps/index.js') } finally { globalThis.Page = prev }
+  const sb = calLoad('utils/stampBook.js')
+  const ctx = { data: { preview }, _today: '2027-06-30', _stamps: stamps }
+  const sum = sb.summarize(stamps)
+  const CN = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
+  return { preview, month, sum, page: def.buildPage.call(ctx, month),
+    months: CN.map((cn, i) => ({ m: i + 1, cn, count: sum.monthCount[i], total: sum.monthTotal[i], full: sum.monthFull.indexOf(i + 1) >= 0 })) }
+}
+
+function demoStamps() {
+  const s = {}
+  for (let d = 1; d <= 31; d++) s['01' + String(d).padStart(2, '0')] = 1
+  ;['0201', '0202', '0204', '0205', '0206', '0209', '0210', '0214', '0219', '0220', '0222', '0227'].forEach((k) => { s[k] = 1 })
+  return s
 }
 
 const scenes = [
   { name: 'home', page: 'home', h: 3600, data: homeData() },
-  { name: 'calendar-day', page: 'calendar', h: 2200, data: calendarScene('2027-03-21') },
-  { name: 'calendar-gift', page: 'calendar', h: 2200, data: calendarScene('2027-06-09', { gift: true, preview: false }) },
-  { name: 'calendar-month', page: 'calendar', h: 1500, data: calendarScene('2027-02-06', { view: 'month' }) },
+  { name: 'calendar-day', page: 'calendar', h: 2900, data: calendarScene('2027-03-21', { stamped: true }) },
+  { name: 'calendar-plain', page: 'calendar', h: 2700, data: calendarScene('2027-01-07', { stamped: true, stampFresh: false }) },
+  { name: 'calendar-stamps', page: 'stamps', h: 1800, data: stampsScene(2, demoStamps(), false) },
+  { name: 'calendar-stamps-full', page: 'stamps', h: 1800, data: stampsScene(1, demoStamps(), false) },
+  { name: 'calendar-gift', page: 'calendar', h: 2700, data: calendarScene('2027-06-09', { gift: true, preview: false }) },
+  { name: 'calendar-month', page: 'calendar', h: 2200, data: calendarScene('2027-02-06', { view: 'month' }) },
   { name: 'category-all', page: 'category', h: 1700, data: categoryData() },
   {
     name: 'category-filter-empty', page: 'category', h: 1100,
@@ -308,7 +343,7 @@ img:not([src]), img[src=""] { visibility: hidden; }
 .floating, .floating-shadow, .slide-up-anim, .blink { animation: none !important; }
 ${scene.fragment ? `img[aria-mode="aspectFill"] { object-fit: cover; } img[aria-mode="aspectFit"] { object-fit: contain; } img[aria-mode="widthFix"] { height: auto !important; }
 .detail-spec-swiper { position: relative; } .detail-spec-swiper > div:not(:first-child) { display: none; } .detail-spec-swiper > div { height: 100%; }` : ''}
-</style></head><body>${body}${measure ? `<script>${MEASURE_JS}</script>` : ''}${scene.fragment ? specEmulation() : ''}</body></html>`
+</style></head><body>${body.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`)}${measure ? `<script>${MEASURE_JS}</script>` : ''}${scene.fragment ? specEmulation() : ''}</body></html>`
   const htmlPath = join(tmpdir(), `a-flow-${scene.name}-${process.pid}.html`)
   writeFileSync(htmlPath, html)
   const out = join(outDir, `${scene.name}.png`)

@@ -1,16 +1,23 @@
 /**
- * 山海造物 · 2027 博物日历（2026-12-06）
+ * 山海造物 · 2027 博物日历（2026-12-06；2026-12-07 博物日历 2.0）
  *
- * 一天一张宣纸日签：日期、农历、节气与七十二候、一种动植物与一段短文。参考故宫日历的「一日一物」。
+ * 一天一张宣纸日签：日期、农历、节气与七十二候、一种动植物、一幅刻版线描与一段短文。参考故宫日历的「一日一物」。
+ * 2.0 新增：
+ *   · 刻版线描：365 天一天一幅（plates/，与山海图鉴同一笔法），分享卡 / 海报同一份图。
+ *   · 戳印系统：当天打开日签盖「日戳」（服务端判日期，进集章册）；交节日钤「节气印」；节日与自然纪念日发「纪念邮票」。
+ *   · 内容深度：古名与典籍、物候与观察、标本笔记。
+ *   · 馆藏关联：同种 → 同类（关联词）找在售藏品并照实标注；交节日有「节气礼盒」礼赠位（走既有礼赠编排页）；月历有「当月藏品」。
  * 联动：
- *   ① 图鉴：真实的「今天」（北京时间）打开当天日签，若当天物种在山海图鉴里，就点亮那一页（偶遇采集）。
- *      日期只由云函数判定，翻到别的日子不会点亮。
+ *   ① 图鉴：真实的「今天」（北京时间）打开当天日签，若当天物种在山海图鉴里，就点亮那一页（偶遇采集）。日期只由云函数判定。
  *   ② 礼赠：「送出这一天」转发给朋友，对方打开是同一天的日签，页顶一行「有人把这一天送给你」——不带分享人信息。
- *   ③ 藏品：日签下方列出名字相同的在售藏品（manageAtlas.calendarRelated，只读）。
  * 入口：?date=YYYY-MM-DD 打开指定日；&from=gift 为礼赠打开；不带参数打开今天（2027 年前为 1 月 1 日预览）。
  */
 const { todayCst, clampDate, indexOfDate, dateOfIndex, dayView, monthGrid, YEAR } = require('../utils/calendarData')
 const { renderCalendarCard } = require('../utils/calendarCard')
+const { postmarkView, termSealView, festStampView } = require('../utils/stamps')
+const { plateUri } = require('../plates/index')
+const { MONTH_PICKS, TERM_GIFTS } = require('../data/almanacConfig')
+const { readStamps, mergeStamps } = require('../utils/stampBook')
 const { shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../../../utils/brandShareCard')
 
 const SWIPE_MIN = 60
@@ -18,8 +25,17 @@ const SWIPE_MIN = 60
 Page({
   data: {
     day: null,
+    plate: '',
+    postmark: null,
+    stamped: false,
+    stampFresh: false,
+    termSeal: null,
+    fest: null,
     view: 'day',
     grid: null,
+    monthPick: null,
+    monthPicks: [],
+    monthPicksLoading: false,
     isToday: false,
     preview: false,
     gift: false,
@@ -27,29 +43,49 @@ Page({
     atlasLit: false,
     related: [],
     relatedLoading: false,
+    termGift: null,
     notice: '',
     needAlbumAuth: false,
-    saving: false
+    saving: false,
+    stampCount: 0
   },
 
   onLoad(query) {
     const today = todayCst()
     this._today = today
+    this._stamps = readStamps()
     const date = clampDate((query && query.date) || today)
     this.setData({
       gift: !!(query && query.from === 'gift'),
-      preview: today < `${YEAR}-01-01`
+      preview: today < `${YEAR}-01-01`,
+      stampCount: Object.keys(this._stamps).length
     })
     this.showDate(date)
     this.collectToday()
   },
 
+  onShow() {
+    // 从集章册回来时，本地记录可能已与云端合并过
+    if (!this._today) return
+    this._stamps = readStamps()
+    if (this.data.day) this.setData({ stampCount: Object.keys(this._stamps).length })
+  },
+
   showDate(date) {
     const day = dayView(date)
     const isToday = day.date === this._today
+    const stamped = !!this._stamps[day.mmdd]
+    const plate = plateUri(day.mmdd)
     this.setData({
       day,
+      plate,
       isToday,
+      stamped,
+      stampFresh: false,
+      postmark: stamped ? postmarkView(day, 200) : null,
+      termSeal: day.jieqi ? termSealView(day.jieqi, true) : null,
+      fest: festStampView(day, plate),
+      termGift: day.jieqi && TERM_GIFTS[day.jieqi] ? Object.assign({ term: day.jieqi }, TERM_GIFTS[day.jieqi], { product: null }) : null,
       grid: this.data.view === 'month' ? monthGrid(day.month) : this.data.grid,
       atlasNote: this.atlasNoteFor(day, isToday),
       related: [],
@@ -57,6 +93,7 @@ Page({
     })
     this._shareImageUrl = ''
     this.loadRelated(day)
+    if (day.jieqi) this.loadTermGift(day)
     this.prepareShareImage(day)
     wx.setNavigationBarTitle({ title: `博物日历 · ${day.month}月${day.day}日` })
   },
@@ -68,10 +105,11 @@ Page({
     return `这一种在山海图鉴第 ${day.atlasId} 页 · 在当天打开日签可以点亮`
   },
 
-  /** 真实的今天 → 让云函数判定并点亮；同一天只调一次 */
+  /** 真实的今天 → 让云函数判定：盖日戳（集章册）+ 点亮图鉴；同一天只调一次 */
   collectToday() {
     const today = this._today
     if (!today || today.slice(0, 4) !== String(YEAR)) return
+    const mmdd = today.slice(5, 7) + today.slice(8, 10)
     const key = `calendar_lit_${today}`
     try {
       if (wx.getStorageSync(key)) {
@@ -83,32 +121,80 @@ Page({
       .callFunction({ name: 'manageAtlas', data: { action: 'collectCalendarDay' } })
       .then((res) => {
         const r = (res && res.result) || {}
+        const stamp = r.stamp || {}
+        if (stamp.stamped) {
+          const at = Date.now()
+          this._stamps = mergeStamps({ [r.mmdd || mmdd]: at })
+          const d = this.data.day
+          const onToday = d && d.mmdd === (r.mmdd || mmdd)
+          this.setData({
+            stampCount: Object.keys(this._stamps).length,
+            stamped: onToday ? true : this.data.stamped,
+            stampFresh: onToday && !!stamp.first,
+            postmark: onToday ? postmarkView(d, 200) : this.data.postmark,
+            notice: stamp.first ? `今天的日戳已盖进集章册（第 ${stamp.count || 1} 枚）。` : this.data.notice
+          })
+          if (onToday) this.prepareShareImage(d)
+        }
         if (!r.matched) return
         try { wx.setStorageSync(key, 1) } catch (e) { /* ignore */ }
         this.setData({
           atlasLit: true,
-          notice: r.first ? r.msg || '今天的日签，翻开了图鉴新的一页。' : ''
+          notice: r.first ? r.msg || '今天的日签，翻开了图鉴新的一页。' : this.data.notice
         })
         this.setData({ atlasNote: this.atlasNoteFor(this.data.day, this.data.isToday) })
       })
       .catch((e) => console.warn('[calendar] collect failed', e && e.errMsg))
   },
 
+  /** 馆藏里的它：先同种，再同类（关联词）；每件照实标注 */
   loadRelated(day) {
     const seq = (this._relatedSeq = (this._relatedSeq || 0) + 1)
     this.setData({ relatedLoading: true })
     wx.cloud
       .callFunction({
         name: 'manageAtlas',
-        data: { action: 'calendarRelated', names: [day.nameZh, day.nameLatin], speciesId: day.atlasId || day.speciesId }
+        data: { action: 'calendarRelated', names: [day.nameZh, day.nameLatin], kin: day.kin, speciesId: day.atlasId || day.speciesId, limit: 3 }
       })
       .then((res) => {
         if (seq !== this._relatedSeq) return
-        const list = (res && res.result && res.result.data && res.result.data.products) || []
-        this.setData({ related: list.slice(0, 3), relatedLoading: false })
+        const list = ((res && res.result && res.result.data && res.result.data.products) || []).slice(0, 3).map(labelMatch)
+        this.setData({ related: list, relatedLoading: false })
       })
       .catch(() => {
         if (seq === this._relatedSeq) this.setData({ related: [], relatedLoading: false })
+      })
+  },
+
+  /** 节气礼盒：用节气关联词找一件在售藏品；找不到就只留文案与「去礼赠」入口 */
+  loadTermGift(day) {
+    const g = TERM_GIFTS[day.jieqi]
+    if (!g) return
+    const seq = (this._giftSeq = (this._giftSeq || 0) + 1)
+    wx.cloud
+      .callFunction({ name: 'manageAtlas', data: { action: 'calendarRelated', kin: g.keys, limit: 1 } })
+      .then((res) => {
+        if (seq !== this._giftSeq || !this.data.termGift) return
+        const p = ((res && res.result && res.result.data && res.result.data.products) || [])[0] || null
+        this.setData({ 'termGift.product': p })
+      })
+      .catch(() => {})
+  },
+
+  loadMonthPicks(month) {
+    const pick = MONTH_PICKS[month - 1]
+    if (!pick) return
+    const seq = (this._monthSeq = (this._monthSeq || 0) + 1)
+    this.setData({ monthPick: pick, monthPicks: [], monthPicksLoading: true })
+    wx.cloud
+      .callFunction({ name: 'manageAtlas', data: { action: 'calendarRelated', kin: pick.keys, limit: 4 } })
+      .then((res) => {
+        if (seq !== this._monthSeq) return
+        const list = ((res && res.result && res.result.data && res.result.data.products) || []).slice(0, 4)
+        this.setData({ monthPicks: list, monthPicksLoading: false })
+      })
+      .catch(() => {
+        if (seq === this._monthSeq) this.setData({ monthPicks: [], monthPicksLoading: false })
       })
   },
 
@@ -116,7 +202,7 @@ Page({
     const seq = (this._shareSeq = (this._shareSeq || 0) + 1)
     setTimeout(() => {
       if (seq !== this._shareSeq) return
-      renderCalendarCard('#calendarCanvas', this, day, 'share').then((p) => {
+      renderCalendarCard('#calendarCanvas', this, day, 'share', { stamped: this.data.stamped }).then((p) => {
         if (seq === this._shareSeq) this._shareImageUrl = p
       })
     }, 300)
@@ -159,12 +245,14 @@ Page({
   onToggleView() {
     const view = this.data.view === 'day' ? 'month' : 'day'
     this.setData({ view, grid: view === 'month' ? monthGrid(this.data.day.month) : this.data.grid })
+    if (view === 'month') this.loadMonthPicks(this.data.day.month)
   },
 
   onMonthStep(e) {
     const delta = Number(e.currentTarget.dataset.delta) || 0
     const m = Math.max(1, Math.min(12, this.data.grid.month + delta))
     this.setData({ grid: monthGrid(m) })
+    this.loadMonthPicks(m)
   },
 
   onPickDay(e) {
@@ -180,10 +268,24 @@ Page({
     wx.navigateTo({ url: `/subpackages/feature/collection/detail/index?id=${id}` })
   },
 
+  onOpenStampBook() {
+    const d = this.data.day
+    wx.navigateTo({ url: `/subpackages/content/calendar/stamps/index?month=${d ? d.month : 1}` })
+  },
+
+  /** 线描 / 波纹是本地生成的 data URI；个别机型解不出 SVG 时收起图位，不留空框 */
+  onPlateError() {
+    if (this.data.plate) this.setData({ plate: '' })
+    if (this.data.fest && this.data.fest.plate) this.setData({ 'fest.plate': '' })
+  },
+
   onRelImgError(e) {
     const i = Number(e.currentTarget.dataset.index)
-    if (!Number.isFinite(i) || !this.data.related[i]) return
-    this.setData({ [`related[${i}].image`]: '' })
+    const list = e.currentTarget.dataset.list || 'related'
+    if (!Number.isFinite(i)) return
+    if (list === 'month' && this.data.monthPicks[i]) this.setData({ [`monthPicks[${i}].image`]: '' })
+    else if (list === 'gift' && this.data.termGift && this.data.termGift.product) this.setData({ 'termGift.product.image': '' })
+    else if (this.data.related[i]) this.setData({ [`related[${i}].image`]: '' })
   },
 
   onOpenProduct(e) {
@@ -192,10 +294,21 @@ Page({
     wx.navigateTo({ url: `/subpackages/feature/detail/index?id=${id}` })
   },
 
+  /** 节气礼盒 → 既有礼赠编排页（只带 productId 与来源，不改礼赠契约）；没找到藏品就去礼赠首页挑 */
+  onTermGift() {
+    const g = this.data.termGift
+    if (!g) return
+    if (g.product && g.product._id) {
+      wx.navigateTo({ url: `/subpackages/feature/gift/compose/index?productId=${encodeURIComponent(g.product._id)}&from=calendar_term` })
+    } else {
+      wx.navigateTo({ url: '/subpackages/feature/gift/hub/index?from=calendar_term' })
+    }
+  },
+
   onSavePoster() {
     if (this.data.saving) return
     this.setData({ saving: true, notice: '', needAlbumAuth: false })
-    renderCalendarCard('#posterCanvas', this, this.data.day, 'poster').then((path) => {
+    renderCalendarCard('#posterCanvas', this, this.data.day, 'poster', { stamped: this.data.stamped }).then((path) => {
       if (!path) {
         this.setData({ saving: false, notice: '日签没有画出来，稍后再试一次。' })
         return
@@ -226,7 +339,7 @@ Page({
     return shareImagePayload(this, {
       title: `${d.month}月${d.day}日 · ${d.term} · ${d.nameZh}｜送你一天的山海`,
       path: `/subpackages/content/calendar/index/index?date=${d.date}&from=gift`
-    }, () => renderCalendarCard('#calendarCanvas', this, d, 'share'))
+    }, () => renderCalendarCard('#calendarCanvas', this, d, 'share', { stamped: this.data.stamped }))
   },
 
   onShareTimeline() {
@@ -238,3 +351,9 @@ Page({
     }
   }
 })
+
+/** 同种 / 同类照实写：不把「同类」说成「就是它」 */
+function labelMatch(p) {
+  const tag = p.match === 'kin' ? `同类${p.kin ? ' · ' + p.kin : ''}` : '同种'
+  return Object.assign({}, p, { tag, tagKin: p.match === 'kin' })
+}

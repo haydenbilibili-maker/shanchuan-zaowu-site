@@ -197,7 +197,8 @@
         "collection-detail/index",
         "user/legal/index",
         "live/watch/index",
-        "calendar/index/index"
+        "calendar/index/index",
+        "calendar/stamps/index"
       ]
     },
     {
