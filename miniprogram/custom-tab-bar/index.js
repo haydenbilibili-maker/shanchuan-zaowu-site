@@ -9,6 +9,8 @@ Component({
     selectedColor: "#C4A76C",
     cartBadge: '',
     cartBadgeWide: false,
+    skin: '',
+    skinTone: '',
     showCartBadge: false,
     list: [
       {
@@ -48,6 +50,17 @@ Component({
     attached() {
       this.syncSelectedFromRoute();
       this.syncCartBadgeFromGlobal();
+      // 多皮肤（2026-12-07）：节日皮肤时 tab 栏顶缘换一条花边、中间钮戴一枚小饰；默认皮肤一切不变
+      try {
+        const skin = require('../utils/skin');
+        skin.currentSkinId();
+        const info = skin.currentSkinInfo();
+        this.setData({ skin: info.id, skinTone: info.tone });
+        this._unsubSkin = skin.subscribeSkin((id, i) => this.setData({ skin: id, skinTone: (i && i.tone) || '' }));
+      } catch (e) { /* ignore */ }
+    },
+    detached() {
+      if (this._unsubSkin) this._unsubSkin();
     }
   },
   pageLifetimes: {

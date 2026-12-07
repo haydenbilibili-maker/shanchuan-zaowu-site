@@ -5,7 +5,8 @@
     "sensitive-blur-gate": "/components/SensitiveBlurGate/index",
     "app-modal": "/components/AppModal/index",
     "app-toast": "/components/AppToast/index",
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "skin-deco": "/subpackages/plays/components/SkinDeco/index"
   },
   "navigationStyle": "custom",
   "enablePullDownRefresh": true,
@@ -16,5 +17,8 @@
   "backgroundColorContent": "#1A1814",
   "navigationBarBackgroundColor": "#1A1814",
   "navigationBarTextStyle": "white",
-  "navigationBarTitleText": "购物车"
+  "navigationBarTitleText": "购物车",
+  "componentPlaceholder": {
+    "skin-deco": "view"
+  }
 }

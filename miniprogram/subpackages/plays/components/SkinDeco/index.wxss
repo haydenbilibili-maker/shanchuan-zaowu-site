@@ -1,0 +1,135 @@
+/* 节日皮肤：夜墨底不变，只加点缀色；金只给细线与挂饰（VI「克制的金」）。动效在「减弱动态效果」时全部静止 */
+.skd-hero {
+  position: relative;
+  height: 100rpx;
+  margin: -12rpx 0 0;
+  pointer-events: none;
+}
+.skd-hero-newyear { height: 150rpx; }
+.skd-hero-chunjie { height: 170rpx; }
+.skd-hero-season { height: 72rpx; }
+.skd-hero-img {
+  display: block;
+  width: 100%;
+}
+.skd-hero-chunjie .skd-hero-img {
+  position: absolute;
+  left: 18%;
+  top: 6rpx;
+  width: 46%;
+  opacity: 0.95;
+}
+.skd-lantern {
+  position: absolute;
+  top: -8rpx;
+  width: 52rpx;
+  height: 104rpx;
+  margin-left: -26rpx;
+  transform-origin: 50% 0;
+  animation: skd-sway 3.6s ease-in-out infinite alternate;
+}
+@keyframes skd-sway {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+.skd-strip {
+  height: 44rpx;
+  overflow: hidden;
+  pointer-events: none;
+}
+.skd-strip-img {
+  display: block;
+  width: 100%;
+  opacity: 0.9;
+}
+.skd-fx {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 520rpx;
+  overflow: hidden;
+  pointer-events: none;
+}
+.skd-p {
+  position: absolute;
+  animation-iteration-count: infinite;
+}
+.skd-p.is-snow {
+  top: -20rpx;
+  border-radius: 50%;
+  background: rgba(244, 239, 230, 0.75);
+  animation-name: skd-fall;
+  animation-timing-function: linear;
+}
+.skd-p.is-spark {
+  background: #e0c48a;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation-name: skd-twinkle;
+  animation-timing-function: ease-in-out;
+}
+@keyframes skd-fall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: 0.85; }
+  85% { opacity: 0.6; }
+  100% { transform: translate3d(24rpx, 540rpx, 0); opacity: 0; }
+}
+@keyframes skd-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6); }
+  50% { opacity: 0.95; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skd-p,
+  .skd-lantern {
+    animation: none;
+  }
+  .skd-p.is-snow { top: 40%; opacity: 0.35; }
+  .skd-p.is-spark { opacity: 0.6; }
+}
+
+.skd-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin: 24rpx 32rpx 8rpx;
+  padding: 20rpx 24rpx 20rpx 12rpx;
+  border-radius: var(--r-card, 16rpx);
+  background: linear-gradient(135deg, rgba(79, 122, 94, 0.22), rgba(194, 70, 58, 0.14));
+  border: 1rpx solid rgba(196, 167, 108, 0.45);
+}
+.skd-card-newyear { background: linear-gradient(135deg, rgba(196, 167, 108, 0.18), rgba(26, 24, 20, 0.2)); }
+.skd-card-chunjie { background: linear-gradient(135deg, rgba(178, 58, 46, 0.3), rgba(196, 167, 108, 0.12)); }
+.skd-card-season { background: rgba(196, 167, 108, 0.06); }
+.skd-card-art {
+  width: 132rpx;
+  height: 132rpx;
+  flex-shrink: 0;
+}
+.skd-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.skd-card-en {
+  font-size: 18rpx;
+  letter-spacing: 3rpx;
+  color: #c4a76c;
+}
+.skd-card-title {
+  margin-top: 6rpx;
+  font-family: var(--font-brand);
+  font-size: 32rpx;
+  color: #f4efe6;
+}
+.skd-card-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #c9c2b4;
+}
+.skd-card-go {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: #e0c48a;
+}

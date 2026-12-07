@@ -1,0 +1,24 @@
+<!-- 节日皮肤装饰：默认皮肤不渲染任何节点 -->
+<block wx:if="{{skin}}">
+  <view class="skd-hero skd-hero-{{skin}} tone-{{tone}}" wx:if="{{variant === 'hero'}}" aria-hidden="true">
+    <image class="skd-hero-img" wx:if="{{heroImg}}" src="{{heroImg}}" mode="widthFix" binderror="onArtError" />
+    <image class="skd-lantern" wx:for="{{lanterns}}" wx:key="key" src="{{item.src}}" style="{{item.style}}" mode="aspectFit" binderror="onArtError" />
+    <view class="skd-fx" wx:if="{{particles.length}}">
+      <view class="skd-p {{fx}}" wx:for="{{particles}}" wx:key="key" style="{{item.style}}"></view>
+    </view>
+  </view>
+
+  <view class="skd-card skd-card-{{skin}} tone-{{tone}}" wx:elif="{{variant === 'card'}}" bindtap="onCardTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="{{card.title}}">
+    <image class="skd-card-art" src="{{cardImg}}" mode="aspectFit" aria-hidden="true" binderror="onArtError" />
+    <view class="skd-card-body">
+      <text class="skd-card-en">{{card.en}}</text>
+      <text class="skd-card-title">{{card.title}}</text>
+      <text class="skd-card-sub">{{card.sub}}</text>
+    </view>
+    <text class="skd-card-go">{{card.go}}</text>
+  </view>
+
+  <view class="skd-strip" wx:else aria-hidden="true">
+    <image class="skd-strip-img" src="{{stripImg}}" mode="widthFix" binderror="onArtError" />
+  </view>
+</block>

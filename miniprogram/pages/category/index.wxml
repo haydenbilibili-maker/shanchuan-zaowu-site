@@ -93,6 +93,8 @@
         <view class="sub-category-fade" aria-hidden="true"></view>
       </view>
     </view>
+      <!-- 节日皮肤：花环挂在吸顶头部下沿（绝对定位，不影响头部实测高度） -->
+    <skin-deco variant="strip" class="skin-hang" />
   </view>
 
   <!-- 主内容区 -->

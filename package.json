@@ -321,6 +321,8 @@
     "check:modal-textarea-fixed": "node miniprogram/scripts/check-modal-textarea-fixed.mjs",
     "check:review-shelf": "node miniprogram/scripts/check-review-shelf.mjs",
     "check:reviews-tab": "node miniprogram/scripts/check-reviews-tab.mjs",
+    "check:skins": "node miniprogram/scripts/check-skins.mjs",
+    "check:skins:selftest": "node miniprogram/scripts/check-skins.mjs --selftest",
     "test:inventory-moves": "node miniprogram/scripts/test-inventory-moves.mjs",
     "test:inventory-moves:selftest": "node miniprogram/scripts/test-inventory-moves.mjs --selftest",
     "check:reviews-tab:selftest": "node miniprogram/scripts/check-reviews-tab.mjs --selftest",

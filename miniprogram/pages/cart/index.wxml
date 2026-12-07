@@ -33,6 +33,7 @@
     </scroll-view>
   </view>
   </view>
+  <skin-deco variant="strip" />
 
   <!-- Loading -->
   <view class="loading-box scroll-panel" wx:if="{{loading}}" style="top: {{scrollTopPx}}px; height: {{scrollHeightPx}}px;">

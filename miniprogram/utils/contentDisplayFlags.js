@@ -68,7 +68,11 @@ function normalizeContentDisplayFlags(raw) {
     // 与 showRitualProfile / showMaShangYou 同一先例：这是**身份相关的新能力**
     // （领证要身份，未注册用户会被引到注册门禁），必须由超管在开关面板显式打开；
     // 缺配置（含云函数读开关失败）一律当"没开"，免得配置面没跟上时先对用户放出一个没人认领的入口。
-    showMuyuCertificate: src.showMuyuCertificate === true
+    showMuyuCertificate: src.showMuyuCertificate === true,
+    // 多皮肤（2026-12-07）：服务端按北京时间算好的当前皮肤；缺字段 / 取不到 → 默认皮肤（null）。只读，写入方是超管「皮肤」页
+    skin: src.skin && typeof src.skin.id === 'string' && /^[a-z]{2,20}$/.test(src.skin.id)
+      ? { id: src.skin.id, name: String(src.skin.name || '').slice(0, 8), until: String(src.skin.until || '').slice(0, 5), label: String(src.skin.label || '').slice(0, 8), term: String(src.skin.term || '').slice(0, 4) }
+      : null
   }
 }
 
@@ -106,6 +110,13 @@ function applyImageThumbFlag(rawFlags) {
   try {
     const { setThumbFlag } = require('./imageUrl')
     setThumbFlag(!rawFlags || rawFlags.imageThumbEnabled !== false)
+  } catch (e) { /* ignore */ }
+}
+
+/** 多皮肤：开关回来就把当前皮肤告诉 utils/skin（一处生效，全局跟随；异常静默） */
+function applySkinFlag(rawFlags) {
+  try {
+    require('./skin').publishSkin(normalizeContentDisplayFlags(rawFlags))
   } catch (e) { /* ignore */ }
 }
 
@@ -183,6 +194,7 @@ async function fetchContentDisplayFlags(options) {
       onUpdate: opts.onUpdate
         ? (data, meta) => {
           applyImageThumbFlag(data.flags || data)
+          applySkinFlag(data.flags || data)
           opts.onUpdate(wrapPayload(data.flags || data, {
             docId: data.docId || '',
             default: !!data.default
@@ -195,6 +207,7 @@ async function fetchContentDisplayFlags(options) {
     }
     // 需求 17：把列表缩略图开关同步给 imageUrl（一处生效，全局跟随）
     applyImageThumbFlag(payload.flags || payload)
+    applySkinFlag(payload.flags || payload)
     return wrapPayload(payload.flags || payload, {
       success: payload.success !== false,
       docId: payload.docId || '',

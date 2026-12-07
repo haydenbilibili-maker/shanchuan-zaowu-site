@@ -81,6 +81,8 @@ const MENU_KEYS = {
   MUSEUM_GUIDE_MONITOR: 'museumGuideMonitor',
   /** 审核模式（功能开关 + 藏品上下架聚合页）—— 仅超管（2026-11-25） */
   REVIEW_MODE: 'reviewMode',
+  // 多皮肤模式（2026-12-07）：节日皮肤开关与档期，仅超管
+  SKIN_CONFIG: 'skinConfig',
   /** 用户评价（2026-11-25 从「内容管理」子 Tab 提为商品内容一级磁贴；仅超管，与内容管理同口径） */
   REVIEWS: 'reviews'
 }
