@@ -107,7 +107,7 @@ function homeData(extra = {}) {
     cast: { hello: '晚上好，令狐冲大哥', eyebrow: 'DEC 06 · SUN', opening: '今日已闭馆 · 明天 10:00 见', word: '晚上好', nick: '令狐冲大哥', nickLong: false, guide: true, avatar: pics[1],
       items: [{ key: 'k1', tone: 'success', kind: 'tip', tag: '趣味提示', text: '夜里把柜灯调暗些，强光会让颜色变淡' }] },
     castIndex: 0, guideStatus: { tone: 'online', label: '博物君·在线', aria: '在线' }, showNatureCalendar: true,
-    calendarLeaf: { big: '6', aria: '打开博物日历' },
+    calendarLeaf: { top: 'JAN', big: '7', foot: 'THU', mark: '盖', stamped: false, aria: '打开博物日历' },
     showBanners: true, showLive: false, liveSession: null, loadingBanners: false, heroAutoplay: false,
     currentBannerIndex: 0,
     banners: [
@@ -244,7 +244,8 @@ function demoStamps() {
 
 const scenes = [
   { name: 'home', page: 'home', h: 3600, data: homeData() },
-  { name: 'home-guide-low', page: 'home', h: 900, data: homeData({ guideStatus: { tone: 'low', label: '还可问 2 次', short: '2次', aria: '' }, calendarLeaf: { big: '历', aria: '' } }) },
+  { name: 'home-guide-low', page: 'home', h: 900, data: homeData({ guideStatus: { tone: 'low', label: '还可问 2 次', short: '2次', aria: '' }, calendarLeaf: { top: 'JAN', big: '17', foot: 'SUN', mark: '已盖', stamped: true, aria: '' } }) },
+  { name: 'home-leaf-pre', page: 'home', h: 900, data: homeData({ calendarLeaf: { top: '2027', big: '历', foot: '倒数 25 天', mark: '', stamped: false, aria: '' } }) },
   { name: 'home-guide-rest', page: 'home', h: 900, data: homeData({ guideStatus: { tone: 'rest', label: '明日再来', short: '明日', aria: '' } }) },
   { name: 'home-christmas', page: 'home', h: 1700, tab: { skin: 'christmas', skinHue: '#C2463A' }, data: homeData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
   { name: 'home-newyear', page: 'home', h: 1700, tab: { skin: 'newyear', skinHue: '#E0C48A' }, data: homeData(skinDecoData({ id: 'newyear', label: '2027', term: '', tone: '' })) },

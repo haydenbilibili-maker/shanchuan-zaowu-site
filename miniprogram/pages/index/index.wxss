@@ -1113,13 +1113,25 @@ page {
 .home-greet-title.is-two .home-greet-word { display: block; }
 /* 博物日历日签（2026-12-07）：宣纸撕页小历（VI 纸品仪式面）。与博物君章并排、同一行标签，夜墨里只这一小块纸色。
  * 头部横向很紧：主标 50 → 45rpx，保证「晚上好，」+ 6 字昵称仍一行（NICK_ONE_LINE = 6）。 */
-.home-leaf { flex-shrink: 0; display: flex; align-items: center; gap: 12rpx; }
-.home-leaf-page { width: 30rpx; height: 34rpx; display: flex; justify-content: center; background: var(--brass-50); border-top: 7rpx solid var(--brass-700); border-radius: 4rpx; box-sizing: border-box; }
-.home-leaf-day { font-family: var(--font-brand); font-size: 20rpx; line-height: 27rpx; font-weight: 600; color: #2C2C2C; }
+.home-leaf { position: relative; flex-shrink: 0; width: 92rpx; margin: 6rpx 8rpx 0 0; }
+.home-leaf-rings { position: absolute; z-index: 2; top: -8rpx; left: 18rpx; right: 18rpx; display: flex; justify-content: space-between; }
+.home-leaf-ring { width: 8rpx; height: 18rpx; border-radius: 4rpx; background: linear-gradient(90deg, #8A7346, #E6CF96 50%, #8A7346); }
+.home-leaf-page { height: 112rpx; display: flex; flex-direction: column; align-items: center; background: linear-gradient(180deg, #FBF6EA, #EFE4CC); border-radius: 8rpx; box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.4), inset 0 -2rpx 0 rgba(138, 115, 70, 0.35); overflow: hidden; }
+.home-leaf-band { width: 100%; height: 24rpx; display: flex; align-items: center; justify-content: center; background: #8A6A34; }
+.home-leaf-top { font-family: var(--font-mono); font-size: 14rpx; line-height: 1; letter-spacing: 0.16em; color: #F6EBD0; }
+.home-leaf-day { margin-top: 4rpx; font-family: var(--font-brand); font-size: 50rpx; line-height: 1.1; font-weight: 600; color: #2C2620; }
+.home-leaf-day.is-wide { letter-spacing: -0.04em; }
+.home-leaf-foot { width: 100%; margin-top: auto; padding: 4rpx 0 6rpx; border-top: 1rpx dashed rgba(138, 115, 70, 0.5); text-align: center; font-family: var(--font-mono); font-size: 14rpx; line-height: 1.2; letter-spacing: 0.12em; color: #8A6A34; }
+.home-leaf-pm { position: absolute; right: -20rpx; bottom: -16rpx; width: 46rpx; height: 46rpx; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3rpx dashed rgba(201, 104, 90, 0.8); background: rgba(26, 24, 20, 0.85); transform: rotate(-12deg); animation: home-leaf-breathe 2.8s ease-in-out infinite; }
+.home-leaf-pm.is-on { border: 3rpx solid #B04535; background: rgba(176, 69, 53, 0.92); animation: none; }
+.home-leaf-pm-tx { font-family: var(--font-brand); font-size: 18rpx; color: #F0C6BC; }
+.home-leaf-pm.is-on .home-leaf-pm-tx { color: #FBEFE9; }
+@keyframes home-leaf-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .home-leaf-pm { animation: none; } }
 /* 博物君头像章 + 状态线 */
-.home-cast-seal { position: relative; flex-shrink: 0; width: 80rpx; height: 80rpx; margin: 0 6rpx 6rpx 0; }
-.home-cast-seal-icon { position: relative; z-index: 1; width: 80rpx; height: 80rpx; display: block; }
-.home-cast-ring { position: absolute; left: -7rpx; top: -7rpx; width: 94rpx; height: 94rpx; border-radius: 50%; box-sizing: border-box; border: 2rpx solid rgba(127, 169, 122, 0.28); }
+.home-cast-seal { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 10rpx; }
+.home-cast-seal-icon { position: relative; z-index: 1; width: 44rpx; height: 44rpx; display: block; }
+.home-cast-ring { position: absolute; left: -5rpx; top: 50%; margin-top: -27rpx; width: 54rpx; height: 54rpx; border-radius: 50%; box-sizing: border-box; border: 2rpx solid rgba(127, 169, 122, 0.28); }
 .home-cast-ring-arc {
   position: absolute; left: -2rpx; top: -2rpx; right: -2rpx; bottom: -2rpx;
   border-radius: 50%;
@@ -1129,7 +1141,7 @@ page {
   border-right-color: rgba(127, 169, 122, 0.55);
   animation: home-cast-orbit 3.6s linear infinite;
 }
-.home-cast-state { position: absolute; z-index: 2; left: 50%; bottom: -12rpx; transform: translateX(-50%); padding: 0 10rpx; border-radius: 14rpx; background: #1A1814; border: 1rpx solid currentColor; font-size: var(--fs-16, 16rpx); line-height: 24rpx; white-space: nowrap; }
+.home-cast-state { padding: 0 10rpx; border-radius: 14rpx; border: 1rpx solid currentColor; font-size: var(--fs-16, 16rpx); line-height: 24rpx; white-space: nowrap; }
 .home-cast-seal.is-low .home-cast-ring { border-color: rgba(217, 160, 91, 0.3); }
 .home-cast-seal.is-low .home-cast-ring-arc { border-top-color: #D9A05B; border-right-color: rgba(217, 160, 91, 0.55); animation-duration: 6s; }
 .home-cast-seal.is-low .home-cast-state { color: #D9A05B; }
@@ -1208,7 +1220,7 @@ page {
   opacity: 0;
 }
 
-/* 节日皮肤叠层（2026-12-07 质感轮）：挂在头图顶缘，不占版面；层级在顶部渐变之上、轮播文字之下不冲突 */
+/* 节日皮肤叠层：挂在头图顶缘，不占版面 */
 .skin-over {
   position: absolute;
   left: 0;

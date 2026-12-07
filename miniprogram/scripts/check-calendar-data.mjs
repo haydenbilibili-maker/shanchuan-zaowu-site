@@ -242,6 +242,7 @@ function check(S) {
     const all = mk(S.data.DAYS.map((d) => d.d))
     if (sb.badges(all, '2027-12-31').some((x) => !x.got)) e.push('K14 全年盖满应 12 枚全得')
   } catch (err) { e.push(`K14 跑不动 stampBook：${err.message}`) }
+  if (!S.homeJs.includes(`wx.getStorageSync('${S.stampBook.KEY}')`)) e.push(`K14 首页日历撕页读的集章缓存键要与集章册一致（${S.stampBook.KEY}），否则「已盖」永远不亮`)
   if (/collectCalendarDay/.test(S.stampsPage)) e.push('K14 集章册页面不得盖戳（只读；盖戳只在当天打开日签时）')
   if (!/miss: !got && !this\.data\.preview && date < this\._today/.test(S.stampsPage)) e.push('K14「缺」只能标在过去没盖的日子')
   return e
@@ -250,6 +251,7 @@ function check(S) {
 const S = {
   stampBook: loadTree('subpackages/content/calendar/utils/stampBook.js'),
   stampsPage: readFileSync(join(MP, 'subpackages/content/calendar/stamps/index.js'), 'utf8'),
+  homeJs: readFileSync(join(MP, 'pages/index/index.js'), 'utf8'),
   config: loadCjs(P.config),
   plates: loadTree(P.plates),
   coreSrc: readFileSync(join(MP, P.core), 'utf8'),
@@ -304,6 +306,7 @@ if (process.argv.includes('--selftest')) {
     ['今天没盖就算断', { ...S, stampBook: { ...S.stampBook, streaks: (st, t) => { const r = S.stampBook.streaks(st, t); return r.today ? r : { ...r, current: 0 } } } }],
     ['章谱少一枚', { ...S, stampBook: { ...S.stampBook, badges: (st, t) => S.stampBook.badges(st, t).slice(1) } }],
     ['集章册页面代盖', { ...S, stampsPage: S.stampsPage.replace('onGoToday() {', "onGoToday() {\n    wx.cloud.callFunction({ name: 'manageAtlas', data: { action: 'collectCalendarDay' } })") }],
+    ['首页撕页读错缓存键', { ...S, homeJs: S.homeJs.replace("wx.getStorageSync('calendar_stamps_2027')", "wx.getStorageSync('calendar_stamps')") }],
     ['未来的日子也标缺', { ...S, stampsPage: S.stampsPage.replace('date < this._today,', 'date !== this._today,') }],
     ['日历深链不拦', { ...S, calendarPage: S.calendarPage.replace('if (flags && flags.showNatureCalendar === false) {', 'if (false) {') }]
   ]

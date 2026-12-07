@@ -1,11 +1,4 @@
-/**
- * 多皮肤模式（2026-12-07）—— 当前皮肤的唯一出口（主包，尽量小）
- *
- * 真源：云函数 getContentDisplayFlags 按**服务端北京时间**算好的 flags.skin（{ id, name, until }）；
- * 开关与档期由超管在工作台「皮肤」页设置（app_skin_config/main）。
- * 预览：超管在工作台点「在本机预览」→ 本地写 SKIN_PREVIEW（带到期时间），只影响这台手机。
- * 皮肤外观（花环、雪、节日卡）在分包 plays/components/SkinDeco，主包这里只给 id 与订阅。
- */
+/** 多皮肤：当前皮肤的唯一出口（主包）。说明见 docs/多皮肤模式_2026-12-07.md */
 /** 已就绪的皮肤（规划中的只在云函数年历里登记日期，不下发） */
 const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'duanwu', 'qixi', 'zhongqiu', 'midyear', 'double11', 'earthday', 'museumday', 'kidsday', 'season']
 const TONE = { 春: 'chun', 夏: 'xia', 秋: 'qiu', 冬: 'dong' }
@@ -40,7 +33,7 @@ function resolveSkin(flags) {
   return id
 }
 
-/** 当前皮肤的附带信息：label（春节干支年 / 新年年份 / 四季）、term（交节日节气名）、tone（四季色调） */
+/** 当前皮肤附带信息：label / term / tone / fx */
 function currentSkinInfo() {
   currentSkinId()
   return Object.assign({}, info)
