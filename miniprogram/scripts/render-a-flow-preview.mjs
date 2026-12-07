@@ -256,6 +256,8 @@ const scenes = [
   { name: 'home-duanwu', page: 'home', h: 1700, tab: { skin: 'duanwu', skinHue: '#8DB27A' }, data: homeData(skinDecoData({ id: 'duanwu', label: '', term: '', tone: '' })) },
   { name: 'home-qixi', page: 'home', h: 1700, tab: { skin: 'qixi', skinHue: '#9FB2D6' }, data: homeData(skinDecoData({ id: 'qixi', label: '', term: '', tone: '' })) },
   { name: 'home-zhongqiu', page: 'home', h: 1700, tab: { skin: 'zhongqiu', skinHue: '#EFE3C2' }, data: homeData(skinDecoData({ id: 'zhongqiu', label: '', term: '', tone: '' })) },
+  { name: 'home-christmas-shake', page: 'home', h: 1100, data: homeData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' }, { shower: true })) },
+  { name: 'home-chunjie-tip', page: 'home', h: 1100, data: homeData(skinDecoData({ id: 'chunjie', label: '丁未羊年', term: '', tone: '' }, { tip: true })) },
   { name: 'home-earthday', page: 'home', h: 1700, tab: { skin: 'earthday', skinHue: '#8DB27A' }, data: homeData(skinDecoData({ id: 'earthday', label: '', term: '', tone: '' })) },
   { name: 'home-museumday', page: 'home', h: 1700, tab: { skin: 'museumday', skinHue: '#E0C48A' }, data: homeData(skinDecoData({ id: 'museumday', label: '', term: '', tone: '' })) },
   { name: 'home-kidsday', page: 'home', h: 1700, tab: { skin: 'kidsday', skinHue: '#C8402F' }, data: homeData(skinDecoData({ id: 'kidsday', label: '', term: '', tone: '' })) },
@@ -357,7 +359,7 @@ function inlineSkinDeco(s) {
     const attr = (k) => ((attrs.match(new RegExp(`\\s${k}="([^"]*)"`)) || [])[1])
     const over = !!attr('overlay')
     let b = body.replace(/\{\{variant === '([a-z]+)'\}\}/g, (m, w) => (w === v ? '{{true}}' : '{{false}}'))
-      .replace("{{overlay ? 'is-over' : ''}}", over ? 'is-over' : '').replace('{{overlay && card}}', over ? '{{card}}' : '{{false}}')
+      .replace("{{overlay ? 'is-over' : ''}}", over ? 'is-over' : '').replace(/\{\{overlay && /g, over ? '{{true && ' : '{{false && ')
     let html = `<view class="${attr('class') || ''}">${b}</view>`
     if (v === 'card') html = `<block wx:if="{{card}}">${html}</block>`
     if (attr('wx:if')) html = `<block wx:if="${attr('wx:if')}">${html}</block>`
@@ -381,7 +383,7 @@ function skinConfigScene() {
   return self.data
 }
 /** 真跑 SkinDeco 组件（假 Component / 假 utils/skin），三种 variant 各算一遍再合并（键互不重叠：heroImg / cardImg / stripImg） */
-function skinDecoData(info) {
+function skinDecoData(info, opts = {}) {
   if (!info) return { skin: '' }
   const art = { exports: {} }
   new Function('module', 'exports', 'require', read(join(MP, 'subpackages/plays/components/SkinDeco/art.js')))(art, art.exports, () => ({}))
@@ -390,12 +392,16 @@ function skinDecoData(info) {
   new Function('Component', 'require', 'wx', read(join(MP, 'subpackages/plays/components/SkinDeco/index.js')))((d) => { def = d }, req, {})
   const out = {}
   for (const variant of ['strip', 'card', 'hero']) {
-    const self = { data: {}, properties: { variant, overlay: variant === 'hero' }, setData(d) { Object.assign(this.data, d) } }
-    def.methods.apply.call(self, info)
+    const self = { data: {}, properties: { variant, overlay: variant === 'hero' }, setData(d) { Object.assign(this.data, d) }, triggerEvent() {} }
+    Object.keys(def.methods).forEach((k) => { self[k] = def.methods[k].bind(self) })
+    self.apply(info)
+    if (variant === 'hero' && opts.shower) self.shower()
+    if (variant === 'hero' && opts.tip) self.setData({ shakeTip: '摇一摇手机 · 下一场雪' })
     Object.entries(self.data).forEach(([k, v]) => { if (v && (!Array.isArray(v) || v.length) && !(k in out && k === 'skin')) out[k] = v })
   }
   out.skin = info.id
   out.particles = (out.particles || []).map((p) => ({ ...p, style: p.style + `top:${(parseInt(p.key.replace(/\D/g, ""), 10) * 37) % 300}rpx;opacity:.8;` }))
+  out.shower = (out.shower || []).map((p, i) => ({ ...p, style: p.style + `top:${40 + ((i * 53) % 420)}rpx;` }))
   return out
 }
 const unwrapGate = (s) => inlineSkinDeco(inlineTemplates(unwrapGateOnly(s)))
