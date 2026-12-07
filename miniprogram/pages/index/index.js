@@ -201,7 +201,7 @@ Page({
     /** 口播当前条（右侧页码点跟着走；2026-12-01 方案 B） */
     castIndex: 0,
     /** 博物君工作状态（头像外一圈动态线：online 绿 / low 琥珀 / rest 朱红；guideBroadcast.guideStatusOf） */
-    guideStatus: { tone: 'online', label: '在线', aria: '博物君在线' },
+    guideStatus: { tone: 'online', label: '博物君·在线', aria: '博物君在线' },
     showExploreStore: false,
     loadingExploreStore: false,
 

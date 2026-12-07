@@ -269,7 +269,7 @@ function buildBroadcast(o) {
 
 /**
  * 博物君工作状态（2026-12-01 产品负责人：头像外一圈动态线，红绿灯配色表示博物君此刻的工作状态）
- *   online 绿 · 在线：今天还能问（额度未知时也按在线 —— 不把「没取到」说成「没额度」）
+ *   online 绿 · 博物君·在线：今天还能问（额度未知时也按在线 —— 不把「没取到」说成「没额度」）
  *   low    琥珀 · 还可问 N 次：今日额度只剩少量（≤ 2 次，或 ≤ 两成）
  *   rest   朱红 · 明日再来：今日额度已用完，博物君休息
  * 博物君关馆时整个头像都不出（审核口径：关掉后首页不得残留 AI 入口），所以这里不处理「关闭」。
@@ -278,12 +278,12 @@ function buildBroadcast(o) {
 const GUIDE_LOW_LEFT = 2;
 function guideStatusOf(quota) {
   const q = quota && typeof quota.left === 'number' ? quota : null;
-  if (!q) return { tone: 'online', label: '在线', aria: '博物君在线' };
+  if (!q) return { tone: 'online', label: '博物君·在线', aria: '博物君在线' };
   const left = Math.max(0, Math.floor(q.left));
   if (left <= 0) return { tone: 'rest', label: '明日再来', aria: '博物君今日已答满，明天见' };
   const cap = Number(q.cap) || 0;
   if (left <= GUIDE_LOW_LEFT || (cap > 0 && left / cap <= 0.2)) return { tone: 'low', label: `还可问 ${left} 次`, aria: `博物君今日还可问 ${left} 次` };
-  return { tone: 'online', label: '在线', aria: '博物君在线' };
+  return { tone: 'online', label: '博物君·在线', aria: '博物君在线' };
 }
 
 /** 点口播去博物君：只预填问题（from=home），不自动提问 */
