@@ -126,12 +126,16 @@ async function hydrateBannerImages(list) {
 }
 
 /** 博物日历撕页（北京时间；说明见 docs/博物日历2.0） */
+const LEAF_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 function calendarLeaf() {
   const now = new Date();
   const cst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
   if (cst.getFullYear() < 2027) {
+    // 2026-12-07 产品负责人：色带改月份、大数字改当天日期，不再放「历」占位
     const left = Math.ceil((Date.UTC(2027, 0, 1) - Date.UTC(cst.getFullYear(), cst.getMonth(), cst.getDate())) / 86400000);
-    return { top: '2027', big: '历', foot: `倒数 ${left} 天`, mark: '', stamped: false, aria: `2027 博物日历，还有 ${left} 天开始` };
+    const m = cst.getMonth();
+    const d = cst.getDate();
+    return { top: LEAF_MONTHS[m], big: String(d), foot: `倒数 ${left} 天`, mark: '', stamped: false, aria: `2027 博物日历还有 ${left} 天开始，今天是 ${m + 1} 月 ${d} 日` };
   }
   if (cst.getFullYear() > 2027) return { top: '2027', big: '历', foot: '全年', mark: '', stamped: false, aria: '打开 2027 博物日历' };
   const m = cst.getMonth();
@@ -142,7 +146,7 @@ function calendarLeaf() {
     stamped = !!(s && s[String(m + 1).padStart(2, '0') + String(d).padStart(2, '0')]);
   } catch (e) { /* 读不到当没盖 */ }
   return {
-    top: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][m],
+    top: LEAF_MONTHS[m],
     big: String(d),
     foot: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][cst.getDay()],
     mark: stamped ? '已盖' : '盖',

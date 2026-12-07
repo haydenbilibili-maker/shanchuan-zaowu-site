@@ -235,6 +235,10 @@ async function runChecks() {
   ok('H4 点按走 onCastTap、可点条目带 ›（问答 / 门店 / 目标页三类都可点）',
     /bindtap="onCastTap"/.test(wxml) && /class="home-cast-go" wx:if="\{\{item\.q \|\| item\.store \|\| item\.path\}\}"/.test(wxml))
   ok('H4 回到首页重排（昵称 / 时段）', /onShow\(\) \{[\s\S]{0,400}this\.refreshCast\(\);/.test(js))
+  ok('H4c 2027 年前撕页显示「月份 + 当天数字」，不再放「历」占位',
+    /const LEAF_MONTHS = \['JAN'/.test(js) &&
+    /if \(cst\.getFullYear\(\) < 2027\) \{[\s\S]{0,400}top: LEAF_MONTHS\[m\], big: String\(d\)/.test(js) &&
+    !/if \(cst\.getFullYear\(\) < 2027\) \{[\s\S]{0,400}big: '历'/.test(js))
   ok('H4b 日签跨零点不重启也跟上（onShow 重算 calendarLeaf）', /onShow\(\) \{[\s\S]{0,900}const leaf = calendarLeaf\(\);\s*\n\s*if \(leaf\.aria !== this\.data\.calendarLeaf\.aria\) this\.setData\(\{ calendarLeaf: leaf \}\)/.test(js))
   ok('H4 门店状态到了重排', /homeGreeting: buildHomeGreeting\(store\),[\s\S]{0,120}this\.refreshCast\(\);/.test(js))
   ok('H4 开关到了重排（带通知与开馆状态）', /this\._castFlags = flags;\s*this\.refreshCast\(\);/.test(js) && /notices: flags\.museumGuideNotices,/.test(js) && /guideOpen: flags\.museumGuideOpen === true/.test(js))

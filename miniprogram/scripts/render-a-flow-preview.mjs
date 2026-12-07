@@ -245,7 +245,7 @@ function demoStamps() {
 const scenes = [
   { name: 'home', page: 'home', h: 3600, data: homeData() },
   { name: 'home-guide-low', page: 'home', h: 900, data: homeData({ guideStatus: { tone: 'low', label: '还可问 2 次', short: '2次', aria: '' }, calendarLeaf: { top: 'JAN', big: '17', foot: 'SUN', mark: '已盖', stamped: true, aria: '' } }) },
-  { name: 'home-leaf-pre', page: 'home', h: 900, data: homeData({ calendarLeaf: { top: '2027', big: '历', foot: '倒数 25 天', mark: '', stamped: false, aria: '' } }) },
+  { name: 'home-leaf-pre', page: 'home', h: 900, data: homeData({ calendarLeaf: { top: 'DEC', big: '7', foot: '倒数 25 天', mark: '', stamped: false, aria: '' } }) },
   { name: 'home-guide-rest', page: 'home', h: 900, data: homeData({ guideStatus: { tone: 'rest', label: '明日再来', short: '明日', aria: '' } }) },
   { name: 'home-christmas', page: 'home', h: 1700, tab: { skin: 'christmas', skinHue: '#C2463A' }, data: homeData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
   { name: 'home-newyear', page: 'home', h: 1700, tab: { skin: 'newyear', skinHue: '#E0C48A' }, data: homeData(skinDecoData({ id: 'newyear', label: '2027', term: '', tone: '' })) },
