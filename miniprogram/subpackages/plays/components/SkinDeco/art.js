@@ -219,4 +219,120 @@ function seasonSprig(label, w = 750, h = 80) {
   return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">${body}</svg>`)
 }
 
-module.exports = { garland, holly, fireworks, clock, sparkleStrip, lantern, plum, chunjieCard, lanternStrip, seasonSprig }
+// ———————————— 端午 ————————————
+const AI = '#7E9C6A'
+const AI_DK = '#4F6B45'
+const SILK = ['#3E6E9A', '#B23A2E', '#EDE6D6', '#2B2622', '#D9A24E'] // 五彩绳：青 红 白 黑 黄
+
+/** 一片艾叶（羽状裂叶的简笔） */
+function aiLeaf(x, y, len, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0C${len * 0.2} -6 ${len * 0.6} -8 ${len} 0C${len * 0.6} 8 ${len * 0.2} 6 0 0Z" fill="${AI}" stroke="${AI_DK}" stroke-width="0.8"/><path d="M2 0H${len - 4}" stroke="${AI_DK}" stroke-width="0.6"/></g>`
+}
+
+/** 端午头图：门楣挂一束艾草 + 五彩绳流苏 + 两只小粽子 */
+function duanwu(w = 750, h = 150) {
+  let leaves = ''
+  for (let i = 0; i < 9; i++) leaves += aiLeaf(560 + (i % 3) * 6, 30 + i * 9, 46 + (i % 3) * 8, 100 + (i - 4) * 9)
+  let rope = ''
+  SILK.forEach((c, i) => { rope += `<path d="M0 ${12 + i * 1.6}C200 ${22 + i * 1.6} 400 ${22 + i * 1.6} ${w} ${12 + i * 1.6}" stroke="${c}" stroke-width="1.6"/>` })
+  const zong = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -18L16 12H-16Z" fill="#8FA86E" stroke="${AI_DK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M-10 0H10M-6 -8H6" stroke="${GOLD}" stroke-width="1.4"/><path d="M0 -18V-30" stroke="${GOLD}" stroke-width="1"/></g>`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">${rope}` +
+    `<path d="M590 18V36" stroke="${GOLD}" stroke-width="1.4"/>${leaves}<path d="M578 70h28" stroke="${SILK[1]}" stroke-width="4"/>` +
+    zong(150, 70, 1.3) + zong(210, 96, 1) + `<path d="M150 40V20M210 66V20" stroke="${GOLD}" stroke-width="0.8" stroke-dasharray="2 3"/></svg>`)
+}
+
+/** 端午卡：一只粽子 + 五彩绳结 */
+function duanwuCard() {
+  let rope = ''
+  SILK.forEach((c, i) => { rope += `<path d="M10 ${86 + i * 2.4}C40 ${78 + i * 2.4} 80 ${96 + i * 2.4} 110 ${86 + i * 2.4}" stroke="${c}" stroke-width="2"/>` })
+  return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    `<path d="M60 14L98 78H22Z" fill="#8FA86E" stroke="${AI_DK}" stroke-width="2"/><path d="M40 46H80M30 62H90" stroke="${GOLD}" stroke-width="2.4"/>${rope}` +
+    aiLeaf(84, 20, 30, -30) + aiLeaf(30, 18, 26, 210) + '</svg>')
+}
+
+/** 端午细条：一根五彩绳 */
+function silkStrip(w = 750, h = 44) {
+  let g = ''
+  SILK.forEach((c, i) => { g += `<path d="M0 ${16 + i * 2}Q${w / 4} ${22 + i * 2} ${w / 2} ${16 + i * 2}T${w} ${16 + i * 2}" stroke="${c}" stroke-width="1.6"/>` })
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none">${g}</svg>`)
+}
+
+// ———————————— 七夕 ————————————
+const DUSK = '#8FA3C8'
+
+/** 七夕头图：一道银河星带 + 两颗亮星（牵牛 / 织女）+ 一行喜鹊成桥 */
+function qixi(w = 750, h = 150) {
+  let dots = ''
+  for (let i = 0; i < 90; i++) {
+    const x = (i * 97) % w
+    const y = 30 + Math.sin(x / w * Math.PI) * -18 + ((i * 37) % 40) + 20
+    dots += `<circle cx="${x}" cy="${r1(y)}" r="${i % 7 ? 0.9 : 1.6}"/>`
+  }
+  let birds = ''
+  for (let i = 0; i < 9; i++) {
+    const x = 250 + i * 30
+    const y = 64 - Math.sin(i / 8 * Math.PI) * 26
+    birds += `<path d="M${x - 8} ${r1(y - 3)}Q${x - 3} ${r1(y - 6)} ${x} ${r1(y)}Q${x + 3} ${r1(y - 6)} ${x + 8} ${r1(y - 3)}"/>`
+  }
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">` +
+    `<g fill="${DUSK}" opacity="0.8">${dots}</g><g stroke="#E8E2D6" stroke-width="1.4">${birds}</g>` +
+    `<g stroke="${CHAMP}" stroke-width="1.6">${star(190, 70, 9)}${star(560, 70, 9)}</g><circle cx="190" cy="70" r="2.4" fill="${CHAMP}"/><circle cx="560" cy="70" r="2.4" fill="${CHAMP}"/></svg>`)
+}
+
+/** 七夕卡：一对蝴蝶 */
+function qixiCard() {
+  const fly = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0C-14 -22 -34 -18 -30 -4C-28 6 -14 6 0 0ZM0 0C14 -22 34 -18 30 -4C28 6 14 6 0 0ZM0 0C-10 8 -22 20 -14 24C-8 26 -2 14 0 0ZM0 0C10 8 22 20 14 24C8 26 2 14 0 0Z" fill="${c}" stroke="${GOLD}" stroke-width="1"/><path d="M0 -6V14M0 -6l-4 -8M0 -6l4 -8" stroke="#2B2622" stroke-width="1.4"/></g>`
+  return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    fly(40, 56, 0.9, '#6F8FC0') + fly(82, 70, 0.8, '#C98AA0') + `<path d="M40 60C56 96 70 96 82 74" stroke="${CHAMP}" stroke-width="1" stroke-dasharray="2 4"/><g stroke="${CHAMP}" stroke-width="1.2">${star(98, 22, 5)}${star(18, 100, 4)}</g></svg>`)
+}
+
+/** 七夕细条：一串星点 */
+function starStrip(w = 750, h = 44) {
+  let g = ''
+  for (let x = 16, i = 0; x < w; x += 30, i++) g += `<circle cx="${x}" cy="${20 + ((i * 7) % 9) - 4}" r="${i % 5 ? 1.2 : 2.4}"/>`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><g fill="${DUSK}">${g}</g></svg>`)
+}
+
+// ———————————— 中秋 ————————————
+const MOON = '#EFE3C2'
+const GUI = '#E0A93E'
+
+/** 一枝桂花（枝 + 叶 + 成簇小花） */
+function guiBranch(x0, y0, len) {
+  let g = `<path d="M${x0} ${y0}C${x0 + len * 0.3} ${y0 + 10} ${x0 + len * 0.6} ${y0 + 26} ${x0 + len} ${y0 + 30}" stroke="#7C6A52" stroke-width="2"/>`
+  for (let i = 1; i < 6; i++) {
+    const x = x0 + (len / 6) * i
+    const y = y0 + 6 + i * 4.6
+    g += `<path d="M${x} ${r1(y)}c6 -10 16 -12 22 -10c-4 8 -14 12 -22 10z" fill="#5F7A55"/>`
+    g += `<g fill="${GUI}"><circle cx="${x - 4}" cy="${r1(y + 6)}" r="2"/><circle cx="${x}" cy="${r1(y + 9)}" r="2"/><circle cx="${x + 4}" cy="${r1(y + 6)}" r="2"/><circle cx="${x}" cy="${r1(y + 4)}" r="1.6"/></g>`
+  }
+  return g
+}
+
+/** 中秋头图：一轮满月（淡金，几片月影）+ 桂枝横过 + 两缕云 */
+function zhongqiu(w = 750, h = 160) {
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">` +
+    `<circle cx="590" cy="74" r="58" fill="${MOON}" opacity="0.92"/><circle cx="590" cy="74" r="66" stroke="${GOLD}" stroke-width="0.8" opacity="0.6"/>` +
+    `<g fill="#D9C79A" opacity="0.7"><circle cx="570" cy="60" r="9"/><circle cx="608" cy="88" r="12"/><circle cx="600" cy="54" r="5"/></g>` +
+    `<path d="M430 104c30 -8 60 -8 86 0M640 116c26 -6 52 -6 74 2M60 40c24 -6 48 -6 68 0" stroke="${GOLD}" stroke-width="1.2"/>` +
+    guiBranch(380, 20, 260) + '</svg>')
+}
+
+/** 中秋卡：月亮 + 一小枝桂 */
+function zhongqiuCard() {
+  return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">' +
+    `<circle cx="66" cy="54" r="38" fill="${MOON}"/><g fill="#D9C79A" opacity="0.7"><circle cx="54" cy="44" r="6"/><circle cx="78" cy="64" r="8"/></g>` +
+    guiBranch(6, 78, 90) + '</svg>')
+}
+
+/** 中秋细条：一串桂花 */
+function guiStrip(w = 750, h = 44) {
+  let g = ''
+  for (let x = 12, i = 0; x < w; x += 26, i++) g += `<circle cx="${x}" cy="${18 + (i % 3) * 3}" r="${i % 4 ? 1.8 : 2.6}"/>`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><path d="M0 14Q${w / 2} 26 ${w} 14" stroke="#7C6A52" stroke-width="1" fill="none"/><g fill="${GUI}">${g}</g></svg>`)
+}
+
+module.exports = {
+  garland, holly, fireworks, clock, sparkleStrip, lantern, plum, chunjieCard, lanternStrip, seasonSprig,
+  duanwu, duanwuCard, silkStrip, qixi, qixiCard, starStrip, zhongqiu, zhongqiuCard, guiStrip
+}

@@ -32,8 +32,9 @@
       <view class="filter-pad"></view>
     </scroll-view>
   </view>
+  <!-- 节日皮肤花边：在头部流内（量 .cart-top 时算进去，列表不会盖住它）；换皮肤后重量滚动区 -->
+  <skin-deco variant="strip" bind:skinchange="remeasureScroll" />
   </view>
-  <skin-deco variant="strip" />
 
   <!-- Loading -->
   <view class="loading-box scroll-panel" wx:if="{{loading}}" style="top: {{scrollTopPx}}px; height: {{scrollHeightPx}}px;">

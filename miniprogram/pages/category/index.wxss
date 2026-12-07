@@ -167,11 +167,3 @@ view, text, image, scroll-view { box-sizing: border-box; }
   }
 }
 
-/* 节日皮肤：花环挂在吸顶头部下沿（2026-12-07） */
-.skin-hang {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -40rpx;
-  pointer-events: none;
-}

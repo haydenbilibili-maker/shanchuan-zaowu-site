@@ -1,16 +1,21 @@
-/* 节日皮肤：夜墨底不变，只加点缀色；金只给细线与挂饰（VI「克制的金」）。动效在「减弱动态效果」时全部静止 */
+/* 节日皮肤：夜墨底不变，只加点缀色；金只给细线与挂饰（VI「克制的金」）。
+   粒子种类：snow 落雪 / spark 星光闪烁 / rise 升腾火星 / petal 花瓣飘落 / catkin 柳絮 / firefly 萤火 / leaf 银杏或艾叶 / floret 桂花 / flutter 蝴蝶
+   系统「减弱动态效果」时全部静止。 */
 .skd-hero {
   position: relative;
   height: 100rpx;
   margin: -12rpx 0 0;
-  pointer-events: none;
 }
 .skd-hero-newyear { height: 150rpx; }
 .skd-hero-chunjie { height: 170rpx; }
+.skd-hero-duanwu,
+.skd-hero-qixi { height: 150rpx; }
+.skd-hero-zhongqiu { height: 160rpx; }
 .skd-hero-season { height: 72rpx; }
 .skd-hero-img {
   display: block;
   width: 100%;
+  pointer-events: none;
 }
 .skd-hero-chunjie .skd-hero-img {
   position: absolute;
@@ -27,13 +32,10 @@
   margin-left: -26rpx;
   transform-origin: 50% 0;
   animation: skd-sway 3.6s ease-in-out infinite alternate;
-}
-@keyframes skd-sway {
-  0% { transform: rotate(-3deg); }
-  100% { transform: rotate(3deg); }
+  pointer-events: none;
 }
 .skd-strip {
-  height: 44rpx;
+  height: 40rpx;
   overflow: hidden;
   pointer-events: none;
 }
@@ -42,6 +44,8 @@
   width: 100%;
   opacity: 0.9;
 }
+
+/* ———— 粒子层 ———— */
 .skd-fx {
   position: absolute;
   left: 0;
@@ -53,40 +57,143 @@
 }
 .skd-p {
   position: absolute;
+  top: -24rpx;
   animation-iteration-count: infinite;
-}
-.skd-p.is-snow {
-  top: -20rpx;
-  border-radius: 50%;
-  background: rgba(244, 239, 230, 0.75);
-  animation-name: skd-fall;
   animation-timing-function: linear;
+  will-change: transform, opacity;
 }
-.skd-p.is-spark {
-  background: #e0c48a;
+.skd-p.is-snow { border-radius: 50%; animation-name: skd-fall; }
+.skd-p.is-spark,
+.skd-bp.is-spark {
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation-name: skd-twinkle;
+}
+.skd-p.is-spark { animation-name: skd-twinkle; animation-timing-function: ease-in-out; }
+.skd-p.is-rise { border-radius: 50%; animation-name: skd-rise; animation-timing-function: ease-out; }
+.skd-p.is-petal,
+.skd-bp.is-petal { border-radius: 70% 0 70% 0; }
+.skd-p.is-petal { animation-name: skd-flutter-fall; }
+.skd-p.is-catkin { border-radius: 50%; filter: blur(1px); animation-name: skd-drift; }
+.skd-p.is-firefly { border-radius: 50%; animation-name: skd-wander; animation-timing-function: ease-in-out; }
+.skd-p.is-leaf,
+.skd-bp.is-leaf { border-radius: 100% 100% 8% 8% / 100% 100% 0 0; }
+.skd-p.is-leaf.ai,
+.skd-bp.is-leaf.ai { border-radius: 0 100% 0 100%; }
+.skd-p.is-leaf { animation-name: skd-tumble; }
+.skd-p.is-floret,
+.skd-bp.is-floret { clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); }
+.skd-p.is-floret { animation-name: skd-flutter-fall; }
+.skd-p.is-flutter {
+  top: 40rpx;
+  background: transparent;
+  animation-name: skd-cross;
   animation-timing-function: ease-in-out;
 }
+/* 蝴蝶：两片翅用渐变画，扇翅靠 scaleX */
+.skd-p.is-flutter::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(50% 45%, 20% 5%, 0 30%, 15% 55%, 5% 85%, 35% 95%, 50% 60%, 65% 95%, 95% 85%, 85% 55%, 100% 30%, 80% 5%);
+  animation: skd-flap 0.5s ease-in-out infinite alternate;
+}
+.skd-p.is-flutter.f0::before { background: #8FA3C8; }
+.skd-p.is-flutter.f1::before { background: #C98AA0; }
+.skd-p.is-flutter.f2::before { background: #E0C48A; }
+
 @keyframes skd-fall {
   0% { transform: translate3d(0, 0, 0); opacity: 0; }
   10% { opacity: 0.85; }
   85% { opacity: 0.6; }
   100% { transform: translate3d(24rpx, 540rpx, 0); opacity: 0; }
 }
+@keyframes skd-flutter-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.95; }
+  30% { transform: translate3d(36rpx, 150rpx, 0) rotate(120deg); }
+  55% { transform: translate3d(-10rpx, 290rpx, 0) rotate(220deg); }
+  80% { transform: translate3d(30rpx, 420rpx, 0) rotate(320deg); opacity: 0.7; }
+  100% { transform: translate3d(6rpx, 540rpx, 0) rotate(400deg); opacity: 0; }
+}
+@keyframes skd-tumble {
+  0% { transform: translate3d(0, 0, 0) rotate(-20deg) rotateY(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  40% { transform: translate3d(50rpx, 200rpx, 0) rotate(60deg) rotateY(180deg); }
+  70% { transform: translate3d(-20rpx, 380rpx, 0) rotate(140deg) rotateY(320deg); opacity: 0.85; }
+  100% { transform: translate3d(20rpx, 540rpx, 0) rotate(200deg) rotateY(360deg); opacity: 0; }
+}
+@keyframes skd-drift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 0.8; }
+  50% { transform: translate3d(80rpx, 220rpx, 0); }
+  100% { transform: translate3d(160rpx, 520rpx, 0); opacity: 0; }
+}
 @keyframes skd-twinkle {
   0%, 100% { opacity: 0.15; transform: scale(0.6); }
   50% { opacity: 0.95; transform: scale(1); }
 }
+@keyframes skd-rise {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate3d(-12rpx, -170rpx, 0) scale(0.4); opacity: 0; }
+}
+@keyframes skd-wander {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.2; }
+  25% { transform: translate3d(30rpx, -20rpx, 0); opacity: 1; }
+  50% { transform: translate3d(10rpx, 30rpx, 0); opacity: 0.4; }
+  75% { transform: translate3d(-24rpx, 10rpx, 0); opacity: 0.95; }
+}
+@keyframes skd-cross {
+  0% { transform: translate3d(-60rpx, 30rpx, 0) rotate(8deg); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate3d(120rpx, -10rpx, 0) rotate(-6deg); }
+  85% { opacity: 1; }
+  100% { transform: translate3d(300rpx, 40rpx, 0) rotate(10deg); opacity: 0; }
+}
+@keyframes skd-flap {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0.3); }
+}
+@keyframes skd-sway {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+
+/* ———— 点按绽开 ———— */
+.skd-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.skd-bp {
+  position: absolute;
+  left: -5rpx;
+  top: -5rpx;
+  border-radius: 50%;
+  animation: skd-pop 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes skd-pop {
+  0% { transform: translate3d(0, 0, 0) scale(0.4); opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { transform: translate3d(0, -120rpx, 0) scale(1) rotate(90deg); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skd-p,
+  .skd-p.is-flutter::before,
   .skd-lantern {
     animation: none;
   }
-  .skd-p.is-snow { top: 40%; opacity: 0.35; }
-  .skd-p.is-spark { opacity: 0.6; }
+  .skd-p { top: 30%; opacity: 0.4; }
+  .skd-p.is-spark,
+  .skd-p.is-firefly { opacity: 0.7; }
+  .skd-burst { display: none; }
 }
 
+/* ———— 节日卡 ———— */
 .skd-card {
   display: flex;
   align-items: center;
@@ -99,6 +206,9 @@
 }
 .skd-card-newyear { background: linear-gradient(135deg, rgba(196, 167, 108, 0.18), rgba(26, 24, 20, 0.2)); }
 .skd-card-chunjie { background: linear-gradient(135deg, rgba(178, 58, 46, 0.3), rgba(196, 167, 108, 0.12)); }
+.skd-card-duanwu { background: linear-gradient(135deg, rgba(126, 156, 106, 0.26), rgba(62, 110, 154, 0.12)); }
+.skd-card-qixi { background: linear-gradient(135deg, rgba(143, 163, 200, 0.24), rgba(201, 138, 160, 0.16)); }
+.skd-card-zhongqiu { background: linear-gradient(135deg, rgba(239, 227, 194, 0.16), rgba(224, 169, 62, 0.14)); }
 .skd-card-season { background: rgba(196, 167, 108, 0.06); }
 .skd-card-art {
   width: 132rpx;

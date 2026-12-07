@@ -25,22 +25,49 @@ const SKINS = [
     en: 'SPRING FESTIVAL',
     lunar: true,
     rule: '除夕前一周至元宵（按农历自动换算）',
-    desc: '首页宫灯逐盏轻摆与一枝红梅、新春卡（去挑年礼）、Tab 栏朱漆回纹线与朱红斗方、页顶小灯笼。',
+    desc: '首页宫灯逐盏轻摆、一枝红梅与梅瓣飘落；新春卡（去挑年礼）；Tab 栏金线中心一点朱红、页顶小灯笼。',
     swatches: ['#B23A2E', '#C4A76C', '#E0C48A', '#8C6A4A']
   },
   {
     id: 'newyear',
     name: '新年',
     en: 'NEW YEAR',
-    desc: '首页金线烟花与星光闪烁、新年卡（翻开博物日历）、Tab 栏金色星点线与小星、页顶星点。',
+    desc: '首页金线烟花、星光闪烁与升腾火星；新年卡（翻开博物日历）；Tab 栏金线与小星、页顶星点。',
     swatches: ['#E0C48A', '#C4A76C', '#8A7346', '#F4EFE6']
   },
   {
     id: 'christmas',
     name: '圣诞',
     en: 'CHRISTMAS',
-    desc: '首页松枝花环与轻雪、节日卡（去礼赠）、Tab 栏花环线与小星、馆藏 / 购物车 / 我的页顶花环。',
+    desc: '首页松枝花环与轻雪；节日卡（去礼赠）；Tab 栏金线中心一点冬青红、馆藏 / 购物车 / 我的页顶花环。',
     swatches: ['#4F7A5E', '#C2463A', '#C4A76C', '#F4EFE6']
+  },
+  {
+    id: 'duanwu',
+    name: '端午',
+    en: 'DRAGON BOAT',
+    lunar: true,
+    rule: '端午前 4 天至后 2 天（按农历自动换算）',
+    desc: '首页门楣艾草与五彩绳、艾叶飘落；端午卡（去挑礼物）；Tab 栏金线中心一点艾绿、页顶五彩绳。',
+    swatches: ['#7E9C6A', '#3E6E9A', '#B23A2E', '#D9A24E']
+  },
+  {
+    id: 'qixi',
+    name: '七夕',
+    en: 'QIXI',
+    lunar: true,
+    rule: '七夕前 2 天至当天（按农历自动换算）',
+    desc: '首页银河星带与喜鹊成桥、蝴蝶成对飞过；七夕卡「一对蝴蝶」；Tab 栏金线中心一点星蓝、页顶星点。',
+    swatches: ['#8FA3C8', '#C98AA0', '#E0C48A', '#E8E2D6']
+  },
+  {
+    id: 'zhongqiu',
+    name: '中秋',
+    en: 'MID-AUTUMN',
+    lunar: true,
+    rule: '中秋前 4 天至后 2 天（按农历自动换算）',
+    desc: '首页满月与桂枝、桂花细细飘落；中秋卡「月下桂花」；Tab 栏金线中心一点月白、页顶一串桂花。',
+    swatches: ['#EFE3C2', '#E0A93E', '#5F7A55', '#C4A76C']
   },
   {
     id: 'season',
@@ -48,7 +75,7 @@ const SKINS = [
     en: 'SOLAR TERMS',
     season: true,
     rule: '立春 / 立夏 / 立秋 / 立冬换季；交节当天首页出节气卡',
-    desc: '没有节日时的底色：春柳桃花、夏荷、秋银杏、冬梅与雪点；Tab 栏一条季节色细线。',
+    desc: '没有节日时的底色：春桃瓣柳絮、夏荷与萤火、秋银杏飘落、冬梅与落雪；Tab 栏不变。',
     swatches: ['#9DBB86', '#6FA897', '#D9A24E', '#A8B6C4']
   }
 ]

@@ -13,6 +13,8 @@
  *  S4 C 端：normalizeContentDisplayFlags 只放行合法 skin；fetch 两条路径都把开关交给 utils/skin
  *  S5 工作台接线：MENU_KEYS.SKIN_CONFIG（只进超管菜单）→ hubNav 子项 → goSkinConfigGuarded（canSeeMenu）→ app.json 页面；
  *     页内 guardStaffPage('super_admin')、不用原生弹窗
+ *  S7 不遮挡、不像 bug（2026-12-07 第二轮）：购物车 / 馆藏的花边在被量高度的头部流内，并在换皮肤后重量；
+ *     节气四季不改 Tab 栏；Tab 栏只用顶缘金线，不再整条换色
  *  S6 体积与降级：装饰组件在 plays 分包并以 componentPlaceholder 异步引用；主包不引图；默认皮肤不渲染节点；
  *     无限动画有 prefers-reduced-motion 分支；app_skin_config 三处同步
  *
@@ -47,6 +49,11 @@ function loadSources() {
   const src = {}
   Object.keys(F).forEach((k) => { src[k] = read(F[k]) })
   src.appJson = read('app.json')
+  src.cart = read('pages/cart/index.wxml')
+  src.catWxml = read('pages/category/index.wxml')
+  src.catWxss = read('pages/category/index.wxss')
+  src.tabWxml = read('custom-tab-bar/index.wxml')
+  src.tabWxss = read('custom-tab-bar/index.wxss')
   src.pageJsons = ['index', 'category', 'user', 'cart'].map((p) => ({ p, json: read(`pages/${p}/index.json`), wxml: read(`pages/${p}/index.wxml`) }))
   src.reg = {
     rules: existsSync(join(ROOT, 'cloudbase/rules/app_skin_config.json')) ? read('cloudbase/rules/app_skin_config.json', ROOT) : '',
@@ -110,9 +117,9 @@ async function check(src) {
   const fnIds = Object.keys(reg).filter((id) => reg[id].ready).sort().join(',')
   const clientIds = (ids(/const SKIN_IDS = \[([^\]]*)\]/, src.skin).match(/'([a-z]+)'/g) || []).map((x) => x.slice(1, -1)).sort().join(',')
   const pageIds = (src.page.match(/^\s{4}id: '([a-z]+)'/gm) || []).map((x) => x.replace(/.*'([a-z]+)'/, '$1')).sort().join(',')
-  const decoIds = ['christmas', 'newyear', 'chunjie', 'season'].filter((id) => new RegExp(`id === '${id}'`).test(src.deco)).sort().join(',')
+  const decoIds = Object.keys(reg).filter((id) => new RegExp(`^  ${id}: \\{`, 'm').test(src.deco)).sort().join(',')
   if (!fnIds || fnIds !== clientIds || fnIds !== pageIds || fnIds !== decoIds) e.push(`S1 就绪皮肤 id 不一致：云函数 [${fnIds}] / utils/skin [${clientIds}] / 工作台 [${pageIds}] / 装饰组件 [${decoIds}]`)
-  if (!Object.keys(reg).some((id) => !reg[id].ready)) e.push('S1 2027 皮肤年历应登记规划中的皮肤（端午 / 七夕 / 中秋 / 国庆 / 商业节点）')
+  if (!Object.keys(reg).some((id) => !reg[id].ready)) e.push('S1 2027 皮肤年历应登记规划中的皮肤（国庆 / 商业节点）')
 
   // S2
   const run = async (iso, doc, opts = {}) => withClock(iso, async () => {
@@ -124,7 +131,7 @@ async function check(src) {
   })
   const A = (skins, extra) => Object.assign({ auto: true, skins }, extra || {})
   const C = (mode, from, to) => ({ christmas: { mode, from, to } })
-  const ALL = { chunjie: { mode: 'auto' }, newyear: { mode: 'auto', from: '12-30', to: '01-03' }, christmas: { mode: 'auto', from: '12-18', to: '12-26' }, season: { mode: 'off' } }
+  const ALL = { chunjie: { mode: 'auto' }, newyear: { mode: 'auto', from: '12-30', to: '01-03' }, christmas: { mode: 'auto', from: '12-18', to: '12-26' }, duanwu: { mode: 'auto' }, qixi: { mode: 'auto' }, zhongqiu: { mode: 'auto' }, season: { mode: 'off' } }
   const FULL = A(ALL, { seasons: true })
   const cases = [
     ['没配置 → 默认', '2027-12-20T04:00:00Z', null, null],
@@ -146,10 +153,16 @@ async function check(src) {
     ['新年跨年：2028-01-03 仍生效', '2028-01-03T04:00:00Z', FULL, 'newyear'],
     ['圣诞优先于节气底', '2027-12-22T04:00:00Z', FULL, 'christmas'],
     ['立夏交节日带节气名', '2027-05-06T04:00:00Z', FULL, 'season', '夏', '立夏'],
-    ['立秋', '2027-08-08T04:00:00Z', FULL, 'season', '秋', '立秋'],
+    ['处暑交节日带节气名', '2027-08-23T04:00:00Z', FULL, 'season', '秋', '处暑'],
     ['随节气关着 → 平日默认', '2027-05-06T04:00:00Z', A(ALL), null],
     ['审核模式一律默认（哪怕立即开启）', '2027-12-20T04:00:00Z', { auto: true, skins: C('on', '12-18', '12-26') }, null, null, null, { review: true }],
-    ['规划中的中秋（2027-09-15）不生效、也不能被立即开启', '2027-09-15T04:00:00Z', A({ zhongqiu: { mode: 'on' } }), null]
+    ['端午（2027-06-09）', '2027-06-09T04:00:00Z', FULL, 'duanwu'],
+    ['端午前 4 天 06-05 已生效', '2027-06-05T04:00:00Z', FULL, 'duanwu'],
+    ['七夕压过同日立秋（2027-08-08）', '2027-08-08T04:00:00Z', FULL, 'qixi'],
+    ['七夕次日回到节气底 · 秋', '2027-08-09T04:00:00Z', FULL, 'season', '秋'],
+    ['中秋（2027-09-15）', '2027-09-15T04:00:00Z', FULL, 'zhongqiu'],
+    ['中秋后 2 天 09-17 仍生效、09-18 收起', '2027-09-18T04:00:00Z', FULL, 'season', '秋'],
+    ['规划中的国庆（2027-10-03）不生效、也不能被立即开启', '2027-10-03T04:00:00Z', A({ guoqing: { mode: 'on' } }), null]
   ]
   for (const [name, iso, doc, want, label, term, opts] of cases) {
     let got
@@ -220,11 +233,17 @@ async function check(src) {
   })
   if (!src.pageJsons.some((x) => /<skin-deco variant="hero"/.test(x.wxml)) || !src.pageJsons.some((x) => /<skin-deco variant="card"/.test(x.wxml))) e.push('S6 首页缺花环或节日卡')
   if (/require\([^)]*SkinDeco|art\.js/.test(src.skin + src.tabbar)) e.push('S6 主包不得引分包里的皮肤图')
-  if (!/^<block wx:if="\{\{skin\}\}">/m.test(src.decoWxml) || !/if \(!id\) \{\s*\n\s*if \(this\.data\.skin\) this\.setData\(\{ skin: '' \}\)/.test(src.deco)) e.push('S6 默认皮肤时装饰组件必须不渲染任何节点')
+  if (!/^<block wx:if="\{\{skin\}\}">/m.test(src.decoWxml) || !/if \(!id\) \{\s*\n\s*if \(before\) this\.setData\(\{ skin: ''/.test(src.deco)) e.push('S6 默认皮肤时装饰组件必须不渲染任何节点')
   if (!/action: 'saveSkin', auto: this\.data\.auto, seasons: this\.data\.seasons, skins/.test(src.page)) e.push('S6 工作台保存要带上自动切换 / 随节气两个总开关')
-  if (/animation-iteration-count:\s*infinite/.test(src.decoWxss) && !/@media \(prefers-reduced-motion: reduce\)/.test(src.decoWxss)) e.push('S6 落雪 / 闪烁 / 摆灯是无限动画，必须有 prefers-reduced-motion 分支')
+  if (/animation-iteration-count:\s*infinite/.test(src.decoWxss) && !/@media \(prefers-reduced-motion: reduce\)/.test(src.decoWxss)) e.push('S6 落雪 / 花瓣 / 萤火 / 摆灯等粒子是无限动画，必须有 prefers-reduced-motion 分支')
   if (!/subscribeSkin/.test(src.tabbar) || !/_unsubSkin\(\)/.test(src.tabbar)) e.push('S6 Tab 栏要订阅皮肤并在卸载时退订')
   if (!src.reg.rules || !/"read":\s*false/.test(src.reg.rules) || !/"write":\s*false/.test(src.reg.rules) || !src.reg.schema || !src.reg.cloud) e.push('S6 app_skin_config 三处同步不全或规则不是读写全拒')
+  // S7
+  if (/<skin-deco\b/.test(src.cart) && !/<skin-deco variant="strip" bind:skinchange="remeasureScroll" \/>\n  <\/view>\n\n  <!-- Loading -->/.test(src.cart)) e.push('S7 购物车花边必须在 .cart-top 流内并在换皮肤后 remeasureScroll（否则固定滚动区会盖住 / 被盖住）')
+  if (/skin-hang|position:\s*absolute[^}]*bottom:\s*-40rpx/.test(src.catWxml + src.catWxss)) e.push('S7 馆藏花边不得再绝对定位挂出头部（会压住列表）')
+  if (/<skin-deco\b/.test(src.catWxml) && !/<skin-deco variant="strip" bind:skinchange="measureHeader" \/>/.test(src.catWxml)) e.push('S7 馆藏花边换皮肤后要重量吸顶头部')
+  if (!/wx:if="\{\{skinHue\}\}"/.test(src.tabWxml) || /season:/.test((src.tabbar.match(/const HUE = \{[^}]*\}/) || [''])[0]) || !/const HUE = \{/.test(src.tabbar)) e.push('S7 节气四季不得改 Tab 栏（金线只按 HUE 表里的节日皮肤出现）')
+  if (/repeating-linear-gradient|background-size:\s*100% [2-9]rpx/.test(src.tabWxss)) e.push('S7 Tab 栏不得再整条换色横条，只用顶缘渐隐金线')
   return e
 }
 
@@ -233,7 +252,7 @@ async function main() {
   if (process.argv.includes('--selftest')) {
     const rep = (k, a, b) => Object.assign({}, src, { [k]: src[k].replace(a, b) })
     const injections = [
-      ['小程序多登记一套皮肤', rep('skin', "const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'season']", "const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'season', 'zhongqiu']")],
+      ['小程序多登记一套皮肤', rep('skin', "const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'duanwu', 'qixi', 'zhongqiu', 'season']", "const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'duanwu', 'qixi', 'zhongqiu', 'season', 'guoqing']")],
       ['生效判定改用 UTC 日期', rep('fn', 'new Date((now || new Date()).getTime() + 8 * 3600 * 1000)', 'new Date((now || new Date()).getTime())')],
       ['档期不含末日', rep('fn', 'return mmdd >= from && mmdd <= to', 'return mmdd >= from && mmdd < to')],
       ['跨年档期判反', rep('fn', 'return mmdd >= from || mmdd <= to', 'return mmdd >= from && mmdd <= to')],
@@ -243,7 +262,7 @@ async function main() {
       ['审核模式也换装', rep('fn', '  if (opts && opts.reviewMode) return null\n', '')],
       ['规划中的皮肤也能开（两道闸都拆）', rep('fn', /SKIN_REGISTRY\[id\]\.ready\)\n  const out|reg\.ready && SKIN_MODES/g, (m) => (m.startsWith('reg') ? 'SKIN_MODES' : 'id)\n  const out'))],
       ['春节农历表错一年', rep('fn', "2027: '02-06'", "2027: '01-26'")],
-      ['装饰组件漏画春节', rep('deco', /id === 'chunjie'/g, "id === 'chunjie_x'")],
+      ['装饰组件漏画春节', rep('deco', /^  chunjie: \{/m, '  chunjie_x: {')],
       ['店长也能保存皮肤', rep('fn', "if (!isSuper) return { success: false, code: 'FORBIDDEN', msg: '仅超管可设置皮肤' }", '')],
       ['皮肤混进内容开关文档', rep('fn', '    reviewSnapshot: incoming.reviewSnapshot\n  })', '    reviewSnapshot: incoming.reviewSnapshot\n  })\n  flags.skin = incoming.skin')],
       ['C 端放行任意 skin', rep('flags', "/^[a-z]{2,20}$/.test(src.skin.id)", 'true')],
@@ -254,6 +273,10 @@ async function main() {
       ['工作台保存丢了总开关', rep('page', "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, skins", "action: 'saveSkin', skins")],
       ['落雪没有减弱动态分支', rep('decoWxss', '@media (prefers-reduced-motion: reduce)', '@media (min-width: 9999px)')],
       ['首页同步引用分包组件', Object.assign({}, src, { pageJsons: src.pageJsons.map((x) => (x.p === 'index' ? Object.assign({}, x, { json: x.json.replace(/,?\s*"skin-deco": "view"/, '') }) : x)) })],
+      ['购物车花边又放回头部外', rep('cart', '  <skin-deco variant="strip" bind:skinchange="remeasureScroll" />\n  </view>\n', '  </view>\n  <skin-deco variant="strip" />\n')],
+      ['馆藏花边又绝对定位挂出头部', rep('catWxml', '<skin-deco variant="strip" bind:skinchange="measureHeader" />', '<skin-deco variant="strip" class="skin-hang" />')],
+      ['节气四季又改 Tab 栏', rep('tabbar', "zhongqiu: '#EFE3C2' }", "zhongqiu: '#EFE3C2', season: '#9DBB86' }")],
+      ['Tab 栏又整条换色', rep('tabWxss', '.tab-skin-mark {', '.tab-bar { background-image: repeating-linear-gradient(90deg, #4f7a5e 0, #c2463a 18rpx); }\n.tab-skin-mark {')],
       ['新集合漏登记规则', Object.assign({}, src, { reg: Object.assign({}, src.reg, { rules: '' }) })]
     ]
     let fail = 0
