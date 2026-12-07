@@ -55,6 +55,8 @@ function loadSources() {
   src.catWxml = read('pages/category/index.wxml')
   src.catWxss = read('pages/category/index.wxss')
   src.homeWxss = read('pages/index/index.wxss')
+  src.userWxml = read('pages/user/index.wxml')
+  src.userWxss = read('pages/user/index.wxss')
   src.tabWxml = read('custom-tab-bar/index.wxml')
   src.tabWxss = read('custom-tab-bar/index.wxss')
   src.pageJsons = ['index', 'category', 'user', 'cart'].map((p) => ({ p, json: read(`pages/${p}/index.json`), wxml: read(`pages/${p}/index.wxml`) }))
@@ -338,6 +340,13 @@ async function check(src) {
     if (!(inkH > 0 && inkH <= 64)) e.push(`S7 皮肤门楣淡墨不得高于 64rpx（当前 ${inkH || '?'}rpx，拉长会在末尾留硬边）`)
   }
   if (/repeating-linear-gradient|background-size:\s*100% [2-9]rpx/.test(src.tabWxss)) e.push('S7 Tab 栏不得再整条换色横条，只用顶缘渐隐金线')
+  // 2026-12-07 真机：我的页顶部花边被会员卡压住 → 挂饰必须提到内容层之上
+  {
+    const z = Number(((src.userWxss.match(/\.user-skin-over \{[^}]*\}/) || [''])[0].match(/z-index:\s*(\d+)/) || [])[1])
+    if (!/<skin-deco variant="strip" class="user-skin-over" \/>/.test(src.userWxml) || !(z >= 50)) {
+      e.push(`S7 我的页顶部花边必须压在会员卡之上（class 缺失或 z-index=${z || '?'} < 50）`)
+    }
+  }
   return e
 }
 
@@ -365,6 +374,7 @@ async function main() {
       ['皮肤页放宽到店长', rep('page', "const staff = await guardStaffPage('super_admin')", "const staff = await guardStaffPage('manager')")],
       ['默认皮肤也渲染节点', rep('decoWxml', '<block wx:if="{{skin}}">', '<block>')],
       ['工作台保存丢了总开关', rep('page', "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, fx: this.data.fx, skins", "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, skins")],
+      ['我的页花边又会被卡片压住', rep('userWxss', '  z-index: 90;\n  pointer-events: none;', '  pointer-events: none;')],
       ['顶部渐变又被淡墨盖住', rep('homeWxss', '  z-index: 5;\n  pointer-events: none;', '  z-index: 3;\n  pointer-events: none;')],
       ['门楣淡墨又拉到 150rpx', rep('decoWxss', '  height: 64rpx;\n  background: linear-gradient(180deg, rgba(26, 24, 20, 0.34), rgba(26, 24, 20, 0));', '  height: 150rpx;\n  background: linear-gradient(180deg, rgba(26, 24, 20, 0.6), rgba(26, 24, 20, 0));')],
       ['落雪没有减弱动态分支', rep('decoWxss', '@media (prefers-reduced-motion: reduce)', '@media (min-width: 9999px)')],

@@ -1,7 +1,8 @@
 <!--pages/user/index.wxml-->
 <!-- padding-top：自定义导航下避让状态栏 + 胶囊（onLoad 用 menu.bottom+6，与购物车页一致） -->
 <view class="container" style="padding-top: {{statusBarHeight}}px;">
-  <skin-deco variant="strip" />
+  <!-- 2026-12-07：节日挂饰要压在会员卡 / 信封卡之上，否则卡片的圆角与阴影会啃掉花边 -->
+  <skin-deco variant="strip" class="user-skin-over" />
 
   <!-- 本机已退出：重新进入入口。信封卡在场时不重复（状态与入口都在信封面上，2026-10-18 产品负责人「优化未登录态顶部卡片」）；
        只在信封卡不出现时（如骨架态）兜底显示 -->

@@ -1,4 +1,12 @@
 /* pages/user/index.wxss */
+
+/* 节日挂饰（2026-12-07 产品负责人：我的页顶部花边被卡片遮挡）：
+   提到所有内容层之上，只做装饰、不吃点按 */
+.user-skin-over {
+  position: relative;
+  z-index: 90;
+  pointer-events: none;
+}
 /* 继承 app.wxss */
 
 page {
