@@ -54,6 +54,7 @@ function loadSources() {
   src.cart = read('pages/cart/index.wxml')
   src.catWxml = read('pages/category/index.wxml')
   src.catWxss = read('pages/category/index.wxss')
+  src.homeWxss = read('pages/index/index.wxss')
   src.tabWxml = read('custom-tab-bar/index.wxml')
   src.tabWxss = read('custom-tab-bar/index.wxss')
   src.pageJsons = ['index', 'category', 'user', 'cart'].map((p) => ({ p, json: read(`pages/${p}/index.json`), wxml: read(`pages/${p}/index.wxml`) }))
@@ -325,6 +326,17 @@ async function check(src) {
   if (!home.includes(`<skin-deco variant="hero" wx:if="${COND}" />`) || !home.includes(`<skin-deco variant="card" wx:if="${COND}" />`)) e.push('S7 问候区上方的挂饰与节日卡只在头图关闭时回退出现（否则会把首屏挤出一屏）')
   if (!/\.skd-hero\.is-over \{[^}]*pointer-events: none/.test(src.decoWxss) || !/\.skd-pill \{[^}]*pointer-events: auto/.test(src.decoWxss)) e.push('S7 叠层不得吃掉头图点按（只有玻璃小签可点）')
   if (!/const heroImg = overlay \? \(def\.lanterns \? '' : def\.strip\(info\)\) : def\.hero\(info\)/.test(src.deco)) e.push('S7 叠在头图上只挂门楣细花边（整幅头图像贴纸浮在照片中间），整幅头图只给回退布局')
+  // 2026-12-07 真机：皮肤淡墨条把首页自己的 hero-top-fade 盖成一条硬边 → 过渡看起来消失。
+  // 判据：hero-top-fade 必须压在皮肤叠层之上（z-index 更大），皮肤 ::before 淡墨不得高于门楣（≤64rpx）。
+  {
+    const fade = (src.homeWxss.match(/\.hero-top-fade \{[^}]*\}/) || [''])[0]
+    const skinInk = (src.decoWxss.match(/\.skd-hero\.is-over::before \{[^}]*\}/) || [''])[0]
+    const zFade = Number((fade.match(/z-index:\s*(\d+)/) || [])[1])
+    const zOver = Number(((src.homeWxss.match(/\.skin-over \{[^}]*\}/) || [''])[0].match(/z-index:\s*(\d+)/) || [])[1])
+    const inkH = Number((skinInk.match(/height:\s*(\d+)rpx/) || [])[1])
+    if (!(zFade > zOver)) e.push(`S7 首页顶部渐变必须压在皮肤叠层之上（fade z=${zFade} / skin z=${zOver}，否则过渡被淡墨条盖成硬边）`)
+    if (!(inkH > 0 && inkH <= 64)) e.push(`S7 皮肤门楣淡墨不得高于 64rpx（当前 ${inkH || '?'}rpx，拉长会在末尾留硬边）`)
+  }
   if (/repeating-linear-gradient|background-size:\s*100% [2-9]rpx/.test(src.tabWxss)) e.push('S7 Tab 栏不得再整条换色横条，只用顶缘渐隐金线')
   return e
 }
@@ -353,6 +365,8 @@ async function main() {
       ['皮肤页放宽到店长', rep('page', "const staff = await guardStaffPage('super_admin')", "const staff = await guardStaffPage('manager')")],
       ['默认皮肤也渲染节点', rep('decoWxml', '<block wx:if="{{skin}}">', '<block>')],
       ['工作台保存丢了总开关', rep('page', "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, fx: this.data.fx, skins", "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, skins")],
+      ['顶部渐变又被淡墨盖住', rep('homeWxss', '  z-index: 5;\n  pointer-events: none;', '  z-index: 3;\n  pointer-events: none;')],
+      ['门楣淡墨又拉到 150rpx', rep('decoWxss', '  height: 64rpx;\n  background: linear-gradient(180deg, rgba(26, 24, 20, 0.34), rgba(26, 24, 20, 0));', '  height: 150rpx;\n  background: linear-gradient(180deg, rgba(26, 24, 20, 0.6), rgba(26, 24, 20, 0));')],
       ['落雪没有减弱动态分支', rep('decoWxss', '@media (prefers-reduced-motion: reduce)', '@media (min-width: 9999px)')],
       ['首页同步引用分包组件', Object.assign({}, src, { pageJsons: src.pageJsons.map((x) => (x.p === 'index' ? Object.assign({}, x, { json: x.json.replace(/,?\s*"skin-deco": "view"/, '') }) : x)) })],
       ['购物车花边又放回头部外', rep('cart', '  <skin-deco variant="strip" bind:skinchange="remeasureScroll" />\n  </view>\n', '  </view>\n  <skin-deco variant="strip" />\n')],

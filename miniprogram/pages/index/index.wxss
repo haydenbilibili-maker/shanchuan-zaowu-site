@@ -1193,8 +1193,10 @@ page {
   left: 0;
   right: 0;
   top: 0;
-  height: 96rpx;
-  z-index: 3;
+  height: 112rpx;
+  /* 2026-12-07：必须压在皮肤叠层（z-index 4）之上 —— 否则淡墨条把它盖住，
+     过渡看起来像一条硬边、像「蒙层消失」 */
+  z-index: 5;
   pointer-events: none;
   background: linear-gradient(180deg, var(--color-bg) 0%, rgba(26, 24, 20, 0) 100%);
 }

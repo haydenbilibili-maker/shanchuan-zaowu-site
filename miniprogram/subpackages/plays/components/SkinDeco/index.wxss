@@ -30,8 +30,10 @@
   left: 0;
   right: 0;
   top: 0;
-  height: 150rpx;
-  background: linear-gradient(180deg, rgba(26, 24, 20, 0.6), rgba(26, 24, 20, 0));
+  /* 2026-12-07：淡墨只压在门楣高度内 —— 拉到 150rpx 会在末尾留下一条硬边，
+     把首页自己的 hero-top-fade 盖成「没有过渡」 */
+  height: 64rpx;
+  background: linear-gradient(180deg, rgba(26, 24, 20, 0.34), rgba(26, 24, 20, 0));
 }
 .skd-hero.is-over.skd-hero-christmas { height: 104rpx; }
 .skd-hero.is-over.skd-hero-chunjie { height: 112rpx; }
@@ -311,7 +313,7 @@
 .skd-hero.is-night.is-over .skd-fx { opacity: 0.95; }
 .skd-hero.is-night .skd-p.is-snow,
 .skd-hero.is-night .skd-p.is-spark { box-shadow: 0 0 8rpx rgba(255, 244, 220, 0.75); }
-.skd-hero.is-night.is-over::before { background: linear-gradient(180deg, rgba(12, 11, 9, 0.72), rgba(12, 11, 9, 0)); }
+.skd-hero.is-night.is-over::before { background: linear-gradient(180deg, rgba(12, 11, 9, 0.45), rgba(12, 11, 9, 0)); }
 
 /* ———— 摇一摇：一阵粒子雨 ———— */
 .skd-shower {
