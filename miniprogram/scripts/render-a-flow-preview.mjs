@@ -380,12 +380,12 @@ function skinDecoData(info) {
   new Function('Component', 'require', 'wx', read(join(MP, 'subpackages/plays/components/SkinDeco/index.js')))((d) => { def = d }, req, {})
   const out = {}
   for (const variant of ['strip', 'card', 'hero']) {
-    const self = { data: {}, properties: { variant }, setData(d) { Object.assign(this.data, d) } }
+    const self = { data: {}, properties: { variant, overlay: variant === 'hero' }, setData(d) { Object.assign(this.data, d) } }
     def.methods.apply.call(self, info)
     Object.entries(self.data).forEach(([k, v]) => { if (v && (!Array.isArray(v) || v.length) && !(k in out && k === 'skin')) out[k] = v })
   }
   out.skin = info.id
-  out.particles = (out.particles || []).map((p) => ({ ...p, style: p.style + `top:${(parseInt(p.key.slice(1), 10) * 37) % 300}rpx;opacity:.8;` }))
+  out.particles = (out.particles || []).map((p) => ({ ...p, style: p.style + `top:${(parseInt(p.key.replace(/\D/g, ""), 10) * 37) % 300}rpx;opacity:.8;` }))
   return out
 }
 const unwrapGate = (s) => inlineSkinDeco(inlineTemplates(unwrapGateOnly(s)))

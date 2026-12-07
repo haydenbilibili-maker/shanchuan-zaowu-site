@@ -360,6 +360,21 @@ function earthday(w = 750, h = 150) {
 function earthCard() {
   return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">' + dandelion(60, 46, 34, 64) + '</svg>')
 }
+/** 地球日细条：一根细线上垂下几粒蒲公英种子（冠毛 + 细柄 + 瘦果），挂在头图 / 页头顶缘 */
+function seedStrip(w = 750, h = 56) {
+  let g = ''
+  for (let x = 34, i = 0; x < w; x += 86, i++) {
+    const len = 14 + (i % 3) * 8
+    const cy = 6 + len
+    let fluff = ''
+    for (let k = 0; k < 9; k++) {
+      const a = (200 + k * 17.5) * Math.PI / 180
+      fluff += `M${x} ${cy}L${r1(x + Math.cos(a) * 9)} ${r1(cy + Math.sin(a) * 9)}`
+    }
+    g += `<path d="M${x} 6V${cy}" stroke="#C9C2B4" stroke-width="0.6" stroke-dasharray="1.5 2"/><path d="${fluff}" stroke="#F4EFE6" stroke-width="0.7"/><path d="M${x} ${cy}V${cy + 9}" stroke="#C9C2B4" stroke-width="0.8"/><ellipse cx="${x}" cy="${cy + 11}" rx="1.4" ry="2.4" fill="#8C6A4A"/>`
+  }
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round"><path d="M0 6H${w}" stroke="#8DB27A" stroke-width="0.8" opacity="0.8"/>${g}</svg>`)
+}
 function grassStrip(w = 750, h = 44) {
   let g = ''
   for (let x = 6, i = 0; x < w; x += 14, i++) g += `M${x} 40Q${x + (i % 2 ? 4 : -4)} ${30 - (i % 3) * 6} ${x + (i % 2 ? 6 : -2)} ${20 - (i % 4) * 4}`
@@ -451,6 +466,6 @@ function pinStrip(w = 750, h = 44) {
 module.exports = {
   garland, holly, fireworks, clock, sparkleStrip, lantern, plum, chunjieCard, lanternStrip, seasonSprig,
   duanwu, duanwuCard, silkStrip, qixi, qixiCard, starStrip, zhongqiu, zhongqiuCard, guiStrip,
-  earthday, earthCard, grassStrip, museumday, museumCard, labelStrip, kidsday, kidsCard, bugStrip,
+  earthday, earthCard, grassStrip, seedStrip, museumday, museumCard, labelStrip, kidsday, kidsCard, bugStrip,
   midyear, midyearCard, tagStrip, double11, double11Card, pinStrip
 }
