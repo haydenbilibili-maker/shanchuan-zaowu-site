@@ -110,8 +110,31 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
 .mg-quota { font-size: var(--fs-20); color: var(--color-text-secondary); }
 .mg-clear { padding: 6rpx 0 6rpx 16rpx; font-size: var(--fs-20); color: var(--brass-300, #D4BC8A); }
 .mg-bar-row { display: flex; align-items: center; gap: 16rpx; }
+.mg-input-wrap { position: relative; flex: 1; min-width: 0; }
+/* 示例热区（2026-12-07）：只占左侧文字宽度，右侧仍可直接点输入框打字 */
+.mg-ph-hit {
+  position: absolute;
+  left: 20rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(100% - 40rpx);
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  line-height: 1;
+}
+.mg-ph-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-28);
+  color: var(--color-text-secondary);
+}
+.mg-ph-go { flex-shrink: 0; font-size: var(--fs-22); color: var(--brass-300, #D8C08C); }
 .mg-input {
-  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
   height: 80rpx;
   padding: 0 24rpx;
   border-radius: var(--r-control, 16rpx);

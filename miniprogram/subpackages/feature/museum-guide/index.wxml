@@ -150,18 +150,27 @@
       <text class="mg-clear" wx:if="{{hasAsked}}" bindtap="onClear" hover-class="tap-press" hover-stay-time="80">清空对话</text>
     </view>
     <view class="mg-bar-row">
-      <input
-        class="mg-input"
-        value="{{draft}}"
-        maxlength="{{questionMax}}"
-        placeholder="比如：{{placeholderQ}}"
-        placeholder-class="mg-input-ph"
-        confirm-type="send"
-        cursor-spacing="24"
-        adjust-position
-        bindinput="onDraftInput"
-        bindconfirm="onSend"
-      />
+      <view class="mg-input-wrap">
+        <input
+          class="mg-input"
+          value="{{draft}}"
+          maxlength="{{questionMax}}"
+          placeholder=""
+          placeholder-class="mg-input-ph"
+          focus="{{inputFocus}}"
+          confirm-type="send"
+          cursor-spacing="24"
+          adjust-position
+          bindinput="onDraftInput"
+          bindblur="onDraftBlur"
+          bindconfirm="onSend"
+        />
+        <!-- 2026-12-07 产品负责人：示例要能直接用 —— 点示例填进输入框（可改），点「直接问」立刻发 -->
+        <view class="mg-ph-hit" wx:if="{{!draft && !sending}}" catchtap="usePlaceholder" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="填入示例问题：{{placeholderQ}}">
+          <text class="mg-ph-text">比如：{{placeholderQ}}</text>
+          <text class="mg-ph-go" catchtap="askPlaceholder" aria-role="button" aria-label="直接提问：{{placeholderQ}}">直接问 ›</text>
+        </view>
+      </view>
       <view class="mg-send {{sending || !draft ? 'is-off' : ''}}" bindtap="onSend" hover-class="tap-press" hover-stay-time="80" aria-role="button" aria-label="发送">{{sending ? '…' : '问'}}</view>
     </view>
   </view>

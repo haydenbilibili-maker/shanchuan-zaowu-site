@@ -387,6 +387,11 @@ async function runChecks() {
     /if \(jsonMode && kind === 'http_400'\) \{ again = true; break \}/.test(src) &&
     /if \(again\) \{ tryPlain = true; continue \}/.test(src))
   // F11 模型失败：分类可诊断 + 命中图鉴时本地兜底作答（2026-12-05 真机「经常性报错」）
+  ok('F17 示例问题可直接用：点示例填进输入框、点「直接问」立刻发（不用二次输入）',
+    /class="mg-ph-hit"/.test(read(P.wxml)) && /catchtap="usePlaceholder"/.test(read(P.wxml)) &&
+    /catchtap="askPlaceholder"/.test(read(P.wxml)) &&
+    /usePlaceholder\(\) \{[\s\S]{0,160}draft: this\.data\.placeholderQ/.test(read(P.page)) &&
+    /askPlaceholder\(\) \{[\s\S]{0,120}this\.ask\(this\.data\.placeholderQ\)/.test(read(P.page)))
   ok('F16 失败气泡点一下就地重试（不重新打字），闭馆/额度/风险不重试',
     /RETRY_TYPES = \['ai_service', 'network', 'not_deployed'\]/.test(read(P.page)) &&
     /if \(cur && cur\.isError && cur\.retryQuestion && !this\.data\.sending\) \{\s*this\.ask\(cur\.retryQuestion\)/.test(read(P.page)) &&
@@ -641,6 +646,8 @@ const INJECTIONS = [
   { name: '馆藏推荐进了存储', file: P.chat, find: '    delete base.goods\n', replace: '' },
   { name: '推荐串到别的回答', file: P.page, find: 'if (!goods.length || !cur || cur.id !== msg.id) return', replace: 'if (!goods.length) return' },
   { name: '不开 JSON 模式', file: P.fn, find: "  if (jsonMode) p.response_format = { type: 'json_object' }\n", replace: '' },
+  { name: '示例不能直接点', file: P.wxml, find: 'catchtap="usePlaceholder"', replace: 'bindtap="noop"' },
+  { name: '示例不能直接问', file: P.page, find: '    this.ask(this.data.placeholderQ)\n', replace: '' },
   { name: '错误气泡不再可重试', file: P.page, find: 'if (cur && cur.isError && cur.retryQuestion && !this.data.sending) {', replace: 'if (false) {' },
   { name: '超时不再同模型重试', file: P.fn, find: "          if (!retried && (kind === 'timeout' || kind === 'http_5xx' || kind === 'network')) {", replace: "          if (false) {" },
   { name: '提示词不禁英文单词', file: P.persona, find: '；除拉丁学名外不要夹带英文单词。', replace: '。' },
@@ -654,7 +661,7 @@ const INJECTIONS = [
   { name: 'status 也计次', file: P.fn, find: "  if (event && event.action === 'status') {\n", replace: "  if (event && event.action === 'status') {\n    await bumpUsage(usageId, OPENID, day, 1)\n" },
   { name: '超管额度不设上下限', file: P.fn, find: 'Number.isFinite(n) && n >= 5 && n <= 200 ? n : dailyLimit(envLimit)', replace: 'Number.isFinite(n) && n > 0 ? n : dailyLimit(envLimit)' },
   { name: '读不到状态就当闭馆', file: P.chat, find: "  if (!r.success) return { closed: false, closedText: '', quota: null }", replace: "  if (!r.success) return { closed: true, closedText: '', quota: null }" },
-  { name: '闭馆还能提问', file: P.page, find: '    if (this.data.sending || this.data.closed) return', replace: '    if (this.data.sending) return' },
+  { name: '闭馆还能提问', file: P.page, find: '  async ask(raw) {\n    if (this.data.sending || this.data.closed) return', replace: '  async ask(raw) {\n    if (this.data.sending) return' },
   { name: '反馈不认本人', file: P.fn, find: "if (!doc || doc.openid !== openid) return", replace: "if (!doc) return" },
   { name: '反馈可以改票', file: P.fn, find: "  if (doc.vote) return { success: true, already: true, vote: doc.vote }\n", replace: '' },
   { name: '失败也带日志号', file: P.fn, find: 'if (out && out.success && logId) out.logId = logId', replace: 'if (out && logId) out.logId = logId' },

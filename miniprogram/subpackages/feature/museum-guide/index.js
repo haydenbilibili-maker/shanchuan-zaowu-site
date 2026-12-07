@@ -28,6 +28,8 @@ Page({
     /** 开场问题卡（两列，科普置顶）与输入框里的示例（2026-11-23 页面优化） */
     starterCards: G.starterCards(),
     placeholderQ: G.starterCards()[0].q,
+    // 示例点按后把光标带进输入框；失焦复位，避免下次进来强行弹键盘
+    inputFocus: false,
     /** 往上翻远了才出「回到最新」 */
     showJump: false,
     hasAsked: false,
@@ -126,6 +128,22 @@ Page({
 
   onSend() {
     this.ask(this.data.draft)
+  },
+
+  /** 示例填进输入框（不直接发，允许改两个字再问） */
+  usePlaceholder() {
+    if (this.data.sending || this.data.closed) return
+    this.setData({ draft: this.data.placeholderQ, inputFocus: true })
+  },
+
+  /** 「直接问」：跳过输入，原样发出这条示例 */
+  askPlaceholder() {
+    if (this.data.sending || this.data.closed) return
+    this.ask(this.data.placeholderQ)
+  },
+
+  onDraftBlur() {
+    if (this.data.inputFocus) this.setData({ inputFocus: false })
   },
 
   onTapStarter(e) {
