@@ -1093,10 +1093,7 @@ page {
   }
 }
 
-/* 首页问候即标题（2026-12-01 方案 B）
- * 眉标：等宽英文日期 + 开馆短状态（铜 400）；主标：品牌宋体 50rpx，昵称浅铜；昵称 > 6 字时「晚上好，」与昵称分两行。
- * 右侧博物君头像章 92rpx，外圈状态线 = 静态淡环 + 旋转弧（绿 在线 / 琥珀 余量少 / 朱红 明日再来，休息时不转）；下方一行状态字。
- * 口播：主标下一行细字，顶部一根铜发丝线与问候分开；每条带性质小灯；右侧页码点。不发光（VIS3）。 */
+/* 首页问候即标题：结构与尺寸见 docs/博物日历2.0「首页头部」 */
 .home-greet {
   display: flex;
   align-items: center;
@@ -1111,8 +1108,7 @@ page {
 .home-greet-nick { color: var(--brass-200); }
 .home-greet-title.is-two { white-space: normal; }
 .home-greet-title.is-two .home-greet-word { display: block; }
-/* 博物日历日签（2026-12-07）：宣纸撕页小历（VI 纸品仪式面）。与博物君章并排、同一行标签，夜墨里只这一小块纸色。
- * 头部横向很紧：主标 50 → 45rpx，保证「晚上好，」+ 6 字昵称仍一行（NICK_ONE_LINE = 6）。 */
+/* 主标 45rpx：「晚上好，」+ 6 字昵称一行（NICK_ONE_LINE = 6） */
 .home-leaf { position: relative; flex-shrink: 0; width: 92rpx; margin: 6rpx 8rpx 0 0; }
 .home-leaf-rings { position: absolute; z-index: 2; top: -8rpx; left: 18rpx; right: 18rpx; display: flex; justify-content: space-between; }
 .home-leaf-ring { width: 8rpx; height: 18rpx; border-radius: 4rpx; background: linear-gradient(90deg, #8A7346, #E6CF96 50%, #8A7346); }

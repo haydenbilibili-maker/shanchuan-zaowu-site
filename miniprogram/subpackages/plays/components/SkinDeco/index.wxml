@@ -1,11 +1,14 @@
 <!-- 节日皮肤装饰：默认皮肤不渲染任何节点 -->
 <block wx:if="{{skin}}">
-  <view class="skd-hero skd-hero-{{skin}} tone-{{tone}} {{overlay ? 'is-over' : ''}}" wx:if="{{variant === 'hero'}}" bindtap="onBurst">
+  <view class="skd-hero skd-hero-{{skin}} tone-{{tone}} {{overlay ? 'is-over' : ''}} {{night ? 'is-night' : ''}}" wx:if="{{variant === 'hero'}}" bindtap="onBurst">
     <view class="skd-beam" wx:if="{{beam}}"></view>
     <image class="skd-hero-img" wx:if="{{heroImg}}" src="{{heroImg}}" mode="widthFix" binderror="onArtError" aria-hidden="true" />
     <image class="skd-lantern" wx:for="{{lanterns}}" wx:key="key" src="{{item.src}}" style="{{item.style}}" mode="aspectFit" binderror="onArtError" />
     <view class="skd-fx" wx:if="{{particles.length}}">
       <view class="skd-p {{item.cls}}" wx:for="{{particles}}" wx:key="key" style="{{item.style}}"></view>
+    </view>
+    <view class="skd-shower" wx:if="{{shower.length}}">
+      <view class="skd-sp {{item.cls}}" wx:for="{{shower}}" wx:key="key" style="{{item.style}}"></view>
     </view>
     <view class="skd-burst" wx:for="{{bursts}}" wx:key="key" style="{{item.wrap}}">
       <view class="skd-bp {{item.cls}}" style="{{item.style}}"></view>
@@ -16,6 +19,7 @@
       <text class="skd-pill-t">{{card.title}}</text>
       <text class="skd-pill-go" aria-hidden="true">›</text>
     </view>
+    <text class="skd-tip" wx:if="{{overlay && shakeTip}}" aria-hidden="true">{{shakeTip}}</text>
   </view>
 
   <view class="skd-card skd-card-{{skin}} tone-{{tone}}" wx:elif="{{variant === 'card'}}" bindtap="onCardTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="{{card.title}}">

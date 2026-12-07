@@ -13,6 +13,12 @@
  *   strip 其它 Tab 页：头部内一条细花边（在流内，页面量头部高度时算进去，不遮列表）
  * 默认皮肤时整个组件不渲染任何节点；系统「减弱动态效果」时粒子全部静止、不出绽开。
  * 超管「动效强度」：full 标准 / lite 粒子减半、不出绽开 / off 不出粒子（头图、卡片照常）。
+ * 第四轮（2026-12-07 晚）：
+ *   景深  粒子分远 / 中 / 近三层：远处小、慢、淡，近处大、快、略虚 —— 像在空间里落，不是贴在一张纸上
+ *   夜色  19:00–05:59（本机时间）宫灯透光、雪与星更亮，花环 / 金线 / 宫灯处多几点闪光
+ *   摇一摇 首页头图叠层在、动效强度「标准」、没开减弱动态时监听加速度：摇一下手机下一阵同款粒子雨（2.5 秒内只认一次）；
+ *         每套皮肤在这台手机上第一次出现时，小签下提示一次「摇一摇手机 · 下一场雪」。页面隐藏 / 组件卸载即停听
+ *   门楣  花边在风里轻轻摆；点花边（只有花边那一条，不挡照片）从点按处绽开一簇
  * 皮肤切换后 triggerEvent('skinchange')：放在吸顶头部里的页面借此重量头部高度。
  */
 const { currentSkinId, currentSkinInfo, subscribeSkin, ensureSkin } = require('../../../../utils/skin')
@@ -118,6 +124,8 @@ const SIZE = { snow: [6, 3], spark: [8, 4], rise: [5, 2], petal: [14, 4], catkin
 const DUR = { snow: [9, 6], spark: [2.4, 2], rise: [4, 3], petal: [8, 5], catkin: [12, 6], firefly: [5, 4], leaf: [9, 5], floret: [7, 5], flutter: [14, 6], seed: [11, 6], mote: [7, 5], bubble: [6, 4], tag: [8, 5] }
 /** 动效强度：full 全量 / lite 减半 / off 不出粒子（静态装饰照常） */
 const FX_SCALE = { full: 1, lite: 0.5, off: 0 }
+/** 景深三层：远 / 中 / 近 —— 个头、速度与淡度（远处 0.5 透明、近处略虚，见 wxss .d0 / .d2） */
+const DEPTH = [{ s: 0.65, t: 1.35 }, { s: 1, t: 1 }, { s: 1.3, t: 0.8 }]
 function particles(list, tone, fx, over) {
   const out = []
   // 叠在照片上：数量与个头都收到七成，照片是主角
@@ -126,13 +134,14 @@ function particles(list, tone, fx, over) {
     const n = Math.round(total * scale)
     for (let i = 0; i < n; i++) {
       const j = i + k * 7
-      const size = r2((SIZE[kind][0] + ((j * 7) % 4) * SIZE[kind][1] / 2) * (over ? 0.7 : 1))
-      const dur = DUR[kind][0] + ((j * 5) % 6) * DUR[kind][1] / 5
+      const dp = kind === 'flutter' ? 1 : j % 3
+      const size = r2((SIZE[kind][0] + ((j * 7) % 4) * SIZE[kind][1] / 2) * (over ? 0.7 : 1) * DEPTH[dp].s)
+      const dur = r2((DUR[kind][0] + ((j * 5) % 6) * DUR[kind][1] / 5) * DEPTH[dp].t)
       const delay = -((j * 13) % 11) * dur / 11
       const top = kind === 'spark' || kind === 'firefly' || kind === 'mote' ? `top:${(j * 37) % 130}rpx;` : kind === 'rise' || kind === 'bubble' || kind === 'seed' ? `top:${150 + (j % 4) * 30}rpx;` : ''
       const bg = kind === 'flutter' || kind === 'seed' ? '' : kind === 'bubble' ? `border-color:${colors[j % colors.length]};` : `background:${colors[j % colors.length]};`
       const glow = kind === 'firefly' ? `box-shadow:0 0 ${size * 2}rpx ${colors[0]};` : ''
-      out.push({ key: `${kind}${i}`, cls: `is-${kind}${kind === 'flutter' ? ' f' + (j % 3) : ''}${kind === 'leaf' && tone ? ' ' + tone : ''}`, style: `left:${(j * 53 + 7) % 100}%;${top}width:${size}rpx;height:${kind === 'leaf' && tone === 'ai' ? size * 0.42 : kind === 'tag' ? size * 1.4 : size}rpx;${bg}${glow}animation-duration:${dur}s;animation-delay:${r2(delay)}s;` })
+      out.push({ key: `${kind}${i}`, cls: `is-${kind} d${dp}${kind === 'flutter' ? ' f' + (j % 3) : ''}${kind === 'leaf' && tone ? ' ' + tone : ''}`, style: `left:${(j * 53 + 7) % 100}%;${top}width:${size}rpx;height:${kind === 'leaf' && tone === 'ai' ? size * 0.42 : kind === 'tag' ? size * 1.4 : size}rpx;${bg}${glow}animation-duration:${dur}s;animation-delay:${r2(delay)}s;` })
     }
   })
   return out
@@ -154,13 +163,28 @@ function build(id, info, variant, overlay) {
   if (pillCard) Object.assign(base, { card: pillCard, cardImg: def.cardImg(info) })
   // 叠在头图上只挂「门楣」：一条细花边从照片顶缘垂下（春节是四盏宫灯），整幅头图留给没有头图时的回退
   const heroImg = overlay ? (def.lanterns ? '' : def.strip(info)) : def.hero(info)
-  const out = Object.assign(base, { heroImg, beam: !overlay && !!def.beam, particles: particles(val(def.fx, info), id === 'duanwu' ? 'ai' : '', info.fx, overlay) })
+  const night = isNight()
+  const list = val(def.fx, info).concat(night && GLINT[id] ? [['spark', 6, GLINT[id]]] : [])
+  const out = Object.assign(base, { heroImg, night, beam: !overlay && !!def.beam, particles: particles(list, id === 'duanwu' ? 'ai' : '', info.fx, overlay) })
   if (def.lanterns) {
     const l = once('lantern', art.lantern)
     out.lanterns = [6, 24, 76, 92].map((x, i) => ({ key: `l${i}`, src: l, style: `left:${x}%;animation-delay:${-i * 0.7}s;${i % 2 ? 'height:120rpx;width:60rpx;' : ''}` }))
   }
   return out
 }
+
+/** 夜里花环 / 金线 / 宫灯处多几点闪光 */
+const GLINT = { christmas: C.gold, newyear: C.gold, chunjie: ['#F6C36B', '#E0C48A'], zhongqiu: ['#F1DDA8'], qixi: ['#E8E2D6'], double11: C.gold }
+function isNight() {
+  const h = new Date().getHours()
+  return h >= 19 || h < 6
+}
+
+/** 摇一摇的那阵雨叫什么（提示用） */
+const SHOWER_WORD = { snow: '一场雪', petal: '一阵花瓣雨', floret: '一阵桂花雨', leaf: '一阵落叶', spark: '一阵星光', seed: '一阵蒲公英', bubble: '一串泡泡', tag: '一阵签纸雨', mote: '一阵金尘', firefly: '一群萤火', rise: '一阵火星', catkin: '一阵柳絮' }
+const SHAKE_TIP_KEY = 'SKIN_SHAKE_TIPS'
+const SHAKE_DELTA = 1.6 // 相邻两帧 |x|+|y|+|z| 的差（单位 g）；走路晃动约 0.3–0.6
+const SHAKE_GAP = 2500
 
 let reduceMotion = null
 function motionOk() {
@@ -190,7 +214,10 @@ Component({
     particles: [],
     lanterns: [],
     beam: false,
-    bursts: []
+    night: false,
+    bursts: [],
+    shower: [],
+    shakeTip: ''
   },
   lifetimes: {
     attached() {
@@ -202,6 +229,19 @@ Component({
     detached() {
       if (this._unsub) this._unsub()
       clearTimeout(this._burstTimer)
+      clearTimeout(this._showerTimer)
+      clearTimeout(this._tipTimer)
+      this.stopShake()
+    }
+  },
+  pageLifetimes: {
+    show() {
+      // 回到首页：夜色可能变了（白天进、晚上回来），重算一次；摇一摇重新开听
+      if (this.data.skin && this.data.night !== isNight()) this.apply(this._info)
+      this.startShake()
+    },
+    hide() {
+      this.stopShake()
     }
   },
   methods: {
@@ -215,6 +255,77 @@ Component({
       }
       const next = build(id, info, this.properties.variant, this.properties.overlay)
       this.setData(next, () => { if (next.skin !== before) this.triggerEvent('skinchange', { skin: next.skin }) })
+      if (next.skin !== before) {
+        this.startShake()
+        this.maybeShakeTip()
+      }
+    },
+
+    /** 摇一摇只在：首页头图叠层 + 有皮肤 + 动效强度标准 + 没开减弱动态 */
+    shakeOk() {
+      return this.properties.overlay && this.properties.variant === 'hero' && !!SKINS[this.data.skin] && motionOk() && (!this._info || !this._info.fx || this._info.fx === 'full')
+    },
+
+    startShake() {
+      if (this._shakeOn || !this.shakeOk() || !wx.onAccelerometerChange || !wx.offAccelerometerChange) return
+      this._shakeOn = true
+      this._prevG = null
+      this._onAcc = (r) => {
+        const g = Math.abs(r.x) + Math.abs(r.y) + Math.abs(r.z)
+        const jump = this._prevG === null ? 0 : Math.abs(g - this._prevG)
+        this._prevG = g
+        if (jump < SHAKE_DELTA) return
+        const now = Date.now()
+        if (now - (this._lastShake || 0) < SHAKE_GAP) return
+        this._lastShake = now
+        this.shower()
+      }
+      wx.onAccelerometerChange(this._onAcc)
+      wx.startAccelerometer({ interval: 'ui', fail: () => {} })
+    },
+
+    stopShake() {
+      if (!this._shakeOn) return
+      this._shakeOn = false
+      if (this._onAcc && wx.offAccelerometerChange) wx.offAccelerometerChange(this._onAcc)
+      this._onAcc = null
+      if (wx.stopAccelerometer) wx.stopAccelerometer({ fail: () => {} })
+    },
+
+    /** 一阵粒子雨：22 粒同款，1.2–2 秒落完，2.6 秒后收起 */
+    shower() {
+      const def = SKINS[this.data.skin]
+      if (!def) return
+      const [kind, colors] = val(def.burst, this._info)
+      const k = kind === 'flutter' ? 'spark' : kind
+      const seed = (this._seed = ((this._seed || 0) + 1) % 1000)
+      const fresh = Array.from({ length: 22 }, (_, i) => {
+        const sz = (k === 'leaf' ? 18 : k === 'bubble' ? 20 : k === 'petal' ? 16 : 10) * (0.7 + (i % 3) * 0.25)
+        return {
+          key: `s${seed}-${i}`,
+          cls: `is-${k}${k === 'leaf' && this.data.skin === 'duanwu' ? ' ai' : ''}`,
+          style: `left:${(i * 47 + seed * 13) % 100}%;width:${sz}rpx;height:${k === 'tag' ? sz * 1.4 : sz}rpx;${k === 'bubble' ? 'border-color' : 'background'}:${colors[i % colors.length]};animation-duration:${r2(1.2 + (i % 5) * 0.2)}s;animation-delay:${r2((i % 7) * 0.09)}s;`
+        }
+      })
+      this.setData({ shower: fresh, shakeTip: '' })
+      try { wx.vibrateShort({ type: 'light', fail: () => {} }) } catch (e) { /* ignore */ }
+      clearTimeout(this._showerTimer)
+      this._showerTimer = setTimeout(() => this.setData({ shower: [] }), 2600)
+    },
+
+    /** 每套皮肤在这台手机上第一次出现时提示一次（4 秒后收起） */
+    maybeShakeTip() {
+      if (!this.shakeOk() || !wx.onAccelerometerChange) return
+      const id = this.data.skin
+      let seen = {}
+      try { seen = wx.getStorageSync(SHAKE_TIP_KEY) || {} } catch (e) { /* ignore */ }
+      if (seen[id]) return
+      seen[id] = 1
+      try { wx.setStorageSync(SHAKE_TIP_KEY, seen) } catch (e) { /* ignore */ }
+      const kind = val(SKINS[id].burst, this._info)[0]
+      this.setData({ shakeTip: `摇一摇手机 · 下${SHOWER_WORD[kind] || '一阵'}` })
+      clearTimeout(this._tipTimer)
+      this._tipTimer = setTimeout(() => this.setData({ shakeTip: '' }), 4200)
     },
 
     /** 点一下头图：从点按处绽开 8 粒同款粒子（外层定方向，内层飞出去再淡掉） */

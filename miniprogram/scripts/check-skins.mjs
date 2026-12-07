@@ -15,6 +15,8 @@
  *     页内 guardStaffPage('super_admin')、不用原生弹窗
  *  S7 不遮挡、不像 bug（2026-12-07 第二轮）：购物车 / 馆藏的花边在被量高度的头部流内，并在换皮肤后重量；
  *     节气四季不改 Tab 栏；Tab 栏只用顶缘金线，不再整条换色
+ *  S8 第四轮（2026-12-07 晚）：真跑装饰组件 + 假加速度计 —— 粒子有远 / 中 / 近三层；走路级晃动不下雨、摇一下下一阵（22 粒）、
+ *     2.5 秒内再摇不重复；页面隐藏即停听（off + stop）；动效强度「轻」/ 没有叠层时根本不听
  *  S6 体积与降级：装饰组件在 plays 分包并以 componentPlaceholder 异步引用；主包不引图；默认皮肤不渲染节点；
  *     无限动画有 prefers-reduced-motion 分支；app_skin_config 三处同步
  *
@@ -259,10 +261,55 @@ async function check(src) {
     let def
     const fake = { currentSkinId() {}, currentSkinInfo: () => ({}), subscribeSkin() {}, ensureSkin() {} }
     vm.runInThisContext(`(function (Component, require, wx) {\n${src.deco}\n})`)((d) => { def = d }, (r) => (/art$/.test(r) ? artMod.exports : fake), {})
-    const count = (fx) => { const self = { data: {}, properties: { variant: 'hero' }, setData(d) { Object.assign(this.data, d) }, triggerEvent() {} }; def.methods.apply.call(self, { id: 'christmas', fx }); return self.data.particles.length }
+    const mk = (props) => { const self = { data: {}, properties: props, setData(d) { Object.assign(this.data, d) }, triggerEvent() {} }; Object.keys(def.methods).forEach((k) => { self[k] = def.methods[k].bind(self) }); return self }
+    const count = (fx) => { const self = mk({ variant: 'hero' }); self.apply({ id: 'christmas', fx }); return self.data.particles.filter((p) => !/is-spark/.test(p.cls)).length }
     const [full, lite, off] = [count('full'), count('lite'), count('off')]
     if (!(full > 0 && lite > 0 && lite < full && off === 0)) e.push(`S6 动效强度没生效（标准 ${full} / 轻 ${lite} / 关 ${off}）`)
   } catch (err) { e.push(`S6 跑不动装饰组件：${err.message}`) }
+  // S8 景深 + 摇一摇
+  try {
+    const artMod = { exports: {} }
+    vm.runInThisContext(`(function (module, exports, require) {\n${read('subpackages/plays/components/SkinDeco/art.js')}\n})`)(artMod, artMod.exports, () => ({}))
+    const acc = { fn: null, started: 0, stopped: 0, offed: 0 }
+    const store = {}
+    const fwx = {
+      getSystemInfoSync: () => ({ reduceMotion: false }),
+      onAccelerometerChange: (f) => { acc.fn = f },
+      offAccelerometerChange: (f) => { if (f === acc.fn) { acc.offed++; acc.fn = null } },
+      startAccelerometer: () => { acc.started++ },
+      stopAccelerometer: () => { acc.stopped++ },
+      getStorageSync: (k) => store[k],
+      setStorageSync: (k, v) => { store[k] = v },
+      vibrateShort: () => {}
+    }
+    let def
+    const fake = { currentSkinId() {}, currentSkinInfo: () => ({}), subscribeSkin() {}, ensureSkin() {} }
+    vm.runInThisContext(`(function (Component, require, wx) {\n${src.deco}\n})`)((d) => { def = d }, (r) => (/art$/.test(r) ? artMod.exports : fake), fwx)
+    const mk = (props) => { const self = { data: {}, properties: props, setData(d) { Object.assign(this.data, d) }, triggerEvent() {} }; Object.keys(def.methods).forEach((k) => { self[k] = def.methods[k].bind(self) }); return self }
+    const hero = mk({ variant: 'hero', overlay: true })
+    hero.apply({ id: 'christmas', fx: 'full' })
+    const layers = new Set(hero.data.particles.map((p) => (p.cls.match(/\bd(\d)\b/) || [])[1]))
+    if (!(layers.has('0') && layers.has('1') && layers.has('2'))) e.push('S8 粒子应分远 / 中 / 近三层（景深）')
+    if (!acc.fn || !acc.started) e.push('S8 首页头图叠层 + 标准动效时应监听摇一摇')
+    else {
+      const feed = (g) => acc.fn({ x: g, y: 0, z: 0 })
+      feed(1); feed(1.3); feed(0.8)
+      if (hero.data.shower && hero.data.shower.length) e.push('S8 走路级晃动不该下雨')
+      feed(3.2)
+      const n1 = (hero.data.shower || []).length
+      if (n1 !== 22) e.push(`S8 摇一下应下一阵 22 粒，实际 ${n1}`)
+      hero.data.shower = []
+      feed(0.5)
+      if ((hero.data.shower || []).length) e.push('S8 2.5 秒内再摇不该重复下雨')
+      def.pageLifetimes.hide.call(hero)
+      if (acc.fn || !acc.offed || !acc.stopped) e.push('S8 页面隐藏要停听加速度（off + stop）')
+    }
+    if (!store.SKIN_SHAKE_TIPS || !store.SKIN_SHAKE_TIPS.christmas) e.push('S8 每套皮肤第一次出现时要提示一次摇一摇')
+    acc.fn = null; acc.started = 0
+    mk({ variant: 'hero', overlay: true }).apply({ id: 'christmas', fx: 'lite' })
+    mk({ variant: 'hero', overlay: false }).apply({ id: 'christmas', fx: 'full' })
+    if (acc.started || acc.fn) e.push('S8 动效强度「轻」或没有叠层时不应监听加速度')
+  } catch (err) { e.push(`S8 跑不动摇一摇：${err.message}`) }
   if (/animation-iteration-count:\s*infinite/.test(src.decoWxss) && !/@media \(prefers-reduced-motion: reduce\)/.test(src.decoWxss)) e.push('S6 落雪 / 花瓣 / 萤火 / 摆灯等粒子是无限动画，必须有 prefers-reduced-motion 分支')
   if (!/subscribeSkin/.test(src.tabbar) || !/_unsubSkin\(\)/.test(src.tabbar)) e.push('S6 Tab 栏要订阅皮肤并在卸载时退订')
   if (!src.reg.rules || !/"read":\s*false/.test(src.reg.rules) || !/"write":\s*false/.test(src.reg.rules) || !src.reg.schema || !src.reg.cloud) e.push('S6 app_skin_config 三处同步不全或规则不是读写全拒')
@@ -318,6 +365,11 @@ async function main() {
       ['挂饰又占首屏版面', Object.assign({}, src, { pageJsons: src.pageJsons.map((x) => (x.p === 'index' ? Object.assign({}, x, { wxml: x.wxml.replace(/<skin-deco variant="hero" wx:if="[^"]*" \/>/, '<skin-deco variant="hero" />') }) : x)) })],
       ['叠层吃掉头图点按', rep('decoWxss', '  margin: 0;\n  pointer-events: none;', '  margin: 0;')],
       ['叠层又挂整幅头图', rep('deco', "const heroImg = overlay ? (def.lanterns ? '' : def.strip(info)) : def.hero(info)", 'const heroImg = def.hero(info)')],
+      ['粒子没有景深', rep('deco', "const dp = kind === 'flutter' ? 1 : j % 3", 'const dp = 1')],
+      ['轻晃也下雨', rep('deco', 'const SHAKE_DELTA = 1.6', 'const SHAKE_DELTA = 0.1')],
+      ['连摇连下', rep('deco', 'if (now - (this._lastShake || 0) < SHAKE_GAP) return', '')],
+      ['隐藏不停听', rep('deco', '    hide() {\n      this.stopShake()\n    }', '    hide() {}')],
+      ['轻动效也监听', rep('deco', "(!this._info || !this._info.fx || this._info.fx === 'full')", 'true')],
       ['新集合漏登记规则', Object.assign({}, src, { reg: Object.assign({}, src.reg, { rules: '' }) })]
     ]
     let fail = 0

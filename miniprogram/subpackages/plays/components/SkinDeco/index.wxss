@@ -35,9 +35,22 @@
 }
 .skd-hero.is-over.skd-hero-christmas { height: 104rpx; }
 .skd-hero.is-over.skd-hero-chunjie { height: 112rpx; }
-.skd-hero.is-over .skd-hero-img { position: relative; opacity: 0.95; }
+.skd-hero.is-over .skd-hero-img {
+  position: relative;
+  opacity: 0.95;
+  transform-origin: 50% 0;
+  animation: skd-enter 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both, skd-breeze 6.4s ease-in-out 1s infinite alternate;
+}
+/* 门楣与宫灯可点（从点按处绽开一簇）；照片其余部分照常可点 */
+.skd-hero.is-over .skd-hero-img,
+.skd-hero.is-over .skd-lantern { pointer-events: auto; }
+@keyframes skd-breeze {
+  0% { transform: rotate(-0.5deg) translate3d(0, 0, 0); }
+  100% { transform: rotate(0.5deg) translate3d(0, 2rpx, 0); }
+}
 .skd-hero.is-over .skd-fx { height: 480rpx; opacity: 0.7; }
 .skd-pill {
+  overflow: hidden;
   position: absolute;
   left: 32rpx;
   top: 100%;
@@ -55,6 +68,22 @@
   -webkit-backdrop-filter: blur(10px);
   pointer-events: auto;
   animation: skd-enter 0.8s 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+/* 玻璃小签出场时一道光掠过 */
+.skd-pill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, rgba(255, 244, 220, 0), rgba(255, 244, 220, 0.28), rgba(255, 244, 220, 0));
+  animation: skd-sheen 1.4s 1.2s ease-out both;
+  pointer-events: none;
+}
+@keyframes skd-sheen {
+  0% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(520%, 0, 0); opacity: 0; }
 }
 .skd-pill-art {
   width: 48rpx;
@@ -273,6 +302,63 @@
   100% { transform: rotate(3deg); }
 }
 
+/* ———— 景深：远处淡、近处略虚 ———— */
+.skd-p.d0 { filter: opacity(0.5); }
+.skd-p.d2 { filter: blur(0.6px); }
+
+/* ———— 夜色：宫灯透光、雪与星更亮 ———— */
+.skd-hero.is-night .skd-lantern { filter: drop-shadow(0 0 12rpx rgba(255, 150, 90, 0.75)); }
+.skd-hero.is-night.is-over .skd-fx { opacity: 0.95; }
+.skd-hero.is-night .skd-p.is-snow,
+.skd-hero.is-night .skd-p.is-spark { box-shadow: 0 0 8rpx rgba(255, 244, 220, 0.75); }
+.skd-hero.is-night.is-over::before { background: linear-gradient(180deg, rgba(12, 11, 9, 0.72), rgba(12, 11, 9, 0)); }
+
+/* ———— 摇一摇：一阵粒子雨 ———— */
+.skd-shower {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 500rpx;
+  overflow: hidden;
+  pointer-events: none;
+}
+.skd-sp {
+  position: absolute;
+  top: -30rpx;
+  animation-name: skd-pour;
+  animation-timing-function: cubic-bezier(0.4, 0.1, 0.7, 1);
+  animation-fill-mode: both;
+}
+.skd-sp.is-snow,
+.skd-sp.is-rise,
+.skd-sp.is-mote,
+.skd-sp.is-firefly,
+.skd-sp.is-catkin { border-radius: 50%; }
+.skd-sp.is-seed { border-radius: 50%; background: radial-gradient(circle, #fff 0, #fff 14%, rgba(244, 239, 230, 0.3) 18%, rgba(244, 239, 230, 0) 70%) !important; }
+.skd-sp.is-bubble { border-radius: 50%; border: 2rpx solid; background: transparent; }
+@keyframes skd-pour {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translate3d(30rpx, 520rpx, 0) rotate(260deg); opacity: 0; }
+}
+
+/* ———— 摇一摇提示（每套皮肤第一次出现时一次） ———— */
+.skd-tip {
+  position: absolute;
+  left: 32rpx;
+  top: 100%;
+  margin-top: 82rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  background: rgba(26, 24, 20, 0.6);
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  color: #e0c48a;
+  pointer-events: none;
+  animation: skd-enter 0.6s 1s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
 /* ———— 点按绽开 ———— */
 .skd-burst {
   position: absolute;
@@ -299,7 +385,11 @@
   .skd-lantern,
   .skd-beam,
   .skd-hero-img,
+  .skd-hero.is-over .skd-hero-img,
   .skd-pill,
+  .skd-pill::after,
+  .skd-tip,
+  .skd-sp,
   .skd-card {
     animation: none;
   }
