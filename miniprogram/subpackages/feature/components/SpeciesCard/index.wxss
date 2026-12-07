@@ -308,6 +308,7 @@
   color: #8A7530;
 }
 
+.disclaimer-ai { color: #8C8478; }
 .disclaimer {
   display: block;
   margin-top: 28rpx;

@@ -26,7 +26,8 @@ const F = {
   entryJs: join(MP, 'subpackages/feature/identify/index.js'),
   wxml: join(MP, 'subpackages/feature/identify/result/index.wxml'),
   wxss: join(MP, 'subpackages/feature/identify/result/index.wxss'),
-  js: join(MP, 'subpackages/feature/identify/result/index.js')
+  js: join(MP, 'subpackages/feature/identify/result/index.js'),
+  speciesCardWxml: join(MP, 'subpackages/feature/components/SpeciesCard/index.wxml')
 }
 
 let INJECT = null
@@ -99,6 +100,10 @@ function runChecks() {
     /this\.setData\(\{\n      busy: true,\n      scanPhoto: localPath,/.test(ej) &&
     /<view class="scan \{\{scanPhoto \? 'has-photo' : ''\}\}" aria-hidden="true">[\s\S]*?<shan-img ext-class="scan-photo" wx:if="\{\{scanPhoto\}\}" src="\{\{scanPhoto\}\}"[\s\S]*?<view class="scan-line"><\/view>/.test(ewRaw) &&
     !/scanPhoto[^\n]*(uploadFile|callFunction)/.test(ej), fails)
+  /* D9 顶部 AI 说明条已按产品要求去掉，但「AI 生成」标识必须仍在页面上（审核：深度合成需显著说明） */
+  const cardWxml = read(F.speciesCardWxml)
+  ok('D9 顶部不再有 AI 说明条；「AI 生成」标识并入物种卡免责声明（合规标识未丢）',
+    !/ai-gen-note/.test(wxml) && /AI 生成/.test(cardWxml) && /标本鉴定仅供参考/.test(cardWxml))
   /* D8 上传：只调一次 uploadFile、失败重试、真实错误可诊断（2026-12-07 真机「上传失败，请检查网络」） */
   ok('D8 上传只调用一次 uploadFile（不再回调 + thenable 两条路各传一次）',
     (ej.match(/wx\.cloud\.uploadFile\(/g) || []).length === 1 &&
@@ -112,6 +117,7 @@ function runChecks() {
 
 const INJECTIONS = [
   { name: '丢了识别纠错', file: F.wxml, find: '<text class="meta-link" bindtap="openFeedback"', replace: '<text class="meta-link"' },
+  { name: 'AI 生成标识被整页删掉', file: F.speciesCardWxml, find: '<text class="disclaimer-ai">AI 生成</text> · ', replace: '' },
   { name: '上传又退回只看网络', file: F.entryJs, find: "        ? '网络有点慢，图片没传上去，请重试'", replace: "        ? '上传失败，请检查网络'" },
   { name: '处理函数被删', file: F.js, find: '\n  onViewProducts(', replace: '\n  onViewProductsOld(' },
   { name: '工具带塞第五格', file: F.wxml, find: '<view class="tool-grid">', replace: '<view class="tool-grid">\n        <view class="tool" bindtap="onExpertHelp" hover-class="tool-press" hover-stay-time="80"><text class="tool-t">鉴定疑问</text></view>' },
