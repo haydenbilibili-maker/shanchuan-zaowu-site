@@ -103,6 +103,11 @@ const products = [
 function homeData(extra = {}) {
   return {
     isSinglePage: false, navTop: 44, isScrolled: false, pageError: false, pageErrorMsg: '',
+    // 2026-12-07 头部：问候 + 博物日历日签 + 博物君头像章
+    cast: { hello: '晚上好，令狐冲大哥', eyebrow: 'DEC 06 · SUN', opening: '今日已闭馆 · 明天 10:00 见', word: '晚上好', nick: '令狐冲大哥', nickLong: false, guide: true, avatar: pics[1],
+      items: [{ key: 'k1', tone: 'success', kind: 'tip', tag: '趣味提示', text: '夜里把柜灯调暗些，强光会让颜色变淡' }] },
+    castIndex: 0, guideStatus: { tone: 'ok', label: '在线', aria: '在线' },
+    calendarLeaf: { top: 'DEC', big: '6', wide: false, foot: '日签', aria: '打开博物日历' },
     showBanners: true, showLive: false, liveSession: null, loadingBanners: false, heroAutoplay: false,
     currentBannerIndex: 0,
     banners: [
@@ -272,7 +277,14 @@ function specEmulation() {
 }
 
 /** 预览里没有组件实现：只包图的壳按透明容器展开，其余自定义组件仍整棵跳过 */
-const unwrapGate = (s) => s.replace(/<sensitive-blur-gate\b[^>]*>/g, '<block>').replace(/<\/sensitive-blur-gate>/g, '</block>')
+const unwrapGateOnly = (s) => s.replace(/<sensitive-blur-gate\b[^>]*>/g, '<block>').replace(/<\/sensitive-blur-gate>/g, '</block>')
+// <template name> 定义 + <template is> 引用：预览器不认 template，按名字原地展开（数据同作用域，足够出图）
+function inlineTemplates(s) {
+  const defs = {}
+  s = s.replace(/<template\s+name="([^"]+)"\s*>([\s\S]*?)<\/template>/g, (_, name, body) => { defs[name] = body; return '' })
+  return s.replace(/<template\s+is="([^"]+)"[^>]*\/>/g, (_, name) => defs[name] || '')
+}
+const unwrapGate = (s) => inlineTemplates(unwrapGateOnly(s))
 
 async function shoot(scene) {
   const missing = new Set()

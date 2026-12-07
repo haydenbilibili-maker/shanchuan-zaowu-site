@@ -2,6 +2,7 @@
  * 博物日历 · 日签画布（2026-12-06）
  *
  * 两种画幅，都画在页面里一块离屏 2d canvas 上：
+ * 落款统一用方寸篆印（2026-12-07）。
  *   share  5:4（500×400）：转发卡片封面。只有日期、节气与物种，不含任何用户信息（同 utils/brandShareCard 口径）。
  *   poster 2:3（600×900）：「保存日签」到相册的整页日签，含短文。
  * 纸面是宣纸主场（VI §2「纸品仪式面」）：墨 #2C2C2C、黄铜 700 #6B5A24、发丝线；印章是细线描边。
@@ -10,6 +11,8 @@
  *   const { renderCalendarCard } = require('../utils/calendarCard')
  *   const path = await renderCalendarCard('#calendarCanvas', this, day, 'share')
  */
+const { drawBrandSeal } = require('../../../../utils/brandSeal')
+
 const PAPER = '#FAF6ED'
 const INK = '#2C2C2C'
 const INK_SOFT = '#5A554C'
@@ -74,18 +77,9 @@ function outlineSeal(ctx, x, y, text, size) {
   return w
 }
 
+/** 品牌落款：方寸篆印（VIS 3.0 方案 B）实心朱砂钤印，与 utils/brandSeal.js 同一份几何 */
 function brandStamp(ctx, cx, cy, size) {
-  ctx.save()
-  ctx.strokeStyle = SEAL
-  ctx.lineWidth = 1.5
-  ctx.strokeRect(cx - size / 2, cy - size / 2, size, size)
-  ctx.fillStyle = SEAL
-  ctx.font = `600 ${Math.round(size * 0.34)}px serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('山', cx, cy - size * 0.19)
-  ctx.fillText('海', cx, cy + size * 0.2)
-  ctx.restore()
+  drawBrandSeal(ctx, cx, cy, size, { color: SEAL, ground: PAPER, rotate: -6 })
 }
 
 function paintShare(ctx, day, w, h) {

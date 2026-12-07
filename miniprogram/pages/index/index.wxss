@@ -134,31 +134,6 @@ page {
   margin: 6rpx 32rpx 52rpx;
 }
 
-/* 博物日历入口（2026-12-06）：铭牌式一行，发丝线描边，不用亮金面 */
-.calendar-entry-home {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  margin: 0 32rpx 40rpx;
-  padding: 22rpx 28rpx;
-  border: 1rpx solid var(--color-border-highlight);
-  border-radius: var(--r-card);
-}
-.cal-entry-en {
-  font-size: var(--fs-18);
-  letter-spacing: 3rpx;
-  color: var(--color-primary);
-}
-.cal-entry-cn {
-  flex: 1;
-  font-size: var(--fs-24);
-  color: var(--color-text-body);
-}
-.cal-entry-go {
-  font-size: var(--fs-28);
-  color: var(--color-text-secondary);
-}
-
 /* 直播 Banner：扫描线 / 信号条（克制、真机友好） */
 @keyframes hero-live-scan {
   0% { top: 6%; opacity: 0; }
@@ -1132,10 +1107,27 @@ page {
 .home-greet-eyebrow { display: flex; align-items: center; gap: 10rpx; white-space: nowrap; overflow: hidden; }
 .home-greet-date { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--fs-18); line-height: 1.4; letter-spacing: 0.26em; color: var(--brass-400); }
 .home-greet-open { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-20); line-height: 1.4; letter-spacing: 0.1em; color: var(--brass-400); }
-.home-greet-title { margin-top: 12rpx; font-family: var(--font-brand); font-size: 50rpx; line-height: 1.25; font-weight: 600; letter-spacing: 0.06em; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-greet-title { margin-top: 12rpx; font-family: var(--font-brand); font-size: 45rpx; line-height: 1.25; font-weight: 600; letter-spacing: 0.06em; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-greet-nick { color: var(--brass-200); }
 .home-greet-title.is-two { white-space: normal; }
 .home-greet-title.is-two .home-greet-word { display: block; }
+/* 博物日历日签（2026-12-07）：宣纸撕页小历（VI 纸品仪式面）。与博物君章并排、同一行标签，夜墨里只这一小块纸色。
+ * 头部横向很紧：主标 50 → 45rpx，保证「晚上好，」+ 6 字昵称仍一行（NICK_ONE_LINE = 6）。 */
+.home-greet-side { flex-shrink: 0; display: flex; align-items: flex-end; gap: 18rpx; }
+.home-leaf { flex-shrink: 0; width: 64rpx; display: flex; flex-direction: column; align-items: center; }
+.home-leaf-page {
+  width: 64rpx; height: 80rpx;
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--brass-50);
+  border-radius: 6rpx;
+  box-shadow: 0 6rpx 14rpx rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.home-leaf-band { width: 100%; height: 22rpx; display: flex; align-items: center; justify-content: center; background: var(--brass-700); }
+.home-leaf-month { font-family: var(--font-mono); font-size: 15rpx; line-height: 1; letter-spacing: 0.18em; color: var(--brass-50); }
+.home-leaf-day { margin-top: 2rpx; font-family: var(--font-brand); font-size: 44rpx; line-height: 1.15; font-weight: 600; color: #2C2C2C; }
+.home-leaf-day.is-wide { letter-spacing: -0.04em; }
+.home-leaf-label { margin-top: 26rpx; font-size: var(--fs-16, 16rpx); line-height: 1.2; letter-spacing: 0.12em; color: var(--brass-400); white-space: nowrap; }
 /* 博物君头像章 + 状态线 */
 .home-cast-seal {
   position: relative;
