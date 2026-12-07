@@ -1222,7 +1222,7 @@ Page({
       const cats = [
         { _id: 'insect', displayName: '蝴蝶昆虫', enName: 'INSECTA', icon: '🦋' },
         { _id: 'animal', displayName: '动物世界', enName: 'ANIMALIA', icon: '🐥' },
-        { _id: 'plant', displayName: '植物果实', enName: 'PLANTAE', icon: '🍀' },
+        { _id: 'plant', displayName: '植物果实', enName: 'PLANTAE', icon: '🎄' },
         { _id: 'marine', displayName: '海洋标本', enName: 'MARINE', icon: '🦀' }
       ].slice(0, limit);
       this.setData({ categories: cats, loadingCategories: false });
