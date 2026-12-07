@@ -33,6 +33,9 @@ const FILES = {
   searchJson: 'subpackages/feature/search/index.json',
   cdWxml: 'subpackages/content/collection-detail/index.wxml',
   atlasWxml: 'subpackages/feature/collection/detail/index.wxml',
+  atlasWxss: 'subpackages/feature/collection/detail/index.wxss',
+  collectionIndexWxss: 'subpackages/feature/collection/index.wxss',
+  certificateWxss: 'subpackages/business/certificate/index.wxss',
   appWxss: 'app.wxss',
   atelierWxss: 'pages/atelier/index.wxss',
   catWxss: 'pages/category/index.wxss',
@@ -1075,6 +1078,13 @@ function checks(s) {
         return /viewBox="0 0 1024 1024"/.test(svg) && /fill="#E0CFA3"/.test(svg) && !/#52E217|#333333/.test(svg)
       })
     } catch (e) { iconOk = false }
+    // R62（2026-12-07 产品负责人「底部分享 / 发现印记等按钮线框是否展示有问题」）：
+    // 三处描边按钮都把 1rpx border 换成 inset 环 —— 真机 1rpx 描边在圆角 / 圆上粗细不匀，
+    // 且 border 参与盒模型，和旁边的实心按钮并排时会差 1rpx 内宽。
+    add('R62 底部描边按钮统一用 inset 环（图鉴卷一 / 图鉴卡片 / 珍藏证书分享钮）',
+      /\.dock-btn \{[^}]*border: none;[^}]*box-shadow: inset 0 0 0 1rpx/.test(s.collectionIndexWxss) &&
+      /\.collect-dock\.dual \.dock-half \{[^}]*border: none;[^}]*box-shadow: inset 0 0 0 1rpx/.test(s.atlasWxss) &&
+      /\.icon-btn\.share \{[^}]*border: none;[^}]*box-shadow: inset 0 0 0 1rpx/.test(s.certificateWxss))
     add('R60-7 品牌承诺铭牌：来源位用图标（失败回退「源」字），不再只靠文字',
       /class="pn-glyph-img"/.test(s.detailWxml) && /onPromiseIconError/.test(s.detailJs) &&
       /promiseIconBroken/.test(s.detailWxml) && /promise-source\.png/.test(s.detailWxml))
@@ -1228,6 +1238,9 @@ if (process.argv.includes('--selftest')) {
     ['自取已自提回到绿章', 'pickupWxss', (t) => t.replace('.pass-qr-stamp {\n  position: absolute;', '.pass-qr-stamp {\n  border: 4rpx solid rgba(82, 183, 136, 0.85);\n  position: absolute;')],
     ['打印动画出纸被去掉', 'bookingWxss', (t) => t.replace('.ticket-paper.printing { height: 720rpx; }', '.ticket-paper.printing { }')],
     ['打印操作区回到底部绝对定位', 'bookingWxss', (t) => t.replace('.mint-bottom-area {\n  position: relative;', '.mint-bottom-area {\n  position: absolute;')],
+    ['图鉴底栏描边选择器被改', 'collectionIndexWxss', (t) => t.replace('.dock-btn {', '.dock-btn.broken {')],
+    ['印记钮描边退回 1rpx border', 'atlasWxss', (t) => t.replace('  border: none;\n  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.45);', '  border: 1rpx solid var(--color-primary);')],
+    ['证书分享圆钮描边退回 border', 'certificateWxss', (t) => t.replace('  border: none;\n  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.45);', '  border: 1rpx solid rgba(196, 167, 108, 0.45);')],
     ['操作区让位不足压住出纸', 'bookingWxss', (t) => t.replace('margin-top: 748rpx;', 'margin-top: 640rpx;')],
     ['打印机实体被删', 'bookingWxml', (t) => t.replace('<view class="printer-slot"></view>', '')],
     ['打印动画不再触发', 'bookingJs', (t) => t.replace('this.setData({ mintAnimation: true });', 'this.setData({});')],
