@@ -4,7 +4,8 @@
  * 两种画幅，都画在页面里一块离屏 2d canvas 上：
  * 落款统一用方寸篆印（2026-12-07）。
  *   share  5:4（500×400）：转发卡片封面。只有日期、节气与物种，不含任何用户信息（同 utils/brandShareCard 口径）。
- *   poster 3:5（600×1000）：「保存日签」到相册的整页日签：刻版线描、短文、古名典籍与物候（2.0）。
+ *   poster 600×1100：「保存日签」到相册的整页日签：刻版线描、短文、古名典籍与物候（2.0）；
+ *          页脚右下印小程序码（assets/mp-code.jpg，2026-12-07），长按识别 / 扫一扫进小程序翻看全年。
  *   2.0 起两种画幅都带当天的刻版线描（plates/plateCanvas 把同一份 SVG 翻成 canvas 调用）、交节日钤节气印、当天已盖戳时叠日戳。
  * 纸面是宣纸主场（VI §2「纸品仪式面」）：墨 #2C2C2C、黄铜 700 #6B5A24、发丝线；印章是细线描边。
  *
@@ -26,8 +27,13 @@ const SEAL = '#9E3B2E'
 
 const SIZES = {
   share: { w: 500, h: 400 },
-  poster: { w: 600, h: 1000 }
+  poster: { w: 600, h: 1100 }
 }
+
+/** 页脚小程序码（产品负责人提供的「山海造物」小程序码；扫码进小程序首页） */
+const QR_SRC = '/subpackages/content/calendar/assets/mp-code.jpg'
+const QR = 92
+const FOOT = 136
 
 /** 刻版线描（黄铜墨色）画进 (x, y, size) */
 function plate(ctx, day, x, y, size, ink) {
@@ -45,7 +51,8 @@ function wrapText(ctx, text, maxWidth, maxLines) {
   let line = ''
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i]
-    if (ctx.measureText(line + t).width > maxWidth && line) {
+    // 避头：句读与右括号不起新行，挂在行尾（「…标本\n。」这种断法）
+    if (ctx.measureText(line + t).width > maxWidth && line && !/^[，。、；：！？」』）》…,.;:!?)]/.test(t)) {
       lines.push(line)
       line = t.replace(/^\s+/, '')
       if (lines.length === maxLines) break
@@ -221,7 +228,8 @@ function paintPoster(ctx, day, w, h, opt = {}) {
   rows.push(['物候', day.observe])
   rows.push(['标本', day.specimen])
   rows.forEach(([k, v]) => {
-    if (!v || y > h - 150) return
+    // 正文行不压页脚（页脚 FOOT 高，留 76 给一行两句）
+    if (!v || y > h - FOOT - 76) return
     hairline(ctx, m, y - 4, w - m, y - 4)
     ctx.fillStyle = BRASS
     ctx.font = '500 15px sans-serif'
@@ -234,13 +242,44 @@ function paintPoster(ctx, day, w, h, opt = {}) {
   })
 
   if (opt.stamped) drawPostmark(ctx, w - m - 70, 444, 58, day, { rotate: -10, alpha: 0.82, wavesLeft: true })
-  hairline(ctx, m, h - 92, w - m, h - 92)
+  // 页脚：左 落款 + 识别提示；右 方寸篆印 + 小程序码（码没加载出来就只留篆印，不留空框）
+  const fy = h - FOOT
+  hairline(ctx, m, fy, w - m, fy)
   ctx.fillStyle = BRASS
   ctx.font = '500 16px sans-serif'
-  ctx.fillText('山海造物 · 博物日历 2027', m, h - 58)
+  ctx.fillText('山海造物 · 博物日历 2027', m, fy + 40)
   ctx.font = '400 14px sans-serif'
-  ctx.fillText('把山海带回家 · Bring Nature Home', m, h - 36)
-  brandStamp(ctx, w - m - 20, h - 54, 40)
+  ctx.fillText('把山海带回家 · Bring Nature Home', m, fy + 64)
+  if (opt.qr) {
+    ctx.fillStyle = INK_SOFT
+    ctx.font = '400 14px sans-serif'
+    ctx.fillText('长按识别小程序码 · 翻看全年 365 天', m, fy + 96)
+    const qx = w - m - QR
+    const qy = fy + 14
+    ctx.save()
+    ctx.fillStyle = '#FFFFFF'
+    ctx.fillRect(qx - 4, qy - 4, QR + 8, QR + 8)
+    ctx.strokeStyle = RULE
+    ctx.lineWidth = 1
+    ctx.strokeRect(qx - 4.5, qy - 4.5, QR + 9, QR + 9)
+    ctx.drawImage(opt.qr, qx, qy, QR, QR)
+    ctx.restore()
+    brandStamp(ctx, qx - 40, fy + 62, 40)
+  } else brandStamp(ctx, w - m - 20, fy + 52, 40)
+}
+
+/** 2d canvas 里加载一张本地图（失败返回 null，不挡出图） */
+function loadImage(canvas, src) {
+  return new Promise((resolve) => {
+    try {
+      const img = canvas.createImage()
+      img.onload = () => resolve(img)
+      img.onerror = () => resolve(null)
+      img.src = src
+    } catch (e) {
+      resolve(null)
+    }
+  })
 }
 
 function getCanvasNode(selector, component) {
@@ -274,7 +313,10 @@ async function renderCalendarCard(selector, component, day, mode, opt) {
     ctx.fillRect(0, 0, size.w, size.h)
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
-    if (mode === 'poster') paintPoster(ctx, day, size.w, size.h, opt || {})
+    if (mode === 'poster') {
+      const qr = await loadImage(canvas, QR_SRC)
+      paintPoster(ctx, day, size.w, size.h, Object.assign({}, opt || {}, { qr }))
+    }
     else paintShare(ctx, day, size.w, size.h, opt || {})
     return await new Promise((resolve) => {
       wx.canvasToTempFilePath({
@@ -297,4 +339,4 @@ async function renderCalendarCard(selector, component, day, mode, opt) {
   }
 }
 
-module.exports = { renderCalendarCard, paintShare, paintPoster, SIZES, wrapText, hairline }
+module.exports = { renderCalendarCard, paintShare, paintPoster, SIZES, QR_SRC, wrapText, hairline }

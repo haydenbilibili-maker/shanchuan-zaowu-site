@@ -848,3 +848,42 @@
   0% { opacity: 0; transform: rotate(-6deg) scale(1.6); }
   100% { opacity: 1; transform: rotate(-6deg) scale(1); }
 }
+
+/* 保存日签：整页预览面板（2026-12-07 第二版） */
+.ps { padding: 20rpx 32rpx calc(28rpx + env(safe-area-inset-bottom)); max-height: 94vh; }
+.ps-head { display: flex; align-items: center; justify-content: space-between; margin: 12rpx 0 20rpx; }
+.ps-title { font-family: var(--font-brand); font-size: 32rpx; color: var(--color-text-primary); }
+.ps-close { padding: 0 8rpx; font-size: 44rpx; line-height: 1; color: var(--color-text-secondary); }
+.ps-img-wrap { position: relative; display: flex; justify-content: center; }
+.ps-img { width: 520rpx; height: 954rpx; max-height: 62vh; border-radius: 6rpx; box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.5); }
+/* 存好了：图上钤一枚大朱印，比一行小字明显得多 */
+.ps-saved {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: 260rpx;
+  height: 260rpx;
+  margin: -130rpx 0 0 -130rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 8rpx double #b04535;
+  background: rgba(250, 246, 237, 0.82);
+  transform: rotate(-14deg);
+  animation: ps-stamp 480ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ps-saved-tx { font-family: var(--font-brand); font-size: 40rpx; letter-spacing: 4rpx; color: #b04535; }
+.ps-tip { display: block; margin-top: 20rpx; text-align: center; font-size: 22rpx; line-height: 1.6; color: var(--color-text-secondary); }
+.ps-err { display: flex; justify-content: center; gap: 16rpx; margin-top: 12rpx; font-size: 24rpx; color: #e0a093; }
+.ps-err-link { color: var(--brass-300); }
+.ps-acts { display: flex; gap: 20rpx; margin-top: 24rpx; }
+.ps-btn { flex: 1; display: flex; align-items: center; justify-content: center; height: 88rpx; }
+.ps-btn.is-done { opacity: 0.85; }
+@keyframes ps-stamp {
+  0% { opacity: 0; transform: rotate(-14deg) scale(1.8); }
+  100% { opacity: 1; transform: rotate(-14deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-saved { animation: none; }
+}

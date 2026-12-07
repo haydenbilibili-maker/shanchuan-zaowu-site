@@ -46,6 +46,7 @@ Page({
     termGift: null,
     notice: '',
     newBadge: '',
+    sheet: { open: false, path: '', saved: false, busy: false, err: '' },
     needAlbumAuth: false,
     saving: false,
     stampCount: 0
@@ -333,6 +334,10 @@ Page({
     }
   },
 
+  /**
+   * 保存日签（2026-12-07 第二版）：先画好，弹出整页预览，再让人决定「存到相册 / 发给朋友」。
+   * 原来点了直接存、只在按钮下方一行小字报结果，容易看不到 —— 现在结果直接钤在预览图上。
+   */
   onSavePoster() {
     if (this.data.saving) return
     this.setData({ saving: true, notice: '', needAlbumAuth: false })
@@ -341,24 +346,62 @@ Page({
         this.setData({ saving: false, notice: '日签没有画出来，稍后再试一次。' })
         return
       }
-      wx.saveImageToPhotosAlbum({
-        filePath: path,
-        success: () => this.setData({ saving: false, notice: '日签已存进相册。' }),
-        fail: (err) => {
-          const denied = !!(err && err.errMsg && /auth|deny/.test(err.errMsg))
-          this.setData({
-            saving: false,
-            needAlbumAuth: denied,
-            notice: denied ? '需要相册权限才能保存日签。' : '没有保存成功，可以长按预览图保存。'
-          })
-          if (!denied) wx.previewImage({ urls: [path], current: path })
-        }
-      })
+      this.setData({ saving: false, sheet: { open: true, path, saved: false, busy: false, err: '' } })
     })
   },
 
+  onSheetSave() {
+    const sh = this.data.sheet
+    if (!sh || !sh.path || sh.busy || sh.saved) return
+    this.setData({ 'sheet.busy': true, 'sheet.err': '' })
+    wx.saveImageToPhotosAlbum({
+      filePath: sh.path,
+      success: () => this.setData({ 'sheet.busy': false, 'sheet.saved': true, notice: '日签已存进相册。' }),
+      fail: (err) => {
+        const msg = (err && err.errMsg) || ''
+        if (/cancel/.test(msg)) {
+          this.setData({ 'sheet.busy': false })
+          return
+        }
+        const denied = /auth|deny/.test(msg)
+        this.setData({
+          'sheet.busy': false,
+          'sheet.err': denied ? 'auth' : 'fail',
+          needAlbumAuth: denied
+        })
+      }
+    })
+  },
+
+  /** 发给朋友：系统的图片分享面板（可发聊天 / 收藏 / 存相册）；低版本退回大图预览，长按处理 */
+  onSheetShare() {
+    const sh = this.data.sheet
+    if (!sh || !sh.path) return
+    if (wx.showShareImageMenu) {
+      wx.showShareImageMenu({ path: sh.path, fail: () => {} })
+    } else {
+      wx.previewImage({ urls: [sh.path], current: sh.path })
+    }
+  },
+
+  onSheetPreview() {
+    const sh = this.data.sheet
+    if (sh && sh.path) wx.previewImage({ urls: [sh.path], current: sh.path })
+  },
+
+  /** 预览图显示不出（极少数机型临时文件读失败）：不挡保存，提示直接存 */
+  onSheetImgError() {
+    this.setData({ 'sheet.err': this.data.sheet.err || 'fail' })
+  },
+
+  onSheetClose() {
+    this.setData({ 'sheet.open': false })
+  },
+
+  noop() {},
+
   onOpenSetting() {
-    this.setData({ needAlbumAuth: false })
+    this.setData({ needAlbumAuth: false, 'sheet.err': '' })
     wx.openSetting({})
   },
 
