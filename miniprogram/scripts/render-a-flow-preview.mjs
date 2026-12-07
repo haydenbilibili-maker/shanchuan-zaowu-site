@@ -265,6 +265,7 @@ const scenes = [
   { name: 'skin-config', page: 'skinConfig', h: 3000, data: skinConfigScene() },
   { name: 'calendar-day', page: 'calendar', h: 2900, data: calendarScene('2027-03-21', { stamped: true }) },
   { name: 'calendar-badge', page: 'calendar', h: 2900, data: calendarScene('2027-01-07', { stamped: true, notice: '今天的日戳已盖进集章册（第 7 枚 · 连续 7 天）。 新得一枚章「七连」：连续七天不落。', newBadge: '七连' }) },
+  { name: 'calendar-sheet', page: 'calendar', h: 1624, data: calendarScene('2027-01-07', { stamped: true, sheet: { open: true, path: process.env.POSTER_PNG || '', saved: true, busy: false, err: '' } }) },
   { name: 'calendar-plain', page: 'calendar', h: 2700, data: calendarScene('2027-01-07', { stamped: true, stampFresh: false }) },
   { name: 'calendar-stamps', page: 'stamps', h: 3000, data: stampsScene(6, demoStamps(), false) },
   { name: 'calendar-stamps-pre', page: 'stamps', h: 1400, data: stampsScene(1, {}, true) },
@@ -408,7 +409,8 @@ async function shoot(scene) {
   }
   const latin = { display: (s) => s || '' }
   const body = renderWxml(wxml, { latin, ...scene.data }, { lenient: true, onMissing: (k) => missing.add(k) })
-  const css = rpx2px(loadWxss(join(MP, 'app.wxss')) + '\n' + loadWxss(join(MP, page.wxss)) + (/<skin-deco\b/.test(read(join(MP, page.wxml))) ? '\n' + loadWxss(join(MP, SKIN_DECO + '.wxss')).replace(/animation[^;]*;/g, '') : ''))
+  // 截图是静帧：弹层的进场动画（fill-mode both）在第 0 帧是透明的，预览里直接给终态
+  const css = rpx2px(loadWxss(join(MP, 'app.wxss')) + '\n.ui-pop-mask,.ui-pop-sheet,.ui-pop-dialog{animation:none!important}\n' + loadWxss(join(MP, page.wxss)) + (/<skin-deco\b/.test(read(join(MP, page.wxml))) ? '\n' + loadWxss(join(MP, SKIN_DECO + '.wxss')).replace(/animation[^;]*;/g, '') : ''))
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html, body { margin: 0; padding: 0; width: 750px; background: #1a1814; color: #fff; font-family: -apple-system, "PingFang SC", sans-serif; }
 img { object-fit: cover; }

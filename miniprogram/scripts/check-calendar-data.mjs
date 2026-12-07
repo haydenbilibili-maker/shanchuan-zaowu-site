@@ -18,6 +18,8 @@
  *      calendarRelated 标注 same / kin；calendar_stamps 集合三处同步（rules / schema / COLLECTIONS）
  *  K14 集章册 2.0：真跑 stampBook —— 连续天数（今天没盖不算断、昨天没盖就断、最长一段）；章谱 12 枚、只增不减、
  *      全年盖满即全得、newBadges 只报本次新得；集章册页面只读不盖（没有 collectCalendarDay），「缺」只给过去的日子
+ *  K15 日签图片（2026-12-07）：页脚画小程序码（素材存在、≥ 240px 可扫）、画幅与页面离屏 canvas 一致；
+ *      保存先出整页预览、存好在图上钤「已存进相册」；折行避头（句读不起新行）
  *
  * 用法：node miniprogram/scripts/check-calendar-data.mjs [--selftest]
  */
@@ -242,6 +244,27 @@ function check(S) {
     const all = mk(S.data.DAYS.map((d) => d.d))
     if (sb.badges(all, '2027-12-31').some((x) => !x.got)) e.push('K14 全年盖满应 12 枚全得')
   } catch (err) { e.push(`K14 跑不动 stampBook：${err.message}`) }
+  // K15 日签图片
+  const card = S.cardSrc
+  const qrPath = (card.match(/const QR_SRC = '([^']+)'/) || [])[1]
+  if (!qrPath || !/ctx\.drawImage\(opt\.qr,/.test(card) || !/const qr = await loadImage\(canvas, QR_SRC\)/.test(card)) e.push('K15 日签图片页脚要画小程序码（QR_SRC 加载后 drawImage）')
+  else if (!existsSync(join(MP, qrPath.replace(/^\//, '')))) e.push(`K15 小程序码素材不存在：${qrPath}`)
+  else {
+    const b = readFileSync(join(MP, qrPath.replace(/^\//, '')))
+    let w = 0
+    for (let i = 2; i < b.length - 8; ) { if (b[i] !== 0xff) break; const mk = b[i + 1]; const len = b.readUInt16BE(i + 2); if (mk >= 0xc0 && mk <= 0xc2) { w = b.readUInt16BE(i + 7); break } i += 2 + len }
+    if (w && w < 240) e.push(`K15 小程序码只有 ${w}px，印到日签上可能扫不出（≥ 240）`)
+  }
+  const ph = (card.match(/poster: \{ w: (\d+), h: (\d+) \}/) || []).slice(1).join('x')
+  const ch = (S.dayWxml.match(/id="posterCanvas"[^>]*style="width: (\d+)px; height: (\d+)px;"/) || []).slice(1).join('x')
+  if (!ph || ph !== ch) e.push(`K15 日签画幅 ${ph} 与页面离屏 canvas ${ch} 不一致（会裁掉页脚小程序码）`)
+  if (!/'sheet\.saved': true/.test(S.dayJs) || !/wx:if="\{\{sheet\.saved\}\}"/.test(S.dayWxml)) e.push('K15 存好日签要在预览图上钤「已存进相册」（不能只在页面底部一行小字）')
+  if (/onSavePoster\(\) \{[\s\S]{0,600}saveImageToPhotosAlbum/.test(S.dayJs)) e.push('K15 点「保存日签图片」要先出整页预览，再由人点「存到相册」')
+  try {
+    const fake = { measureText: (t) => ({ width: [...t].length * 10 }) }
+    const lines = S.card.wrapText(fake, '一二三四五六七八九十。后', 100, 3)
+    if (lines.some((l) => /^[，。、；：！？]/.test(l))) e.push('K15 折行把句读放到了行首（避头没生效）')
+  } catch (err) { e.push(`K15 跑不动 wrapText：${err.message}`) }
   if (!S.homeJs.includes(`wx.getStorageSync('${S.stampBook.KEY}')`)) e.push(`K14 首页日历撕页读的集章缓存键要与集章册一致（${S.stampBook.KEY}），否则「已盖」永远不亮`)
   if (/collectCalendarDay/.test(S.stampsPage)) e.push('K14 集章册页面不得盖戳（只读；盖戳只在当天打开日签时）')
   if (!/miss: !got && !this\.data\.preview && date < this\._today/.test(S.stampsPage)) e.push('K14「缺」只能标在过去没盖的日子')
@@ -252,6 +275,10 @@ const S = {
   stampBook: loadTree('subpackages/content/calendar/utils/stampBook.js'),
   stampsPage: readFileSync(join(MP, 'subpackages/content/calendar/stamps/index.js'), 'utf8'),
   homeJs: readFileSync(join(MP, 'pages/index/index.js'), 'utf8'),
+  cardSrc: readFileSync(join(MP, 'subpackages/content/calendar/utils/calendarCard.js'), 'utf8'),
+  card: loadCjs('subpackages/content/calendar/utils/calendarCard.js'),
+  dayJs: readFileSync(join(MP, 'subpackages/content/calendar/index/index.js'), 'utf8'),
+  dayWxml: readFileSync(join(MP, 'subpackages/content/calendar/index/index.wxml'), 'utf8'),
   config: loadCjs(P.config),
   plates: loadTree(P.plates),
   coreSrc: readFileSync(join(MP, P.core), 'utf8'),
@@ -306,6 +333,11 @@ if (process.argv.includes('--selftest')) {
     ['今天没盖就算断', { ...S, stampBook: { ...S.stampBook, streaks: (st, t) => { const r = S.stampBook.streaks(st, t); return r.today ? r : { ...r, current: 0 } } } }],
     ['章谱少一枚', { ...S, stampBook: { ...S.stampBook, badges: (st, t) => S.stampBook.badges(st, t).slice(1) } }],
     ['集章册页面代盖', { ...S, stampsPage: S.stampsPage.replace('onGoToday() {', "onGoToday() {\n    wx.cloud.callFunction({ name: 'manageAtlas', data: { action: 'collectCalendarDay' } })") }],
+    ['日签不印小程序码', { ...S, cardSrc: S.cardSrc.replace('ctx.drawImage(opt.qr,', 'ctx.noop(opt.qr,') }],
+    ['画幅改了离屏 canvas 没改', { ...S, dayWxml: S.dayWxml.replace('height: 1100px;', 'height: 1000px;') }],
+    ['保存又直接存、不出预览', { ...S, dayJs: S.dayJs.replace("this.setData({ saving: false, sheet: { open: true, path,", "wx.saveImageToPhotosAlbum({ filePath: path }); this.setData({ saving: false, sheet: { open: true, path,") }],
+    ['存好不钤印', { ...S, dayWxml: S.dayWxml.replace('wx:if="{{sheet.saved}}"', 'wx:if="{{false}}"') }],
+    ['折行不避头', { ...S, card: { ...S.card, wrapText: () => ['一二三四五六七八九十', '。后'] } }],
     ['首页撕页读错缓存键', { ...S, homeJs: S.homeJs.replace("wx.getStorageSync('calendar_stamps_2027')", "wx.getStorageSync('calendar_stamps')") }],
     ['未来的日子也标缺', { ...S, stampsPage: S.stampsPage.replace('date < this._today,', 'date !== this._today,') }],
     ['日历深链不拦', { ...S, calendarPage: S.calendarPage.replace('if (flags && flags.showNatureCalendar === false) {', 'if (false) {') }]
