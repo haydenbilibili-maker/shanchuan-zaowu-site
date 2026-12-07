@@ -497,9 +497,11 @@ function checks(s) {
     (s.apWxml.match(/wx:if="\{\{viewMode === 'inbox' && sessionDecided > 0\}\}"/g) || []).length === 2 && /sessionDecided: 0,/.test(s.apJs) &&
       (s.apJs.match(/sessionDecided: this\.data\.sessionDecided \+ 1/g) || []).length === 3 &&
       /prefers-reduced-motion[^{]*\{\s*\.clear-seal \{ animation: none; \}/.test(s.apWxss))
-  add('R34-3 店长 / 超管待处理清零盖小朱印「清」（方框宋体，不与红色数字角标混淆）',
-    /<view class="hub-clear-seal" aria-hidden="true"><text>清<\/text><\/view>/.test(s.mgrWxml) &&
-      /\n\.hub-clear-seal \{[^}]*border-radius: 4rpx;/.test(s.mgrHubNavWxss))
+  add('R34-3 店长 / 超管待处理清零盖小朱印（2026-12-07 印面改「处理完成」图标；方框朱红，不与数字角标混淆）',
+    /<view class="hub-clear-seal" aria-hidden="true"><image class="hub-clear-seal-icon" src="\/subpackages\/manager\/assets\/icons\/hub-clear\.png"/.test(s.mgrWxml) &&
+      !/hub-clear-seal[^>]*><text>清<\/text>/.test(s.mgrWxml) &&
+      /\n\.hub-clear-seal \{[^}]*border-radius: 4rpx;/.test(s.mgrHubNavWxss) &&
+      /\n\.hub-clear-seal-icon \{[^}]*width: 30rpx;/.test(s.mgrHubNavWxss))
   // 2026-10-18 仪式感：考勤打孔卡 / 门店清单开馆·闭馆（纯前端派生，不改 manageStaffWorkspace）
   {
     let pc = {}
@@ -1238,6 +1240,7 @@ if (process.argv.includes('--selftest')) {
     ['自取已自提回到绿章', 'pickupWxss', (t) => t.replace('.pass-qr-stamp {\n  position: absolute;', '.pass-qr-stamp {\n  border: 4rpx solid rgba(82, 183, 136, 0.85);\n  position: absolute;')],
     ['打印动画出纸被去掉', 'bookingWxss', (t) => t.replace('.ticket-paper.printing { height: 720rpx; }', '.ticket-paper.printing { }')],
     ['打印操作区回到底部绝对定位', 'bookingWxss', (t) => t.replace('.mint-bottom-area {\n  position: relative;', '.mint-bottom-area {\n  position: absolute;')],
+    ['清零朱印退回「清」字', 'mgrWxml', (t) => t.replace('<view class="hub-clear-seal" aria-hidden="true"><image class="hub-clear-seal-icon" src="/subpackages/manager/assets/icons/hub-clear.png" mode="aspectFit" /></view>', '<view class="hub-clear-seal" aria-hidden="true"><text>清</text></view>')],
     ['图鉴底栏描边选择器被改', 'collectionIndexWxss', (t) => t.replace('.dock-btn {', '.dock-btn.broken {')],
     ['印记钮描边退回 1rpx border', 'atlasWxss', (t) => t.replace('  border: none;\n  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.45);', '  border: 1rpx solid var(--color-primary);')],
     ['证书分享圆钮描边退回 border', 'certificateWxss', (t) => t.replace('  border: none;\n  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.45);', '  border: 1rpx solid rgba(196, 167, 108, 0.45);')],

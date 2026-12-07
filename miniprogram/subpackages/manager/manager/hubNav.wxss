@@ -215,11 +215,10 @@
   border-radius: 4rpx;
   color: rgba(214, 92, 76, 0.95);
   font-family: var(--font-brand);
-  font-size: 28rpx;
-  font-weight: 700;
   transform: rotate(-10deg);
   animation: hub-seal-stamp 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
+.hub-clear-seal-icon { width: 30rpx; height: 30rpx; display: block; }
 @keyframes hub-seal-stamp {
   0% { opacity: 0; transform: rotate(-10deg) scale(1.9); }
   60% { opacity: 1; transform: rotate(-10deg) scale(0.92); }

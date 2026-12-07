@@ -113,8 +113,8 @@
         <text class="hub-badge">{{hubTodo.totalText}}</text>
       </block>
       <block wx:else>
-        <!-- 小惊喜（2026-10-18）：待处理清零时盖一方小朱印「清」 -->
-        <view class="hub-clear-seal" aria-hidden="true"><text>清</text></view>
+        <!-- 小惊喜（2026-10-18）：待处理清零时盖一方小朱印；2026-12-07 印面由「清」字改为「处理完成」图标 -->
+        <view class="hub-clear-seal" aria-hidden="true"><image class="hub-clear-seal-icon" src="/subpackages/manager/assets/icons/hub-clear.png" mode="aspectFit" /></view>
         <text class="hub-status-k is-clear">已全部处理</text>
       </block>
     </view>
