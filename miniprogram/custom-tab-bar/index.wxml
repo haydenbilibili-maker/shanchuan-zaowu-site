@@ -1,7 +1,7 @@
 <!--custom-tab-bar/index.wxml-->
 <!-- 使用 view/image 而非 cover-*：cover-image 会把透明 PNG 渲成黑剪影，深色底上几乎看不见 -->
 <!-- 不用 wx:if 卸载：避免切换瞬间露出系统白底；用 is-hidden 隐藏 -->
-<view class="tab-bar {{hidden ? 'is-hidden' : ''}} {{skin ? 'skin-' + skin : ''}}">
+<view class="tab-bar {{hidden ? 'is-hidden' : ''}} {{skin ? 'skin-' + skin : ''}} {{skinTone ? 'tone-' + skinTone : ''}}">
   <view
     wx:for="{{list}}"
     wx:key="pagePath"
@@ -13,7 +13,7 @@
     hover-stay-time="100">
 
     <view class="tab-icon-wrap {{item.center ? 'center' : ''}}">
-      <view class="tab-skin-star" wx:if="{{skin === 'christmas' && item.center}}" aria-hidden="true"></view>
+      <view class="tab-skin-mark is-{{skin}}" wx:if="{{item.center && skin && skin !== 'season'}}" aria-hidden="true"></view>
       <image
         src="{{selected === index ? item.selectedIconPath : item.iconPath}}"
         class="tab-icon {{item.center ? 'center' : ''}}"

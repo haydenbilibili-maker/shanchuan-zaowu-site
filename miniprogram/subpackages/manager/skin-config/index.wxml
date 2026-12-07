@@ -1,14 +1,47 @@
-<!-- 节日皮肤（2026-12-07）：每套皮肤 关闭 / 按档期 / 立即开启；本机预览不影响用户 -->
+<!-- 节日皮肤（2026-12-07）：自动切换总开关 + 2027 皮肤年历 + 每套皮肤 关闭 / 按档期 / 立即开启；本机预览不影响用户 -->
 <view class="sk-page">
   <view class="sk-head">
-    <text class="sk-overline">SKINS</text>
+    <text class="sk-overline">SKINS{{calYear ? ' · ' + calYear : ''}}</text>
     <text class="sk-title">节日皮肤</text>
-    <text class="sk-desc">换上节日装扮，不改任何功能与价格。按北京时间判档期；「立即开启」优先于「按档期」。</text>
+    <text class="sk-desc">换上节日装扮，不改任何功能与价格。按北京时间判档期；「立即开启」优先于自动；审核模式期间一律默认皮肤。</text>
   </view>
 
   <view class="sk-now">
-    <view class="signal-light {{activeText === '默认皮肤' ? 'lamp-muted' : 'lamp-success'}}"></view>
+    <view class="signal-light {{activeText === '默认皮肤' || loading ? 'lamp-muted' : 'lamp-success'}}"></view>
     <text class="sk-now-tx">现在：{{loading ? '读取中…' : activeText}}</text>
+  </view>
+
+  <!-- 自动切换策略 -->
+  <view class="sk-card">
+    <view class="sk-sw">
+      <view class="sk-sw-main">
+        <text class="sk-sw-label">自动切换</text>
+        <text class="sk-sw-sub">到了档期自动换上，档期结束自动收起；大节优先，其次商业节点，最后节气底色</text>
+      </view>
+      <switch checked="{{auto}}" disabled="{{saving}}" color="#C4A76C" bindchange="onAuto" />
+    </view>
+    <view class="sk-sw">
+      <view class="sk-sw-main">
+        <text class="sk-sw-label">随节气换四季底色</text>
+        <text class="sk-sw-sub">没有节日的日子，按立春 / 立夏 / 立秋 / 立冬换季；交节当天首页出节气卡</text>
+      </view>
+      <switch checked="{{seasons}}" disabled="{{saving || !auto}}" color="#C4A76C" bindchange="onSeasons" />
+    </view>
+  </view>
+
+  <!-- 2027 皮肤年历 -->
+  <view class="sk-card" wx:if="{{calendar.length}}">
+    <view class="sk-cal-head">
+      <text class="sk-card-en">CALENDAR</text>
+      <text class="sk-cal-title">皮肤年历{{calYear ? ' · ' + calYear : ''}}</text>
+    </view>
+    <view class="sk-cal-row {{item.now ? 'is-now' : ''}}" wx:for="{{calendar}}" wx:key="id">
+      <text class="sk-cal-name">{{item.name}}</text>
+      <text class="sk-cal-tier">{{item.tier}}</text>
+      <text class="sk-cal-when">{{item.when}}</text>
+      <text class="sk-cal-state is-{{item.ready ? (item.state === '未开启' ? 'off' : 'on') : 'plan'}}">{{item.now && item.ready && item.state !== '未开启' ? '档期中' : item.state}}</text>
+    </view>
+    <text class="sk-foot">规划中的皮肤已登记日期，图做好后上线即自动生效。</text>
   </view>
 
   <view class="sk-card" wx:for="{{rows}}" wx:key="id" wx:for-index="i">
@@ -23,11 +56,15 @@
     </view>
     <text class="sk-card-desc">{{item.desc}}</text>
 
-    <view class="sk-seg">
+    <view class="sk-seg" wx:if="{{!item.season}}">
       <view class="sk-seg-i {{item.mode === m.key ? 'is-on' : ''}}" wx:for="{{modes}}" wx:for-item="m" wx:key="key" data-i="{{i}}" data-mode="{{m.key}}" bindtap="onMode" hover-class="tap-press" hover-stay-time="80">{{m.label}}</view>
     </view>
+    <view class="sk-seg" wx:else>
+      <view class="sk-seg-i {{item.mode !== 'on' ? 'is-on' : ''}}" data-i="{{i}}" data-mode="off" bindtap="onMode" hover-class="tap-press" hover-stay-time="80">随节气</view>
+      <view class="sk-seg-i {{item.mode === 'on' ? 'is-on' : ''}}" data-i="{{i}}" data-mode="on" bindtap="onMode" hover-class="tap-press" hover-stay-time="80">立即开启</view>
+    </view>
 
-    <view class="sk-window {{item.mode === 'auto' ? '' : 'is-dim'}}">
+    <view class="sk-window {{item.mode === 'auto' ? '' : 'is-dim'}}" wx:if="{{!item.lunar && !item.season}}">
       <text class="sk-window-k">档期</text>
       <picker mode="date" start="2026-01-01" end="2026-12-31" value="{{item.fromDate}}" data-i="{{i}}" bindchange="onFrom">
         <view class="sk-date" hover-class="tap-press" hover-stay-time="80">{{item.from}}</view>
@@ -37,6 +74,10 @@
         <view class="sk-date" hover-class="tap-press" hover-stay-time="80">{{item.to}}</view>
       </picker>
       <text class="sk-window-note">含首尾 · 每年循环</text>
+    </view>
+    <view class="sk-window" wx:else>
+      <text class="sk-window-k">档期</text>
+      <text class="sk-window-rule">{{item.rule}}{{item.lunar && item.from ? '：下一次 ' + item.from + ' 至 ' + item.to : ''}}</text>
     </view>
 
     <view class="sk-card-foot">

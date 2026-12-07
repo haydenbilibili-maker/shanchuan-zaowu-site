@@ -242,10 +242,12 @@ function demoStamps() {
 
 const scenes = [
   { name: 'home', page: 'home', h: 3600, data: homeData() },
-  { name: 'home-christmas', page: 'home', h: 1700, data: homeData(skinDecoData(true)) },
-  { name: 'skin-config', page: 'skinConfig', h: 1500, data: { ready: true, loading: false, saving: false, dirty: true, preview: 'christmas', hint: '',
-    modes: [{ key: 'off', label: '关闭' }, { key: 'auto', label: '按档期' }, { key: 'on', label: '立即开启' }], activeText: '有改动未保存',
-    rows: [{ id: 'christmas', name: '圣诞', en: 'CHRISTMAS', desc: '首页松枝花环与轻雪、节日卡（去礼赠）、Tab 栏花环线与小星、馆藏 / 购物车 / 我的页顶花环。', swatches: ['#4F7A5E', '#C2463A', '#C4A76C', '#F4EFE6'], mode: 'auto', from: '12-18', to: '12-26', fromDate: '2026-12-18', toDate: '2026-12-26', status: { text: '等档期 · 12-18 自动换上', tone: 'wait' } }] } },
+  { name: 'home-christmas', page: 'home', h: 1700, tab: { skin: 'christmas' }, data: homeData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
+  { name: 'home-newyear', page: 'home', h: 1700, tab: { skin: 'newyear' }, data: homeData(skinDecoData({ id: 'newyear', label: '2027', term: '', tone: '' })) },
+  { name: 'home-chunjie', page: 'home', h: 1700, tab: { skin: 'chunjie' }, data: homeData(skinDecoData({ id: 'chunjie', label: '丁未羊年', term: '', tone: '' })) },
+  { name: 'home-season-xia', page: 'home', h: 1700, tab: { skin: 'season', skinTone: 'xia' }, data: homeData(skinDecoData({ id: 'season', label: '夏', term: '立夏', tone: 'xia' })) },
+  { name: 'home-season-qiu', page: 'home', h: 1700, tab: { skin: 'season', skinTone: 'qiu' }, data: homeData(skinDecoData({ id: 'season', label: '秋', term: '', tone: 'qiu' })) },
+  { name: 'skin-config', page: 'skinConfig', h: 3000, data: skinConfigScene() },
   { name: 'calendar-day', page: 'calendar', h: 2900, data: calendarScene('2027-03-21', { stamped: true }) },
   { name: 'calendar-plain', page: 'calendar', h: 2700, data: calendarScene('2027-01-07', { stamped: true, stampFresh: false }) },
   { name: 'calendar-stamps', page: 'stamps', h: 1800, data: stampsScene(2, demoStamps(), false) },
@@ -331,14 +333,41 @@ function inlineSkinDeco(s) {
   if (!/<skin-deco\b/.test(s)) return s
   const body = read(join(MP, SKIN_DECO + '.wxml')).replace(/<!--[\s\S]*?-->/g, '')
   return s.replace(/<skin-deco\s+variant="([a-z]+)"(?:\s+class="([^"]*)")?\s*\/>/g, (_, v, cls) =>
-    `<view class="${cls || ''}">${body.replace(/\{\{variant === '([a-z]+)'\}\}/g, (m, w) => (w === v ? '{{true}}' : '{{false}}'))}</view>`)
+    `${v === 'card' ? '<block wx:if="{{card}}">' : ''}<view class="${cls || ''}">${body.replace(/\{\{variant === '([a-z]+)'\}\}/g, (m, w) => (w === v ? '{{true}}' : '{{false}}'))}</view>${v === 'card' ? '</block>' : ''}`)
 }
-function skinDecoData(on) {
-  if (!on) return { skin: '' }
-  const mm = { exports: {} }
-  new Function('module', 'exports', 'require', read(join(MP, 'subpackages/plays/components/SkinDeco/art.js')))(mm, mm.exports, () => ({}))
-  const flakes = Array.from({ length: 14 }, (_, i) => ({ key: 'f' + i, style: `left:${(i * 53 + 7) % 100}%;width:${6 + ((i * 7) % 4) * 3}rpx;height:${6 + ((i * 7) % 4) * 3}rpx;top:${(i * 37) % 420}rpx;opacity:.7;` }))
-  return { skin: 'christmas', garland: mm.exports.garland(), holly: mm.exports.holly(), flakes }
+/** 真跑工作台皮肤页 + 云函数 skinCalendar（假 wx / 假页门禁），取 applyRows 后的数据 */
+function skinConfigScene() {
+  const fn = { exports: {} }
+  const fnReq = (r) => (r === 'wx-server-sdk' ? { init() {}, DYNAMIC_CURRENT_ENV: '', database: () => ({ command: {}, serverDate() {} }), getWXContext: () => ({}) } : {})
+  new Function('module', 'exports', 'require', read(join(MP, 'cloudfunctions/getContentDisplayFlags/index.js')))(fn, fn.exports, fnReq)
+  const sk = fn.exports._skin
+  const cfg = sk.normalizeSkinConfig({ auto: true, seasons: true, skins: { chunjie: { mode: 'auto' }, newyear: { mode: 'auto' }, christmas: { mode: 'auto' }, season: { mode: 'off' } } })
+  let def
+  new Function('Page', 'require', 'wx', read(join(MP, 'subpackages/manager/skin-config/index.js')))((d) => { def = d }, () => ({}), {})
+  const self = { data: JSON.parse(JSON.stringify(def.data)), setData(d) { Object.assign(this.data, d) } }
+  Object.keys(def).forEach((k) => { if (typeof def[k] === 'function') self[k] = def[k].bind(self) })
+  self._calendar = sk.skinCalendar(cfg, 2026, '12-07')
+  self.setData({ ready: true, loading: false, auto: true, seasons: true, preview: 'chunjie' })
+  self.applyRows(cfg.skins, { id: 'season', name: '节气四季', label: '冬', term: '大雪' }, false)
+  return self.data
+}
+/** 真跑 SkinDeco 组件（假 Component / 假 utils/skin），三种 variant 各算一遍再合并（键互不重叠：heroImg / cardImg / stripImg） */
+function skinDecoData(info) {
+  if (!info) return { skin: '' }
+  const art = { exports: {} }
+  new Function('module', 'exports', 'require', read(join(MP, 'subpackages/plays/components/SkinDeco/art.js')))(art, art.exports, () => ({}))
+  let def
+  const req = (r) => (/art$/.test(r) ? art.exports : { currentSkinId() {}, currentSkinInfo: () => info, subscribeSkin() {}, ensureSkin() {} })
+  new Function('Component', 'require', 'wx', read(join(MP, 'subpackages/plays/components/SkinDeco/index.js')))((d) => { def = d }, req, {})
+  const out = {}
+  for (const variant of ['strip', 'card', 'hero']) {
+    const self = { data: {}, properties: { variant }, setData(d) { Object.assign(this.data, d) } }
+    def.methods.apply.call(self, info)
+    Object.entries(self.data).forEach(([k, v]) => { if (v && (!Array.isArray(v) || v.length) && !(k in out && k === 'skin')) out[k] = v })
+  }
+  out.skin = info.id
+  out.particles = (out.particles || []).map((p) => ({ ...p, style: p.style + `top:${(parseInt(p.key.slice(1), 10) * 37) % 300}rpx;opacity:.8;` }))
+  return out
 }
 const unwrapGate = (s) => inlineSkinDeco(inlineTemplates(unwrapGateOnly(s)))
 
@@ -364,7 +393,7 @@ img:not([src]), img[src=""] { visibility: hidden; }
 .floating, .floating-shadow, .slide-up-anim, .blink { animation: none !important; }
 ${scene.fragment ? `img[aria-mode="aspectFill"] { object-fit: cover; } img[aria-mode="aspectFit"] { object-fit: contain; } img[aria-mode="widthFix"] { height: auto !important; }
 .detail-spec-swiper { position: relative; } .detail-spec-swiper > div:not(:first-child) { display: none; } .detail-spec-swiper > div { height: 100%; }` : ''}
-</style></head><body>${body.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`)}${measure ? `<script>${MEASURE_JS}</script>` : ''}${scene.fragment ? specEmulation() : ''}</body></html>`
+</style></head><body>${body.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`)}${scene.tab ? (() => { const t = tabBarHtml(rpx2px, scene.tab); return `<style>${t.css}</style>${t.html.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`)}` })() : ''}${measure ? `<script>${MEASURE_JS}</script>` : ''}${scene.fragment ? specEmulation() : ''}</body></html>`
   const htmlPath = join(tmpdir(), `a-flow-${scene.name}-${process.pid}.html`)
   writeFileSync(htmlPath, html)
   const out = join(outDir, `${scene.name}.png`)
@@ -428,14 +457,14 @@ const DEVICE_JS = `(() => {
   const pre = document.createElement('pre'); pre.id = '__m'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre)
 })()`
 
-function tabBarHtml(px) {
+function tabBarHtml(px, extra = {}) {
   const js = read(join(MP, 'custom-tab-bar/index.js'))
   const lit = js.slice(js.indexOf('list: [') + 6, js.indexOf('\n    ]', js.indexOf('list: [')) + 6)
   const list = Function(`return ${lit}`)().map((it) => ({
     ...it, iconPath: `file://${join(MP, it.iconPath)}`, selectedIconPath: `file://${join(MP, it.selectedIconPath)}`
   }))
   const wxml = read(join(MP, 'custom-tab-bar/index.wxml'))
-  const html = renderWxml(wxml, { list, selected: 0, hidden: false, color: '#8A857C', selectedColor: '#C4A76C', showCartBadge: false }, { lenient: true })
+  const html = renderWxml(wxml, { list, selected: 0, hidden: false, color: '#8A857C', selectedColor: '#C4A76C', showCartBadge: false, skin: '', skinTone: '', ...extra }, { lenient: true })
   return { html, css: px(loadWxss(join(MP, 'custom-tab-bar/index.wxss'))) }
 }
 

@@ -2,9 +2,12 @@
 /**
  * check:skins —— 多皮肤模式（2026-12-07 产品负责人「开发多皮肤模式：超管工作台皮肤开关 + 首套圣诞皮肤」）
  *
- *  S1 同一份皮肤 id：云函数 SKIN_REGISTRY ≡ 小程序 utils/skin.js SKIN_IDS ≡ 工作台皮肤页 SKINS
- *  S2 生效判定在服务端、按北京时间：真跑 getContentDisplayFlags 真源 + 内存库 + 假时钟 ——
- *     没配置 → 默认皮肤；按档期含首尾、档期外收起、跨年档期；立即开启无视档期；非法档期回落默认档期；未登记 id 丢弃
+ *  S1 同一份皮肤 id：云函数 SKIN_REGISTRY 里 ready 的 ≡ 小程序 utils/skin.js SKIN_IDS ≡ 工作台皮肤页 SKINS ≡ 装饰组件会画的
+ *     （「规划中」的皮肤只在云函数登记档期，不得出现在 C 端与工作台卡片里）
+ *  S2 自动切换策略在服务端、按北京时间：真跑 getContentDisplayFlags 真源 + 内存库 + 假时钟 ——
+ *     没配置 / 总开关关 → 默认；按档期含首尾、档期外收起、跨年；立即开启优先且无视总开关；
+ *     春节按农历表（2027 除夕前一周 01-30 至元宵 02-20）+ 干支年；新年跨年；大节优先于节气底；
+ *     节气四季按立春 / 立夏 / 立秋 / 立冬换季、交节日带节气名；审核模式一律默认；规划中的皮肤永不生效；未登记 id 丢弃
  *  S3 只有超管能写、只写皮肤集合：非员工 / 店长 → 拒且零写入；超管 → 只写 app_skin_config/main，
  *     内容开关的 save 出参与写库都不带 skin（皮肤不混进内容开关文档，否则任何一次保存开关都会把皮肤冲掉）
  *  S4 C 端：normalizeContentDisplayFlags 只放行合法 skin；fetch 两条路径都把开关交给 utils/skin
@@ -103,51 +106,74 @@ async function check(src) {
   const e = []
   // S1
   const ids = (re, text) => { const m = text.match(re); return m ? m[1] : '' }
-  const fnIds = Object.keys((makeFn(src, {}).skin || {}).SKIN_REGISTRY || {}).sort().join(',')
+  const reg = (makeFn(src, {}).skin || {}).SKIN_REGISTRY || {}
+  const fnIds = Object.keys(reg).filter((id) => reg[id].ready).sort().join(',')
   const clientIds = (ids(/const SKIN_IDS = \[([^\]]*)\]/, src.skin).match(/'([a-z]+)'/g) || []).map((x) => x.slice(1, -1)).sort().join(',')
   const pageIds = (src.page.match(/^\s{4}id: '([a-z]+)'/gm) || []).map((x) => x.replace(/.*'([a-z]+)'/, '$1')).sort().join(',')
-  if (!fnIds || fnIds !== clientIds || fnIds !== pageIds) e.push(`S1 皮肤 id 三处不一致：云函数 [${fnIds}] / utils/skin [${clientIds}] / 工作台 [${pageIds}]`)
+  const decoIds = ['christmas', 'newyear', 'chunjie', 'season'].filter((id) => new RegExp(`id === '${id}'`).test(src.deco)).sort().join(',')
+  if (!fnIds || fnIds !== clientIds || fnIds !== pageIds || fnIds !== decoIds) e.push(`S1 就绪皮肤 id 不一致：云函数 [${fnIds}] / utils/skin [${clientIds}] / 工作台 [${pageIds}] / 装饰组件 [${decoIds}]`)
+  if (!Object.keys(reg).some((id) => !reg[id].ready)) e.push('S1 2027 皮肤年历应登记规划中的皮肤（端午 / 七夕 / 中秋 / 国庆 / 商业节点）')
 
   // S2
-  const run = async (iso, skins) => withClock(iso, async () => {
+  const run = async (iso, doc, opts = {}) => withClock(iso, async () => {
     const f = makeFn(src, {})
-    if (skins) f.store.app_skin_config.main = { skins }
+    if (doc) f.store.app_skin_config.main = doc
+    if (opts.review) f.store.content_display_flags.main = { _id: 'main', status: 'active', priority: 1, reviewMode: true }
     const r = await f.main({ action: 'get' })
     return r && r.flags ? r.flags.skin : 'NO_FLAGS'
   })
+  const A = (skins, extra) => Object.assign({ auto: true, skins }, extra || {})
   const C = (mode, from, to) => ({ christmas: { mode, from, to } })
+  const ALL = { chunjie: { mode: 'auto' }, newyear: { mode: 'auto', from: '12-30', to: '01-03' }, christmas: { mode: 'auto', from: '12-18', to: '12-26' }, season: { mode: 'off' } }
+  const FULL = A(ALL, { seasons: true })
   const cases = [
     ['没配置 → 默认', '2027-12-20T04:00:00Z', null, null],
-    ['按档期首日（北京时间 12-18 00:30，UTC 仍是 12-17）', '2027-12-17T16:30:00Z', C('auto', '12-18', '12-26'), 'christmas'],
-    ['按档期末日', '2027-12-26T15:00:00Z', C('auto', '12-18', '12-26'), 'christmas'],
-    ['档期外（北京时间 12-27 00:10）收起', '2027-12-26T16:10:00Z', C('auto', '12-18', '12-26'), null],
-    ['跨年档期 01-02 仍生效', '2028-01-02T04:00:00Z', C('auto', '12-28', '01-03'), 'christmas'],
-    ['跨年档期外', '2028-02-02T04:00:00Z', C('auto', '12-28', '01-03'), null],
-    ['立即开启无视档期', '2027-07-01T04:00:00Z', C('on', '12-18', '12-26'), 'christmas'],
-    ['关闭在档期内也不生效', '2027-12-20T04:00:00Z', C('off', '12-18', '12-26'), null],
-    ['非法档期回落默认档期（12-20 在默认 12-18…12-26 内）', '2027-12-20T04:00:00Z', C('auto', '13-40', 'xx'), 'christmas'],
-    ['未登记的皮肤 id 丢弃', '2027-12-20T04:00:00Z', { halloween: { mode: 'on', from: '10-01', to: '10-31' } }, null]
+    ['按档期首日（北京时间 12-18 00:30，UTC 仍是 12-17）', '2027-12-17T16:30:00Z', A(C('auto', '12-18', '12-26')), 'christmas'],
+    ['按档期末日', '2027-12-26T15:00:00Z', A(C('auto', '12-18', '12-26')), 'christmas'],
+    ['档期外（北京时间 12-27 00:10）收起', '2027-12-26T16:10:00Z', A(C('auto', '12-18', '12-26')), null],
+    ['跨年档期 01-02 仍生效', '2028-01-02T04:00:00Z', A(C('auto', '12-28', '01-03')), 'christmas'],
+    ['跨年档期外', '2028-02-02T04:00:00Z', A(C('auto', '12-28', '01-03')), null],
+    ['自动切换总开关关着 → 档期内也不换', '2027-12-20T04:00:00Z', { skins: C('auto', '12-18', '12-26') }, null],
+    ['立即开启无视档期与总开关', '2027-07-01T04:00:00Z', { skins: C('on', '12-18', '12-26') }, 'christmas'],
+    ['关闭在档期内也不生效', '2027-12-20T04:00:00Z', A(C('off', '12-18', '12-26')), null],
+    ['非法档期回落默认档期（12-20 在默认 12-18…12-26 内）', '2027-12-20T04:00:00Z', A(C('auto', '13-40', 'xx')), 'christmas'],
+    ['未登记的皮肤 id 丢弃', '2027-12-20T04:00:00Z', A({ halloween: { mode: 'on', from: '10-01', to: '10-31' } }), null],
+    ['春节首日 2027-01-30（除夕前一周）', '2027-01-29T16:30:00Z', FULL, 'chunjie', '丁未羊年'],
+    ['春节末日 2027-02-20（元宵）', '2027-02-20T15:00:00Z', FULL, 'chunjie'],
+    ['元宵次日回到节气底 · 春', '2027-02-21T04:00:00Z', FULL, 'season', '春'],
+    ['春节前一天是节气底 · 冬', '2027-01-29T04:00:00Z', FULL, 'season', '冬'],
+    ['新年跨年：2027-12-31 显示 2028', '2027-12-31T04:00:00Z', FULL, 'newyear', '2028'],
+    ['新年跨年：2028-01-03 仍生效', '2028-01-03T04:00:00Z', FULL, 'newyear'],
+    ['圣诞优先于节气底', '2027-12-22T04:00:00Z', FULL, 'christmas'],
+    ['立夏交节日带节气名', '2027-05-06T04:00:00Z', FULL, 'season', '夏', '立夏'],
+    ['立秋', '2027-08-08T04:00:00Z', FULL, 'season', '秋', '立秋'],
+    ['随节气关着 → 平日默认', '2027-05-06T04:00:00Z', A(ALL), null],
+    ['审核模式一律默认（哪怕立即开启）', '2027-12-20T04:00:00Z', { auto: true, skins: C('on', '12-18', '12-26') }, null, null, null, { review: true }],
+    ['规划中的中秋（2027-09-15）不生效、也不能被立即开启', '2027-09-15T04:00:00Z', A({ zhongqiu: { mode: 'on' } }), null]
   ]
-  for (const [name, iso, skins, want] of cases) {
+  for (const [name, iso, doc, want, label, term, opts] of cases) {
     let got
-    try { got = await run(iso, skins) } catch (err) { e.push(`S2 ${name}：云函数抛错 ${err.message}`); continue }
+    try { got = await run(iso, doc, opts) } catch (err) { e.push(`S2 ${name}：云函数抛错 ${err.message}`); continue }
     const id = got && got.id ? got.id : null
     if (id !== want) e.push(`S2 ${name}：期望 ${want || '默认'}，实际 ${id || '默认'}`)
+    else if (label && got.label !== label) e.push(`S2 ${name}：标签期望 ${label}，实际 ${got.label}`)
+    else if (term && got.term !== term) e.push(`S2 ${name}：节气期望 ${term}，实际 ${got.term || '无'}`)
   }
 
   // S3
   for (const [name, who] of [['非员工', { openid: 'u1' }], ['店长（非超管）', { openid: 'm1', staff: true }]]) {
     const f = makeFn(src, who)
-    const r = await f.main({ action: 'saveSkin', skins: C('on', '12-18', '12-26') })
+    const r = await f.main({ action: 'saveSkin', auto: true, skins: C('on', '12-18', '12-26') })
     if (r.success !== false || f.writes.length) e.push(`S3 ${name}保存皮肤应被拒且零写入（success=${r.success}，写入 ${f.writes.length} 次）`)
   }
   {
     const f = makeFn(src, { openid: 's1', staff: true, superAdmin: true })
-    const r = await withClock('2027-12-20T04:00:00Z', () => f.main({ action: 'saveSkin', skins: Object.assign(C('auto', '12-18', '12-26'), { evil: { mode: 'on' } }) }))
+    const r = await withClock('2027-12-20T04:00:00Z', () => f.main({ action: 'saveSkin', auto: true, seasons: true, skins: Object.assign(C('auto', '12-18', '12-26'), { evil: { mode: 'on' } }) }))
     const bad = f.writes.filter((w) => !(w.name === 'app_skin_config' && w.id === 'main'))
     if (!r.success || !f.writes.length || bad.length) e.push(`S3 超管保存应只写 app_skin_config/main（success=${r.success}，越界写入 ${bad.length} 次）`)
     const saved = f.store.app_skin_config.main
     if (saved && saved.skins && saved.skins.evil) e.push('S3 未登记的皮肤 id 被写进库')
+    if (saved && (saved.auto !== true || saved.seasons !== true)) e.push('S3 自动切换 / 随节气两个总开关没写进库')
   }
   {
     const f = makeFn(src, { openid: 's1', staff: true, superAdmin: true })
@@ -194,8 +220,9 @@ async function check(src) {
   })
   if (!src.pageJsons.some((x) => /<skin-deco variant="hero"/.test(x.wxml)) || !src.pageJsons.some((x) => /<skin-deco variant="card"/.test(x.wxml))) e.push('S6 首页缺花环或节日卡')
   if (/require\([^)]*SkinDeco|art\.js/.test(src.skin + src.tabbar)) e.push('S6 主包不得引分包里的皮肤图')
-  if (!/^<block wx:if="\{\{skin === 'christmas'\}\}">/m.test(src.decoWxml)) e.push('S6 默认皮肤时装饰组件必须不渲染任何节点')
-  if (/animation-iteration-count:\s*infinite/.test(src.decoWxss) && !/@media \(prefers-reduced-motion: reduce\)/.test(src.decoWxss)) e.push('S6 落雪是无限动画，必须有 prefers-reduced-motion 分支')
+  if (!/^<block wx:if="\{\{skin\}\}">/m.test(src.decoWxml) || !/if \(!id\) \{\s*\n\s*if \(this\.data\.skin\) this\.setData\(\{ skin: '' \}\)/.test(src.deco)) e.push('S6 默认皮肤时装饰组件必须不渲染任何节点')
+  if (!/action: 'saveSkin', auto: this\.data\.auto, seasons: this\.data\.seasons, skins/.test(src.page)) e.push('S6 工作台保存要带上自动切换 / 随节气两个总开关')
+  if (/animation-iteration-count:\s*infinite/.test(src.decoWxss) && !/@media \(prefers-reduced-motion: reduce\)/.test(src.decoWxss)) e.push('S6 落雪 / 闪烁 / 摆灯是无限动画，必须有 prefers-reduced-motion 分支')
   if (!/subscribeSkin/.test(src.tabbar) || !/_unsubSkin\(\)/.test(src.tabbar)) e.push('S6 Tab 栏要订阅皮肤并在卸载时退订')
   if (!src.reg.rules || !/"read":\s*false/.test(src.reg.rules) || !/"write":\s*false/.test(src.reg.rules) || !src.reg.schema || !src.reg.cloud) e.push('S6 app_skin_config 三处同步不全或规则不是读写全拒')
   return e
@@ -206,18 +233,25 @@ async function main() {
   if (process.argv.includes('--selftest')) {
     const rep = (k, a, b) => Object.assign({}, src, { [k]: src[k].replace(a, b) })
     const injections = [
-      ['小程序多登记一套皮肤', rep('skin', "const SKIN_IDS = ['christmas']", "const SKIN_IDS = ['christmas', 'spring']")],
+      ['小程序多登记一套皮肤', rep('skin', "const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'season']", "const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'season', 'zhongqiu']")],
       ['生效判定改用 UTC 日期', rep('fn', 'new Date((now || new Date()).getTime() + 8 * 3600 * 1000)', 'new Date((now || new Date()).getTime())')],
       ['档期不含末日', rep('fn', 'return mmdd >= from && mmdd <= to', 'return mmdd >= from && mmdd < to')],
       ['跨年档期判反', rep('fn', 'return mmdd >= from || mmdd <= to', 'return mmdd >= from && mmdd <= to')],
-      ['立即开启也看档期', rep('fn', "return mode === 'on' || inWindow(today, c.from, c.to)", 'return inWindow(today, c.from, c.to)')],
+      ['立即开启也受总开关管', rep('fn', "  if (forced) return out(forced, 'on', '')\n  if (!config.auto) return null", "  if (!config.auto) return null\n  if (forced) return out(forced, 'on', '')")],
+      ['总开关形同虚设', rep('fn', "  if (!config.auto) return null\n", '')],
+      ['节气底压过大节', rep('fn', "const TIER_ORDER = ['A', 'B', 'D']", "const TIER_ORDER = ['D', 'A', 'B']")],
+      ['审核模式也换装', rep('fn', '  if (opts && opts.reviewMode) return null\n', '')],
+      ['规划中的皮肤也能开（两道闸都拆）', rep('fn', /SKIN_REGISTRY\[id\]\.ready\)\n  const out|reg\.ready && SKIN_MODES/g, (m) => (m.startsWith('reg') ? 'SKIN_MODES' : 'id)\n  const out'))],
+      ['春节农历表错一年', rep('fn', "2027: '02-06'", "2027: '01-26'")],
+      ['装饰组件漏画春节', rep('deco', /id === 'chunjie'/g, "id === 'chunjie_x'")],
       ['店长也能保存皮肤', rep('fn', "if (!isSuper) return { success: false, code: 'FORBIDDEN', msg: '仅超管可设置皮肤' }", '')],
       ['皮肤混进内容开关文档', rep('fn', '    reviewSnapshot: incoming.reviewSnapshot\n  })', '    reviewSnapshot: incoming.reviewSnapshot\n  })\n  flags.skin = incoming.skin')],
       ['C 端放行任意 skin', rep('flags', "/^[a-z]{2,20}$/.test(src.skin.id)", 'true')],
       ['SWR 回调不交给皮肤', rep('flags', '          applySkinFlag(data.flags || data)\n', '')],
       ['磁贴不判权限', rep('cfg', '    if (!canSeeMenu(this.data.workspaceRole, MENU_KEYS.SKIN_CONFIG)) {\n      this.showHubTip', '    if (false) {\n      this.showHubTip')],
       ['皮肤页放宽到店长', rep('page', "const staff = await guardStaffPage('super_admin')", "const staff = await guardStaffPage('manager')")],
-      ['默认皮肤也渲染节点', rep('decoWxml', "<block wx:if=\"{{skin === 'christmas'}}\">", '<block>')],
+      ['默认皮肤也渲染节点', rep('decoWxml', '<block wx:if="{{skin}}">', '<block>')],
+      ['工作台保存丢了总开关', rep('page', "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, skins", "action: 'saveSkin', skins")],
       ['落雪没有减弱动态分支', rep('decoWxss', '@media (prefers-reduced-motion: reduce)', '@media (min-width: 9999px)')],
       ['首页同步引用分包组件', Object.assign({}, src, { pageJsons: src.pageJsons.map((x) => (x.p === 'index' ? Object.assign({}, x, { json: x.json.replace(/,?\s*"skin-deco": "view"/, '') }) : x)) })],
       ['新集合漏登记规则', Object.assign({}, src, { reg: Object.assign({}, src.reg, { rules: '' }) })]
@@ -238,7 +272,7 @@ async function main() {
     errs.forEach((x) => console.error('  - ' + x))
     process.exit(1)
   }
-  console.log('✓ check:skins：皮肤 id 三处一致 / 服务端北京时间判档期（含首尾·跨年·立即开启）/ 仅超管且只写皮肤集合 / C 端归一 / 工作台接线 / 分包异步与减弱动态 全部通过')
+  console.log('✓ check:skins：就绪皮肤 id 四处一致 / 服务端自动切换策略（北京时间·农历春节·跨年新年·节气四季·审核模式·规划中不生效）/ 仅超管且只写皮肤集合 / C 端归一 / 工作台接线 / 分包异步与减弱动态 全部通过')
 }
 
 main().catch((e) => { console.error(e); process.exit(1) })

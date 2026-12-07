@@ -18,12 +18,44 @@ const SKIN_COLLECTION = 'app_skin_config'
 const SKIN_DOC = 'main'
 
 /**
- * 已上线的皮肤（与小程序 utils/skin.js 的 SKINS 同一份 id；守卫 check:skins 比对）。
- * window：默认档期（北京时间 MM-DD，含首尾）；超管可在工作台改档期。
+ * 皮肤年历与自动切换（2026-12-07；与小程序 utils/skin.js SKIN_IDS、工作台皮肤页 SKINS 同一份 id，守卫 check:skins 比对）
+ *
+ * tier（层，越小越优先）：A 大节 / B 商业节点（须超管单独开启）/ D 节气四季底（总开关 seasons 控制）
+ * window：fixed 公历 MM-DD（含首尾，可跨年，超管可改）/ lunar 按农历节日表（正月初一等公历日期，前后偏移天数）/ season 按当年节气表
+ * ready：图与样式已就绪才参与切换；规划中的皮肤只在工作台年历里显示日期
  */
 const SKIN_REGISTRY = {
-  christmas: { name: '圣诞', window: { from: '12-18', to: '12-26' } }
+  chunjie: { name: '春节', tier: 'A', ready: true, window: { type: 'lunar', fest: 'cny', before: 7, after: 14 } },
+  newyear: { name: '新年', tier: 'A', ready: true, window: { type: 'fixed', from: '12-30', to: '01-03' } },
+  christmas: { name: '圣诞', tier: 'A', ready: true, window: { type: 'fixed', from: '12-18', to: '12-26' } },
+  duanwu: { name: '端午', tier: 'A', ready: false, window: { type: 'lunar', fest: 'duanwu', before: 4, after: 2 } },
+  qixi: { name: '七夕', tier: 'A', ready: false, window: { type: 'lunar', fest: 'qixi', before: 2, after: 0 } },
+  zhongqiu: { name: '中秋', tier: 'A', ready: false, window: { type: 'lunar', fest: 'zhongqiu', before: 4, after: 2 } },
+  guoqing: { name: '国庆', tier: 'A', ready: false, window: { type: 'fixed', from: '10-01', to: '10-07' } },
+  midyear: { name: '年中藏品节', tier: 'B', ready: false, window: { type: 'fixed', from: '06-14', to: '06-18' } },
+  double11: { name: '双十一', tier: 'B', ready: false, window: { type: 'fixed', from: '11-01', to: '11-11' } },
+  season: { name: '节气四季', tier: 'D', ready: true, window: { type: 'season' } }
 }
+
+/** 农历节日的公历日期（香港天文台公历与农历对照；2027 与博物日历同源）。表外年份 → 该皮肤当年不自动 */
+const LUNAR_FESTS = {
+  cny: { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03' },
+  duanwu: { 2027: '06-09' },
+  qixi: { 2027: '08-08' },
+  zhongqiu: { 2027: '09-15' }
+}
+
+/** 节气（北京时间交节日）；四季底按立春 / 立夏 / 立秋 / 立冬切。表外年份 → 四季底当年不自动 */
+const SOLAR_TERMS = {
+  2027: {
+    '01-05': '小寒', '01-20': '大寒', '02-04': '立春', '02-19': '雨水', '03-06': '惊蛰', '03-21': '春分',
+    '04-05': '清明', '04-20': '谷雨', '05-06': '立夏', '05-21': '小满', '06-06': '芒种', '06-21': '夏至',
+    '07-07': '小暑', '07-23': '大暑', '08-08': '立秋', '08-23': '处暑', '09-08': '白露', '09-23': '秋分',
+    '10-08': '寒露', '10-23': '霜降', '11-07': '立冬', '11-22': '小雪', '12-07': '大雪', '12-22': '冬至'
+  }
+}
+
+const TIER_ORDER = ['A', 'B', 'D']
 const SKIN_MODES = ['off', 'auto', 'on']
 
 function getDefaultFlags() {
@@ -299,49 +331,135 @@ function isMmdd(v) {
   return typeof v === 'string' && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)
 }
 
-/** 单个皮肤的配置：mode ∈ off / auto / on；档期非法时回落默认档期 */
+/** 单个皮肤的配置：mode ∈ off / auto / on；fixed 档期非法时回落默认档期；lunar / season 档期不由人改 */
 function normalizeSkinEntry(id, raw) {
   const reg = SKIN_REGISTRY[id]
   const src = raw && typeof raw === 'object' ? raw : {}
-  const mode = SKIN_MODES.indexOf(src.mode) >= 0 ? src.mode : 'off'
-  const from = isMmdd(src.from) ? src.from : reg.window.from
-  const to = isMmdd(src.to) ? src.to : reg.window.to
-  return { mode, from, to }
+  const mode = reg.ready && SKIN_MODES.indexOf(src.mode) >= 0 ? src.mode : 'off'
+  const out = { mode }
+  if (reg.window.type === 'fixed') {
+    out.from = isMmdd(src.from) ? src.from : reg.window.from
+    out.to = isMmdd(src.to) ? src.to : reg.window.to
+  }
+  return out
 }
 
-/** 整份皮肤配置：只认登记过的皮肤 id，其余丢弃 */
+/** 整份皮肤配置：auto 自动切换总开关（缺省关）· seasons 节气四季底（缺省关）· 只认登记过的皮肤 id */
 function normalizeSkinConfig(raw) {
-  const src = raw && typeof raw === 'object' && raw.skins && typeof raw.skins === 'object' ? raw.skins : {}
+  const r = raw && typeof raw === 'object' ? raw : {}
+  const src = r.skins && typeof r.skins === 'object' ? r.skins : {}
   const skins = {}
   Object.keys(SKIN_REGISTRY).forEach((id) => { skins[id] = normalizeSkinEntry(id, src[id]) })
-  return { skins }
+  return { auto: r.auto === true, seasons: r.seasons === true, skins }
 }
 
-/** 北京时间 MM-DD（不依赖云函数所在时区） */
-function cstMmdd(now) {
+/** 北京时间的 { y, mmdd }（不依赖云函数所在时区） */
+function cstParts(now) {
   const t = new Date((now || new Date()).getTime() + 8 * 3600 * 1000)
-  return `${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`
+  return { y: t.getUTCFullYear(), mmdd: `${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}` }
 }
 
-/** 档期含首尾；跨年档期（如 12-28 → 01-03）按「过年」处理 */
+function cstMmdd(now) {
+  return cstParts(now).mmdd
+}
+
+/** 档期含首尾；跨年档期（如 12-30 → 01-03）按「过年」处理 */
 function inWindow(mmdd, from, to) {
   if (from <= to) return mmdd >= from && mmdd <= to
   return mmdd >= from || mmdd <= to
 }
 
-/** 当前生效的皮肤：on 优先于 auto；同级按登记顺序取第一个。返回 { id, name, until, mode } 或 null */
-function resolveActiveSkin(config, now) {
-  const today = cstMmdd(now)
-  const ids = Object.keys(SKIN_REGISTRY)
-  const pick = (mode) => ids.find((id) => {
-    const c = config.skins[id]
-    if (!c || c.mode !== mode) return false
-    return mode === 'on' || inWindow(today, c.from, c.to)
+function shiftMmdd(y, mmdd, days) {
+  const t = new Date(Date.UTC(y, Number(mmdd.slice(0, 2)) - 1, Number(mmdd.slice(3)) + days))
+  return `${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`
+}
+
+/** 某皮肤在 y 年的档期 { from, to }；拿不到（农历表外 / season）返回 null */
+function windowOf(id, conf, y) {
+  const w = SKIN_REGISTRY[id].window
+  if (w.type === 'fixed') return { from: conf.from, to: conf.to }
+  if (w.type === 'lunar') {
+    const d = (LUNAR_FESTS[w.fest] || {})[y]
+    return d ? { from: shiftMmdd(y, d, -w.before), to: shiftMmdd(y, d, w.after) } : null
+  }
+  return null
+}
+
+/** 四季底：按当年立春 / 立夏 / 立秋 / 立冬切；当天交节则带节气名 */
+function seasonOf(y, mmdd) {
+  const terms = SOLAR_TERMS[y]
+  if (!terms) return null
+  const start = (name) => Object.keys(terms).find((k) => terms[k] === name)
+  const [spring, summer, autumn, winter] = ['立春', '立夏', '立秋', '立冬'].map(start)
+  const label = mmdd >= winter || mmdd < spring ? '冬' : mmdd >= autumn ? '秋' : mmdd >= summer ? '夏' : '春'
+  return { label, term: terms[mmdd] || '' }
+}
+
+/** 年份标签：春节 = 干支生肖年；新年 = 新的公历年 */
+function labelOf(id, y, mmdd) {
+  if (id === 'chunjie') {
+    const S = '甲乙丙丁戊己庚辛壬癸', B = '子丑寅卯辰巳午未申酉戌亥', Z = '鼠牛虎兔龙蛇马羊猴鸡狗猪'
+    return `${S[(y - 4) % 10]}${B[(y - 4) % 12]}${Z[(y - 4) % 12]}年`
+  }
+  if (id === 'newyear') return String(mmdd >= '07-01' ? y + 1 : y)
+  return ''
+}
+
+/**
+ * 当前生效皮肤（自动切换策略，层层兜底）：
+ *   0 审核模式开着 → 一律默认皮肤（提审期不换装）
+ *   1 超管「立即开启」（多个时按登记顺序取第一个）
+ *   2 自动切换总开关开着：A 大节 → B 商业节点（须该皮肤设为「按档期」）→ D 节气四季底（seasons 开着）
+ *   3 默认皮肤
+ * 返回 { id, name, mode, until, label, term } 或 null
+ */
+function resolveActiveSkin(config, now, opts) {
+  if (opts && opts.reviewMode) return null
+  const { y, mmdd } = cstParts(now)
+  const ids = Object.keys(SKIN_REGISTRY).filter((id) => SKIN_REGISTRY[id].ready)
+  const out = (id, mode, until) => {
+    const sea = id === 'season' ? seasonOf(y, mmdd) : null
+    return { id, name: SKIN_REGISTRY[id].name, mode, until: until || '', label: sea ? sea.label : labelOf(id, y, mmdd), term: sea ? sea.term : '' }
+  }
+  const forced = ids.find((id) => config.skins[id].mode === 'on' && (id !== 'season' || seasonOf(y, mmdd)))
+  if (forced) return out(forced, 'on', '')
+  if (!config.auto) return null
+  for (const tier of TIER_ORDER) {
+    if (tier === 'D') {
+      if (config.seasons && SKIN_REGISTRY.season.ready && seasonOf(y, mmdd)) return out('season', 'auto', '')
+      continue
+    }
+    const hit = ids.find((id) => {
+      if (SKIN_REGISTRY[id].tier !== tier || config.skins[id].mode !== 'auto') return false
+      const w = windowOf(id, config.skins[id], y)
+      return w && inWindow(mmdd, w.from, w.to)
+    })
+    if (hit) return out(hit, 'auto', windowOf(hit, config.skins[hit], y).to)
+  }
+  return null
+}
+
+/** 工作台年历：每套皮肤（含规划中）「下一次」的档期 —— 今年的已经过了就给明年的（12 月看到的是来年春节） */
+function skinCalendar(config, y, mmdd) {
+  return Object.keys(SKIN_REGISTRY).map((id) => {
+    const reg = SKIN_REGISTRY[id]
+    let year = y
+    let w = reg.window.type === 'season' ? null : windowOf(id, config.skins[id], y)
+    if ((!w && reg.window.type === 'lunar') || (w && mmdd && w.from <= w.to && mmdd > w.to)) {
+      year = y + 1
+      w = windowOf(id, config.skins[id], year)
+    }
+    return { id, name: reg.name, tier: reg.tier, ready: reg.ready, type: reg.window.type, mode: config.skins[id].mode, year, from: w ? w.from : '', to: w ? w.to : '' }
   })
-  const id = pick('on') || pick('auto')
-  if (!id) return null
-  const c = config.skins[id]
-  return { id, name: SKIN_REGISTRY[id].name, mode: c.mode, until: c.mode === 'auto' ? c.to : '' }
+}
+
+async function readReviewMode() {
+  try {
+    const res = await readFlags()
+    return !!(res && res.flags && res.flags.reviewMode)
+  } catch (e) {
+    return false
+  }
 }
 
 async function readSkinConfig() {
@@ -360,11 +478,11 @@ async function saveSkinConfig(event, openid) {
   if (!guard.ok) return { success: false, code: guard.code, msg: guard.msg }
   const isSuper = await isSuperAdminOpenidAsync(db, openid)
   if (!isSuper) return { success: false, code: 'FORBIDDEN', msg: '仅超管可设置皮肤' }
-  const config = normalizeSkinConfig({ skins: event && event.skins })
+  const config = normalizeSkinConfig({ auto: event && event.auto, seasons: event && event.seasons, skins: event && event.skins })
   try {
     // 文档只存皮肤配置，整份 set（不存在即创建）；不涉及内容开关文档
-    await db.collection(SKIN_COLLECTION).doc(SKIN_DOC).set({ data: { skins: config.skins, updatedBy: openid, updateTime: db.serverDate() } })
-    return { success: true, skinConfig: config, skin: resolveActiveSkin(config) }
+    await db.collection(SKIN_COLLECTION).doc(SKIN_DOC).set({ data: { auto: config.auto, seasons: config.seasons, skins: config.skins, updatedBy: openid, updateTime: db.serverDate() } })
+    return { success: true, skinConfig: config, skin: resolveActiveSkin(config, null, { reviewMode: await readReviewMode() }) }
   } catch (e) {
     console.error('getContentDisplayFlags saveSkin', e)
     if (/collection|集合/.test((e && e.message) || '')) return { success: false, msg: `请先在云开发控制台创建集合 ${SKIN_COLLECTION}` }
@@ -372,7 +490,7 @@ async function saveSkinConfig(event, openid) {
   }
 }
 
-exports._skin = { SKIN_REGISTRY, normalizeSkinConfig, resolveActiveSkin, inWindow, cstMmdd }
+exports._skin = { SKIN_REGISTRY, LUNAR_FESTS, SOLAR_TERMS, normalizeSkinConfig, resolveActiveSkin, skinCalendar, inWindow, cstMmdd }
 
 exports.main = async (event) => {
   const openid = cloud.getWXContext().OPENID
@@ -391,8 +509,10 @@ exports.main = async (event) => {
     const out = Object.assign({}, res, { flags: Object.assign({}, res.flags, { museumGuideOpen, museumGuideFlag: storedGuideOpen }) })
     out.flags.museumGuideNotices = museumGuideNoticesFrom(box.doc, museumGuideOpen)
     // 皮肤：C 端只看 skin（服务端按北京时间算好的结果）；skinConfig 给工作台面板回显
-    out.flags.skin = resolveActiveSkin(skinConfig)
+    out.flags.skin = resolveActiveSkin(skinConfig, null, { reviewMode: res.flags.reviewMode === true })
     out.skinConfig = skinConfig
+    const t = cstParts()
+    out.skinCalendar = skinCalendar(skinConfig, t.y, t.mmdd)
     return out
   } catch (e) {
     console.error('getContentDisplayFlags', e)

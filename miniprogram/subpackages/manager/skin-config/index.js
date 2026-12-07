@@ -1,10 +1,14 @@
 /**
- * 超管工作台「节日皮肤」（2026-12-07 多皮肤模式）
+ * 超管工作台「节日皮肤」（2026-12-07 多皮肤模式 · 2027 皮肤年历 + 自动切换）
  *
- * 每套皮肤三档：关闭 / 按档期（北京时间 MM-DD，含首尾，可跨年）/ 立即开启；「立即开启」优先于「按档期」。
- * 生效判定在服务端（getContentDisplayFlags 按北京时间算出 flags.skin），用户端随内容开关缓存最长约 10 分钟跟上。
- * 「在本机预览」只写这台手机的本地记录（2 小时自动失效），不影响任何用户 —— 先看效果再决定开不开。
- * 门禁：磁贴仅超管可见（menu.skinConfig 只进 SUPER_ADMIN_MENUS）；页内 guardStaffPage('super_admin')；云函数 saveSkin 再判超管。
+ * 自动切换策略（判定在服务端 getContentDisplayFlags，按北京时间；本页只改配置）：
+ *   0 审核模式开着 → 一律默认皮肤（提审期不换装）
+ *   1 某套皮肤「立即开启」→ 它（多个时按登记顺序取第一个）
+ *   2「自动切换」总开关开着：A 大节（按档期）→ B 商业节点（须单独设为按档期）→ D 节气四季底（「随节气」开着）
+ *   3 默认皮肤
+ * 档期：公历节日可改（含首尾，可跨年，每年循环）；农历节日按农历表自动换算（春节 = 除夕前一周至元宵），不由人改。
+ * 「在本机预览」只写这台手机的本地记录（2 小时自动失效），不影响任何用户。
+ * 门禁：磁贴仅超管可见（menu.skinConfig）；页内 guardStaffPage('super_admin')；云函数 saveSkin 再判超管。
  * 皮肤配置存 app_skin_config/main，**不混进内容开关文档**（内容开关的保存是整份覆盖，会把皮肤冲掉）。
  */
 const { guardStaffPage } = require('../utils/staffAuth')
@@ -13,15 +17,39 @@ const { invalidateContentDisplayFlags } = require('../../../utils/contentDisplay
 
 const FN = 'getContentDisplayFlags'
 
-/** 与云函数 SKIN_REGISTRY 同一份 id（守卫 check:skins 比对） */
+/** 已就绪、可设置的皮肤（与云函数 SKIN_REGISTRY 里 ready 的 id、utils/skin SKIN_IDS 同一份；守卫 check:skins 比对） */
 const SKINS = [
+  {
+    id: 'chunjie',
+    name: '春节',
+    en: 'SPRING FESTIVAL',
+    lunar: true,
+    rule: '除夕前一周至元宵（按农历自动换算）',
+    desc: '首页宫灯逐盏轻摆与一枝红梅、新春卡（去挑年礼）、Tab 栏朱漆回纹线与朱红斗方、页顶小灯笼。',
+    swatches: ['#B23A2E', '#C4A76C', '#E0C48A', '#8C6A4A']
+  },
+  {
+    id: 'newyear',
+    name: '新年',
+    en: 'NEW YEAR',
+    desc: '首页金线烟花与星光闪烁、新年卡（翻开博物日历）、Tab 栏金色星点线与小星、页顶星点。',
+    swatches: ['#E0C48A', '#C4A76C', '#8A7346', '#F4EFE6']
+  },
   {
     id: 'christmas',
     name: '圣诞',
     en: 'CHRISTMAS',
     desc: '首页松枝花环与轻雪、节日卡（去礼赠）、Tab 栏花环线与小星、馆藏 / 购物车 / 我的页顶花环。',
-    window: { from: '12-18', to: '12-26' },
     swatches: ['#4F7A5E', '#C2463A', '#C4A76C', '#F4EFE6']
+  },
+  {
+    id: 'season',
+    name: '节气四季',
+    en: 'SOLAR TERMS',
+    season: true,
+    rule: '立春 / 立夏 / 立秋 / 立冬换季；交节当天首页出节气卡',
+    desc: '没有节日时的底色：春柳桃花、夏荷、秋银杏、冬梅与雪点；Tab 栏一条季节色细线。',
+    swatches: ['#9DBB86', '#6FA897', '#D9A24E', '#A8B6C4']
   }
 ]
 
@@ -30,6 +58,7 @@ const MODES = [
   { key: 'auto', label: '按档期' },
   { key: 'on', label: '立即开启' }
 ]
+const TIER = { A: '大节', B: '商业节点', D: '节气底' }
 
 function cstMmdd() {
   const t = new Date(Date.now() + 8 * 3600 * 1000)
@@ -40,16 +69,6 @@ function inWindow(mmdd, from, to) {
   return from <= to ? mmdd >= from && mmdd <= to : mmdd >= from || mmdd <= to
 }
 
-function statusOf(s, today) {
-  if (s.mode === 'on') return { text: '已开启 · 全部用户可见', tone: 'on' }
-  if (s.mode === 'auto') {
-    return inWindow(today, s.from, s.to)
-      ? { text: `档期中 · 到 ${s.to} 自动收起`, tone: 'on' }
-      : { text: `等档期 · ${s.from} 自动换上`, tone: 'wait' }
-  }
-  return { text: '未开启', tone: 'off' }
-}
-
 Page({
   data: {
     ready: false,
@@ -57,7 +76,11 @@ Page({
     saving: false,
     dirty: false,
     modes: MODES,
+    auto: false,
+    seasons: false,
     rows: [],
+    calendar: [],
+    calYear: '',
     activeText: '',
     preview: '',
     hint: ''
@@ -93,52 +116,120 @@ Page({
     try {
       const res = await wx.cloud.callFunction({ name: FN, data: { action: 'get' } })
       const out = (res && res.result) || {}
-      const cfg = (out.skinConfig && out.skinConfig.skins) || {}
-      const active = out.flags && out.flags.skin
-      this.applyRows(SKINS.map((k) => {
-        const c = cfg[k.id] || {}
-        return { mode: c.mode || 'off', from: c.from || k.window.from, to: c.to || k.window.to }
-      }), active)
+      const cfg = out.skinConfig || {}
+      this._calendar = out.skinCalendar || []
+      this.setData({ auto: cfg.auto === true, seasons: cfg.seasons === true })
+      this.applyRows(cfg.skins || {}, out.flags && out.flags.skin, out.flags && out.flags.reviewMode)
       this.setData({ loading: false, dirty: false })
     } catch (e) {
-      this.applyRows(SKINS.map((k) => ({ mode: 'off', from: k.window.from, to: k.window.to })), null)
+      this._calendar = []
+      this.applyRows({}, null, false)
       this.setData({ loading: false })
       this.hint('没有读到皮肤设置，下拉再试一次')
     }
   },
 
-  applyRows(confs, active) {
+  /** 卡片行 + 年历；active 为服务端算好的当前皮肤（未保存的改动时为 null） */
+  applyRows(skins, active, reviewMode) {
     const today = cstMmdd()
-    const rows = SKINS.map((k, i) => {
-      const c = confs[i]
-      return Object.assign({}, k, c, { status: statusOf(c, today), fromDate: `2026-${c.from}`, toDate: `2026-${c.to}` })
+    const cal = {}
+    ;(this._calendar || []).forEach((c) => { cal[c.id] = c })
+    const rows = SKINS.map((k) => {
+      const c = skins[k.id] || {}
+      const w = cal[k.id] || {}
+      const from = c.from || w.from || ''
+      const to = c.to || w.to || ''
+      const mode = c.mode || 'off'
+      return Object.assign({}, k, { mode, from, to, fromDate: from ? `2026-${from}` : '', toDate: to ? `2026-${to}` : '', status: this.statusOf(k, mode, from, to, today) })
     })
-    const live = active && rows.find((r) => r.id === active.id)
-    this.setData({ rows, activeText: live ? `${live.name}皮肤生效中` : '默认皮肤' })
+    const calendar = (this._calendar || []).map((c) => {
+      const row = rows.find((r) => r.id === c.id)
+      const from = row && !row.lunar && !row.season ? row.from : c.from
+      const to = row && !row.lunar && !row.season ? row.to : c.to
+      return {
+        id: c.id,
+        name: c.name,
+        tier: TIER[c.tier] || '',
+        ready: c.ready,
+        when: c.type === 'season' ? '全年 · 按节气' : from ? `${from} 至 ${to}` : '日期待定',
+        now: !!(from && inWindow(today, from, to)),
+        state: !c.ready ? '规划中' : this.isOn(c.id, row ? row.mode : c.mode) ? '已就绪' : '未开启'
+      }
+    })
+    const cny = (this._calendar || []).find((c) => c.id === 'chunjie')
+    let activeText = '默认皮肤'
+    if (reviewMode) activeText = '审核模式中 · 一律默认皮肤'
+    else if (active && active.id) {
+      const r = rows.find((x) => x.id === active.id)
+      activeText = `${r ? r.name : active.name}皮肤生效中${active.label ? ' · ' + active.label : ''}${active.term ? ' · 今日' + active.term : ''}`
+    }
+    this.setData({ rows, calendar, activeText, calYear: cny && cny.year ? String(cny.year) : '' })
   },
 
-  patchRow(i, patch) {
-    const confs = this.data.rows.map((r) => ({ mode: r.mode, from: r.from, to: r.to }))
-    Object.assign(confs[i], patch)
-    this.applyRows(confs, null)
+  /** 年历里这套皮肤会不会自动 / 已经换上：四季看两个总开关，其它看自身模式 + 自动总开关 */
+  isOn(id, mode) {
+    if (mode === 'on') return true
+    if (id === 'season') return this.data.auto && this.data.seasons
+    return mode === 'auto' && this.data.auto
+  },
+
+  statusOf(k, mode, from, to, today) {
+    if (k.season) {
+      if (mode === 'on') return { text: '已开启 · 全部用户可见', tone: 'on' }
+      return this.data.auto && this.data.seasons ? { text: '随节气 · 没有节日时自动换上', tone: 'on' } : { text: '未开启', tone: 'off' }
+    }
+    if (mode === 'on') return { text: '已开启 · 全部用户可见', tone: 'on' }
+    if (mode === 'auto') {
+      if (!this.data.auto) return { text: '自动切换总开关未开', tone: 'wait' }
+      if (!from) return { text: '今年没有农历日期，暂不自动', tone: 'wait' }
+      return inWindow(today, from, to) ? { text: `档期中 · 到 ${to} 自动收起`, tone: 'on' } : { text: `等档期 · ${from} 自动换上`, tone: 'wait' }
+    }
+    return { text: '未开启', tone: 'off' }
+  },
+
+  snapshot() {
+    const skins = {}
+    this.data.rows.forEach((r) => { skins[r.id] = r.lunar || r.season ? { mode: r.mode } : { mode: r.mode, from: r.from, to: r.to } })
+    return skins
+  },
+
+  markDirty(skins) {
+    this.applyRows(skins, null, false)
     this.setData({ dirty: true, activeText: '有改动未保存' })
+  },
+
+  onAuto(e) {
+    this.setData({ auto: !!e.detail.value })
+    this.markDirty(this.snapshot())
+  },
+
+  onSeasons(e) {
+    this.setData({ seasons: !!e.detail.value })
+    this.markDirty(this.snapshot())
   },
 
   onMode(e) {
     const i = Number(e.currentTarget.dataset.i)
     const mode = e.currentTarget.dataset.mode
-    if (!this.data.rows[i] || this.data.rows[i].mode === mode) return
-    this.patchRow(i, { mode })
+    const row = this.data.rows[i]
+    if (!row || row.mode === mode) return
+    const skins = this.snapshot()
+    skins[row.id].mode = mode
+    this.markDirty(skins)
   },
 
   onFrom(e) {
-    const i = Number(e.currentTarget.dataset.i)
-    this.patchRow(i, { from: String(e.detail.value || '').slice(5) })
+    const row = this.data.rows[Number(e.currentTarget.dataset.i)]
+    const skins = this.snapshot()
+    skins[row.id].from = String(e.detail.value || '').slice(5)
+    this.markDirty(skins)
   },
 
   onTo(e) {
-    const i = Number(e.currentTarget.dataset.i)
-    this.patchRow(i, { to: String(e.detail.value || '').slice(5) })
+    const row = this.data.rows[Number(e.currentTarget.dataset.i)]
+    const skins = this.snapshot()
+    skins[row.id].to = String(e.detail.value || '').slice(5)
+    this.markDirty(skins)
   },
 
   onPreview(e) {
@@ -156,11 +247,10 @@ Page({
 
   async onSave() {
     if (this.data.saving || !this.data.dirty) return
-    const skins = {}
-    this.data.rows.forEach((r) => { skins[r.id] = { mode: r.mode, from: r.from, to: r.to } })
+    const skins = this.snapshot()
     this.setData({ saving: true })
     try {
-      const res = await wx.cloud.callFunction({ name: FN, data: { action: 'saveSkin', skins } })
+      const res = await wx.cloud.callFunction({ name: FN, data: { action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, skins } })
       const out = (res && res.result) || {}
       if (!out.success) {
         this.setData({ saving: false })
@@ -168,8 +258,8 @@ Page({
         return
       }
       try { invalidateContentDisplayFlags() } catch (err) { /* ignore */ }
-      this.applyRows(this.data.rows.map((r) => ({ mode: r.mode, from: r.from, to: r.to })), out.skin)
       this.setData({ saving: false, dirty: false })
+      this.applyRows((out.skinConfig && out.skinConfig.skins) || skins, out.skin, false)
       this.hint('已保存。用户端约 10 分钟内跟上')
     } catch (e) {
       this.setData({ saving: false })

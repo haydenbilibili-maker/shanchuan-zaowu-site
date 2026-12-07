@@ -130,3 +130,32 @@
   border-radius: var(--r-pill, 999rpx);
   box-shadow: 0 0 0 1rpx rgba(196, 167, 108, 0.4);
 }
+
+/* 2027 皮肤年历 + 自动切换总开关（2026-12-07 第二版） */
+.sk-sw {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 14rpx 0;
+}
+.sk-sw + .sk-sw { border-top: 1rpx solid rgba(196, 167, 108, 0.2); }
+.sk-sw-main { flex: 1; display: flex; flex-direction: column; }
+.sk-sw-label { font-size: var(--fs-28); color: #F1E6CC; }
+.sk-sw-sub { margin-top: 4rpx; font-size: var(--fs-20); line-height: 1.5; color: #A09A90; }
+.sk-cal-head { display: flex; align-items: baseline; gap: 14rpx; margin-bottom: 8rpx; }
+.sk-cal-title { font-family: var(--font-brand); font-size: var(--fs-30); color: #F1E6CC; }
+.sk-cal-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 0;
+  border-top: 1rpx solid rgba(196, 167, 108, 0.16);
+}
+.sk-cal-row.is-now { background: rgba(196, 167, 108, 0.08); }
+.sk-cal-name { width: 170rpx; font-size: var(--fs-26); color: #F1E6CC; }
+.sk-cal-tier { width: 110rpx; font-size: var(--fs-20); color: #A09A90; }
+.sk-cal-when { flex: 1; font-family: var(--font-mono); font-size: var(--fs-22); color: #C9C2B4; }
+.sk-cal-state { font-size: var(--fs-20); color: #A09A90; }
+.sk-cal-state.is-on { color: #8FC79E; }
+.sk-cal-state.is-plan { color: #E0C48A; }
+.sk-window-rule { flex: 1; font-size: var(--fs-22); line-height: 1.5; color: #C9C2B4; }

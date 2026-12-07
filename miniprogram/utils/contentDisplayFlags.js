@@ -71,7 +71,7 @@ function normalizeContentDisplayFlags(raw) {
     showMuyuCertificate: src.showMuyuCertificate === true,
     // 多皮肤（2026-12-07）：服务端按北京时间算好的当前皮肤；缺字段 / 取不到 → 默认皮肤（null）。只读，写入方是超管「皮肤」页
     skin: src.skin && typeof src.skin.id === 'string' && /^[a-z]{2,20}$/.test(src.skin.id)
-      ? { id: src.skin.id, name: String(src.skin.name || '').slice(0, 8), until: String(src.skin.until || '').slice(0, 5) }
+      ? { id: src.skin.id, name: String(src.skin.name || '').slice(0, 8), until: String(src.skin.until || '').slice(0, 5), label: String(src.skin.label || '').slice(0, 8), term: String(src.skin.term || '').slice(0, 4) }
       : null
   }
 }

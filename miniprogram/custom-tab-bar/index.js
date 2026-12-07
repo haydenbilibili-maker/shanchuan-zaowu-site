@@ -10,6 +10,7 @@ Component({
     cartBadge: '',
     cartBadgeWide: false,
     skin: '',
+    skinTone: '',
     showCartBadge: false,
     list: [
       {
@@ -49,11 +50,13 @@ Component({
     attached() {
       this.syncSelectedFromRoute();
       this.syncCartBadgeFromGlobal();
-      // 多皮肤（2026-12-07）：节日皮肤时 tab 栏顶缘换花环线、中间钮戴一颗小星；默认皮肤一切不变
+      // 多皮肤（2026-12-07）：节日皮肤时 tab 栏顶缘换一条花边、中间钮戴一枚小饰；默认皮肤一切不变
       try {
         const skin = require('../utils/skin');
-        this.setData({ skin: skin.currentSkinId() });
-        this._unsubSkin = skin.subscribeSkin((id) => this.setData({ skin: id }));
+        skin.currentSkinId();
+        const info = skin.currentSkinInfo();
+        this.setData({ skin: info.id, skinTone: info.tone });
+        this._unsubSkin = skin.subscribeSkin((id, i) => this.setData({ skin: id, skinTone: (i && i.tone) || '' }));
       } catch (e) { /* ignore */ }
     },
     detached() {

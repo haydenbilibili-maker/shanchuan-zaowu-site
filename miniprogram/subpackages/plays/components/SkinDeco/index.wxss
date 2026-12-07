@@ -1,23 +1,48 @@
-/* 圣诞皮肤：夜墨底不变，只加松绿与冬青红点缀；金仍只给细线与挂饰（VI「克制的金」） */
+/* 节日皮肤：夜墨底不变，只加点缀色；金只给细线与挂饰（VI「克制的金」）。动效在「减弱动态效果」时全部静止 */
 .skd-hero {
   position: relative;
   height: 100rpx;
   margin: -12rpx 0 0;
   pointer-events: none;
 }
-.skd-garland {
+.skd-hero-newyear { height: 150rpx; }
+.skd-hero-chunjie { height: 170rpx; }
+.skd-hero-season { height: 72rpx; }
+.skd-hero-img {
   display: block;
   width: 100%;
 }
-.skd-garland.is-strip {
-  opacity: 0.9;
+.skd-hero-chunjie .skd-hero-img {
+  position: absolute;
+  left: 18%;
+  top: 6rpx;
+  width: 46%;
+  opacity: 0.95;
+}
+.skd-lantern {
+  position: absolute;
+  top: -8rpx;
+  width: 52rpx;
+  height: 104rpx;
+  margin-left: -26rpx;
+  transform-origin: 50% 0;
+  animation: skd-sway 3.6s ease-in-out infinite alternate;
+}
+@keyframes skd-sway {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
 }
 .skd-strip {
   height: 44rpx;
   overflow: hidden;
   pointer-events: none;
 }
-.skd-snow {
+.skd-strip-img {
+  display: block;
+  width: 100%;
+  opacity: 0.9;
+}
+.skd-fx {
   position: absolute;
   left: 0;
   right: 0;
@@ -26,14 +51,22 @@
   overflow: hidden;
   pointer-events: none;
 }
-.skd-flake {
+.skd-p {
   position: absolute;
+  animation-iteration-count: infinite;
+}
+.skd-p.is-snow {
   top: -20rpx;
   border-radius: 50%;
   background: rgba(244, 239, 230, 0.75);
   animation-name: skd-fall;
   animation-timing-function: linear;
-  animation-iteration-count: infinite;
+}
+.skd-p.is-spark {
+  background: #e0c48a;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation-name: skd-twinkle;
+  animation-timing-function: ease-in-out;
 }
 @keyframes skd-fall {
   0% { transform: translate3d(0, 0, 0); opacity: 0; }
@@ -41,12 +74,17 @@
   85% { opacity: 0.6; }
   100% { transform: translate3d(24rpx, 540rpx, 0); opacity: 0; }
 }
+@keyframes skd-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6); }
+  50% { opacity: 0.95; transform: scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .skd-flake {
+  .skd-p,
+  .skd-lantern {
     animation: none;
-    top: 40%;
-    opacity: 0.35;
   }
+  .skd-p.is-snow { top: 40%; opacity: 0.35; }
+  .skd-p.is-spark { opacity: 0.6; }
 }
 
 .skd-card {
@@ -59,6 +97,9 @@
   background: linear-gradient(135deg, rgba(79, 122, 94, 0.22), rgba(194, 70, 58, 0.14));
   border: 1rpx solid rgba(196, 167, 108, 0.45);
 }
+.skd-card-newyear { background: linear-gradient(135deg, rgba(196, 167, 108, 0.18), rgba(26, 24, 20, 0.2)); }
+.skd-card-chunjie { background: linear-gradient(135deg, rgba(178, 58, 46, 0.3), rgba(196, 167, 108, 0.12)); }
+.skd-card-season { background: rgba(196, 167, 108, 0.06); }
 .skd-card-art {
   width: 132rpx;
   height: 132rpx;
