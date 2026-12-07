@@ -15,39 +15,35 @@
  *   · 纸本厚度：日签下面叠着还没撕的页，越往年底越薄（剩余天数分 0–3 层）；顶边一排撕线孔
  *   · 节气 · 三候：这一节气的三候与日期、今天走到第几天、离下一个节气还有几天
  *   · 天象（2026-12-07 夜）：北京日出日落、昼长、当天月相（utils/sky，纯计算）；月历按节气着季节色带、标朔望、报本月昼长变化
+ *   · 今日一题（2026-12-07 夜）：用这一天自己的数据出一道三选一（utils/dayQuiz），答过记在本机，不走 AI
+ *   · 我的观察：每天一条私人物候笔记（≤ 120 字），只存本机；月历格上一枚 ✎
  *   · 问博物君：两句与当天物种相关的问题，点了带着问题打开博物君（只填进输入框，不自动发；闭馆时不出）
  * 入口：?date=YYYY-MM-DD 打开指定日；&from=gift 为礼赠打开；不带参数打开今天（2027 年前为 1 月 1 日预览）。
  */
-const { todayCst, clampDate, indexOfDate, dateOfIndex, dayView, monthGrid, termInfo, YEAR } = require('../utils/calendarData')
+const { todayCst, clampDate, indexOfDate, dateOfIndex, dayView, monthGrid, termInfo, asksFor, YEAR } = require('../utils/calendarData')
 const { renderCalendarCard } = require('../utils/calendarCard')
 const { postmarkView, termSealView, festStampView } = require('../utils/stamps')
 const { plateUri } = require('../plates/index')
 const { MONTH_PICKS, TERM_GIFTS } = require('../data/almanacConfig')
 const { readStamps, mergeStamps, streaks, newBadges } = require('../utils/stampBook')
 const { sunTimes, moonPhase, moonSvg } = require('../utils/sky')
+const { quizFor } = require('../utils/dayQuiz')
+
+/** 今日一题与我的观察：只存本机（观察是私人笔记，不上云、不进分享图） */
+const QUIZ_KEY = 'calendar_quiz_2027'
+const NOTE_KEY = 'calendar_notes_2027'
+const NOTE_MAX = 120
+function readMap(key) {
+  try { return wx.getStorageSync(key) || {} } catch (e) { return {} }
+}
+function writeMap(key, map) {
+  try { wx.setStorageSync(key, map) } catch (e) { /* 存不下就只在本次显示 */ }
+}
 const { shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../../../utils/brandShareCard')
 
 /** 触感：light 翻页 / heavy 盖戳；不支持的机型静默 */
 function buzz(type) {
   try { wx.vibrateShort({ type, fail: () => {} }) } catch (e) { /* ignore */ }
-}
-
-/** 问博物君：一句「讲讲它」+ 一句按类别的实用问题（标本怎么养护 / 去哪看） */
-const ASK_BY_CAT = {
-  植物: (n) => `${n}做成标本，怎么保存才不褪色？`,
-  昆虫: (n) => `${n}的标本怎么防虫防潮？`,
-  鸟类: (n) => `${n}在城市里什么季节最容易见到？`,
-  兽类: (n) => `${n}为什么受保护？标本从哪里来才合规？`,
-  海洋: (n) => `${n}的标本放在家里要注意什么？`,
-  鱼类: (n) => `${n}的骨骼标本是怎么做出来的？`,
-  两栖爬行: (n) => `${n}有哪些容易被误会的地方？`
-}
-function asksFor(day) {
-  const n = day.nameZh
-  const out = [`讲讲${n}：它有什么有意思的地方？`]
-  const f = ASK_BY_CAT[day.category]
-  if (f) out.push(f(n))
-  return out
 }
 
 const SWIPE_MIN = 60
@@ -79,6 +75,11 @@ Page({
     sheet: { open: false, path: '', saved: false, busy: false, err: '' },
     flip: '',
     sky: null,
+    quiz: null,
+    note: '',
+    noteEditing: false,
+    noteDraft: '',
+    noteMax: NOTE_MAX,
     pad: 0,
     term: null,
     asks: [],
@@ -141,6 +142,10 @@ Page({
     this.setData({
       sky: { rise: sun.rise, set: sun.set, len: sun.lenText, moon: moon ? moon.name : '', moonImg: moon ? moonSvg(moon, '#FFFCF2', 'rgba(90,68,38,0.42)') : '' },
       term: termInfo(date),
+      quiz: this.quizView(day),
+      note: readMap(NOTE_KEY)[day.mmdd] || '',
+      noteEditing: false,
+      noteDraft: '',
       pad: left > 240 ? 3 : left > 120 ? 2 : left > 0 ? 1 : 0,
       asks: asksFor(day),
       day,
@@ -152,7 +157,7 @@ Page({
       termSeal: day.jieqi ? termSealView(day.jieqi, true) : null,
       fest: festStampView(day, plate),
       termGift: day.jieqi && TERM_GIFTS[day.jieqi] ? Object.assign({ term: day.jieqi }, TERM_GIFTS[day.jieqi], { product: null }) : null,
-      grid: this.data.view === 'month' ? monthGrid(day.month) : this.data.grid,
+      grid: this.data.view === 'month' ? monthGrid(day.month, readMap(NOTE_KEY)) : this.data.grid,
       atlasNote: this.atlasNoteFor(day, isToday),
       related: [],
       notice: ''
@@ -307,6 +312,60 @@ Page({
     clearTimeout(this._flipT2)
   },
 
+  /** 今日一题：题面 + 这一天答过没有（答过直接亮出对错与解析） */
+  quizView(day) {
+    const q = quizFor(day.index)
+    if (!q) return null
+    const done = readMap(QUIZ_KEY)
+    const pick = done[day.mmdd]
+    const right = Object.keys(done).filter((k) => done[k] && done[k].ok).length
+    return Object.assign({}, q, { pick: pick ? pick.i : -1, ok: !!(pick && pick.ok), right })
+  },
+
+  onQuizPick(e) {
+    const quiz = this.data.quiz
+    if (!quiz || quiz.pick >= 0) return
+    const i = Number(e.currentTarget.dataset.i)
+    const opt = quiz.options[i]
+    if (!opt) return
+    const done = readMap(QUIZ_KEY)
+    done[this.data.day.mmdd] = { i, ok: opt.ok }
+    writeMap(QUIZ_KEY, done)
+    try { wx.vibrateShort({ type: opt.ok ? 'light' : 'medium', fail: () => {} }) } catch (err) { /* ignore */ }
+    this.setData({ quiz: Object.assign({}, quiz, { pick: i, ok: opt.ok, right: quiz.right + (opt.ok ? 1 : 0) }) })
+  },
+
+  /** 温故：翻回出题的那一页 */
+  onQuizGo() {
+    const q = this.data.quiz
+    if (!q || !q.src) return
+    this.showDate(dateOfIndex(q.src.index))
+    wx.pageScrollTo({ scrollTop: 0, duration: 260, fail: () => {} })
+  },
+
+  onNoteEdit() {
+    this.setData({ noteEditing: true, noteDraft: this.data.note })
+  },
+
+  onNoteInput(e) {
+    this.setData({ noteDraft: String(e.detail.value || '').slice(0, NOTE_MAX) })
+  },
+
+  onNoteCancel() {
+    this.setData({ noteEditing: false, noteDraft: '' })
+  },
+
+  /** 存：空白即删；只存本机 */
+  onNoteSave() {
+    const text = String(this.data.noteDraft || '').trim().slice(0, NOTE_MAX)
+    const map = readMap(NOTE_KEY)
+    if (text) map[this.data.day.mmdd] = text
+    else delete map[this.data.day.mmdd]
+    writeMap(NOTE_KEY, map)
+    this.setData({ note: text, noteEditing: false, noteDraft: '' })
+    if (this.data.grid) this.setData({ grid: monthGrid(this.data.grid.month, map) })
+  },
+
   /** 问博物君：带着问题打开（只填进输入框，不自动发，问不问由人决定） */
   onAsk(e) {
     const q = e.currentTarget.dataset.q
@@ -344,14 +403,14 @@ Page({
 
   onToggleView() {
     const view = this.data.view === 'day' ? 'month' : 'day'
-    this.setData({ view, grid: view === 'month' ? monthGrid(this.data.day.month) : this.data.grid })
+    this.setData({ view, grid: view === 'month' ? monthGrid(this.data.day.month, readMap(NOTE_KEY)) : this.data.grid })
     if (view === 'month') this.loadMonthPicks(this.data.day.month)
   },
 
   onMonthStep(e) {
     const delta = Number(e.currentTarget.dataset.delta) || 0
     const m = Math.max(1, Math.min(12, this.data.grid.month + delta))
-    this.setData({ grid: monthGrid(m) })
+    this.setData({ grid: monthGrid(m, readMap(NOTE_KEY)) })
     this.loadMonthPicks(m)
   },
 

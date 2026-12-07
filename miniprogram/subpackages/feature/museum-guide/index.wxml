@@ -124,6 +124,23 @@
       <text class="mg-closed-t">{{closedText}}</text>
     </view>
 
+    <!-- 今天的日签（2026-12-07 夜）：博物日历的今天 —— 物种 · 节气，两句可以直接问的话；翻开日签去日历 -->
+    <view class="mg-cal" wx:if="{{cal && !hasAsked && !closed}}">
+      <view class="mg-cal-head" bindtap="onOpenCalendar" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="翻开{{cal.md}}的日签">
+        <view class="mg-cal-leaf" aria-hidden="true"><text class="mg-cal-leaf-m">{{cal.monthEn}}</text><text class="mg-cal-leaf-d">{{cal.day}}</text></view>
+        <view class="mg-cal-main">
+          <text class="mg-cal-k">{{cal.preview ? '博物日历 · ' + cal.md + '预览' : '今天的日签'}}</text>
+          <text class="mg-cal-n">{{cal.name}} <text class="mg-cal-la">{{cal.latin}}</text></text>
+          <text class="mg-cal-t">{{cal.term}}</text>
+        </view>
+        <text class="mg-cal-go">翻开日签 ›</text>
+      </view>
+      <view class="mg-cal-q" wx:for="{{cal.asks}}" wx:key="*this" data-q="{{item}}" bindtap="onTapStarter" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
+        <text class="mg-cal-q-tx">{{item}}</text>
+        <text class="mg-cal-q-go">问 ›</text>
+      </view>
+    </view>
+
     <!-- 开场问题：还没问过时出现。两列卡片，带门类小签；科普一张通栏置顶（2026-11-23） -->
     <view class="mg-starters" wx:if="{{!hasAsked && !closed}}">
       <text class="mg-starters-k">可以这样问</text>

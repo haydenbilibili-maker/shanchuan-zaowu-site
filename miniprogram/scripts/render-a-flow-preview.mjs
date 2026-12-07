@@ -190,7 +190,8 @@ const PAGES = {
   calendar: { wxml: 'subpackages/content/calendar/index/index.wxml', wxss: 'subpackages/content/calendar/index/index.wxss' },
   stamps: { wxml: 'subpackages/content/calendar/stamps/index.wxml', wxss: 'subpackages/content/calendar/stamps/index.wxss' },
   skinConfig: { wxml: 'subpackages/manager/skin-config/index.wxml', wxss: 'subpackages/manager/skin-config/index.wxss' },
-  user: { wxml: 'pages/user/index.wxml', wxss: 'pages/user/index.wxss' }
+  user: { wxml: 'pages/user/index.wxml', wxss: 'pages/user/index.wxss' },
+  guide: { wxml: 'subpackages/feature/museum-guide/index.wxml', wxss: 'subpackages/feature/museum-guide/index.wxss' }
 }
 
 // 2026-12-06 博物日历：数据从真源现读（与页面同一个 calendarData）；2026-12-07 2.0：刻版线描 / 日戳 / 节气印 / 纪念邮票同源计算
@@ -223,6 +224,21 @@ function calendarScene(date, extra = {}) {
     monthPicks: [{ _id: 'm1', title: '大蓝闪蝶玻璃罩（单只）', price: 268, image: pics[0] }, { _id: 'm2', title: '天堂凤蝶实木框', price: 468, image: pics[1] }],
     related: [{ _id: 'p1', title: day.nameZh + ' · 玻璃罩标本', latinName: day.nameLatin, price: 268, image: pics[0], tag: '同种', tagKin: false },
       { _id: 'p2', title: '国内杂蝶（约30种）相框', latinName: '', price: 198, image: pics[1], tag: '同类 · 蝴蝶', tagKin: true }], ...extra }
+}
+
+/** 博物君开场：欢迎语 + 今天的日签卡（与页面 loadCalendarCard 同算法）+ 开场问题 */
+function guideScene(date) {
+  const mm = { exports: {} }
+  new Function('module', 'exports', 'require', read(join(MP, 'subpackages/feature/museum-guide/guideChat.js')))(mm, mm.exports, () => ({}))
+  const G = mm.exports
+  const cd = calLoad('utils/calendarData.js')
+  const d = cd.clampDate(date)
+  const day = cd.dayView(d)
+  return {
+    guideAvatar: pics[0], messages: [G.makeMessage('guide', G.WELCOME, { isWelcome: true })], starterCards: G.starterCards(), placeholderQ: G.starterCards()[0].q,
+    hasAsked: false, draft: '', sending: false, quota: null, quotaText: '', closed: false, questionMax: G.QUESTION_MAX, showJump: false,
+    cal: { date: d, preview: d !== date, md: `${day.month} 月 ${day.day} 日`, day: day.day, monthEn: day.monthEn.slice(0, 3).toUpperCase(), name: day.nameZh, latin: day.nameLatin, term: `${day.term} · ${day.hou}`, asks: cd.asksFor(day) }
+  }
 }
 
 function stampsScene(month, stamps, preview) {
@@ -279,6 +295,12 @@ const scenes = [
   { name: 'calendar-stamps-full', page: 'stamps', h: 1800, data: stampsScene(1, demoStamps(), false) },
   { name: 'calendar-gift', page: 'calendar', h: 2700, data: calendarScene('2027-06-09', { gift: true, preview: false }) },
   { name: 'calendar-month', page: 'calendar', h: 2200, data: calendarScene('2027-02-06', { view: 'month' }) },
+  { name: 'calendar-month-notes', page: 'calendar', h: 1400, data: (() => { const cd = calLoad('utils/calendarData.js'); return calendarScene('2027-02-06', { view: 'month', grid: cd.monthGrid(2, { '0203': 'x', '0206': 'x', '0214': 'x' }) }) })() },
+  { name: 'calendar-quiz', page: 'calendar', h: 3600, data: (() => { const q = calLoad('utils/dayQuiz.js').quizFor(5); return calendarScene('2027-01-06', { stamped: true, quiz: Object.assign({}, q, { pick: -1, ok: false, right: 0 }), note: '' }) })() },
+  { name: 'calendar-quiz-done', page: 'calendar', h: 3600, data: (() => { const q = calLoad('utils/dayQuiz.js').quizFor(5); const w = q.options.findIndex((o) => !o.ok); return calendarScene('2027-01-06', { stamped: true, quiz: Object.assign({}, q, { pick: w, ok: false, right: 6 }), note: '早上七点在什刹海边，梅枝上第一朵开了半开，旁边还有两只麻雀抢着啄。' }) })() },
+  { name: 'calendar-note-edit', page: 'calendar', h: 3600, data: calendarScene('2027-01-06', { stamped: true, quiz: null, noteEditing: true, noteDraft: '早上七点在什刹海边，梅', noteMax: 120 }) },
+  { name: 'guide-calcard', page: 'guide', h: 1500, data: guideScene('2027-03-21') },
+  { name: 'guide-calcard-pre', page: 'guide', h: 1500, data: guideScene('2026-12-07') },
   { name: 'category-all', page: 'category', h: 1700, data: categoryData() },
   { name: 'category-christmas', page: 'category', h: 1100, data: categoryData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
   {
