@@ -17,7 +17,7 @@ const { renderCalendarCard } = require('../utils/calendarCard')
 const { postmarkView, termSealView, festStampView } = require('../utils/stamps')
 const { plateUri } = require('../plates/index')
 const { MONTH_PICKS, TERM_GIFTS } = require('../data/almanacConfig')
-const { readStamps, mergeStamps } = require('../utils/stampBook')
+const { readStamps, mergeStamps, streaks, newBadges } = require('../utils/stampBook')
 const { shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../../../utils/brandShareCard')
 
 const SWIPE_MIN = 60
@@ -45,6 +45,7 @@ Page({
     relatedLoading: false,
     termGift: null,
     notice: '',
+    newBadge: '',
     needAlbumAuth: false,
     saving: false,
     stampCount: 0
@@ -144,7 +145,13 @@ Page({
         const stamp = r.stamp || {}
         if (stamp.stamped) {
           const at = Date.now()
+          const before = readStamps()
           this._stamps = mergeStamps({ [r.mmdd || mmdd]: at })
+          // 集章册 2.0：盖完报连续天数；新得的里程碑章单独一句
+          const run = streaks(this._stamps, today).current
+          const got = stamp.first ? newBadges(before, this._stamps, today) : []
+          const firstMsg = `今天的日戳已盖进集章册（第 ${stamp.count || 1} 枚${run > 1 ? ` · 连续 ${run} 天` : ''}）。`
+          const badgeMsg = got.length ? ` 新得一枚章「${got.map((b) => b.name).join('」「')}」：${got[0].rule}。` : ''
           const d = this.data.day
           const onToday = d && d.mmdd === (r.mmdd || mmdd)
           this.setData({
@@ -152,7 +159,8 @@ Page({
             stamped: onToday ? true : this.data.stamped,
             stampFresh: onToday && !!stamp.first,
             postmark: onToday ? postmarkView(d, 200) : this.data.postmark,
-            notice: stamp.first ? `今天的日戳已盖进集章册（第 ${stamp.count || 1} 枚）。` : this.data.notice
+            notice: stamp.first ? firstMsg + badgeMsg : this.data.notice,
+            newBadge: got.length ? got[0].name : ''
           })
           if (onToday) this.prepareShareImage(d)
         }

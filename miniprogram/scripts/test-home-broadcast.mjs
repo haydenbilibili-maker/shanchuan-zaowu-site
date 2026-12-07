@@ -257,8 +257,8 @@ async function runChecks() {
   ok('H5 口播印章用「科学家」头像（不是「博」字），颜色随印章铜金',
     /<view class="home-cast-seal[^"]*"[^>]*>\s*<view class="home-cast-ring"[\s\S]{0,120}<image class="home-cast-seal-icon" src="\{\{cast\.avatar\}\}"/.test(read(P.homeWxml)) &&
     /castAvatar: avatarOf\('#E0CFA3'\)/.test(read(P.homeJs)) && /cast\.avatar = this\.data\.castAvatar;/.test(read(P.homeJs)) &&
-    // 2026-12-01：去外圈金线、头像铺满印章位（原 36rpx 太小）
-    /\.home-cast-seal-icon \{[^}]*width: 92rpx;/.test(read(P.homeWxss)) &&
+    // 2026-12-01：去外圈金线、头像铺满印章位（原 36rpx 太小）；2026-12-07 第三版：日历撕页居右，博物君 44rpx 头像领口播行
+    /\.home-cast-seal-icon \{[^}]*width: 44rpx;/.test(read(P.homeWxss)) &&
     !/\.home-cast-seal \{[^}]*inset 0 0 0 1rpx/.test(read(P.homeWxss)) &&
     /^data:image\/svg\+xml/.test(brassAvatar) && decodeURIComponent(brassAvatar.split(',')[1] || '').includes('fill="#E0CFA3"') &&
     !/<view class="home-cast-seal[^"]*"[^>]*><text>博<\/text>/.test(read(P.homeWxml)))

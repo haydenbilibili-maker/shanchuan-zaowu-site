@@ -170,7 +170,8 @@
         <text>{{saving ? '正在画日签…' : '保存日签'}}</text>
       </view>
     </view>
-    <view class="notice" wx:if="{{notice}}">
+    <view class="notice {{newBadge ? 'has-badge' : ''}}" wx:if="{{notice}}">
+      <view class="notice-badge" wx:if="{{newBadge}}" aria-hidden="true"><text class="notice-badge-ch">{{newBadge}}</text></view>
       <text class="notice-tx">{{notice}}</text>
       <text class="notice-link" wx:if="{{needAlbumAuth}}" bindtap="onOpenSetting">去打开相册权限 ›</text>
     </view>

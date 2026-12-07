@@ -1,9 +1,5 @@
 <wxs src="../../utils/latinDisplay.wxs" module="latin" />
-<!-- 首页头部（2026-12-01 方案 B「问候即标题」）：
-     ① 导航：品牌章 + 山海造物 +「搜索」小胶囊（下滑后展开成完整搜索框）；
-     ② 问候：眉标（日期 · 星期 · 开馆短状态）+ 主标「晚上好，昵称」，博物君头像章在右，外圈一道状态线（绿 在线 / 琥珀 余量少 / 朱红 明日再来）；
-     ③ 口播：主标下一行细字轮播，每条带性质小灯（开馆 / 通知 / 博物 / 提示 / 来信），右侧页码点。
-     头图不再叠任何口播层。博物君关馆时只留问候，头像与口播都收起（不留 AI 入口）。 -->
+<!-- 首页头部结构见 docs/博物日历2.0「首页头部」 -->
 <template name="home-cast-line">
   <swiper class="home-cast-swiper" vertical autoplay="{{cast.items.length > 1}}" circular interval="4200" duration="520" wx:if="{{cast.items.length}}" bindchange="onCastSwiperChange">
     <swiper-item wx:for="{{cast.items}}" wx:key="key">
@@ -79,25 +75,25 @@
           <text class="home-greet-word">{{cast.word}}，</text><text class="home-greet-nick">{{cast.nick || '欢迎来馆'}}</text>
         </view>
       </view>
-      <view class="home-greet-side">
-      <!-- 博物日历日签（2026-12-07）：一页撕页小历，和博物君头像章并排；顶条月份、正中日期、下方一行「日签」与「在线」同位 -->
+      <!-- 博物日历撕页（见 docs/博物日历2.0） -->
       <view class="home-leaf" wx:if="{{showNatureCalendar}}" bindtap="goToCalendar" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="{{calendarLeaf.aria}}">
+        <view class="home-leaf-rings" aria-hidden="true"><view class="home-leaf-ring"></view><view class="home-leaf-ring"></view></view>
         <view class="home-leaf-page" aria-hidden="true">
-          <view class="home-leaf-band"><text class="home-leaf-month">{{calendarLeaf.top}}</text></view>
-          <text class="home-leaf-day {{calendarLeaf.wide ? 'is-wide' : ''}}">{{calendarLeaf.big}}</text>
+          <view class="home-leaf-band"><text class="home-leaf-top">{{calendarLeaf.top}}</text></view>
+          <text class="home-leaf-day {{calendarLeaf.big.length > 1 ? 'is-wide' : ''}}">{{calendarLeaf.big}}</text>
+          <text class="home-leaf-foot">{{calendarLeaf.foot}}</text>
         </view>
-        <text class="home-leaf-label" aria-hidden="true">{{calendarLeaf.foot}}</text>
-      </view>
-      <!-- 博物君头像章：外圈状态线（绿 在线 / 琥珀 还可问 N 次 / 朱红 明日再来），下方一行状态字 -->
-      <view class="home-cast-seal is-{{guideStatus.tone}}" wx:if="{{cast.guide}}" bindtap="onCastSealTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="打开博物君，{{guideStatus.aria}}">
-        <view class="home-cast-ring" aria-hidden="true"><view class="home-cast-ring-arc"></view></view>
-        <image class="home-cast-seal-icon" src="{{cast.avatar}}" mode="aspectFit"></image>
-        <text class="home-cast-state" aria-hidden="true">{{guideStatus.label}}</text>
-      </view>
+        <view class="home-leaf-pm {{calendarLeaf.stamped ? 'is-on' : ''}}" wx:if="{{calendarLeaf.mark}}" aria-hidden="true"><text class="home-leaf-pm-tx">{{calendarLeaf.mark}}</text></view>
       </view>
     </view>
     <!-- 口播：主标下一行细字（性质小灯 + 标签 + 文案），右侧页码点 -->
     <view class="home-cast-rail" wx:if="{{cast.hello && cast.items.length}}">
+      <!-- 博物君头像领口播 -->
+      <view class="home-cast-seal is-{{guideStatus.tone}}" wx:if="{{cast.guide}}" bindtap="onCastSealTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="打开博物君，{{guideStatus.aria}}">
+        <view class="home-cast-ring" aria-hidden="true"><view class="home-cast-ring-arc"></view></view>
+        <image class="home-cast-seal-icon" src="{{cast.avatar}}" mode="aspectFit"></image>
+        <text class="home-cast-state" wx:if="{{guideStatus.short}}" aria-hidden="true">{{guideStatus.short}}</text>
+      </view>
       <view class="home-cast-rail-line"><template is="home-cast-line" data="{{cast}}" /></view>
       <view class="home-cast-pager" wx:if="{{cast.items.length > 1}}" aria-hidden="true">
         <view class="home-cast-pip {{index === castIndex ? 'is-on' : ''}}" wx:for="{{cast.items}}" wx:key="key"></view>
