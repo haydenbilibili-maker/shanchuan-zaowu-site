@@ -72,28 +72,23 @@
     <view class="home-greet" wx:if="{{cast.hello}}">
       <view class="home-greet-main">
         <view class="home-greet-eyebrow">
-          <text class="home-greet-date" bindtap="goToCalendar" hover-class="tap-press-soft" hover-stay-time="80">{{cast.eyebrow}}</text>
+          <!-- 博物日历入口（2026-12-07 第二版）：日期前一枚小撕页历，日期本身就是入口；不再在右侧另起一块 -->
+          <view class="home-leaf" wx:if="{{showNatureCalendar}}" bindtap="goToCalendar" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="{{calendarLeaf.aria}}">
+            <view class="home-leaf-page" aria-hidden="true"><text class="home-leaf-day">{{calendarLeaf.big}}</text></view>
+            <text class="home-greet-date">{{cast.eyebrow}}</text>
+          </view>
+          <text class="home-greet-date" wx:else>{{cast.eyebrow}}</text>
           <text class="home-greet-open" wx:if="{{cast.opening}}" bindtap="goToBooking" hover-class="tap-press-soft" hover-stay-time="80">· {{cast.opening}}</text>
         </view>
         <view class="home-greet-title {{cast.nickLong ? 'is-two' : ''}}" aria-label="{{cast.hello}}">
           <text class="home-greet-word">{{cast.word}}，</text><text class="home-greet-nick">{{cast.nick || '欢迎来馆'}}</text>
         </view>
       </view>
-      <view class="home-greet-side">
-      <!-- 博物日历日签（2026-12-07）：一页撕页小历，和博物君头像章并排；顶条月份、正中日期、下方一行「日签」与「在线」同位 -->
-      <view class="home-leaf" wx:if="{{showNatureCalendar}}" bindtap="goToCalendar" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="{{calendarLeaf.aria}}">
-        <view class="home-leaf-page" aria-hidden="true">
-          <view class="home-leaf-band"><text class="home-leaf-month">{{calendarLeaf.top}}</text></view>
-          <text class="home-leaf-day {{calendarLeaf.wide ? 'is-wide' : ''}}">{{calendarLeaf.big}}</text>
-        </view>
-        <text class="home-leaf-label" aria-hidden="true">{{calendarLeaf.foot}}</text>
-      </view>
-      <!-- 博物君头像章：外圈状态线（绿 在线 / 琥珀 还可问 N 次 / 朱红 明日再来），下方一行状态字 -->
+      <!-- 博物君头像章（2026-12-07 第二版）：只留头像与状态环；在线不写字，余量少 / 答满时才挂一枚小签 -->
       <view class="home-cast-seal is-{{guideStatus.tone}}" wx:if="{{cast.guide}}" bindtap="onCastSealTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="打开博物君，{{guideStatus.aria}}">
         <view class="home-cast-ring" aria-hidden="true"><view class="home-cast-ring-arc"></view></view>
         <image class="home-cast-seal-icon" src="{{cast.avatar}}" mode="aspectFit"></image>
-        <text class="home-cast-state" aria-hidden="true">{{guideStatus.label}}</text>
-      </view>
+        <text class="home-cast-state" wx:if="{{guideStatus.short}}" aria-hidden="true">{{guideStatus.short}}</text>
       </view>
     </view>
     <!-- 口播：主标下一行细字（性质小灯 + 标签 + 文案），右侧页码点 -->

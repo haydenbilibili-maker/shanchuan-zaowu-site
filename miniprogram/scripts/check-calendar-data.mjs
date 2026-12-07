@@ -16,6 +16,8 @@
  *  K11 馆藏关联不硬凑：鸟类 / 兽类（多为保护物种）不设关联词 k；关联词每条 1–8 字、≤ 4 个
  *  K12 集章册：collectCalendarDay 在判图鉴之前先盖戳、日期仍只认服务端；calendarStamps 只读本人一份；
  *      calendarRelated 标注 same / kin；calendar_stamps 集合三处同步（rules / schema / COLLECTIONS）
+ *  K14 集章册 2.0：真跑 stampBook —— 连续天数（今天没盖不算断、昨天没盖就断、最长一段）；章谱 12 枚、只增不减、
+ *      全年盖满即全得、newBadges 只报本次新得；集章册页面只读不盖（没有 collectCalendarDay），「缺」只给过去的日子
  *
  * 用法：node miniprogram/scripts/check-calendar-data.mjs [--selftest]
  */
@@ -216,10 +218,38 @@ function check(S) {
   if (!/showNatureCalendar === false/.test(S.calendarPage) || !/wx\.switchTab\(\{\s*url: '\/pages\/index\/index'/.test(S.calendarPage)) e.push('K13 日历页深链没按开关拦截')
   if (!/data-field="showNatureCalendar"/.test(S.mgrWxml)) e.push('K13 店长端内容开关面板没有「博物日历」行')
   if (!/v-model="form\.showNatureCalendar"/.test(S.erpFlags)) e.push('K13 ERP 内容开关没有「博物日历」开关')
+  // K14 集章册 2.0
+  try {
+    const sb = S.stampBook
+    const mk = (list) => { const o = {}; list.forEach((k) => { o[k] = 1 }); return o }
+    const jan = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => '01' + String(a + i).padStart(2, '0'))
+    const s1 = mk(jan(1, 9).concat(['0111', '0112']))
+    const t12 = sb.streaks(s1, '2027-01-12')
+    const t13 = sb.streaks(s1, '2027-01-13')
+    const t14 = sb.streaks(s1, '2027-01-14')
+    if (t12.current !== 2 || t12.best !== 9 || !t12.today) e.push(`K14 连续天数算错（今天盖了：期望 2 / 最长 9，实际 ${t12.current} / ${t12.best}）`)
+    if (t13.current !== 2 || t13.today) e.push('K14 今天还没盖不该算断（应从昨天往回数）')
+    if (t14.current !== 0) e.push('K14 昨天没盖应当断掉连续')
+    const b1 = sb.badges(s1, '2027-01-12')
+    if (b1.length !== 12) e.push(`K14 章谱应为 12 枚，实际 ${b1.length}`)
+    const got = (b) => b.filter((x) => x.got).map((x) => x.id).sort().join(',')
+    if (got(b1) !== 'first,week') e.push(`K14 1 月 1–9 + 11–12 日应得「初章 · 七连」，实际 ${got(b1)}`)
+    const more = Object.assign({}, s1, mk(['0110']))
+    const b2 = sb.badges(more, '2027-01-12')
+    if (b1.some((x) => x.got && !b2.find((y) => y.id === x.id).got)) e.push('K14 多盖一枚反而丢了章（章只增不减）')
+    const nb = sb.newBadges(s1, more, '2027-01-12').map((x) => x.id).join(',')
+    if (nb !== '') e.push(`K14 补上 1 月 10 日并不新得章，newBadges 却报了 ${nb}`)
+    const all = mk(S.data.DAYS.map((d) => d.d))
+    if (sb.badges(all, '2027-12-31').some((x) => !x.got)) e.push('K14 全年盖满应 12 枚全得')
+  } catch (err) { e.push(`K14 跑不动 stampBook：${err.message}`) }
+  if (/collectCalendarDay/.test(S.stampsPage)) e.push('K14 集章册页面不得盖戳（只读；盖戳只在当天打开日签时）')
+  if (!/miss: !got && !this\.data\.preview && date < this\._today/.test(S.stampsPage)) e.push('K14「缺」只能标在过去没盖的日子')
   return e
 }
 
 const S = {
+  stampBook: loadTree('subpackages/content/calendar/utils/stampBook.js'),
+  stampsPage: readFileSync(join(MP, 'subpackages/content/calendar/stamps/index.js'), 'utf8'),
   config: loadCjs(P.config),
   plates: loadTree(P.plates),
   coreSrc: readFileSync(join(MP, P.core), 'utf8'),
@@ -271,6 +301,10 @@ if (process.argv.includes('--selftest')) {
     ['同类不标注', { ...S, indexSrc: S.indexSrc.replace("match: 'kin'", "match: 'same'") }],
     ['新集合漏登记规则', { ...S, reg: { ...S.reg, rules: false } }],
     ['首页日签拆掉开关', { ...S, homeWxml: S.homeWxml.replace('<view class="home-leaf" wx:if="{{showNatureCalendar}}"', '<view class="home-leaf"') }],
+    ['今天没盖就算断', { ...S, stampBook: { ...S.stampBook, streaks: (st, t) => { const r = S.stampBook.streaks(st, t); return r.today ? r : { ...r, current: 0 } } } }],
+    ['章谱少一枚', { ...S, stampBook: { ...S.stampBook, badges: (st, t) => S.stampBook.badges(st, t).slice(1) } }],
+    ['集章册页面代盖', { ...S, stampsPage: S.stampsPage.replace('onGoToday() {', "onGoToday() {\n    wx.cloud.callFunction({ name: 'manageAtlas', data: { action: 'collectCalendarDay' } })") }],
+    ['未来的日子也标缺', { ...S, stampsPage: S.stampsPage.replace('date < this._today,', 'date !== this._today,') }],
     ['日历深链不拦', { ...S, calendarPage: S.calendarPage.replace('if (flags && flags.showNatureCalendar === false) {', 'if (false) {') }]
   ]
   let ok = true

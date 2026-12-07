@@ -106,8 +106,8 @@ function homeData(extra = {}) {
     // 2026-12-07 头部：问候 + 博物日历日签 + 博物君头像章
     cast: { hello: '晚上好，令狐冲大哥', eyebrow: 'DEC 06 · SUN', opening: '今日已闭馆 · 明天 10:00 见', word: '晚上好', nick: '令狐冲大哥', nickLong: false, guide: true, avatar: pics[1],
       items: [{ key: 'k1', tone: 'success', kind: 'tip', tag: '趣味提示', text: '夜里把柜灯调暗些，强光会让颜色变淡' }] },
-    castIndex: 0, guideStatus: { tone: 'ok', label: '在线', aria: '在线' },
-    calendarLeaf: { top: 'DEC', big: '6', wide: false, foot: '日签', aria: '打开博物日历' },
+    castIndex: 0, guideStatus: { tone: 'online', label: '博物君·在线', aria: '在线' }, showNatureCalendar: true,
+    calendarLeaf: { big: '6', aria: '打开博物日历' },
     showBanners: true, showLive: false, liveSession: null, loadingBanners: false, heroAutoplay: false,
     currentBannerIndex: 0,
     banners: [
@@ -225,23 +225,27 @@ function stampsScene(month, stamps, preview) {
   const prev = globalThis.Page
   globalThis.Page = (o) => { def = o }
   try { calLoad('stamps/index.js') } finally { globalThis.Page = prev }
-  const sb = calLoad('utils/stampBook.js')
-  const ctx = { data: { preview }, _today: '2027-06-30', _stamps: stamps }
-  const sum = sb.summarize(stamps)
-  const CN = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
-  return { preview, month, sum, saving: false, notice: '', page: def.buildPage.call(ctx, month),
-    months: CN.map((cn, i) => ({ m: i + 1, cn, count: sum.monthCount[i], total: sum.monthTotal[i], full: sum.monthFull.indexOf(i + 1) >= 0 })) }
+  // 真跑页面的 apply：今日条 / 年谱 / 章谱 / 月页都来自页面自己的逻辑
+  const ctx = { data: Object.assign({}, def.data, { preview, month }), _today: '2027-06-30', setData(d) { Object.assign(this.data, d) } }
+  Object.keys(def).forEach((k) => { if (typeof def[k] === 'function') ctx[k] = def[k].bind(ctx) })
+  ctx.apply(stamps)
+  return Object.assign({}, ctx.data, { saving: false, notice: '' })
 }
 
 function demoStamps() {
   const s = {}
   for (let d = 1; d <= 31; d++) s['01' + String(d).padStart(2, '0')] = 1
+  // 三月到六月：断断续续，月底连上（看今日条与连续天数）
+  for (let m = 3; m <= 6; m++) for (let d = 1; d <= 30; d++) if ((d * 7 + m) % 3 || d > 18) s[String(m).padStart(2, '0') + String(d).padStart(2, '0')] = 1
+  delete s['0630']
   ;['0201', '0202', '0204', '0205', '0206', '0209', '0210', '0214', '0219', '0220', '0222', '0227'].forEach((k) => { s[k] = 1 })
   return s
 }
 
 const scenes = [
   { name: 'home', page: 'home', h: 3600, data: homeData() },
+  { name: 'home-guide-low', page: 'home', h: 900, data: homeData({ guideStatus: { tone: 'low', label: '还可问 2 次', short: '2次', aria: '' }, calendarLeaf: { big: '历', aria: '' } }) },
+  { name: 'home-guide-rest', page: 'home', h: 900, data: homeData({ guideStatus: { tone: 'rest', label: '明日再来', short: '明日', aria: '' } }) },
   { name: 'home-christmas', page: 'home', h: 1700, tab: { skin: 'christmas', skinHue: '#C2463A' }, data: homeData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
   { name: 'home-newyear', page: 'home', h: 1700, tab: { skin: 'newyear', skinHue: '#E0C48A' }, data: homeData(skinDecoData({ id: 'newyear', label: '2027', term: '', tone: '' })) },
   { name: 'home-chunjie', page: 'home', h: 1700, tab: { skin: 'chunjie', skinHue: '#C8402F' }, data: homeData(skinDecoData({ id: 'chunjie', label: '丁未羊年', term: '', tone: '' })) },
@@ -259,8 +263,10 @@ const scenes = [
   { name: 'home-season-qiu', page: 'home', h: 1700, tab: { skin: 'season' }, data: homeData(skinDecoData({ id: 'season', label: '秋', term: '', tone: 'qiu' })) },
   { name: 'skin-config', page: 'skinConfig', h: 3000, data: skinConfigScene() },
   { name: 'calendar-day', page: 'calendar', h: 2900, data: calendarScene('2027-03-21', { stamped: true }) },
+  { name: 'calendar-badge', page: 'calendar', h: 2900, data: calendarScene('2027-01-07', { stamped: true, notice: '今天的日戳已盖进集章册（第 7 枚 · 连续 7 天）。 新得一枚章「七连」：连续七天不落。', newBadge: '七连' }) },
   { name: 'calendar-plain', page: 'calendar', h: 2700, data: calendarScene('2027-01-07', { stamped: true, stampFresh: false }) },
-  { name: 'calendar-stamps', page: 'stamps', h: 1800, data: stampsScene(2, demoStamps(), false) },
+  { name: 'calendar-stamps', page: 'stamps', h: 3000, data: stampsScene(6, demoStamps(), false) },
+  { name: 'calendar-stamps-pre', page: 'stamps', h: 1400, data: stampsScene(1, {}, true) },
   { name: 'calendar-stamps-full', page: 'stamps', h: 1800, data: stampsScene(1, demoStamps(), false) },
   { name: 'calendar-gift', page: 'calendar', h: 2700, data: calendarScene('2027-06-09', { gift: true, preview: false }) },
   { name: 'calendar-month', page: 'calendar', h: 2200, data: calendarScene('2027-02-06', { view: 'month' }) },

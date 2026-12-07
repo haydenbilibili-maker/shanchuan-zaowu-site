@@ -3,7 +3,24 @@
   <view class="head">
     <text class="eyebrow">STAMP BOOK · 2027</text>
     <text class="title">集章册</text>
-    <text class="lead">{{preview ? '2027 年 1 月 1 日起，每天打开日签就盖一枚日戳。下面一月页上是几枚示例。' : '当天打开日签才盖，过了这一天就盖不上了。'}}</text>
+    <text class="lead">{{preview ? '当天打开日签才盖，过了这一天就盖不上了。一月页上是几枚示例。' : '当天打开日签才盖，过了这一天就盖不上了。'}}</text>
+  </view>
+
+  <!-- 今日条：盖了没有 · 连续几天；没盖去今天的日签（去了才盖，这里不代盖） -->
+  <view class="today {{streak.today ? 'is-done' : ''}}" wx:if="{{streak && !preview}}" bindtap="onGoToday" hover-class="{{streak.today ? 'none' : 'tap-press-soft'}}" hover-stay-time="80">
+    <view class="today-pm" aria-hidden="true"><text class="today-pm-tx">{{streak.today ? '已盖' : '今'}}</text></view>
+    <view class="today-main">
+      <text class="today-t">{{streak.today ? '今天的日戳已盖' : '今天的日戳还没盖'}}</text>
+      <text class="today-s">{{streak.current ? '连续 ' + streak.current + ' 天' : '从今天开始连续'}}{{streak.best > 1 ? ' · 最长 ' + streak.best + ' 天' : ''}}</text>
+    </view>
+    <text class="today-go" wx:if="{{!streak.today}}">去盖 ›</text>
+  </view>
+  <view class="today is-pre" wx:if="{{preview}}">
+    <view class="today-pm" aria-hidden="true"><text class="today-pm-tx">元</text></view>
+    <view class="today-main">
+      <text class="today-t">2027 年 1 月 1 日盖第一枚</text>
+      <text class="today-s">此后每天打开日签就盖一枚，连续不落还能得章</text>
+    </view>
   </view>
 
   <view class="sum" wx:if="{{sum}}">
@@ -19,6 +36,37 @@
       <text class="sum-n">{{sum.fests}}</text>
       <text class="sum-k">纪念邮票 / {{sum.totalFests}}</text>
     </view>
+  </view>
+
+  <!-- 年谱：365 格，一行一个月；朱点 盖了 / 空心 错过 / 淡点 还没到；方点是交节日 -->
+  <view class="year" wx:if="{{year.length}}">
+    <view class="sec-head"><text class="sec-en">THE YEAR</text><text class="sec-cn">年谱</text></view>
+    <view class="yr {{item.m === month ? 'is-on' : ''}}" wx:for="{{year}}" wx:key="m" data-m="{{item.m}}" bindtap="onPickYearRow" hover-class="tap-press-soft" hover-stay-time="80">
+      <text class="yr-m">{{item.cn}}</text>
+      <view class="yr-dots">
+        <view class="yd {{d.st ? 'is-' + d.st : ''}} {{d.term ? 'is-term' : ''}}" wx:for="{{item.dots}}" wx:for-item="d" wx:key="k"></view>
+      </view>
+    </view>
+    <view class="yr-legend">
+      <view class="lg"><view class="yd is-got"></view><text>盖了</text></view>
+      <view class="lg"><view class="yd is-miss"></view><text>错过</text></view>
+      <view class="lg"><view class="yd"></view><text>还没到</text></view>
+      <view class="lg"><view class="yd is-got is-term"></view><text>交节日</text></view>
+    </view>
+  </view>
+
+  <!-- 章谱：12 枚里程碑章；未得是虚线圈 + 进度，点一下看规则 -->
+  <view class="badges" wx:if="{{badges.length}}">
+    <view class="sec-head"><text class="sec-en">MILESTONES</text><text class="sec-cn">章谱</text><text class="sec-n">{{badgeGot}} / {{badges.length}}</text></view>
+    <view class="bd-grid">
+      <view class="bd {{item.got ? 'is-got' : ''}}" wx:for="{{badges}}" wx:key="id" data-id="{{item.id}}" bindtap="onBadge" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="{{item.name}}：{{item.rule}}，{{item.got ? '已得' : item.have + ' / ' + item.need}}">
+        <view class="bd-seal"><text class="bd-ch">{{item.name}}</text></view>
+        <text class="bd-p">{{item.got ? '已得' : item.have + '/' + item.need}}</text>
+      </view>
+    </view>
+    <block wx:for="{{badges}}" wx:key="id">
+      <text class="bd-rule" wx:if="{{badgeOpen === item.id}}">{{item.name}} · {{item.rule}}{{item.got ? '（已得）' : '，还差 ' + (item.need - item.have)}}</text>
+    </block>
   </view>
 
   <scroll-view class="tabs" scroll-x enable-flex>
@@ -39,11 +87,12 @@
       <text class="week-d" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</text>
     </view>
     <view class="grid">
-      <view wx:for="{{page.cells}}" wx:key="key" class="cell {{item.empty ? 'is-empty' : ''}} {{item.future ? 'is-future' : ''}}" data-date="{{item.got ? item.date : ''}}" bindtap="onOpenDay" hover-class="{{item.got ? 'tap-press' : 'none'}}" hover-stay-time="80">
+      <view wx:for="{{page.cells}}" wx:key="key" class="cell {{item.empty ? 'is-empty' : ''}} {{item.future ? 'is-future' : ''}} {{item.miss ? 'is-miss' : ''}}" data-date="{{item.got ? item.date : ''}}" bindtap="onOpenDay" hover-class="{{item.got ? 'tap-press' : 'none'}}" hover-stay-time="80">
         <block wx:if="{{!item.empty}}">
           <text class="cell-d">{{item.day}}</text>
           <view class="mini-pm {{item.got ? 'is-got' : ''}}">
             <text class="mini-pm-tx" wx:if="{{item.got}}">{{item.label}}</text>
+            <text class="mini-miss" wx:elif="{{item.miss}}">缺</text>
           </view>
           <view class="mini-seal mini-seal-{{item.term.shape}} {{item.got ? 'is-got' : ''}}" wx:if="{{item.term}}">
             <text class="mini-seal-ch" wx:for="{{item.term.chars}}" wx:for-item="c" wx:key="*this">{{c}}</text>

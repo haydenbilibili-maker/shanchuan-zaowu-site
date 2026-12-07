@@ -280,9 +280,9 @@ function guideStatusOf(quota) {
   const q = quota && typeof quota.left === 'number' ? quota : null;
   if (!q) return { tone: 'online', label: '博物君·在线', aria: '博物君在线' };
   const left = Math.max(0, Math.floor(q.left));
-  if (left <= 0) return { tone: 'rest', label: '明日再来', aria: '博物君今日已答满，明天见' };
+  if (left <= 0) return { tone: 'rest', label: '明日再来', short: '明日', aria: '博物君今日已答满，明天见' };
   const cap = Number(q.cap) || 0;
-  if (left <= GUIDE_LOW_LEFT || (cap > 0 && left / cap <= 0.2)) return { tone: 'low', label: `还可问 ${left} 次`, aria: `博物君今日还可问 ${left} 次` };
+  if (left <= GUIDE_LOW_LEFT || (cap > 0 && left / cap <= 0.2)) return { tone: 'low', label: `还可问 ${left} 次`, short: `${left}次`, aria: `博物君今日还可问 ${left} 次` };
   return { tone: 'online', label: '博物君·在线', aria: '博物君在线' };
 }
 

@@ -126,18 +126,15 @@ async function hydrateBannerImages(list) {
 }
 
 /**
- * 博物日历日签（首页头部，2026-12-07）：北京时间的今天。
- * 2027 年内：顶条月份缩写、正中日期；年前为预告：顶条 2027、正中「历」（点进去是 1 月 1 日预览）。
+ * 博物日历入口（首页眉标日期前的小撕页历，2026-12-07 第二版）：北京时间的今天。
+ * 2027 年内是当天日期；年前为预告「历」（点进去是 1 月 1 日预览）。
  */
 function calendarLeaf() {
   const now = new Date();
   const cst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
-  const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  if (cst.getFullYear() !== 2027) {
-    return { top: '2027', big: '历', wide: false, foot: '日签', aria: '打开 2027 博物日历' };
-  }
+  if (cst.getFullYear() !== 2027) return { big: '历', aria: '打开 2027 博物日历' };
   const d = cst.getDate();
-  return { top: MON[cst.getMonth()], big: String(d), wide: d >= 10, foot: '日签', aria: `打开博物日历，今天 ${cst.getMonth() + 1} 月 ${d} 日` };
+  return { big: String(d), aria: `打开博物日历，今天 ${cst.getMonth() + 1} 月 ${d} 日` };
 }
 
 Page({

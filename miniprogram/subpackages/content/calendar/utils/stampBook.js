@@ -69,4 +69,61 @@ function summarize(stamps) {
   }
 }
 
-module.exports = { KEY, readStamps, mergeStamps, fetchStamps, summarize }
+/**
+ * 连续盖戳：today 为北京时间 YYYY-MM-DD。
+ * current 今天盖了从今天往回数，今天还没盖从昨天往回数（今天还有机会，不算断）；best 全年最长一段。
+ */
+function streaks(stamps, today) {
+  const s = stamps || {}
+  const keys = DAYS.map((d) => d.d)
+  let best = 0
+  let run = 0
+  keys.forEach((k) => {
+    run = s[k] ? run + 1 : 0
+    if (run > best) best = run
+  })
+  const t = today && today.slice(0, 4) === '2027' ? today.slice(5, 7) + today.slice(8, 10) : ''
+  let i = t ? keys.indexOf(t) : -1
+  if (i >= 0 && !s[keys[i]]) i -= 1
+  let current = 0
+  while (i >= 0 && s[keys[i]]) { current += 1; i -= 1 }
+  return { current, best, today: t ? !!s[t] : false }
+}
+
+/** 章谱：12 枚里程碑章。need 为门槛，have 为当前进度；got 即已得（只增不减：日戳不会被撤） */
+const SEASON_TERMS = { 春: 0, 夏: 6, 秋: 12, 冬: 18 }
+function badges(stamps, today) {
+  const s = stamps || {}
+  const sum = summarize(s)
+  const st = streaks(s, today)
+  const seasonGot = {}
+  Object.keys(SEASON_TERMS).forEach((k) => { seasonGot[k] = 0 })
+  DAYS.forEach((d) => {
+    const t = d.j && TERM_SEALS[d.j]
+    if (t && s[d.d]) seasonGot[t.season] = (seasonGot[t.season] || 0) + 1
+  })
+  const B = [
+    ['first', '初章', '盖下第一枚日戳', sum.days, 1],
+    ['week', '七连', '连续七天不落', st.best, 7],
+    ['moon', '卅连', '连续三十天不落', st.best, 30],
+    ['full', '月满', '任意一个月一天不落', sum.monthFull.length, 1],
+    ['spring', '春印', '春季六个节气印齐', seasonGot.春, 6],
+    ['summer', '夏印', '夏季六个节气印齐', seasonGot.夏, 6],
+    ['autumn', '秋印', '秋季六个节气印齐', seasonGot.秋, 6],
+    ['winter', '冬印', '冬季六个节气印齐', seasonGot.冬, 6],
+    ['ten', '十票', '集到十枚纪念邮票', sum.fests, 10],
+    ['hundred', '百日', '集满一百枚日戳', sum.days, 100],
+    ['half', '半程', '集满一百八十三枚日戳', sum.days, 183],
+    ['year', '全年', '三百六十五天一天不落', sum.days, sum.totalDays]
+  ]
+  return B.map(([id, name, rule, have, need]) => ({ id, name, rule, have: Math.min(have, need), need, got: have >= need }))
+}
+
+/** 本次盖戳新得的章（盖之前 / 之后各算一次） */
+function newBadges(before, after, today) {
+  const was = {}
+  badges(before, today).forEach((b) => { was[b.id] = b.got })
+  return badges(after, today).filter((b) => b.got && !was[b.id])
+}
+
+module.exports = { KEY, readStamps, mergeStamps, fetchStamps, summarize, streaks, badges, newBadges }
