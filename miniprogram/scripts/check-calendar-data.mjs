@@ -9,20 +9,42 @@
  *  K5 节气交节日与香港天文台 2027 表一致；每天的「所在节气 / 候应」按交节日每 5 天一候重算一致
  *  K6 农历节日抽验：春节 / 元宵 / 端午 / 七夕 / 中秋 / 重阳落在正确的农历日
  *  K7 点亮图鉴只认服务端日期：manageAtlas 的 collectCalendarDay 调用不带客户端参数
+ *  —— 2026-12-07 博物日历 2.0 ——
+ *  K8 内容深度：每天都有物候 ob 与标本笔记 bz（8–60 字）；典籍 dj 必须是「原句——出处」且全年不重复；古名 g 不空串；均不含浮词
+ *  K9 刻版线描：365 天每天都有图版、能生成、只用 path / circle / ellipse / rect / g 子集（canvas 翻译器能画）、单幅 ≤ 60 KB
+ *  K10 戳印：节气印覆盖 24 节气且交节日都有；纪念邮票只发给数据里本来就有节日名的日子；每个节气都有礼盒文案；12 个月都有当月藏品
+ *  K11 馆藏关联不硬凑：鸟类 / 兽类（多为保护物种）不设关联词 k；关联词每条 1–8 字、≤ 4 个
+ *  K12 集章册：collectCalendarDay 在判图鉴之前先盖戳、日期仍只认服务端；calendarStamps 只读本人一份；
+ *      calendarRelated 标注 same / kin；calendar_stamps 集合三处同步（rules / schema / COLLECTIONS）
  *
  * 用法：node miniprogram/scripts/check-calendar-data.mjs [--selftest]
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
 const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = resolve(MP, '..')
 const P = {
   data: 'subpackages/content/calendar/data/calendar2027.js',
+  config: 'subpackages/content/calendar/data/almanacConfig.js',
+  plates: 'subpackages/content/calendar/plates/index.js',
+  core: 'cloudfunctions/manageAtlas/collectCore.js',
   cloud: 'cloudfunctions/manageAtlas/calendarDays.js',
   atlas: 'subpackages/feature/config/atlasCatalog.js',
   index: 'cloudfunctions/manageAtlas/index.js'
+}
+
+/** 带真 require 的 CommonJS 加载（图版模块互相引用） */
+function loadTree(rel, cache = {}) {
+  const file = join(MP, rel)
+  if (cache[file]) return cache[file].exports
+  const m = { exports: {} }
+  cache[file] = m
+  const src = readFileSync(file, 'utf8')
+  vm.runInThisContext(`(function (module, exports, require) {\n${src}\n})`, { filename: rel })(m, m.exports, (r) => loadTree(join(dirname(rel), r).replace(/\.js$/, '') + '.js', cache))
+  return m.exports
 }
 
 function loadCjs(rel) {
@@ -123,10 +145,75 @@ function check(S) {
   })
   // K7
   if (!/action === 'collectCalendarDay'[\s\S]{0,80}collectCalendarDay\(db, openid\)/.test(S.indexSrc)) e.push('K7 collectCalendarDay 必须只传 (db, openid)，日期由服务端判定')
+  // K8
+  const djSeen = {}
+  days.forEach((x) => {
+    ;['ob', 'bz'].forEach((k) => {
+      const n = [...String(x[k] || '')].length
+      if (n < 8 || n > 60) e.push(`K8 ${x.d} ${k} ${n} 字（应 8–60）`)
+    })
+    if (x.g !== undefined && !String(x.g).trim()) e.push(`K8 ${x.d} 古名为空串`)
+    if (x.dj !== undefined) {
+      const parts = String(x.dj).split('——')
+      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) e.push(`K8 ${x.d} 典籍不是「原句——出处」`)
+      if (djSeen[x.dj]) e.push(`K8 ${x.d} 典籍与 ${djSeen[x.dj]} 重复`)
+      djSeen[x.dj] = x.d
+    }
+    if (/治愈|神奇/.test([x.g, x.dj, x.ob, x.bz].join(''))) e.push(`K8 ${x.d} 笔记含浮词`)
+  })
+  // K9
+  const plates = S.plates
+  days.forEach((x) => {
+    let svg = ''
+    try { svg = plates.plateSvg(x.d) } catch (err) { e.push(`K9 ${x.d} 图版生成抛错：${err.message}`); return }
+    if (!svg || !svg.startsWith('<svg')) return e.push(`K9 ${x.d} 没有图版`)
+    if (svg.length > 60000) e.push(`K9 ${x.d} 图版 ${svg.length} 字节 > 60 KB`)
+    const tags = (svg.match(/<([a-zA-Z]+)/g) || []).map((t) => t.slice(1)).filter((t) => !['svg', 'g', 'path', 'circle', 'ellipse', 'rect'].includes(t))
+    if (tags.length) e.push(`K9 ${x.d} 图版用了 canvas 翻译器不认的元素：${[...new Set(tags)].join(',')}`)
+    if (/NaN|undefined/.test(svg)) e.push(`K9 ${x.d} 图版里有 NaN / undefined`)
+  })
+  // K10
+  const C = S.config
+  const jieqiDays = days.filter((x) => x.j)
+  if (Object.keys(C.TERM_SEALS || {}).length !== 24) e.push('K10 节气印不是 24 枚')
+  jieqiDays.forEach((x) => {
+    if (!C.TERM_SEALS[x.j]) e.push(`K10 ${x.d} ${x.j} 没有节气印`)
+    if (!C.TERM_GIFTS[x.j] || !(C.TERM_GIFTS[x.j].keys || []).length) e.push(`K10 ${x.j} 没有节气礼盒`)
+  })
+  Object.keys(C.FEST_STAMPS || {}).forEach((k) => {
+    const x = days.find((y) => y.d === k)
+    if (!x || !x.f) e.push(`K10 纪念邮票 ${k} 当天数据里没有节日`)
+    if (!C.STAMP_INK[C.FEST_STAMPS[k].kind]) e.push(`K10 纪念邮票 ${k} 种类未知`)
+  })
+  if ((C.MONTH_PICKS || []).length !== 12 || C.MONTH_PICKS.some((m) => !(m.keys || []).length)) e.push('K10 当月藏品不是 12 个月齐全')
+  // K11
+  days.forEach((x) => {
+    if ((x.c === '鸟类' || x.c === '兽类') && x.k) e.push(`K11 ${x.d} ${x.n}（${x.c}）不应设馆藏关联词`)
+    if (x.k && (!Array.isArray(x.k) || x.k.length > 4 || x.k.some((w) => !w || [...w].length > 8))) e.push(`K11 ${x.d} 关联词格式不对`)
+  })
+  // K12
+  const core = S.coreSrc
+  const fn = core.slice(core.indexOf('async function collectCalendarDay'))
+  const iStamp = fn.indexOf('stampCalendarDay(db, openid, mmdd')
+  const iAtlas = fn.indexOf('CALENDAR_ATLAS_DAYS[mmdd]')
+  if (iStamp < 0 || iAtlas < 0 || iStamp > iAtlas) e.push('K12 collectCalendarDay 必须在判图鉴日之前盖戳（非图鉴日也要盖）')
+  if (!/stampCalendarDay\(db, openid, mmdd, now \? now\.getTime\(\) : Date\.now\(\)\)/.test(fn)) e.push('K12 盖戳日期必须来自服务端 toCst(now)')
+  if (!/_id: `\$\{openid\}_2027`/.test(core)) e.push('K12 集章册必须按本人 openid 取一份')
+  if (!/action === 'calendarStamps'[\s\S]{0,120}listCalendarStamps\(db, openid\)/.test(S.indexSrc)) e.push('K12 calendarStamps 只能读本人（不收客户端 openid）')
+  if (!/match: 'same'/.test(S.indexSrc) || !/match: 'kin'/.test(S.indexSrc)) e.push('K12 calendarRelated 要标注 same / kin')
+  if (!S.reg.rules || !S.reg.schema || !S.reg.cloud) e.push('K12 calendar_stamps 三处同步不全（rules / schema / COLLECTIONS）')
   return e
 }
 
 const S = {
+  config: loadCjs(P.config),
+  plates: loadTree(P.plates),
+  coreSrc: readFileSync(join(MP, P.core), 'utf8'),
+  reg: {
+    rules: existsSync(join(ROOT, 'cloudbase/rules/calendar_stamps.json')),
+    schema: existsSync(join(ROOT, 'cloudbase/schema/calendar_stamps.md')),
+    cloud: /'calendar_stamps'/.test(readFileSync(join(ROOT, 'admin/src/cloud.js'), 'utf8'))
+  },
   data: loadCjs(P.data),
   cloud: loadCjs(P.cloud),
   atlas: loadCjs(P.atlas),
@@ -149,7 +236,20 @@ if (process.argv.includes('--selftest')) {
     ['交节日写错', withDays((d) => { const x = d.find((y) => y.d === '0321'); delete x.j })],
     ['候应错一天', withDays((d) => { d[80].h = '始电' })],
     ['端午农历错', withDays((d) => { d.find((y) => y.d === '0609').l = '五月初四' })],
-    ['点亮改成信任客户端日期', { ...S, indexSrc: S.indexSrc.replace('collectCalendarDay(db, openid)', 'collectCalendarDay(db, openid, event.date)') }]
+    ['点亮改成信任客户端日期', { ...S, indexSrc: S.indexSrc.replace('collectCalendarDay(db, openid)', 'collectCalendarDay(db, openid, event.date)') }],
+    ['某天没写标本笔记', withDays((d) => { delete d[30].bz })],
+    ['典籍没有出处', withDays((d) => { const x = d.find((y) => y.dj); x.dj = x.dj.split('——')[0] })],
+    ['两天用了同一句典籍', withDays((d) => { const xs = d.filter((y) => y.dj); xs[1].dj = xs[0].dj })],
+    ['笔记含浮词', withDays((d) => { d[3].ob = '冬天最治愈的一种花，香气很神奇。' })],
+    ['某天没有图版', { ...S, plates: { plateSvg: (k) => (k === '0101' ? '' : S.plates.plateSvg(k)) } }],
+    ['图版用了 text 元素', { ...S, plates: { plateSvg: (k) => S.plates.plateSvg(k).replace('</svg>', '<text>x</text></svg>') } }],
+    ['节气礼盒缺一个', { ...S, config: { ...S.config, TERM_GIFTS: { ...S.config.TERM_GIFTS, 立春: undefined } } }],
+    ['给没有节日的日子发邮票', { ...S, config: { ...S.config, FEST_STAMPS: { ...S.config.FEST_STAMPS, '0102': { title: '某日', kind: 'trad' } } } }],
+    ['给保护兽类设关联词', withDays((d) => { d.find((y) => y.c === '兽类').k = ['标本'] })],
+    ['盖戳挪到图鉴判断之后', { ...S, coreSrc: S.coreSrc.replace(/  const stamp = await stampCalendarDay\(db, openid, mmdd, now \? now\.getTime\(\) : Date\.now\(\)\)\n  const speciesId = CALENDAR_ATLAS_DAYS\[mmdd\]\n/, '  const speciesId = CALENDAR_ATLAS_DAYS[mmdd]\n  const stamp = await stampCalendarDay(db, openid, mmdd, now ? now.getTime() : Date.now())\n') }],
+    ['集章册改读客户端 openid', { ...S, indexSrc: S.indexSrc.replace('listCalendarStamps(db, openid)', 'listCalendarStamps(db, event.openid)') }],
+    ['同类不标注', { ...S, indexSrc: S.indexSrc.replace("match: 'kin'", "match: 'same'") }],
+    ['新集合漏登记规则', { ...S, reg: { ...S.reg, rules: false } }]
   ]
   let ok = true
   for (const [name, st] of cases) {
@@ -167,4 +267,4 @@ if (errs.length) {
   console.error(`✗ 博物日历数据 ${errs.length} 处问题：\n  - ` + errs.slice(0, 40).join('\n  - '))
   process.exit(1)
 }
-console.log('✓ 博物日历：365 天连续、一天一种不重复、图鉴 165 日与云端副本一致、节气候应与农历节日核对通过')
+console.log('✓ 博物日历：365 天连续、一天一种不重复、图鉴 165 日与云端副本一致、节气候应与农历节日核对通过；2.0 笔记 / 365 幅图版 / 戳印 / 关联词 / 集章册契约通过')

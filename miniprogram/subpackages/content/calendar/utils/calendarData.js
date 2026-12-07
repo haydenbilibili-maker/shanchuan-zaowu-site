@@ -1,5 +1,5 @@
 /**
- * 博物日历 · 数据读取（2026-12-06）
+ * 博物日历 · 数据读取（2026-12-06；2026-12-07 2.0 加古名典籍 / 物候 / 标本笔记 / 关联词）
  * 数据真源：../data/calendar2027.js（365 天）；这里只做查询与展示字段的整理，不改数据。
  */
 const { YEAR, DAYS } = require('../data/calendar2027')
@@ -94,8 +94,24 @@ function dayView(dateStr) {
     essay: raw.e,
     speciesId: raw.s,
     atlasId: raw.a || '',
-    total: DAYS.length
+    total: DAYS.length,
+    mmdd: raw.d,
+    // 2.0：古名典籍 / 物候观察 / 标本笔记 / 馆藏关联词
+    alias: splitSource(raw.g, ' · '),
+    classic: splitSource(raw.dj, '——'),
+    observe: raw.ob || '',
+    specimen: raw.bz || '',
+    kin: raw.k || []
   }
+}
+
+/** 「正文 + 分隔符 + 出处」拆成两段；没有分隔符时出处为空 */
+function splitSource(text, sep) {
+  const t = String(text || '')
+  if (!t) return null
+  const i = t.lastIndexOf(sep)
+  if (i < 0) return { text: t, src: '' }
+  return { text: t.slice(0, i).trim(), src: t.slice(i + sep.length).trim() }
 }
 
 /** 月历格：周日起排；每格带日期、物种名与是否交节 / 节日 */
@@ -112,7 +128,9 @@ function monthGrid(month) {
       day: Number(d.d.slice(2)),
       name: d.n,
       mark: d.j || d.f || '',
-      atlas: !!d.a
+      atlas: !!d.a,
+      mmdd: d.d,
+      jieqi: d.j || ''
     })
   })
   return { month: m, monthCn: MONTH_CN[m - 1], monthEn: MONTH_EN[m - 1], cells }

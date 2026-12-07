@@ -4,7 +4,8 @@
  * 两种画幅，都画在页面里一块离屏 2d canvas 上：
  * 落款统一用方寸篆印（2026-12-07）。
  *   share  5:4（500×400）：转发卡片封面。只有日期、节气与物种，不含任何用户信息（同 utils/brandShareCard 口径）。
- *   poster 2:3（600×900）：「保存日签」到相册的整页日签，含短文。
+ *   poster 3:5（600×1000）：「保存日签」到相册的整页日签：刻版线描、短文、古名典籍与物候（2.0）。
+ *   2.0 起两种画幅都带当天的刻版线描（plates/plateCanvas 把同一份 SVG 翻成 canvas 调用）、交节日钤节气印、当天已盖戳时叠日戳。
  * 纸面是宣纸主场（VI §2「纸品仪式面」）：墨 #2C2C2C、黄铜 700 #6B5A24、发丝线；印章是细线描边。
  *
  * 用法：
@@ -12,6 +13,9 @@
  *   const path = await renderCalendarCard('#calendarCanvas', this, day, 'share')
  */
 const { drawBrandSeal } = require('../../../../utils/brandSeal')
+const { plateSvg } = require('../plates/index')
+const { drawPlate } = require('../plates/plateCanvas')
+const { drawPostmark, drawTermSeal, festStampView, drawFestStamp } = require('./stamps')
 
 const PAPER = '#FAF6ED'
 const INK = '#2C2C2C'
@@ -22,7 +26,16 @@ const SEAL = '#9E3B2E'
 
 const SIZES = {
   share: { w: 500, h: 400 },
-  poster: { w: 600, h: 900 }
+  poster: { w: 600, h: 1000 }
+}
+
+/** 刻版线描（黄铜墨色）画进 (x, y, size) */
+function plate(ctx, day, x, y, size, ink) {
+  try {
+    drawPlate(ctx, plateSvg(day.mmdd, ink || '#5A4426'), x, y, size)
+  } catch (e) {
+    console.warn('[calendarCard] plate failed', e && e.message)
+  }
 }
 
 /** 按宽度折行（中文逐字，拉丁按词不拆） */
@@ -82,51 +95,59 @@ function brandStamp(ctx, cx, cy, size) {
   drawBrandSeal(ctx, cx, cy, size, { color: SEAL, ground: PAPER, rotate: -6 })
 }
 
-function paintShare(ctx, day, w, h) {
-  const m = 36
+function paintShare(ctx, day, w, h, opt = {}) {
+  const m = 32
   ctx.fillStyle = BRASS
   ctx.font = '500 15px sans-serif'
   ctx.fillText(`2027 · ${day.monthCn} · ${day.monthEn}`, m, m + 14)
   ctx.textAlign = 'right'
   ctx.fillText(`No.${day.no} / ${day.total}`, w - m, m + 14)
   ctx.textAlign = 'left'
-  hairline(ctx, m, m + 30, w - m, m + 30)
+  hairline(ctx, m, m + 28, w - m, m + 28)
 
-  // 左：大日期
+  // 左：大日期 + 节气
   ctx.fillStyle = INK
-  ctx.font = '600 128px serif'
-  ctx.fillText(String(day.day), m - 4, 196)
-  ctx.font = '400 17px sans-serif'
+  ctx.font = '600 120px serif'
+  ctx.fillText(String(day.day), m - 4, 186)
+  ctx.font = '400 16px sans-serif'
   ctx.fillStyle = INK_SOFT
-  ctx.fillText(`${day.weekday} · ${day.lunar}`, m, 232)
-  outlineSeal(ctx, m, 252, `${day.term} · ${day.hou}`, 16)
+  ctx.fillText(`${day.weekday} · ${day.lunar}`, m, 220)
+  if (day.jieqi) {
+    drawTermSeal(ctx, m + 24, 268, 40, day.jieqi, { solid: true })
+    ctx.fillStyle = BRASS
+    ctx.font = '500 15px serif'
+    ctx.fillText(`${day.jieqi}交节 · ${day.hou}`, m + 54, 274)
+  } else outlineSeal(ctx, m, 246, `${day.term} · ${day.hou}`, 15)
   if (day.festival) {
     ctx.fillStyle = BRASS
-    ctx.font = '500 16px sans-serif'
+    ctx.font = '500 15px sans-serif'
     ctx.fillText(day.festival, m, 318)
   }
 
-  // 右：物种
-  const rx = 262
-  hairline(ctx, rx - 22, m + 52, rx - 22, h - m - 40)
+  // 右：刻版线描 + 物种
+  const rx = 250
+  hairline(ctx, rx - 18, m + 48, rx - 18, h - m - 36)
+  plate(ctx, day, rx + 24, 66, 176)
   ctx.fillStyle = INK
-  ctx.font = '600 34px serif'
-  wrapText(ctx, day.nameZh, w - m - rx, 2).forEach((ln, i) => ctx.fillText(ln, rx, 118 + i * 40))
+  ctx.textAlign = 'center'
+  let fs = 28
+  ctx.font = `600 ${fs}px serif`
+  while (fs > 16 && ctx.measureText(day.nameZh).width > w - m - rx) { fs -= 1; ctx.font = `600 ${fs}px serif` }
+  ctx.fillText(day.nameZh, rx + 112, 278)
   ctx.fillStyle = BRASS
-  ctx.font = 'italic 400 16px serif'
-  wrapText(ctx, day.nameLatin, w - m - rx, 2).forEach((ln, i) => ctx.fillText(ln, rx, 168 + i * 22))
-  ctx.fillStyle = INK_SOFT
-  ctx.font = '400 15px sans-serif'
-  wrapText(ctx, day.essay, w - m - rx, 6).forEach((ln, i) => ctx.fillText(ln, rx, 222 + i * 24))
+  ctx.font = 'italic 400 15px serif'
+  wrapText(ctx, day.nameLatin, w - m - rx, 1).forEach((ln) => ctx.fillText(ln, rx + 112, 302))
+  ctx.textAlign = 'left'
+  if (opt.stamped) drawPostmark(ctx, m + 168, 300, 38, day, { rotate: -12, waves: false, alpha: 0.82 })
 
-  hairline(ctx, m, h - m - 22, w - m, h - m - 22)
+  hairline(ctx, m, h - m - 20, w - m, h - m - 20)
   ctx.fillStyle = BRASS
   ctx.font = '500 14px sans-serif'
   ctx.fillText('山海造物 · 博物日历 2027', m, h - m + 2)
   brandStamp(ctx, w - m - 14, h - m - 4, 26)
 }
 
-function paintPoster(ctx, day, w, h) {
+function paintPoster(ctx, day, w, h, opt = {}) {
   const m = 48
   ctx.strokeStyle = RULE
   ctx.lineWidth = 1
@@ -140,41 +161,79 @@ function paintPoster(ctx, day, w, h) {
   ctx.textAlign = 'center'
   ctx.font = '500 14px sans-serif'
   ctx.fillText(day.monthEn, w / 2, m + 22)
-
-  ctx.fillStyle = INK
-  ctx.font = '600 200px serif'
-  ctx.fillText(String(day.day), w / 2, 288)
-  ctx.font = '400 20px sans-serif'
-  ctx.fillStyle = INK_SOFT
-  ctx.fillText(`${day.weekday} · 农历${day.lunar} · ${day.ganzhiYear}`, w / 2, 330)
   ctx.textAlign = 'left'
-  ctx.font = '500 18px serif'
-  const sealText = `${day.term} · ${day.houIdx} · ${day.hou}`
-  const sw = ctx.measureText(sealText).width + 18 * 1.4
-  outlineSeal(ctx, (w - sw) / 2, 356, sealText, 18)
+  hairline(ctx, m, m + 40, w - m, m + 40)
+
+  // 左：大日期 / 农历 / 节气；右：刻版线描
+  ctx.fillStyle = INK
+  ctx.font = '600 168px serif'
+  ctx.fillText(String(day.day), m - 6, 262)
+  ctx.font = '400 19px sans-serif'
+  ctx.fillStyle = INK_SOFT
+  ctx.fillText(day.weekday, m, 300)
+  ctx.fillText(`农历${day.lunar} · ${day.ganzhiYear}`, m, 328)
+  if (day.jieqi) {
+    drawTermSeal(ctx, m + 30, 386, 50, day.jieqi, { solid: true })
+    ctx.fillStyle = BRASS
+    ctx.font = '500 18px serif'
+    ctx.fillText(`${day.jieqi}交节`, m + 68, 380)
+    ctx.font = '400 16px serif'
+    ctx.fillText(`${day.houIdx} · ${day.hou}`, m + 68, 404)
+  } else outlineSeal(ctx, m, 362, `${day.term} · ${day.houIdx} · ${day.hou}`, 17)
   if (day.festival) {
-    ctx.textAlign = 'center'
     ctx.fillStyle = BRASS
     ctx.font = '500 18px sans-serif'
-    ctx.fillText(day.festival, w / 2, 424)
+    ctx.fillText(day.festival, m, 452)
+  }
+  const fest = festStampView(day)
+  if (fest) {
+    // 节日 / 自然纪念日：右侧换成一枚纪念邮票（齿孔 + 同一幅刻版线描）
+    ctx.__stampBg = PAPER
+    drawFestStamp(ctx, 316, 96, 228, 300, fest, (c, x, y, sz) => plate(c, day, x, y, sz))
+  } else {
+    plate(ctx, day, 292, 96, 268)
+    ctx.fillStyle = BRASS
+    ctx.font = '500 12px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(`PLATE No.${day.no}`, 426, 380)
     ctx.textAlign = 'left'
   }
 
-  hairline(ctx, m, 450, w - m, 450)
+  hairline(ctx, m, 476, w - m, 476)
   ctx.fillStyle = INK
-  ctx.font = '600 44px serif'
-  ctx.fillText(day.nameZh, m, 512)
+  ctx.font = '600 42px serif'
+  ctx.fillText(day.nameZh, m, 534)
   ctx.fillStyle = BRASS
-  ctx.font = 'italic 400 22px serif'
-  ctx.fillText(day.nameLatin, m, 548)
+  ctx.font = 'italic 400 21px serif'
+  ctx.fillText(day.nameLatin, m, 568)
   ctx.fillStyle = INK_SOFT
-  ctx.font = '400 17px sans-serif'
-  ctx.fillText(`${day.category} · ${day.origin}`.slice(0, 32), m, 584)
+  ctx.font = '400 16px sans-serif'
+  ctx.fillText(`${day.category} · ${day.origin}`.slice(0, 32), m, 600)
 
   ctx.fillStyle = INK
-  ctx.font = '400 21px sans-serif'
-  wrapText(ctx, day.essay, w - m * 2, 7).forEach((ln, i) => ctx.fillText(ln, m, 638 + i * 36))
+  ctx.font = '400 20px sans-serif'
+  let y = 648
+  wrapText(ctx, day.essay, w - m * 2, 5).forEach((ln) => { ctx.fillText(ln, m, y); y += 34 })
+  y += 8
+  const rows = []
+  if (day.alias) rows.push(['古名', day.alias.text + (day.alias.src ? ` · ${day.alias.src}` : '')])
+  if (day.classic) rows.push(['典籍', `${day.classic.text}${day.classic.src ? ` —— ${day.classic.src}` : ''}`])
+  rows.push(['物候', day.observe])
+  rows.push(['标本', day.specimen])
+  rows.forEach(([k, v]) => {
+    if (!v || y > h - 150) return
+    hairline(ctx, m, y - 4, w - m, y - 4)
+    ctx.fillStyle = BRASS
+    ctx.font = '500 15px sans-serif'
+    ctx.fillText(k, m, y + 20)
+    ctx.fillStyle = INK_SOFT
+    ctx.font = '400 16px serif'
+    const ls = wrapText(ctx, v, w - m * 2 - 56, 2)
+    ls.forEach((ln, i) => ctx.fillText(ln, m + 56, y + 20 + i * 24))
+    y += 22 + ls.length * 24
+  })
 
+  if (opt.stamped) drawPostmark(ctx, w - m - 70, 444, 58, day, { rotate: -10, alpha: 0.82, wavesLeft: true })
   hairline(ctx, m, h - 92, w - m, h - 92)
   ctx.fillStyle = BRASS
   ctx.font = '500 16px sans-serif'
@@ -198,9 +257,10 @@ function getCanvasNode(selector, component) {
  * @param {*} component      页面实例（this）
  * @param {object} day       calendarData.dayView() 的结果
  * @param {'share'|'poster'} mode
+ * @param {{stamped?: boolean}} [opt]  stamped = 今天已盖日戳（日签上叠一枚邮戳）
  * @returns {Promise<string>} 临时文件路径；失败返回 ''
  */
-async function renderCalendarCard(selector, component, day, mode) {
+async function renderCalendarCard(selector, component, day, mode, opt) {
   try {
     const size = SIZES[mode] || SIZES.share
     const canvas = await getCanvasNode(selector, component)
@@ -214,8 +274,8 @@ async function renderCalendarCard(selector, component, day, mode) {
     ctx.fillRect(0, 0, size.w, size.h)
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
-    if (mode === 'poster') paintPoster(ctx, day, size.w, size.h)
-    else paintShare(ctx, day, size.w, size.h)
+    if (mode === 'poster') paintPoster(ctx, day, size.w, size.h, opt || {})
+    else paintShare(ctx, day, size.w, size.h, opt || {})
     return await new Promise((resolve) => {
       wx.canvasToTempFilePath({
         canvas,
@@ -237,4 +297,4 @@ async function renderCalendarCard(selector, component, day, mode) {
   }
 }
 
-module.exports = { renderCalendarCard, paintShare, paintPoster, SIZES, wrapText }
+module.exports = { renderCalendarCard, paintShare, paintPoster, SIZES, wrapText, hairline }

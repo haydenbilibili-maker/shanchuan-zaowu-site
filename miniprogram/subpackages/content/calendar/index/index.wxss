@@ -1,4 +1,4 @@
-/* 山海造物 · 2027 博物日历（2026-12-06）
+/* 山海造物 · 2027 博物日历（2026-12-06；2026-12-07 2.0：刻版线描 / 日戳 / 节气印 / 纪念邮票 / 笔记行 / 节气礼盒 / 当月藏品）
  * 夜墨展厅 + 宣纸日签（VI §2 纸品仪式面）：纸面写字用墨 #2C2C2C 与 --brass-700；金只走发丝线与 L1（大日期旁不用亮金）。
  * 品类色只做 6px 色点（VI §3.4）。 */
 .page {
@@ -55,6 +55,10 @@
   font-size: var(--fs-44);
   color: var(--color-text-primary);
 }
+.cal-head-r {
+  display: flex;
+  gap: 16rpx;
+}
 .cal-switch {
   min-width: 120rpx;
   min-height: 72rpx;
@@ -98,24 +102,268 @@
   letter-spacing: 4rpx;
   color: var(--brass-700);
 }
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+.hero-l {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hero-r {
+  width: 320rpx;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 .sheet-day {
   display: block;
-  margin-top: 12rpx;
-  text-align: center;
   font-family: var(--font-brand);
-  font-size: 220rpx;
-  line-height: 1.1;
+  font-size: 200rpx;
+  line-height: 1.05;
   font-weight: 600;
   color: #2c2c2c;
 }
 .sheet-sub {
   display: block;
-  text-align: center;
   font-size: var(--fs-24);
+  line-height: 1.6;
+  color: #5a554c;
+}
+/* 刻版线描：与山海图鉴同笔法 */
+.plate {
+  width: 300rpx;
+  height: 300rpx;
+}
+.plate-no {
+  margin-top: 4rpx;
+  font-family: var(--font-mono);
+  font-size: var(--fs-16);
+  letter-spacing: 2rpx;
+  color: var(--brass-700);
+}
+
+/* —— 纪念邮票：齿孔（底色挖孔）+ 细框 + 刻版线描 —— */
+.fstamp {
+  width: 280rpx;
+  padding: 12rpx;
+  box-sizing: border-box;
+  background-color: #fffdf7;
+  background-image: radial-gradient(circle at 9rpx 9rpx, var(--brass-50) 6rpx, transparent 6.6rpx);
+  background-size: 18rpx 18rpx;
+  transform: rotate(2deg);
+  box-shadow: 0 4rpx 10rpx rgba(26, 24, 20, 0.12);
+}
+.fstamp-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12rpx 12rpx 16rpx;
+  background: #fffdf7;
+  border: 2rpx solid #9e3b2e;
+}
+.fstamp-nature .fstamp-in { border-color: #8a6d3b; }
+.fstamp-civic .fstamp-in { border-color: #2c2c2c; }
+.fstamp-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+.fstamp-brand,
+.fstamp-val {
+  font-size: var(--fs-16);
+  color: #9e3b2e;
+}
+.fstamp-val {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.fstamp-img {
+  width: 200rpx;
+  height: 200rpx;
+  margin: 6rpx 0;
+}
+.fstamp-title {
+  font-family: var(--font-brand);
+  font-size: var(--fs-32);
+  font-weight: 600;
+  color: #9e3b2e;
+  text-align: center;
+}
+.fstamp-line {
+  margin-top: 2rpx;
+  font-size: var(--fs-16);
+  letter-spacing: 1rpx;
+  color: #9e3b2e;
+  text-align: center;
+}
+.fstamp-nature .fstamp-brand,
+.fstamp-nature .fstamp-val,
+.fstamp-nature .fstamp-title,
+.fstamp-nature .fstamp-line { color: #8a6d3b; }
+.fstamp-civic .fstamp-brand,
+.fstamp-civic .fstamp-val,
+.fstamp-civic .fstamp-title,
+.fstamp-civic .fstamp-line { color: #2c2c2c; }
+
+/* —— 日戳：双圈 + 弧字 + 日期带 + 销印波纹；当天新盖时落印动画 —— */
+.pm {
+  position: absolute;
+  right: -24rpx;
+  top: 232rpx;
+  width: 340rpx;
+  height: 200rpx;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0.86;
+  transform: rotate(-10deg);
+}
+.pm.on-stamp {
+  top: 330rpx;
+  right: -36rpx;
+}
+.pm.is-fresh {
+  animation: pm-land 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes pm-land {
+  0% { opacity: 0; transform: rotate(-10deg) scale(1.6); }
+  70% { opacity: 0.95; transform: rotate(-10deg) scale(0.96); }
+  100% { opacity: 0.86; transform: rotate(-10deg) scale(1); }
+}
+.pm-waves {
+  width: 140rpx;
+  height: 70rpx;
+  margin-right: -6rpx;
+}
+.pm-disc {
+  position: relative;
+  width: 200rpx;
+  height: 200rpx;
+  flex-shrink: 0;
+}
+.pm-ring,
+.pm-ring2 {
+  position: absolute;
+  border-radius: 50%;
+  border: 4rpx solid #9e3b2e;
+  box-sizing: border-box;
+}
+.pm-ring {
+  left: 0;
+  top: 0;
+  width: 200rpx;
+  height: 200rpx;
+}
+.pm-ring2 {
+  left: 14rpx;
+  top: 14rpx;
+  width: 172rpx;
+  height: 172rpx;
+  border-width: 2rpx;
+}
+.pm-ch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24rpx;
+  height: 24rpx;
+  margin-left: -12rpx;
+  margin-top: -12rpx;
+  text-align: center;
+  font-size: 18rpx;
+  line-height: 24rpx;
+  color: #9e3b2e;
+}
+.pm-ch-b {
+  font-size: 13rpx;
+  font-family: var(--font-mono);
+}
+.pm-band {
+  position: absolute;
+  left: 16rpx;
+  right: 16rpx;
+  top: 82rpx;
+  height: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 2rpx solid #9e3b2e;
+  border-bottom: 2rpx solid #9e3b2e;
+}
+.pm-date {
+  font-family: var(--font-brand);
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #9e3b2e;
+  letter-spacing: 1rpx;
+}
+.pm-sub,
+.pm-no {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14rpx;
+  color: #9e3b2e;
+}
+.pm-sub { top: 58rpx; }
+.pm-no { top: 124rpx; font-family: var(--font-mono); }
+
+/* —— 节气印：春圆 / 夏方 / 秋长 / 冬双框；交节日白文 —— */
+.term-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+.tseal {
+  width: 76rpx;
+  height: 76rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid #9e3b2e;
+  border-radius: 6rpx;
+  box-sizing: border-box;
+  transform: rotate(-5deg);
+}
+.tseal-round { border-radius: 50%; }
+.tseal-tall { height: 100rpx; border-radius: 10rpx; }
+.tseal-double { outline: 2rpx solid #9e3b2e; outline-offset: -10rpx; }
+.tseal.is-solid { background: #9e3b2e; }
+.tseal.is-solid.tseal-double { outline-color: var(--brass-50); }
+.tseal-ch {
+  font-family: var(--font-brand);
+  font-size: 26rpx;
+  line-height: 1.05;
+  font-weight: 700;
+  color: #9e3b2e;
+}
+.tseal.is-solid .tseal-ch { color: var(--brass-50); }
+.term-tx-wrap {
+  display: flex;
+  flex-direction: column;
+}
+.term-tx {
+  font-family: var(--font-brand);
+  font-size: var(--fs-28);
+  color: var(--brass-700);
+}
+.term-sub {
+  margin-top: 4rpx;
+  font-size: var(--fs-22);
   color: #5a554c;
 }
 .sheet-seal {
-  margin: 24rpx auto 0;
+  margin: 0;
   width: fit-content;
   padding: 10rpx 24rpx;
   border: 1rpx solid var(--brass-700);
@@ -131,7 +379,6 @@
 .sheet-fest {
   display: block;
   margin-top: 16rpx;
-  text-align: center;
   font-size: var(--fs-24);
   color: var(--brass-700);
 }
@@ -185,11 +432,42 @@
   line-height: 1.9;
   color: #2c2c2c;
 }
-.sheet-habit {
-  display: block;
-  margin-top: 20rpx;
+/* 古名典籍 · 物候 · 标本：发丝线两栏行（同图鉴详页） */
+.notes {
+  margin-top: 28rpx;
+}
+.note {
+  display: flex;
+  gap: 20rpx;
+  padding: 18rpx 0;
+  border-top: 1rpx solid rgba(107, 90, 36, 0.35);
+}
+.note-k {
+  width: 64rpx;
+  flex-shrink: 0;
   font-size: var(--fs-22);
   line-height: 1.7;
+  letter-spacing: 2rpx;
+  color: var(--brass-700);
+}
+.note-v {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.note-tx {
+  font-size: var(--fs-24);
+  line-height: 1.7;
+  color: #2c2c2c;
+}
+.note-classic {
+  font-family: var(--font-brand);
+  font-size: var(--fs-26);
+}
+.note-src {
+  margin-top: 4rpx;
+  font-size: var(--fs-20);
   color: #5a554c;
 }
 .sheet-foot {
@@ -323,6 +601,19 @@
   flex-direction: column;
   min-width: 0;
 }
+.rel-tag {
+  align-self: flex-start;
+  margin-bottom: 6rpx;
+  padding: 2rpx 12rpx;
+  font-size: var(--fs-18);
+  color: var(--brass-300);
+  border: 1rpx solid var(--brass-700);
+  border-radius: var(--r-pill);
+}
+.rel-tag.is-kin {
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-highlight);
+}
 .rel-title {
   font-size: var(--fs-28);
   color: var(--color-text-primary);
@@ -405,6 +696,9 @@
 .cell.is-empty {
   background: transparent;
 }
+.cell.is-term {
+  box-shadow: inset 0 -4rpx 0 #9e3b2e;
+}
 .cell.is-current {
   box-shadow: var(--ring-brass);
 }
@@ -448,4 +742,84 @@
   position: fixed;
   left: -9999px;
   top: 0;
+}
+
+/* —— 节气礼盒 —— */
+.gift-card {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-top: 40rpx;
+  padding: 28rpx;
+  border: 1rpx solid var(--brass-700);
+  border-radius: var(--r-card);
+}
+.gift-l {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.gift-theme {
+  margin-top: 8rpx;
+  font-family: var(--font-brand);
+  font-size: var(--fs-32);
+  color: var(--color-text-primary);
+}
+.gift-note {
+  margin-top: 8rpx;
+  font-size: var(--fs-24);
+  line-height: 1.6;
+  color: var(--color-text-body);
+}
+.gift-go {
+  margin-top: 14rpx;
+  font-size: var(--fs-24);
+  color: var(--brass-300);
+}
+.gift-img {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: var(--r-thumb);
+  flex-shrink: 0;
+}
+
+/* —— 当月藏品 —— */
+.sec-note {
+  margin-top: 8rpx;
+  font-size: var(--fs-24);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+.pick {
+  display: flex;
+  flex-direction: column;
+  padding: 16rpx;
+  background: var(--color-bg-card);
+  border-radius: var(--r-card);
+}
+.pick-img {
+  width: 100%;
+  height: 260rpx;
+  border-radius: var(--r-thumb);
+}
+.pick-title {
+  margin-top: 12rpx;
+  font-size: var(--fs-24);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pick-price {
+  margin-top: 6rpx;
+  font-family: var(--font-mono);
+  font-size: var(--fs-24);
+  color: var(--color-text-primary);
 }

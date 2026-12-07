@@ -19,7 +19,8 @@ const {
   collectByPhoto,
   collectByPurchase,
   collectEncounter,
-  collectCalendarDay
+  collectCalendarDay,
+  listCalendarStamps
 } = require('./collectCore')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
@@ -95,6 +96,35 @@ async function findRelatedProducts(species) {
       return []
     }
   }
+}
+
+/** 博物日历「同类」：按关联词依次找在售藏品；每件记下命中的词（前端写「同类 · 凤蝶」） */
+async function findProductsByKin(kin, limit) {
+  const out = []
+  const seen = {}
+  for (const word of kin) {
+    if (out.length >= limit) break
+    const re = db.RegExp({ regexp: escapeRegExp(word), options: 'i' })
+    let rows = []
+    try {
+      const res = await db
+        .collection('products')
+        .where(_.and([_.or([{ title: re }, { name: re }]), { isOffShelf: _.neq(true) }]))
+        .limit(limit)
+        .get()
+      rows = res.data || []
+    } catch (e) {
+      console.warn('findProductsByKin', word, e && e.message)
+      rows = []
+    }
+    rows.forEach((p) => {
+      if (out.length < limit && !seen[p._id] && !p.isOffShelf) {
+        seen[p._id] = true
+        out.push(Object.assign(summarizeProduct(p), { kin: word }))
+      }
+    })
+  }
+  return out
 }
 
 function mergeCatalog(unlocks) {
@@ -232,19 +262,43 @@ exports.main = async (event) => {
       return collectCalendarDay(db, openid)
     }
 
-    // 博物日历：按日签上的物种名找在售藏品（只读；名字只作检索词，长度与个数受限）
+    // 博物日历集章册：本人已盖的日戳（只读本人一份）
+    if (action === 'calendarStamps') {
+      return ok(await listCalendarStamps(db, openid))
+    }
+
+    // 博物日历：找在售藏品（只读；名字 / 关联词只作检索词，长度与个数受限）
+    //   names 同种 → 按物种中文名 / 学名精确找（与图鉴同一套）；kin 同类 → 按关联词找（如「凤蝶」「贝壳」）
+    //   每件带 match：same 同种 / kin 同类，前端照实标注，不把「同类」说成「就是它」
     if (action === 'calendarRelated') {
-      const names = (Array.isArray(event.names) ? event.names : [])
+      const clean = (arr, max) => (Array.isArray(arr) ? arr : [])
         .map((n) => String(n || '').trim())
-        .filter((n) => n.length >= 2 && n.length <= 40)
-        .slice(0, 3)
-      if (!names.length) return ok({ products: [] })
-      const speciesId = String(event.speciesId || '')
-      const atlasSp = /^\d{3}$/.test(speciesId) ? getSpeciesById(speciesId) : null
-      const products = await findRelatedProducts(
-        atlasSp || { id: 'calendar', nameZh: names[0], nameLatin: names[1] || '', aliases: names.slice(2) }
-      )
-      return ok({ products })
+        .filter((n) => n.length >= 1 && n.length <= 40)
+        .slice(0, max)
+      const names = clean(event.names, 3).filter((n) => n.length >= 2)
+      const kin = clean(event.kin, 4)
+      if (!names.length && !kin.length) return ok({ products: [] })
+      const limit = Math.max(1, Math.min(6, Number(event.limit) || 3))
+      let products = []
+      if (names.length) {
+        const speciesId = String(event.speciesId || '')
+        const atlasSp = /^\d{3}$/.test(speciesId) ? getSpeciesById(speciesId) : null
+        products = (await findRelatedProducts(
+          atlasSp || { id: 'calendar', nameZh: names[0], nameLatin: names[1] || '', aliases: names.slice(2) }
+        )).map((p) => Object.assign({}, p, { match: 'same' }))
+      }
+      if (products.length < limit && kin.length) {
+        const seen = {}
+        products.forEach((p) => { seen[p._id] = true })
+        const more = await findProductsByKin(kin, limit * 2)
+        more.forEach((p) => {
+          if (products.length < limit && !seen[p._id]) {
+            seen[p._id] = true
+            products.push(Object.assign({}, p, { match: 'kin', kin: p.kin }))
+          }
+        })
+      }
+      return ok({ products: products.slice(0, limit) })
     }
 
     if (action === 'collectAfterVisit') {

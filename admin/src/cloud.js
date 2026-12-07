@@ -562,6 +562,7 @@ export const COLLECTIONS = {
   PLATFORM_ORDER_BINDS: 'platform_order_binds',                 // 外部平台订单绑定（bindPlatformOrder）
   STORE_COUPON_REDEEMS: 'store_coupon_redeems',                 // 门店券核销流水（verifyStoreCoupon）
   ATLAS_LOGS: 'atlas_logs',                                     // 山海图鉴行为日志（manageAtlas）
+  CALENDAR_STAMPS: 'calendar_stamps',                           // 博物日历集章册（manageAtlas，2026-12-07）
   GIFT_CONTACTS: 'gift_contacts',                               // 礼赠联系人（manageGift）
   GIFT_DATES: 'gift_dates',                                     // 礼赠关键日期（manageGift）
   GIFT_RECEIVER_VERIFY: 'gift_receiver_verify',                 // 礼笺领取核验：受礼人手机号加盐哈希 + 限次（manageGift，2026-09-28 N3；仅云函数可读写）
