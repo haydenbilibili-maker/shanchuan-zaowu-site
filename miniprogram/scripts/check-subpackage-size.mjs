@@ -79,6 +79,29 @@ export function evaluate(mpRoot, baseline) {
   for (const root of Object.keys(base)) {
     if (!subRoots.includes(root)) problems.push(`基线里的分包 ${root} 已不在 app.json：请重测或删掉该条`)
   }
+  /**
+   * 2026-12-07 真机 80058：preloadRule 单页合计超过 2MB 会直接报错。
+   * 之前首页同时预下载 feature + plays（1784 + 314 ≈ 2064 KiB）→ 超限。
+   * 判据：每条规则的 packages 估算编译后体积累加必须 ≤ 2MB（留 no margin — 微信硬线）。
+   */
+  try {
+    const appJson = JSON.parse(readFileSync(join(mpRoot, 'app.json'), 'utf8'))
+    const rules = appJson.preloadRule || {}
+    // app.json 的 packages 写的是「feature」这种短名，rows 里是「subpackages/feature」→ 两种键都建
+    const byRoot = {}
+    rows.forEach((r) => {
+      byRoot[r.root] = r.estimate
+      byRoot[String(r.root).replace(/^subpackages\//, '')] = r.estimate
+    })
+    for (const [page, rule] of Object.entries(rules)) {
+      const list = (rule && Array.isArray(rule.packages)) ? rule.packages : []
+      if (!list.length) continue
+      const total = list.reduce((sum, p) => sum + (byRoot[p] || 0), 0)
+      if (total > WECHAT_SUB_LIMIT_BYTES) {
+        problems.push(`preloadRule「${page}」预下载合计 ${kib(total)} > 2MB：会报 80058（${list.join(' + ')}）`)
+      }
+    }
+  } catch (e) { /* app.json 读不到不阻断体积检查 */ }
   return { rows, problems, warns }
 }
 
@@ -132,14 +155,15 @@ function measure(args) {
 }
 
 /** 自检：最小假工程 + 假基线，跑真脚本的子进程，不碰真仓 */
-function runFake({ subs, baseline, pads }) {
+function runFake({ subs, baseline, pads, preload }) {
   const dir = mkdtempSync(join(tmpdir(), 'subpkg-size-'))
   try {
     const mp = join(dir, 'miniprogram')
     mkdirSync(join(mp, 'pages', 'index'), { recursive: true })
     writeFileSync(join(mp, 'app.json'), JSON.stringify({
       pages: ['pages/index/index'],
-      subpackages: subs.map((root) => ({ root, pages: ['x/index'] }))
+      subpackages: subs.map((root) => ({ root, pages: ['x/index'] })),
+      ...(preload ? { preloadRule: { 'pages/index/index': { network: 'wifi', packages: preload } } } : {})
     }))
     writeFileSync(join(mp, 'project.config.json'), JSON.stringify({
       packOptions: { ignore: [{ type: 'folder', value: 'scripts' }] }
@@ -196,7 +220,16 @@ function selftest() {
   const g = runFake({ subs: [S], pads: { [S]: 1 * KB }, baseline: { [S]: { compiledBytes: 1860 * KB, rawBytes: 1 * KB } } })
   if (g.status !== 0 || !/⚠ 分包 subpackages\/feature 余量/.test(g.out)) fail('警告带内应只警告不失败', g.out)
 
-  console.log('selftest ok（超 2M / 余量低于阈值 / 变小不抵扣 / 新分包缺基线 / 基线残留 均失败；警告带只警告；ignore 目录不计入）')
+  // ⑧ 分包各自不超 2M，但同一条 preloadRule 合起来超 2M → 失败（2026-12-07 真机 80058）
+  const h = runFake({
+    subs: [S, T],
+    pads: { [S]: 1 * KB, [T]: 1 * KB },
+    baseline: { [S]: { compiledBytes: 1000 * KB, rawBytes: 1 * KB }, [T]: { compiledBytes: 1000 * KB, rawBytes: 1 * KB } },
+    preload: ['feature', 'extra']
+  })
+  if (h.status === 0 || !/preloadRule「pages\/index\/index」预下载合计/.test(h.out) || !/80058/.test(h.out)) fail('preloadRule 合计超 2M 未失败', h.out)
+
+  console.log('selftest ok（超 2M / 余量低于阈值 / 变小不抵扣 / 新分包缺基线 / 基线残留 / preload 合计超 2M 均失败；警告带只警告；ignore 目录不计入）')
 }
 
 function main() {
