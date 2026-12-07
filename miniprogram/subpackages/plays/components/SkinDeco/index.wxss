@@ -12,10 +12,37 @@
 .skd-hero-qixi { height: 150rpx; }
 .skd-hero-zhongqiu { height: 160rpx; }
 .skd-hero-season { height: 72rpx; }
+.skd-hero-midyear,
+.skd-hero-double11 { height: 160rpx; }
+.skd-hero-earthday,
+.skd-hero-museumday,
+.skd-hero-kidsday { height: 150rpx; }
 .skd-hero-img {
   display: block;
   width: 100%;
   pointer-events: none;
+  animation: skd-enter 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+/* 出场：头图从上方轻落、淡入；节日卡稍晚浮起 */
+@keyframes skd-enter {
+  0% { opacity: 0; transform: translate3d(0, -16rpx, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+/* 博物馆日：一道斜照的展柜灯光，金尘在里面浮 */
+.skd-beam {
+  position: absolute;
+  left: 30%;
+  top: -40rpx;
+  width: 40%;
+  height: 520rpx;
+  background: linear-gradient(180deg, rgba(241, 221, 168, 0.16), rgba(241, 221, 168, 0));
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+  animation: skd-beam 6s ease-in-out infinite alternate;
+}
+@keyframes skd-beam {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
 }
 .skd-hero-chunjie .skd-hero-img {
   position: absolute;
@@ -82,6 +109,14 @@
 .skd-p.is-floret,
 .skd-bp.is-floret { clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); }
 .skd-p.is-floret { animation-name: skd-flutter-fall; }
+.skd-p.is-seed { border-radius: 50%; box-shadow: 0 0 6rpx rgba(244, 239, 230, 0.6); animation-name: skd-float; animation-timing-function: ease-in-out; }
+.skd-p.is-mote { border-radius: 50%; animation-name: skd-wander; animation-timing-function: ease-in-out; }
+.skd-p.is-bubble,
+.skd-bp.is-bubble { border-radius: 50%; border: 2rpx solid; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0) 40%); }
+.skd-p.is-bubble { animation-name: skd-bubble; animation-timing-function: ease-out; }
+.skd-p.is-tag,
+.skd-bp.is-tag { border-radius: 2rpx 2rpx 4rpx 4rpx; border-top: 3rpx solid #8c6a4a; }
+.skd-p.is-tag { animation-name: skd-tumble; }
 .skd-p.is-flutter {
   top: 40rpx;
   background: transparent;
@@ -129,6 +164,19 @@
   15% { opacity: 0.8; }
   50% { transform: translate3d(80rpx, 220rpx, 0); }
   100% { transform: translate3d(160rpx, 520rpx, 0); opacity: 0; }
+}
+@keyframes skd-float {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  50% { transform: translate3d(60rpx, -110rpx, 0); }
+  100% { transform: translate3d(140rpx, -220rpx, 0); opacity: 0; }
+}
+@keyframes skd-bubble {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+  15% { opacity: 1; }
+  60% { transform: translate3d(16rpx, -120rpx, 0) scale(1); }
+  90% { opacity: 0.8; }
+  100% { transform: translate3d(-10rpx, -190rpx, 0) scale(1.1); opacity: 0; }
 }
 @keyframes skd-twinkle {
   0%, 100% { opacity: 0.15; transform: scale(0.6); }
@@ -184,7 +232,10 @@
 @media (prefers-reduced-motion: reduce) {
   .skd-p,
   .skd-p.is-flutter::before,
-  .skd-lantern {
+  .skd-lantern,
+  .skd-beam,
+  .skd-hero-img,
+  .skd-card {
     animation: none;
   }
   .skd-p { top: 30%; opacity: 0.4; }
@@ -195,6 +246,7 @@
 
 /* ———— 节日卡 ———— */
 .skd-card {
+  animation: skd-enter 0.8s 0.25s cubic-bezier(0.2, 0.7, 0.3, 1) both;
   display: flex;
   align-items: center;
   gap: 20rpx;
@@ -210,6 +262,11 @@
 .skd-card-qixi { background: linear-gradient(135deg, rgba(143, 163, 200, 0.24), rgba(201, 138, 160, 0.16)); }
 .skd-card-zhongqiu { background: linear-gradient(135deg, rgba(239, 227, 194, 0.16), rgba(224, 169, 62, 0.14)); }
 .skd-card-season { background: rgba(196, 167, 108, 0.06); }
+.skd-card-midyear,
+.skd-card-double11 { background: linear-gradient(135deg, rgba(217, 201, 164, 0.16), rgba(196, 167, 108, 0.1)); }
+.skd-card-earthday { background: linear-gradient(135deg, rgba(141, 178, 122, 0.2), rgba(111, 160, 184, 0.14)); }
+.skd-card-museumday { background: linear-gradient(135deg, rgba(196, 167, 108, 0.16), rgba(62, 110, 154, 0.12)); }
+.skd-card-kidsday { background: linear-gradient(135deg, rgba(200, 64, 47, 0.18), rgba(159, 178, 214, 0.14)); }
 .skd-card-art {
   width: 132rpx;
   height: 132rpx;

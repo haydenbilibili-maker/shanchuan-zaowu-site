@@ -55,7 +55,7 @@ Component({
         const skin = require('../utils/skin');
         skin.currentSkinId();
         // 节日色：只点在顶缘金线中心与中间钮小饰上；四季底（season）不在表里 → Tab 栏不变
-        const HUE = { christmas: '#C2463A', newyear: '#E0C48A', chunjie: '#C8402F', duanwu: '#8DB27A', qixi: '#9FB2D6', zhongqiu: '#EFE3C2' };
+        const HUE = { christmas: '#C2463A', newyear: '#E0C48A', chunjie: '#C8402F', duanwu: '#8DB27A', qixi: '#9FB2D6', zhongqiu: '#EFE3C2', midyear: '#D9C9A4', double11: '#E0C48A', earthday: '#8DB27A', museumday: '#E0C48A', kidsday: '#C8402F' };
         const put = (id) => this.setData({ skin: id || '', skinHue: HUE[id] || '' });
         put(skin.currentSkinInfo().id);
         this._unsubSkin = skin.subscribeSkin(put);

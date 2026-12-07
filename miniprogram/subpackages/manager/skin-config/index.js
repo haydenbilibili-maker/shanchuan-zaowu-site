@@ -4,7 +4,8 @@
  * 自动切换策略（判定在服务端 getContentDisplayFlags，按北京时间；本页只改配置）：
  *   0 审核模式开着 → 一律默认皮肤（提审期不换装）
  *   1 某套皮肤「立即开启」→ 它（多个时按登记顺序取第一个）
- *   2「自动切换」总开关开着：A 大节（按档期）→ B 商业节点（须单独设为按档期）→ D 节气四季底（「随节气」开着）
+ *   2「自动切换」总开关开着：A 大节（按档期）→ B 商业节点（须单独设为按档期）→ C 自然纪念日 → D 节气四季底（「随节气」开着）
+ * 动效强度（全局）：标准 / 轻（粒子减半、不出点按绽开）/ 关（只留静态装饰）。
  *   3 默认皮肤
  * 档期：公历节日可改（含首尾，可跨年，每年循环）；农历节日按农历表自动换算（春节 = 除夕前一周至元宵），不由人改。
  * 「在本机预览」只写这台手机的本地记录（2 小时自动失效），不影响任何用户。
@@ -70,6 +71,41 @@ const SKINS = [
     swatches: ['#EFE3C2', '#E0A93E', '#5F7A55', '#C4A76C']
   },
   {
+    id: 'midyear',
+    name: '年中藏品节',
+    en: 'MID-YEAR',
+    desc: '商业节点：首页一排牛皮纸标本签与飘落的签纸；卡片「给收藏添一件」去馆藏；页顶一串标本签。',
+    swatches: ['#D9C9A4', '#8C6A4A', '#C4A76C', '#E0C48A']
+  },
+  {
+    id: 'double11',
+    name: '双十一',
+    en: 'DOUBLE ELEVEN',
+    desc: '商业节点：两枚标本针立成「11」、针上停着蝴蝶，签纸与金星飘落；卡片「囤一份山海」去馆藏。',
+    swatches: ['#E0C48A', '#3E6E9A', '#C9773A', '#D9C9A4']
+  },
+  {
+    id: 'earthday',
+    name: '地球日',
+    en: 'EARTH DAY',
+    desc: '自然纪念日：线描地球与蒲公英，种子随风飘起；卡片讲标本来源（人工养殖、自然死亡）去日签。',
+    swatches: ['#8DB27A', '#6FA0B8', '#E8E2D6', '#C9C2B4']
+  },
+  {
+    id: 'museumday',
+    name: '博物馆日',
+    en: 'MUSEUM DAY',
+    desc: '自然纪念日：陈列柜拱券与三只玻璃罩，一道展柜灯光里浮着金尘；卡片「一座口袋博物馆」去馆藏。',
+    swatches: ['#C4A76C', '#F1DDA8', '#3E6E9A', '#1A1814']
+  },
+  {
+    id: 'kidsday',
+    name: '儿童节',
+    en: "CHILDREN'S DAY",
+    desc: '自然纪念日：放大镜下的瓢虫，彩色气泡升起；卡片「小小博物学家」去礼赠。',
+    swatches: ['#C8402F', '#9FB2D6', '#8DB27A', '#E8B7C8']
+  },
+  {
     id: 'season',
     name: '节气四季',
     en: 'SOLAR TERMS',
@@ -85,7 +121,12 @@ const MODES = [
   { key: 'auto', label: '按档期' },
   { key: 'on', label: '立即开启' }
 ]
-const TIER = { A: '大节', B: '商业节点', D: '节气底' }
+const TIER = { A: '大节', B: '商业节点', C: '自然纪念日', D: '节气底' }
+const FX = [
+  { key: 'full', label: '标准' },
+  { key: 'lite', label: '轻' },
+  { key: 'off', label: '关' }
+]
 
 function cstMmdd() {
   const t = new Date(Date.now() + 8 * 3600 * 1000)
@@ -105,6 +146,8 @@ Page({
     modes: MODES,
     auto: false,
     seasons: false,
+    fx: 'full',
+    fxs: FX,
     rows: [],
     calendar: [],
     calYear: '',
@@ -145,7 +188,7 @@ Page({
       const out = (res && res.result) || {}
       const cfg = out.skinConfig || {}
       this._calendar = out.skinCalendar || []
-      this.setData({ auto: cfg.auto === true, seasons: cfg.seasons === true })
+      this.setData({ auto: cfg.auto === true, seasons: cfg.seasons === true, fx: cfg.fx || 'full' })
       this.applyRows(cfg.skins || {}, out.flags && out.flags.skin, out.flags && out.flags.reviewMode)
       this.setData({ loading: false, dirty: false })
     } catch (e) {
@@ -235,6 +278,13 @@ Page({
     this.markDirty(this.snapshot())
   },
 
+  onFx(e) {
+    const fx = e.currentTarget.dataset.fx
+    if (fx === this.data.fx) return
+    this.setData({ fx })
+    this.markDirty(this.snapshot())
+  },
+
   onMode(e) {
     const i = Number(e.currentTarget.dataset.i)
     const mode = e.currentTarget.dataset.mode
@@ -277,7 +327,7 @@ Page({
     const skins = this.snapshot()
     this.setData({ saving: true })
     try {
-      const res = await wx.cloud.callFunction({ name: FN, data: { action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, skins } })
+      const res = await wx.cloud.callFunction({ name: FN, data: { action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, fx: this.data.fx, skins } })
       const out = (res && res.result) || {}
       if (!out.success) {
         this.setData({ saving: false })

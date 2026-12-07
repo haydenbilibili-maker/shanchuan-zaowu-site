@@ -332,7 +332,125 @@ function guiStrip(w = 750, h = 44) {
   return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><path d="M0 14Q${w / 2} 26 ${w} 14" stroke="#7C6A52" stroke-width="1" fill="none"/><g fill="${GUI}">${g}</g></svg>`)
 }
 
+// ———————————— 自然纪念日 · 地球日 ————————————
+const LEAF = '#8DB27A'
+const SEA = '#6FA0B8'
+
+/** 一朵蒲公英（花葶 + 绒球的放射细线） */
+function dandelion(x, y, r, stem) {
+  let d = ''
+  for (let i = 0; i < 18; i++) {
+    const a = (i * 20) * Math.PI / 180
+    d += `M${x} ${y}L${r1(x + Math.cos(a) * r)} ${r1(y + Math.sin(a) * r)}`
+  }
+  return `<path d="M${x} ${y}C${x + 4} ${y + stem / 2} ${x - 4} ${y + stem * 0.8} ${x} ${y + stem}" stroke="${LEAF}" stroke-width="1.4"/><path d="${d}" stroke="#E8E2D6" stroke-width="0.7" opacity="0.85"/><circle cx="${x}" cy="${y}" r="2.4" fill="#C9C2B4"/>`
+}
+
+/** 地球日头图：一只线描地球（经纬线 + 陆块）+ 两朵蒲公英 */
+function earthday(w = 750, h = 150) {
+  const cx = 375, cy = 74, r = 56
+  let lines = ''
+  for (let i = -2; i <= 2; i++) lines += `<ellipse cx="${cx}" cy="${cy}" rx="${r1(Math.abs(i) * r / 3 || 1)}" ry="${r}"/>`
+  for (let i = -2; i <= 2; i++) { const yy = cy + i * r / 3; const rr = Math.sqrt(r * r - (i * r / 3) ** 2); lines += `<path d="M${r1(cx - rr)} ${r1(yy)}H${r1(cx + rr)}"/>` }
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">` +
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(111,160,184,.18)" stroke="${SEA}" stroke-width="1.6"/><g stroke="${SEA}" stroke-width="0.6" opacity="0.7">${lines}</g>` +
+    `<path d="M350 40c12 -6 26 -2 30 8c-6 8 -2 18 -14 20c-10 0 -20 -14 -16 -28zM388 84c10 -4 22 0 24 10c-6 10 -18 14 -26 6zM342 92c6 -2 12 4 10 10c-6 2 -12 -2 -10 -10z" fill="${LEAF}" opacity="0.85"/>` +
+    dandelion(120, 60, 26, 80) + dandelion(640, 48, 20, 90) + dandelion(560, 92, 12, 50) + '</svg>')
+}
+function earthCard() {
+  return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">' + dandelion(60, 46, 34, 64) + '</svg>')
+}
+function grassStrip(w = 750, h = 44) {
+  let g = ''
+  for (let x = 6, i = 0; x < w; x += 14, i++) g += `M${x} 40Q${x + (i % 2 ? 4 : -4)} ${30 - (i % 3) * 6} ${x + (i % 2 ? 6 : -2)} ${20 - (i % 4) * 4}`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round"><path d="${g}" stroke="${LEAF}" stroke-width="1.2" opacity="0.8"/></svg>`)
+}
+
+// ———————————— 自然纪念日 · 博物馆日 ————————————
+/** 一只玻璃罩（钟罩 + 底座 + 罩内一只小甲虫） */
+function belljar(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 40V0C-22 -22 22 -22 22 0V40" stroke="${GOLD}" stroke-width="1.4"/><path d="M0 -22V-28" stroke="${GOLD}" stroke-width="2"/><circle cx="0" cy="-30" r="3" stroke="${GOLD}" stroke-width="1.4"/><path d="M-28 40H28M-24 46H24" stroke="${GOLD}" stroke-width="2"/><ellipse cx="0" cy="22" rx="7" ry="9" fill="#3E6E9A" stroke="${CHAMP}" stroke-width="0.8"/><path d="M0 13V31M-7 18l-6 -4M7 18l6 -4M-7 26l-7 2M7 26l7 2" stroke="${CHAMP}" stroke-width="0.8"/><path d="M-14 -4C-12 -12 -6 -16 0 -16" stroke="#F4EFE6" stroke-width="1" opacity="0.5"/></g>`
+}
+/** 博物馆日头图：一排陈列柜拱券 + 三只玻璃罩 + 展签 */
+function museumday(w = 750, h = 150) {
+  let arches = ''
+  for (let x = 30; x < w; x += 120) arches += `M${x} 140V60C${x} 30 ${x + 90} 30 ${x + 90} 60V140`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">` +
+    `<path d="${arches}" stroke="${GOLD}" stroke-width="0.8" opacity="0.35"/>` + belljar(195, 82, 1) + belljar(435, 76, 1.15) + belljar(675, 86, 0.9) +
+    `<g stroke="${GOLD}" stroke-width="1"><path d="M250 120h40v16h-40zM490 124h40v16h-40z"/></g><path d="M256 128h28M496 132h28" stroke="${CHAMP}" stroke-width="1" stroke-dasharray="3 2"/></svg>`)
+}
+function museumCard() {
+  return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">' + belljar(60, 60, 1.5) + '</svg>')
+}
+function labelStrip(w = 750, h = 44) {
+  let g = ''
+  for (let x = 20; x < w; x += 92) g += `<path d="M${x} 6V14" stroke="${GOLD}" stroke-width="0.8"/><rect x="${x - 16}" y="14" width="32" height="18" rx="2" fill="#D9C9A4" stroke="${GOLD}" stroke-width="0.8"/><path d="M${x - 10} 21h20M${x - 10} 26h12" stroke="#8C6A4A" stroke-width="1"/>`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none"><path d="M0 6H${w}" stroke="${GOLD}" stroke-width="0.8" opacity="0.7"/>${g}</svg>`)
+}
+
+// ———————————— 自然纪念日 · 儿童节 ————————————
+function ladybug(x, y, s, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><ellipse cx="0" cy="2" rx="12" ry="14" fill="#C8402F" stroke="#2B2622" stroke-width="1.2"/><path d="M0 -12V16" stroke="#2B2622" stroke-width="1.2"/><circle cx="0" cy="-13" r="6" fill="#2B2622"/><g fill="#2B2622"><circle cx="-6" cy="-2" r="2.4"/><circle cx="6" cy="-2" r="2.4"/><circle cx="-6" cy="8" r="2"/><circle cx="6" cy="8" r="2"/></g><path d="M-3 -18l-4 -6M3 -18l4 -6" stroke="#2B2622" stroke-width="1"/></g>`
+}
+/** 儿童节头图：一只放大镜看瓢虫 + 一行小脚印般的瓢虫 */
+function kidsday(w = 750, h = 150) {
+  let trail = ''
+  for (let i = 0; i < 6; i++) trail += `<circle cx="${80 + i * 46}" cy="${110 - Math.sin(i / 5 * Math.PI) * 30}" r="1.8" fill="${CHAMP}" opacity="0.7"/>`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">${trail}` +
+    ladybug(380, 96, 1, 70) + ladybug(130, 60, 0.7, -30) + ladybug(680, 110, 0.6, 20) +
+    `<circle cx="530" cy="66" r="40" fill="rgba(244,239,230,.08)" stroke="${GOLD}" stroke-width="3"/><path d="M558 96L594 132" stroke="#8C6A4A" stroke-width="9"/>` + ladybug(530, 66, 1.5, 40) + '</svg>')
+}
+function kidsCard() {
+  return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">' +
+    `<circle cx="52" cy="50" r="34" fill="rgba(244,239,230,.08)" stroke="${GOLD}" stroke-width="3"/><path d="M76 74L106 104" stroke="#8C6A4A" stroke-width="8"/>` + ladybug(52, 50, 1.4, 30) + '</svg>')
+}
+function bugStrip(w = 750, h = 44) {
+  let g = ''
+  for (let x = 30, i = 0; x < w; x += 110, i++) g += ladybug(x, 22, 0.5, i % 2 ? 80 : 100)
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none"><path d="M0 22H${w}" stroke="${CHAMP}" stroke-width="0.8" stroke-dasharray="2 8" opacity="0.6"/>${g}</svg>`)
+}
+
+// ———————————— 商业节点 · 年中藏品节 / 双十一 ————————————
+const KRAFT = '#D9C9A4'
+/** 一张牛皮纸标本签（打孔 + 棉线 + 两行字线 + 编号位） */
+function tag(x, y, s, rot, text) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 -40V-14" stroke="#C9C2B4" stroke-width="0.8"/><path d="M-16 -14H16L22 -6V40H-22V-6Z" fill="${KRAFT}" stroke="#8C6A4A" stroke-width="1"/><circle cx="0" cy="-6" r="3" fill="#1A1814" stroke="#8C6A4A" stroke-width="0.8"/><path d="M-14 8H14M-14 16H8" stroke="#8C6A4A" stroke-width="1.2"/>${text ? `<text x="0" y="32" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#8C6A4A">${text}</text>` : ''}</g>`
+}
+/** 年中藏品节头图：一根棉线上挂一排标本签 */
+function midyear(w = 750, h = 160) {
+  let tags = ''
+  ;['No.06', '', 'No.18', '', 'No.06', ''].forEach((t, i) => { tags += tag(80 + i * 120, 70 + (i % 2) * 14, i % 2 ? 0.8 : 1, (i % 3 - 1) * 6, t) })
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none"><path d="M0 26Q${w / 2} 44 ${w} 26" stroke="#C9C2B4" stroke-width="1"/>${tags}</svg>`)
+}
+function midyearCard() {
+  return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">' + tag(52, 64, 1.5, -8, '06·18') + `<g stroke="${GOLD}" stroke-width="1.2">${star(96, 30, 6)}</g></svg>`)
+}
+function tagStrip(w = 750, h = 44) {
+  let g = ''
+  for (let x = 40, i = 0; x < w; x += 100, i++) g += tag(x, 36, 0.42, (i % 3 - 1) * 8, '')
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none"><path d="M0 18H${w}" stroke="#C9C2B4" stroke-width="0.8"/>${g}</svg>`)
+}
+/** 双十一头图：两枚标本针并立成「11」，针上各停一只蝴蝶 */
+function double11(w = 750, h = 160) {
+  const pin = (x) => `<path d="M${x} 20V150" stroke="${GOLD}" stroke-width="2.4"/><circle cx="${x}" cy="18" r="6" fill="${CHAMP}"/><path d="M${x - 1} 150l1 6l1 -6" stroke="${GOLD}" stroke-width="1"/>`
+  const fly = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M0 0C-14 -22 -34 -18 -30 -4C-28 6 -14 6 0 0ZM0 0C14 -22 34 -18 30 -4C28 6 14 6 0 0ZM0 0C-10 8 -22 20 -14 24C-8 26 -2 14 0 0ZM0 0C10 8 22 20 14 24C8 26 2 14 0 0Z" fill="${c}" stroke="${GOLD}" stroke-width="0.8"/></g>`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">` +
+    pin(345) + pin(405) + fly(345, 70, '#3E6E9A') + fly(405, 96, '#C9773A') + tag(560, 80, 0.9, 8, '11·11') + tag(190, 72, 0.8, -6, '') + '</svg>')
+}
+function double11Card() {
+  return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">' +
+    `<path d="M48 14V108M72 14V108" stroke="${GOLD}" stroke-width="3"/><circle cx="48" cy="12" r="5" fill="${CHAMP}"/><circle cx="72" cy="12" r="5" fill="${CHAMP}"/>` +
+    `<g transform="translate(48 52) scale(.7)"><path d="M0 0C-14 -22 -34 -18 -30 -4C-28 6 -14 6 0 0ZM0 0C14 -22 34 -18 30 -4C28 6 14 6 0 0Z" fill="#3E6E9A" stroke="${GOLD}"/></g></svg>`)
+}
+function pinStrip(w = 750, h = 44) {
+  let g = ''
+  for (let x = 24; x < w; x += 48) g += `<path d="M${x} 8V36" stroke="${GOLD}" stroke-width="1.2"/><circle cx="${x}" cy="7" r="2.6" fill="${CHAMP}"/>`
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">${g}</svg>`)
+}
+
 module.exports = {
   garland, holly, fireworks, clock, sparkleStrip, lantern, plum, chunjieCard, lanternStrip, seasonSprig,
-  duanwu, duanwuCard, silkStrip, qixi, qixiCard, starStrip, zhongqiu, zhongqiuCard, guiStrip
+  duanwu, duanwuCard, silkStrip, qixi, qixiCard, starStrip, zhongqiu, zhongqiuCard, guiStrip,
+  earthday, earthCard, grassStrip, museumday, museumCard, labelStrip, kidsday, kidsCard, bugStrip,
+  midyear, midyearCard, tagStrip, double11, double11Card, pinStrip
 }

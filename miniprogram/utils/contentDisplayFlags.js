@@ -70,8 +70,8 @@ function normalizeContentDisplayFlags(raw) {
     // 缺配置（含云函数读开关失败）一律当"没开"，免得配置面没跟上时先对用户放出一个没人认领的入口。
     showMuyuCertificate: src.showMuyuCertificate === true,
     // 多皮肤（2026-12-07）：服务端按北京时间算好的当前皮肤；缺字段 / 取不到 → 默认皮肤（null）。只读，写入方是超管「皮肤」页
-    skin: src.skin && typeof src.skin.id === 'string' && /^[a-z]{2,20}$/.test(src.skin.id)
-      ? { id: src.skin.id, name: String(src.skin.name || '').slice(0, 8), until: String(src.skin.until || '').slice(0, 5), label: String(src.skin.label || '').slice(0, 8), term: String(src.skin.term || '').slice(0, 4) }
+    skin: src.skin && typeof src.skin.id === 'string' && /^[a-z][a-z0-9]{1,19}$/.test(src.skin.id)
+      ? { id: src.skin.id, name: String(src.skin.name || '').slice(0, 8), until: String(src.skin.until || '').slice(0, 5), label: String(src.skin.label || '').slice(0, 8), term: String(src.skin.term || '').slice(0, 4), fx: String(src.skin.fx || '').slice(0, 4) }
       : null
   }
 }
