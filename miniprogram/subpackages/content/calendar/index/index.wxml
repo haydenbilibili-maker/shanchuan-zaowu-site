@@ -185,6 +185,48 @@
       </view>
     </view>
 
+    <!-- 今日一题：用这一天自己的数据出题（不走 AI），答过记在本机 -->
+    <view class="quiz" wx:if="{{quiz}}">
+      <view class="ask-head">
+        <text class="season-en">REVISIT</text><text class="ask-t">温故一题</text>
+        <text class="quiz-right" wx:if="{{quiz.right}}">已答对 {{quiz.right}} 题</text>
+      </view>
+      <text class="quiz-from">出自 {{quiz.src.md}}那一页</text>
+      <text class="quiz-q">{{quiz.q}}</text>
+      <view class="quiz-opts">
+        <view class="quiz-o {{quiz.pick >= 0 ? (item.ok ? 'is-right' : (quiz.pick === index ? 'is-wrong' : 'is-dim')) : ''}}" wx:for="{{quiz.options}}" wx:key="t" data-i="{{index}}" bindtap="onQuizPick" hover-class="{{quiz.pick >= 0 ? 'none' : 'tap-press-soft'}}" hover-stay-time="80" aria-role="button" aria-label="{{item.t}}{{quiz.pick >= 0 ? (item.ok ? '，正确答案' : (quiz.pick === index ? '，你选的' : '')) : ''}}">
+          <text class="quiz-o-k">{{['甲', '乙', '丙'][index]}}</text>
+          <text class="quiz-o-t">{{item.t}}</text>
+          <text class="quiz-o-mark" wx:if="{{quiz.pick >= 0 && (item.ok || quiz.pick === index)}}">{{item.ok ? '✓' : '✗'}}</text>
+        </view>
+      </view>
+      <view class="quiz-ex-row" wx:if="{{quiz.pick >= 0}}">
+        <text class="quiz-ex">{{quiz.ok ? '答对了。' : '差一点。'}}{{quiz.explain}}</text>
+        <text class="quiz-go" bindtap="onQuizGo" hover-class="tap-press-soft" hover-stay-time="80" aria-role="link">翻到 {{quiz.src.md}} ›</text>
+      </view>
+    </view>
+
+    <!-- 我的观察：一条私人物候笔记，只存本机（不上云、不进分享图） -->
+    <view class="mn">
+      <view class="ask-head"><text class="season-en">MY OBSERVATION</text><text class="ask-t">我的观察</text><text class="mn-lock">只存在这台手机</text></view>
+      <view class="mn-box" wx:if="{{noteEditing}}">
+        <textarea class="mn-ta" value="{{noteDraft}}" maxlength="{{noteMax}}" auto-height focus placeholder="今天在身边看到的：一朵花、一只鸟、一阵风……" placeholder-class="mn-ph" bindinput="onNoteInput" />
+        <view class="mn-bar">
+          <text class="mn-n">{{noteDraft.length}} / {{noteMax}}</text>
+          <text class="mn-btn" bindtap="onNoteCancel">取消</text>
+          <text class="mn-btn is-main" bindtap="onNoteSave">存下</text>
+        </view>
+      </view>
+      <view class="mn-show" wx:elif="{{note}}" bindtap="onNoteEdit" hover-class="tap-press-soft" hover-stay-time="80">
+        <text class="mn-tx">{{note}}</text>
+        <text class="mn-edit">改 ›</text>
+      </view>
+      <view class="mn-empty" wx:else bindtap="onNoteEdit" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
+        <text class="mn-pen">✎</text>
+        <text class="mn-empty-tx">记一笔今天的物候</text>
+      </view>
+    </view>
+
     <!-- 图鉴联动 -->
     <view class="atlas-row" wx:if="{{atlasNote}}" bindtap="onOpenAtlas" hover-class="tap-press-soft" hover-stay-time="80">
       <view class="signal-light {{atlasLit && isToday ? 'lamp-success' : 'lamp-muted'}}"></view>
@@ -266,6 +308,7 @@
       >
         <block wx:if="{{!item.empty}}">
           <text class="cell-d">{{item.day}}</text>
+          <text class="cell-note" wx:if="{{item.note}}" aria-label="这天记过观察">✎</text>
           <view class="cell-moon is-{{item.moon}}" wx:if="{{item.moon}}" aria-label="{{item.moon === 'full' ? '望（满月）' : '朔（新月）'}}"></view>
           <text class="cell-n {{item.atlas ? 'is-atlas' : ''}}">{{item.name}}</text>
           <text class="cell-m" wx:if="{{item.mark}}">{{item.mark}}</text>

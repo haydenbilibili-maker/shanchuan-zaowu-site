@@ -124,7 +124,8 @@ function bandOf(term) {
   return i < 0 ? '' : `${SEASON_KEY[Math.floor(i / 6)]} b${i % 2}`
 }
 
-function monthGrid(month) {
+/** @param {object} [notes] 本机的「我的观察」（mmdd → 文本），有笔记的格子标 ✎ */
+function monthGrid(month, notes) {
   const m = Math.max(1, Math.min(12, Number(month) || 1))
   const first = weekdayOf(YEAR, m, 1)
   const cells = []
@@ -141,6 +142,7 @@ function monthGrid(month) {
       mmdd: d.d,
       jieqi: d.j || '',
       band: bandOf(d.t),
+      note: !!(notes && notes[d.d]),
       moon: (moonPhase(d.l) || {}).key || ''
     })
   })
@@ -185,9 +187,28 @@ function termInfo(dateStr) {
   }
 }
 
+/** 问博物君（日签页与博物君页共用，2026-12-07）：一句「讲讲它」+ 一句按类别的实用问题（标本怎么养护 / 去哪看） */
+const ASK_BY_CAT = {
+  植物: (n) => `${n}做成标本，怎么保存才不褪色？`,
+  昆虫: (n) => `${n}的标本怎么防虫防潮？`,
+  鸟类: (n) => `${n}在城市里什么季节最容易见到？`,
+  兽类: (n) => `${n}为什么受保护？标本从哪里来才合规？`,
+  海洋: (n) => `${n}的标本放在家里要注意什么？`,
+  鱼类: (n) => `${n}的骨骼标本是怎么做出来的？`,
+  两栖爬行: (n) => `${n}有哪些容易被误会的地方？`
+}
+function asksFor(day) {
+  const n = day.nameZh
+  const out = [`讲讲${n}：它有什么有意思的地方？`]
+  const f = ASK_BY_CAT[day.category]
+  if (f) out.push(f(n))
+  return out
+}
+
 module.exports = {
   YEAR,
   termInfo,
+  asksFor,
   DAYS,
   todayCst,
   clampDate,

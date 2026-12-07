@@ -41,7 +41,9 @@ Page({
     closed: false,
     closedText: '',
     scrollTo: '',
-    questionMax: G.QUESTION_MAX
+    questionMax: G.QUESTION_MAX,
+    /** 今天的日签（开场问题上面）：还没问过才出 */
+    cal: null
   },
 
   onLoad(options) {
@@ -56,6 +58,7 @@ Page({
     const q = G.entryQuestion(options)
     if (q && !(options && options.auto === '1')) this.setData({ draft: q })
     this._openWithQuestion(q, options)
+    if (!this.data.hasAsked) this.loadCalendarCard()
     // 埋点（打开 / 提问 / 去处）待产品负责人点名后登记进埋点双端 schema 再接（稳定期共享件，见蓝图 §5）
   },
 
@@ -144,6 +147,44 @@ Page({
 
   onDraftBlur() {
     if (this.data.inputFocus) this.setData({ inputFocus: false })
+  },
+
+  /**
+   * 今天的日签（2026-12-07 夜）：还没问过时，在开场问题上面放一张今天的日签（物种 · 节气 · 两句可问的话）。
+   * 日历数据在 content 分包，require.async 按需加载；2.5 秒没回来、加载失败或「博物日历」开关关着就不出，不挡开场。
+   */
+  loadCalendarCard() {
+    try {
+      const c = require('../../../utils/contentDisplayFlags').getCachedContentDisplayFlags()
+      if (c && c.flags && c.flags.showNatureCalendar === false) return
+    } catch (e) { /* 读不到开关按开 */ }
+    let done = false
+    const timer = setTimeout(() => { done = true }, 2500)
+    let p
+    try { p = require.async('../../content/calendar/utils/calendarData.js') } catch (e) { clearTimeout(timer); return }
+    Promise.resolve(p).then((cd) => {
+      clearTimeout(timer)
+      if (done || !cd || !cd.dayView || this.data.hasAsked) return
+      const date = cd.clampDate(cd.todayCst())
+      const day = cd.dayView(date)
+      this.setData({
+        cal: {
+          date,
+          preview: date !== cd.todayCst(),
+          md: `${day.month} 月 ${day.day} 日`,
+          day: day.day,
+          monthEn: day.monthEn.slice(0, 3).toUpperCase(),
+          name: day.nameZh,
+          latin: day.nameLatin,
+          term: `${day.term} · ${day.hou}`,
+          asks: cd.asksFor(day)
+        }
+      })
+    }).catch(() => clearTimeout(timer))
+  },
+
+  onOpenCalendar() {
+    wx.navigateTo({ url: '/subpackages/content/calendar/index/index', fail: () => {} })
   },
 
   onTapStarter(e) {

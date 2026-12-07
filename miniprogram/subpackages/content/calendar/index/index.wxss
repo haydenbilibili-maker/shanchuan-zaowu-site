@@ -1036,3 +1036,50 @@
 .month-light-k { font-size: 22rpx; color: var(--brass-400); }
 .month-light-v { flex: 1; font-family: var(--font-mono); font-size: 24rpx; color: var(--color-text-primary); }
 .month-light-d { font-size: 22rpx; color: var(--brass-300); }
+
+/* ———— 今日一题 / 我的观察（2026-12-07 夜）———— */
+.quiz,
+.mn {
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: var(--r-card, 16rpx);
+  background: var(--color-bg-card);
+  border: 1rpx solid rgba(196, 167, 108, 0.22);
+}
+.quiz .ask-head,
+.mn .ask-head { margin-bottom: 14rpx; }
+.quiz-right,
+.mn-lock { margin-left: auto; font-size: 20rpx; color: var(--brass-400); }
+.quiz-q { display: block; font-family: var(--font-brand); font-size: 30rpx; line-height: 1.6; color: var(--color-text-primary); }
+.quiz-opts { margin-top: 16rpx; display: flex; flex-direction: column; gap: 12rpx; }
+.quiz-o { display: flex; align-items: center; gap: 16rpx; padding: 18rpx 20rpx; border-radius: 12rpx; border: 1rpx solid rgba(196, 167, 108, 0.3); }
+.quiz-o-k { width: 40rpx; height: 40rpx; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1rpx solid rgba(196, 167, 108, 0.5); font-family: var(--font-brand); font-size: 22rpx; color: var(--brass-300); }
+.quiz-o-t { flex: 1; min-width: 0; font-size: 26rpx; color: var(--color-text-primary); }
+.quiz-o-mark { flex-shrink: 0; font-size: 28rpx; }
+.quiz-o.is-right { border-color: #7fa97a; background: rgba(127, 169, 122, 0.12); }
+.quiz-o.is-right .quiz-o-mark { color: #8fc79e; }
+.quiz-o.is-wrong { border-color: #c9685a; background: rgba(176, 69, 53, 0.12); }
+.quiz-o.is-wrong .quiz-o-mark { color: #e0a093; }
+.quiz-o.is-dim { opacity: 0.5; }
+.quiz-from { display: block; margin-bottom: 6rpx; font-size: 22rpx; color: var(--color-text-secondary); }
+.quiz-ex-row { margin-top: 16rpx; }
+.quiz-go { display: inline-block; margin-top: 10rpx; padding: 6rpx 0; font-size: 24rpx; color: var(--brass-300); }
+.quiz-ex { display: block; font-size: 24rpx; line-height: 1.7; color: var(--color-text-secondary); }
+
+.mn-empty,
+.mn-show { display: flex; align-items: center; gap: 14rpx; padding: 18rpx 20rpx; border-radius: 12rpx; border: 1rpx dashed rgba(196, 167, 108, 0.4); }
+.mn-show { border-style: solid; background: rgba(250, 246, 237, 0.04); }
+.mn-pen { font-size: 28rpx; color: var(--brass-300); }
+.mn-empty-tx { font-size: 26rpx; color: var(--color-text-secondary); }
+.mn-tx { flex: 1; min-width: 0; font-size: 26rpx; line-height: 1.7; color: var(--color-text-primary); white-space: pre-wrap; }
+.mn-edit { flex-shrink: 0; font-size: 22rpx; color: var(--brass-300); }
+.mn-box { padding: 16rpx 20rpx; border-radius: 12rpx; border: 1rpx solid rgba(196, 167, 108, 0.5); background: rgba(250, 246, 237, 0.04); }
+.mn-ta { width: 100%; min-height: 120rpx; font-size: 26rpx; line-height: 1.7; color: var(--color-text-primary); }
+.mn-ph { color: rgba(201, 194, 180, 0.5); }
+.mn-bar { display: flex; align-items: center; gap: 28rpx; margin-top: 12rpx; }
+.mn-n { flex: 1; font-family: var(--font-mono); font-size: 20rpx; color: var(--color-text-secondary); }
+.mn-btn { font-size: 26rpx; color: var(--color-text-secondary); }
+.mn-btn.is-main { color: #e0c48a; }
+
+/* 月历格：记过观察的日子左上一枚 ✎ */
+.cell-note { position: absolute; top: 10rpx; left: 10rpx; font-size: 22rpx; line-height: 1; color: #e0c48a; }

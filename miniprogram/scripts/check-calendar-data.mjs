@@ -22,6 +22,8 @@
  *      保存先出整页预览、存好在图上钤「已存进相册」；折行避头（句读不起新行）
  *  K16 质感轮（2026-12-07 晚）：真跑 termInfo —— 365 天每天都有三候名、当前候唯一、天数与「距下一个节气」对得上交节日；
  *      年初冬至补上 2026 年那 10 天；翻页连点只认最后一次且离开页面清定时器；问博物君只填不发、闭馆不出；重触感只给首次盖戳
+ *  K18 温故一题 / 我的观察 / 博物君日签卡（2026-12-07 夜）：365 天每天一道题、出自之前翻过的页（不出当天）、恰一个正确项、三项不重复、同一天同一题；
+ *      观察笔记只存本机（不上云、不进日签图）；博物君里的日签卡按需加载、带超时、看日历开关、问题只预填不自动发。
  *  K17 天象（2026-12-07 夜）：北京日出日落对照天文台公布值（夏至 / 冬至 / 春分 / 秋分，容差 3 分钟）；朔望落在初一 / 十五；
  *      月历每格都有节气色带、同季相邻节气深浅交替；本月昼长 1–5 月变长、7–11 月变短；日签图片天象行不压节气块
  *
@@ -327,6 +329,31 @@ function check(S) {
   // 海报（paintPoster）里的那一处：分享卡（paintShare）在前面也有一处 outlineSeal，取最后一处
   const sealY = Number(([...S.cardSrc.matchAll(/else outlineSeal\(ctx, m, (\d+),/g)].pop() || [])[1])
   if (!skyY || !sealY || sealY - skyY < 18) e.push('K17 日签图片要有天象行，且不压节气块（相隔 ≥ 18px）')
+  // K18 今日一题 / 我的观察 / 博物君日签卡
+  try {
+    let badQ = 0
+    let selfQ = 0
+    const types = new Set()
+    for (let i = 0; i < 365; i++) {
+      const q = S.quiz.quizFor(i)
+      const q2 = S.quiz.quizFor(i)
+      if (!q || !q.q || !q.explain || q.options.length !== 3 || q.options.filter((o) => o.ok).length !== 1 ||
+        new Set(q.options.map((o) => o.t)).size !== 3 || JSON.stringify(q) !== JSON.stringify(q2)) { badQ++; continue }
+      types.add(q.type)
+      if (!q.src || q.src.index === i || (i > 0 && q.src.index > i)) selfQ++
+    }
+    if (selfQ) e.push(`K18 温故一题有 ${selfQ} 天出自当天或还没翻到的页（当天的答案就印在题目上方）`)
+    if (badQ) e.push(`K18 今日一题有 ${badQ} 天出不了合格的三选一（恰一个正确、三项不重复、同一天同一题）`)
+    if (types.size < 4) e.push(`K18 今日一题题型应覆盖典籍 / 古名 / 候应 / 学名四类，实际 ${[...types].join('、')}`)
+  } catch (err) { e.push(`K18 跑不动今日一题：${err.message}`) }
+  if (/note|NOTE_KEY|calendar_notes/i.test(S.cardSrc)) e.push('K18 我的观察是私人笔记，不得画进日签图 / 分享卡')
+  if (/callFunction[^\n]*note|noteDraft[^\n]*callFunction/i.test(S.dayJs) || !/const NOTE_KEY = 'calendar_notes_2027'/.test(S.dayJs)) e.push('K18 我的观察只存本机（calendar_notes_2027），不得上云')
+  if (!/slice\(0, NOTE_MAX\)/.test(S.dayJs) || !/maxlength="\{\{noteMax\}\}"/.test(S.dayWxml)) e.push('K18 观察笔记要限 120 字（输入框与存储两处）')
+  if (!/if \(!quiz \|\| quiz\.pick >= 0\) return/.test(S.dayJs)) e.push('K18 今日一题答过不能再改（防反复点到对为止）')
+  if (!/require\.async\('\.\.\/\.\.\/content\/calendar\/utils\/calendarData\.js'\)/.test(S.mgJs) || !/setTimeout\(\(\) => \{ done = true \}/.test(S.mgJs)) e.push('K18 博物君日签卡要 require.async 按需加载日历分包，并带超时兜底')
+  if (!/showNatureCalendar === false\) return/.test(S.mgJs)) e.push('K18 博物日历关着时博物君不出日签卡')
+  if (!/wx:if="\{\{cal && !hasAsked && !closed\}\}"/.test(S.mgWxml)) e.push('K18 博物君日签卡只在还没问过、开馆时出')
+  if (!/<view class="mg-cal-q"[^>]*bindtap="onTapStarter"/.test(S.mgWxml) && !/<view class="mg-cal-q"[^>]*bindtap="onPrefill"/.test(S.mgWxml)) e.push('K18 博物君日签卡的问题要走开场问题同一条路')
   if (!S.homeJs.includes(`wx.getStorageSync('${S.stampBook.KEY}')`)) e.push(`K14 首页日历撕页读的集章缓存键要与集章册一致（${S.stampBook.KEY}），否则「已盖」永远不亮`)
   if (/collectCalendarDay/.test(S.stampsPage)) e.push('K14 集章册页面不得盖戳（只读；盖戳只在当天打开日签时）')
   if (!/miss: !got && !this\.data\.preview && date < this\._today/.test(S.stampsPage)) e.push('K14「缺」只能标在过去没盖的日子')
@@ -343,6 +370,9 @@ const S = {
   sky: loadTree('subpackages/content/calendar/utils/sky.js'),
   dayJs: readFileSync(join(MP, 'subpackages/content/calendar/index/index.js'), 'utf8'),
   dayWxml: readFileSync(join(MP, 'subpackages/content/calendar/index/index.wxml'), 'utf8'),
+  quiz: loadTree('subpackages/content/calendar/utils/dayQuiz.js'),
+  mgJs: readFileSync(join(MP, 'subpackages/feature/museum-guide/index.js'), 'utf8'),
+  mgWxml: readFileSync(join(MP, 'subpackages/feature/museum-guide/index.wxml'), 'utf8'),
   config: loadCjs(P.config),
   plates: loadTree(P.plates),
   coreSrc: readFileSync(join(MP, P.core), 'utf8'),
@@ -413,6 +443,17 @@ if (process.argv.includes('--selftest')) {
     ['折行不避头', { ...S, card: { ...S.card, wrapText: () => ['一二三四五六七八九十', '。后'] } }],
     ['首页撕页读错缓存键', { ...S, homeJs: S.homeJs.replace("wx.getStorageSync('calendar_stamps_2027')", "wx.getStorageSync('calendar_stamps')") }],
     ['未来的日子也标缺', { ...S, stampsPage: S.stampsPage.replace('date < this._today,', 'date !== this._today,') }],
+    ['今日一题两个正确项', { ...S, quiz: { quizFor: (i) => { const q = S.quiz.quizFor(i); return i === 9 ? { ...q, options: q.options.map((o) => ({ ...o, ok: true })) } : q } } }],
+    ['今日一题每次不同', { ...S, quiz: { quizFor: (i) => { const q = S.quiz.quizFor(i); return i === 3 ? { ...q, q: q.q + Math.random() } : q } } }],
+    ['温故一题出自当天', { ...S, quiz: { quizFor: (i) => { const q = S.quiz.quizFor(i); return i === 40 ? { ...q, src: { ...q.src, index: 40 } } : q } } }],
+    ['今日一题只剩一种题型', { ...S, quiz: { quizFor: (i) => ({ ...S.quiz.quizFor(i), type: 'latin' }) } }],
+    ['观察印上日签图', { ...S, cardSrc: S.cardSrc + '\nconst NOTE_KEY = 1' }],
+    ['观察上云', { ...S, dayJs: S.dayJs.replace("const NOTE_KEY = 'calendar_notes_2027'", "const NOTE_KEY = 'calendar_notes'") }],
+    ['观察不限字数', { ...S, dayWxml: S.dayWxml.replace('maxlength="{{noteMax}}"', 'maxlength="-1"') }],
+    ['答过还能改', { ...S, dayJs: S.dayJs.replace('if (!quiz || quiz.pick >= 0) return', 'if (!quiz) return') }],
+    ['博物君日签卡同步引日历分包', { ...S, mgJs: S.mgJs.replace("require.async('../../content/calendar/utils/calendarData.js')", "require('../../content/calendar/utils/calendarData.js')") }],
+    ['日历关了博物君仍出日签卡', { ...S, mgJs: S.mgJs.replace('showNatureCalendar === false) return', 'showNatureCalendar === false) {}') }],
+    ['问过以后仍出日签卡', { ...S, mgWxml: S.mgWxml.replace('wx:if="{{cal && !hasAsked && !closed}}"', 'wx:if="{{cal}}"') }],
     ['日历深链不拦', { ...S, calendarPage: S.calendarPage.replace('if (flags && flags.showNatureCalendar === false) {', 'if (false) {') }]
   ]
   let ok = true
@@ -431,4 +472,4 @@ if (errs.length) {
   console.error(`✗ 博物日历数据 ${errs.length} 处问题：\n  - ` + errs.slice(0, 40).join('\n  - '))
   process.exit(1)
 }
-console.log('✓ 博物日历：365 天连续、一天一种不重复、图鉴 165 日与云端副本一致、节气候应与农历节日核对通过；2.0 笔记 / 365 幅图版 / 戳印 / 关联词 / 集章册契约通过')
+console.log('✓ 博物日历：365 天连续、一天一种不重复、图鉴 165 日与云端副本一致、节气候应与农历节日核对通过；2.0 笔记 / 365 幅图版 / 戳印 / 关联词 / 集章册 / 今日一题 / 观察笔记契约通过')
