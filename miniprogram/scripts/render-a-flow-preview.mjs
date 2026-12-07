@@ -242,11 +242,16 @@ function demoStamps() {
 
 const scenes = [
   { name: 'home', page: 'home', h: 3600, data: homeData() },
-  { name: 'home-christmas', page: 'home', h: 1700, tab: { skin: 'christmas' }, data: homeData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
-  { name: 'home-newyear', page: 'home', h: 1700, tab: { skin: 'newyear' }, data: homeData(skinDecoData({ id: 'newyear', label: '2027', term: '', tone: '' })) },
-  { name: 'home-chunjie', page: 'home', h: 1700, tab: { skin: 'chunjie' }, data: homeData(skinDecoData({ id: 'chunjie', label: '丁未羊年', term: '', tone: '' })) },
-  { name: 'home-season-xia', page: 'home', h: 1700, tab: { skin: 'season', skinTone: 'xia' }, data: homeData(skinDecoData({ id: 'season', label: '夏', term: '立夏', tone: 'xia' })) },
-  { name: 'home-season-qiu', page: 'home', h: 1700, tab: { skin: 'season', skinTone: 'qiu' }, data: homeData(skinDecoData({ id: 'season', label: '秋', term: '', tone: 'qiu' })) },
+  { name: 'home-christmas', page: 'home', h: 1700, tab: { skin: 'christmas', skinHue: '#C2463A' }, data: homeData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
+  { name: 'home-newyear', page: 'home', h: 1700, tab: { skin: 'newyear', skinHue: '#E0C48A' }, data: homeData(skinDecoData({ id: 'newyear', label: '2027', term: '', tone: '' })) },
+  { name: 'home-chunjie', page: 'home', h: 1700, tab: { skin: 'chunjie', skinHue: '#C8402F' }, data: homeData(skinDecoData({ id: 'chunjie', label: '丁未羊年', term: '', tone: '' })) },
+  { name: 'home-season-xia', page: 'home', h: 1700, tab: { skin: 'season' }, data: homeData(skinDecoData({ id: 'season', label: '夏', term: '立夏', tone: 'xia' })) },
+  { name: 'home-duanwu', page: 'home', h: 1700, tab: { skin: 'duanwu', skinHue: '#8DB27A' }, data: homeData(skinDecoData({ id: 'duanwu', label: '', term: '', tone: '' })) },
+  { name: 'home-qixi', page: 'home', h: 1700, tab: { skin: 'qixi', skinHue: '#9FB2D6' }, data: homeData(skinDecoData({ id: 'qixi', label: '', term: '', tone: '' })) },
+  { name: 'home-zhongqiu', page: 'home', h: 1700, tab: { skin: 'zhongqiu', skinHue: '#EFE3C2' }, data: homeData(skinDecoData({ id: 'zhongqiu', label: '', term: '', tone: '' })) },
+  { name: 'home-season-chun', page: 'home', h: 1700, tab: { skin: 'season' }, data: homeData(skinDecoData({ id: 'season', label: '春', term: '', tone: 'chun' })) },
+  { name: 'home-season-dong', page: 'home', h: 1700, tab: { skin: 'season' }, data: homeData(skinDecoData({ id: 'season', label: '冬', term: '大雪', tone: 'dong' })) },
+  { name: 'home-season-qiu', page: 'home', h: 1700, tab: { skin: 'season' }, data: homeData(skinDecoData({ id: 'season', label: '秋', term: '', tone: 'qiu' })) },
   { name: 'skin-config', page: 'skinConfig', h: 3000, data: skinConfigScene() },
   { name: 'calendar-day', page: 'calendar', h: 2900, data: calendarScene('2027-03-21', { stamped: true }) },
   { name: 'calendar-plain', page: 'calendar', h: 2700, data: calendarScene('2027-01-07', { stamped: true, stampFresh: false }) },
@@ -255,6 +260,7 @@ const scenes = [
   { name: 'calendar-gift', page: 'calendar', h: 2700, data: calendarScene('2027-06-09', { gift: true, preview: false }) },
   { name: 'calendar-month', page: 'calendar', h: 2200, data: calendarScene('2027-02-06', { view: 'month' }) },
   { name: 'category-all', page: 'category', h: 1700, data: categoryData() },
+  { name: 'category-christmas', page: 'category', h: 1100, data: categoryData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
   {
     name: 'category-filter-empty', page: 'category', h: 1100,
     data: categoryData({ currentId: 'c1', currentSubtitle: 'Kingdom Animalia', filterActiveCount: 2, filterSummary: '玻璃罩 · ¥100–200', orphanProducts: [], orphanTotal: 0, contentItems: [], contentTotal: 0, showContentSection: false })
@@ -332,8 +338,8 @@ const SKIN_DECO = 'subpackages/plays/components/SkinDeco/index'
 function inlineSkinDeco(s) {
   if (!/<skin-deco\b/.test(s)) return s
   const body = read(join(MP, SKIN_DECO + '.wxml')).replace(/<!--[\s\S]*?-->/g, '')
-  return s.replace(/<skin-deco\s+variant="([a-z]+)"(?:\s+class="([^"]*)")?\s*\/>/g, (_, v, cls) =>
-    `${v === 'card' ? '<block wx:if="{{card}}">' : ''}<view class="${cls || ''}">${body.replace(/\{\{variant === '([a-z]+)'\}\}/g, (m, w) => (w === v ? '{{true}}' : '{{false}}'))}</view>${v === 'card' ? '</block>' : ''}`)
+  return s.replace(/<skin-deco\s+variant="([a-z]+)"((?:\s+[\w:-]+="[^"]*")*)\s*\/>/g, (_, v, attrs) => ((cls) =>
+    `${v === 'card' ? '<block wx:if="{{card}}">' : ''}<view class="${cls || ''}">${body.replace(/\{\{variant === '([a-z]+)'\}\}/g, (m, w) => (w === v ? '{{true}}' : '{{false}}'))}</view>${v === 'card' ? '</block>' : ''}`)(((attrs || '').match(/\sclass="([^"]*)"/) || [])[1]))
 }
 /** 真跑工作台皮肤页 + 云函数 skinCalendar（假 wx / 假页门禁），取 applyRows 后的数据 */
 function skinConfigScene() {
@@ -464,7 +470,7 @@ function tabBarHtml(px, extra = {}) {
     ...it, iconPath: `file://${join(MP, it.iconPath)}`, selectedIconPath: `file://${join(MP, it.selectedIconPath)}`
   }))
   const wxml = read(join(MP, 'custom-tab-bar/index.wxml'))
-  const html = renderWxml(wxml, { list, selected: 0, hidden: false, color: '#8A857C', selectedColor: '#C4A76C', showCartBadge: false, skin: '', skinTone: '', ...extra }, { lenient: true })
+  const html = renderWxml(wxml, { list, selected: 0, hidden: false, color: '#8A857C', selectedColor: '#C4A76C', showCartBadge: false, skin: '', skinHue: '', ...extra }, { lenient: true })
   return { html, css: px(loadWxss(join(MP, 'custom-tab-bar/index.wxss'))) }
 }
 

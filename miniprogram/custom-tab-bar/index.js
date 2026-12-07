@@ -10,7 +10,7 @@ Component({
     cartBadge: '',
     cartBadgeWide: false,
     skin: '',
-    skinTone: '',
+    skinHue: '',
     showCartBadge: false,
     list: [
       {
@@ -54,9 +54,11 @@ Component({
       try {
         const skin = require('../utils/skin');
         skin.currentSkinId();
-        const info = skin.currentSkinInfo();
-        this.setData({ skin: info.id, skinTone: info.tone });
-        this._unsubSkin = skin.subscribeSkin((id, i) => this.setData({ skin: id, skinTone: (i && i.tone) || '' }));
+        // 节日色：只点在顶缘金线中心与中间钮小饰上；四季底（season）不在表里 → Tab 栏不变
+        const HUE = { christmas: '#C2463A', newyear: '#E0C48A', chunjie: '#C8402F', duanwu: '#8DB27A', qixi: '#9FB2D6', zhongqiu: '#EFE3C2' };
+        const put = (id) => this.setData({ skin: id || '', skinHue: HUE[id] || '' });
+        put(skin.currentSkinInfo().id);
+        this._unsubSkin = skin.subscribeSkin(put);
       } catch (e) { /* ignore */ }
     },
     detached() {
