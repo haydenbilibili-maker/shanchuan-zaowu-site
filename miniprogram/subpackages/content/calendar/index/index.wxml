@@ -5,9 +5,6 @@
     <text class="cal-ribbon-en">A DAY FOR YOU</text>
     <text class="cal-ribbon-tx">有人把这一天送给你</text>
   </view>
-  <view class="cal-preview" wx:if="{{preview && !gift}}">
-    <text class="cal-preview-tx">2027 年 1 月 1 日起每日一页，当天打开日签就盖一枚日戳。现在可以先翻看。</text>
-  </view>
 
   <!-- 顶栏：年 / 月 / 视图切换 -->
   <view class="cal-head">

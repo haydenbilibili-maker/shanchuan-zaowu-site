@@ -26,13 +26,6 @@
   font-size: var(--fs-26);
   color: var(--color-text-body);
 }
-.cal-preview {
-  padding: 16rpx 0 8rpx;
-}
-.cal-preview-tx {
-  font-size: var(--fs-24);
-  color: var(--color-text-secondary);
-}
 
 .cal-head {
   display: flex;
