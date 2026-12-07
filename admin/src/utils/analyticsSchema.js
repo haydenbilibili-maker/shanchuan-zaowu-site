@@ -93,6 +93,7 @@ export const EVENTS = {
   // AI 鉴定
   identify_entry_click: { module: MODULE.IDENTIFY, desc: '鉴定入口点击', targetType: 'identification' },
   identify_start: { module: MODULE.IDENTIFY, desc: '开始识别', targetType: 'identification' },
+  identify_upload_fail: { module: MODULE.IDENTIFY, desc: '鉴定图片上传失败（记错误码，便于定位网络/权限）', targetType: 'identification' },
   identify_success: { module: MODULE.IDENTIFY, desc: '识别成功', targetType: 'identification' },
   identify_reused: { module: MODULE.IDENTIFY, desc: '同图复用既有记录（未重复调用模型）', targetType: 'identification' },
   identify_fail: { module: MODULE.IDENTIFY, desc: '识别失败', targetType: 'identification' },
