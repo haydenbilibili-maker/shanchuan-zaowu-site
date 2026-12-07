@@ -97,11 +97,20 @@ function runChecks() {
     /this\.setData\(\{\n      busy: true,\n      scanPhoto: localPath,/.test(ej) &&
     /<view class="scan \{\{scanPhoto \? 'has-photo' : ''\}\}" aria-hidden="true">[\s\S]*?<shan-img ext-class="scan-photo" wx:if="\{\{scanPhoto\}\}" src="\{\{scanPhoto\}\}"[\s\S]*?<view class="scan-line"><\/view>/.test(ewRaw) &&
     !/scanPhoto[^\n]*(uploadFile|callFunction)/.test(ej), fails)
+  /* D8 上传：只调一次 uploadFile、失败重试、真实错误可诊断（2026-12-07 真机「上传失败，请检查网络」） */
+  ok('D8 上传只调用一次 uploadFile（不再回调 + thenable 两条路各传一次）',
+    (ej.match(/wx\.cloud\.uploadFile\(/g) || []).length === 1 &&
+    /const up = task && typeof task\.then === 'function' \? await task : await viaCallback/.test(ej))
+  ok('D8 上传失败会重试（2 次 + 退避），且把真实错误码记进埋点、按原因给文案',
+    /for \(let attempt = 0; attempt < 2; attempt \+= 1\)/.test(ej) &&
+    /identify_upload_fail/.test(ej) && /errCode \|\| err\.code/.test(ej) &&
+    /云存储拒绝了这次上传/.test(ej) && !/上传失败，请检查网络/.test(ej))
   return fails
 }
 
 const INJECTIONS = [
   { name: '丢了识别纠错', file: F.wxml, find: '<text class="meta-link" bindtap="openFeedback"', replace: '<text class="meta-link"' },
+  { name: '上传又退回只看网络', file: F.entryJs, find: "        ? '网络有点慢，图片没传上去，请重试'", replace: "        ? '上传失败，请检查网络'" },
   { name: '处理函数被删', file: F.js, find: '\n  onViewProducts(', replace: '\n  onViewProductsOld(' },
   { name: '工具带塞第五格', file: F.wxml, find: '<view class="tool-grid">', replace: '<view class="tool-grid">\n        <view class="tool" bindtap="onExpertHelp" hover-class="tool-press" hover-stay-time="80"><text class="tool-t">鉴定疑问</text></view>' },
   { name: '低置信时再拍一张重复出', file: F.wxml, find: `wx:if="{{confidenceLevel !== 'low' && speciesInfo.is_specimen !== false}}" bindtap="onRetake"`, replace: 'bindtap="onRetake"' },

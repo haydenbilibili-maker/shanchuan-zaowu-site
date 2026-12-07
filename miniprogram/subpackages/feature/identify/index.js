@@ -127,6 +127,42 @@ Page({
     return `${CLOUD_PREFIX}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
   },
 
+  /**
+   * 上传到云存储（2026-12-07 重构）
+   * - 旧写法在基础库返回「只有回调、没有 then」时会把 uploadFile **再调一次**，等于同一张图传两遍；
+   * - 移动网络单次上传 2MB 偶尔失败，这里做 2 次重试（400ms 退避），并只调一次 uploadFile；
+   * - 进度条挂在同一个 task 上，重试时进度不清零，避免视觉跳变。
+   */
+  async uploadArchive(filePath, cloudPath) {
+    let lastErr = null
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt > 0) await new Promise((ok) => setTimeout(ok, 400))
+      try {
+        let settle = null
+        const viaCallback = new Promise((resolve, reject) => { settle = { resolve, reject } })
+        const task = wx.cloud.uploadFile({
+          cloudPath,
+          filePath,
+          success: (r) => settle && settle.resolve(r),
+          fail: (e) => settle && settle.reject(e)
+        })
+        if (task && typeof task.onProgressUpdate === 'function') {
+          task.onProgressUpdate((res) => {
+            const p = Math.min(95, 5 + Math.floor((res.progress || 0) * 0.9))
+            this.setData({ uploadProgress: p })
+          })
+        }
+        // 基础库差异：新版本返回 thenable，旧版本只回调 —— 两条路都接住，但**只上传一次**
+        const up = task && typeof task.then === 'function' ? await task : await viaCallback
+        if (up && up.fileID) return up.fileID
+        throw new Error('upload returned no fileID')
+      } catch (err) {
+        lastErr = err
+      }
+    }
+    throw lastErr || new Error('upload failed')
+  },
+
   async loadRecent() {
     try {
       const res = await wx.cloud.callFunction({
@@ -281,32 +317,21 @@ Page({
     const cloudPath = this.genLocalName()
     let fileID
     try {
-      const maybeTask = wx.cloud.uploadFile({
-        cloudPath,
-        filePath: compressed
-      })
-      if (maybeTask && typeof maybeTask.onProgressUpdate === 'function') {
-        maybeTask.onProgressUpdate((res) => {
-          const p = Math.min(95, 5 + Math.floor((res.progress || 0) * 0.9))
-          this.setData({ uploadProgress: p })
-        })
-      }
-      const up =
-        maybeTask && typeof maybeTask.then === 'function'
-          ? await maybeTask
-          : await new Promise((resolve, reject) => {
-              wx.cloud.uploadFile({
-                cloudPath,
-                filePath: compressed,
-                success: resolve,
-                fail: reject
-              })
-            })
-      fileID = up.fileID
+      fileID = await this.uploadArchive(compressed, cloudPath)
     } catch (err) {
-      console.error(err)
+      console.error('[identify] upload failed', err)
+      // 2026-12-07：以前这里不管什么原因都提示「检查网络」，线上无法定位。
+      // 现在把真实错误码/文案记进埋点（不含图片内容），并区分网络 / 存储权限 / 其它。
+      const code = String((err && (err.errCode || err.code)) || '')
+      const msg = String((err && (err.errMsg || err.message)) || '').slice(0, 80)
+      trackBehavior('identify_upload_fail', 'identification', 'upload', { code, msg })
       this.setData({ busy: false, uploadProgress: 0, loadingStep: 0 })
-      wx.showToast({ title: '上传失败，请检查网络', icon: 'none' })
+      const title = /timeout|超时|ERR_CONNECTION|network|网络/i.test(msg)
+        ? '网络有点慢，图片没传上去，请重试'
+        : /permission|authority|forbidden|403|不能写|denied/i.test(msg)
+          ? '云存储拒绝了这次上传，请联系客服'
+          : '上传失败，请重试'
+      wx.showToast({ title, icon: 'none' })
       return
     }
 
