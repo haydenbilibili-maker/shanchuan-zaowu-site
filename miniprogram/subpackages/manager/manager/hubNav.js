@@ -20,7 +20,7 @@
 const HUB_SECTIONS = [
   { id: 'orders', title: '订单与履约', short: '订单', keys: ['orders', 'workOrders', 'giftOps', 'giftManage', 'invoice', 'approvals', 'depositOps'] },
   { id: 'biz', title: '经营与数据', short: '经营', keys: ['ledger', 'analytics'] },
-  { id: 'goods', title: '商品与上线', short: '商品', keys: ['products', 'content', 'reviews', 'contentFlags', 'reviewMode', 'decor', 'activities', 'live'] },
+  { id: 'goods', title: '商品与上线', short: '商品', keys: ['products', 'content', 'reviews', 'contentFlags', 'reviewMode', 'skinConfig', 'decor', 'activities', 'live'] },
   {
     // 2026-11-26 归并 S5：原「工作室」+「门店组织」合成一区，门店资料（原经营数据）也落在这里
     id: 'studio',
@@ -131,11 +131,12 @@ const HUB_KITS = [
     ]
   },
   {
-    id: 'launchKit', label: '上线准备', sub: '装修·开关·审核', desc: '上线前的布置、栏目和提审', icon: ICON + 'eye.png', sec: 'goods',
+    id: 'launchKit', label: '上线准备', sub: '装修·开关·审核', desc: '布置、栏目、提审与节日皮肤', icon: ICON + 'eye.png', sec: 'goods',
     children: [
       { id: 'decor', label: '装修', desc: '首页和店铺的布置', alias: ['装修', '首页', '横幅'], icon: MGR_ICON + 'edit.png', keys: ['decor'], tap: 'switchTab', idx: 4, tabTitle: '店铺装修' },
       { id: 'contentFlags', label: '开关', desc: '页面上哪些栏目显示', alias: ['开关', '栏目', '显示', '内容开关'], icon: ICON + 'eye.png', keys: ['contentFlags'], tap: 'switchTab', idx: 16, tabTitle: '内容开关' },
-      { id: 'reviewMode', label: '审核', sub: '提审关闸', desc: '提审前关掉功能与商品', alias: ['审核', '提审', '上线', '审核模式'], icon: ICON + 'done.png', keys: ['reviewMode'], tap: 'goReviewModeGuarded' }
+      { id: 'reviewMode', label: '审核', sub: '提审关闸', desc: '提审前关掉功能与商品', alias: ['审核', '提审', '上线', '审核模式'], icon: ICON + 'done.png', keys: ['reviewMode'], tap: 'goReviewModeGuarded' },
+      { id: 'skinConfig', label: '皮肤', sub: '节日装扮', desc: '节日皮肤的开关与档期', alias: ['皮肤', '换肤', '主题', '节日', '圣诞'], icon: ICON + 'eye.png', keys: ['skinConfig'], tap: 'goSkinConfigGuarded' }
     ]
   },
   {
@@ -231,7 +232,7 @@ const FAV_ID_ALIASES = {
   org: ['staffKit', 'shareholderConfig'],
   payslip: 'payKit',
   // S4：上线准备 / 设置
-  decor: 'launchKit', contentFlags: 'launchKit', reviewMode: 'launchKit',
+  decor: 'launchKit', contentFlags: 'launchKit', reviewMode: 'launchKit', skinConfig: 'launchKit',
   shipping: 'settingsKit', bookingRules: 'settingsKit', supportConfig: 'settingsKit', wxNotify: 'settingsKit',
   rules: 'settingsKit',
   memberCurator: 'memberLevelKit', memberLevelAdjust: 'memberLevelKit', honoraryCurators: 'curators',

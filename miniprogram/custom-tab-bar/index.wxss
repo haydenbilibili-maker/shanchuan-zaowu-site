@@ -108,3 +108,23 @@
   line-height: 28rpx;
   text-align: center;
 }
+
+/* 节日皮肤 · 圣诞（2026-12-07）：顶缘一条松绿 / 冬青红 / 金的花环线，中间钮戴一颗小星；其余与默认一致 */
+.tab-bar.skin-christmas {
+  border-top: none;
+  background-image: repeating-linear-gradient(90deg, #4f7a5e 0, #4f7a5e 18rpx, #c2463a 18rpx, #c2463a 24rpx, #4f7a5e 24rpx, #4f7a5e 42rpx, #c4a76c 42rpx, #c4a76c 46rpx);
+  background-size: 100% 4rpx;
+  background-repeat: no-repeat;
+  background-color: #1A1814;
+}
+.tab-skin-star {
+  position: absolute;
+  top: -14rpx;
+  left: 50%;
+  width: 18rpx;
+  height: 18rpx;
+  margin-left: -9rpx;
+  background: #c4a76c;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  z-index: 2;
+}

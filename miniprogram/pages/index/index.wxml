@@ -66,6 +66,8 @@
   >
     
     <!-- 问候即标题（2026-12-01 方案 B）：页面唯一主角 -->
+    <!-- 节日皮肤（2026-12-07）：默认皮肤时组件不渲染任何节点 -->
+    <skin-deco variant="hero" />
     <view class="home-greet" wx:if="{{cast.hello}}">
       <view class="home-greet-main">
         <view class="home-greet-eyebrow">
@@ -100,6 +102,8 @@
         <view class="home-cast-pip {{index === castIndex ? 'is-on' : ''}}" wx:for="{{cast.items}}" wx:key="key"></view>
       </view>
     </view>
+
+    <skin-deco variant="card" />
 
     <!-- 轮播图模块：有直播时首位抢插「直播中」帧；无直播时恢复 baseBanners -->
     <view class="hero-section" wx:if="{{showBanners || (showLive && liveSession && liveSession.pullUrl)}}">

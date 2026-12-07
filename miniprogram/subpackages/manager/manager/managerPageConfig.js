@@ -2929,6 +2929,18 @@ const managerPageConfig = {
     });
   },
 
+  /** 节日皮肤（2026-12-07 多皮肤模式）：仅超管；页内 guardStaffPage('super_admin') 与云函数 saveSkin 各自再判 */
+  goSkinConfigGuarded() {
+    if (!canSeeMenu(this.data.workspaceRole, MENU_KEYS.SKIN_CONFIG)) {
+      this.showHubTip('无此功能权限', 'warn');
+      return;
+    }
+    wx.navigateTo({
+      url: '/subpackages/manager/skin-config/index',
+      fail: () => this.showHubTip('页面暂不可用', 'warn')
+    });
+  },
+
   goMuseumGuideMonitorGuarded() {
     if (!canSeeMenu(this.data.workspaceRole, MENU_KEYS.MUSEUM_GUIDE_MONITOR)) return;
     wx.navigateTo({

@@ -1,0 +1,55 @@
+<!-- 节日皮肤（2026-12-07）：每套皮肤 关闭 / 按档期 / 立即开启；本机预览不影响用户 -->
+<view class="sk-page">
+  <view class="sk-head">
+    <text class="sk-overline">SKINS</text>
+    <text class="sk-title">节日皮肤</text>
+    <text class="sk-desc">换上节日装扮，不改任何功能与价格。按北京时间判档期；「立即开启」优先于「按档期」。</text>
+  </view>
+
+  <view class="sk-now">
+    <view class="signal-light {{activeText === '默认皮肤' ? 'lamp-muted' : 'lamp-success'}}"></view>
+    <text class="sk-now-tx">现在：{{loading ? '读取中…' : activeText}}</text>
+  </view>
+
+  <view class="sk-card" wx:for="{{rows}}" wx:key="id" wx:for-index="i">
+    <view class="sk-card-top">
+      <view class="sk-card-name">
+        <text class="sk-card-en">{{item.en}}</text>
+        <text class="sk-card-title">{{item.name}}</text>
+      </view>
+      <view class="sk-swatches">
+        <view class="sk-swatch" wx:for="{{item.swatches}}" wx:for-item="c" wx:key="*this" style="background: {{c}};"></view>
+      </view>
+    </view>
+    <text class="sk-card-desc">{{item.desc}}</text>
+
+    <view class="sk-seg">
+      <view class="sk-seg-i {{item.mode === m.key ? 'is-on' : ''}}" wx:for="{{modes}}" wx:for-item="m" wx:key="key" data-i="{{i}}" data-mode="{{m.key}}" bindtap="onMode" hover-class="tap-press" hover-stay-time="80">{{m.label}}</view>
+    </view>
+
+    <view class="sk-window {{item.mode === 'auto' ? '' : 'is-dim'}}">
+      <text class="sk-window-k">档期</text>
+      <picker mode="date" start="2026-01-01" end="2026-12-31" value="{{item.fromDate}}" data-i="{{i}}" bindchange="onFrom">
+        <view class="sk-date" hover-class="tap-press" hover-stay-time="80">{{item.from}}</view>
+      </picker>
+      <text class="sk-window-to">至</text>
+      <picker mode="date" start="2026-01-01" end="2026-12-31" value="{{item.toDate}}" data-i="{{i}}" bindchange="onTo">
+        <view class="sk-date" hover-class="tap-press" hover-stay-time="80">{{item.to}}</view>
+      </picker>
+      <text class="sk-window-note">含首尾 · 每年循环</text>
+    </view>
+
+    <view class="sk-card-foot">
+      <text class="sk-status is-{{item.status.tone}}">{{item.status.text}}</text>
+      <view class="sk-preview {{preview === item.id ? 'is-on' : ''}}" data-id="{{item.id}}" bindtap="onPreview" hover-class="tap-press" hover-stay-time="80">{{preview === item.id ? '结束本机预览' : '在本机预览'}}</view>
+    </view>
+  </view>
+
+  <text class="sk-foot">本机预览只影响这台手机，2 小时后自动收起；保存后用户端随内容开关缓存，约 10 分钟内跟上。</text>
+
+  <view class="sk-bar">
+    <view class="sk-save {{dirty && !saving ? '' : 'is-disabled'}}" bindtap="onSave" hover-class="tap-press" hover-stay-time="80">{{saving ? '保存中…' : (dirty ? '保存' : '已是最新')}}</view>
+  </view>
+</view>
+
+<view class="sk-hintbar" wx:if="{{hint}}">{{hint}}</view>

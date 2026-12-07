@@ -460,8 +460,8 @@
               <text class="hub-cell-sub">审核·回复</text>
             </view>
             <!-- 审核模式（2026-11-25）：功能开关 + 藏品上下架聚合页；原有「开关」「藏品」两个入口都保留 -->
-            <!-- 组合入口（2026-11-26 归并）：decor + contentFlags + reviewMode → 组合页逐条平铺 -->
-            <view class="hub-cell" hover-class="tap-press" hover-stay-time="80" data-fid="launchKit" wx:if="{{menu.decor || menu.contentFlags || menu.reviewMode}}" bindtap="openHubKitPage" data-kit="launchKit">
+            <!-- 组合入口（2026-11-26 归并）：decor + contentFlags + reviewMode + skinConfig → 组合页逐条平铺 -->
+            <view class="hub-cell" hover-class="tap-press" hover-stay-time="80" data-fid="launchKit" wx:if="{{menu.decor || menu.contentFlags || menu.reviewMode || menu.skinConfig}}" bindtap="openHubKitPage" data-kit="launchKit">
               <view class="hub-ico">
                 <image class="hub-ico-img" src="/assets/icons/eye.png" mode="aspectFit" />
               </view>

@@ -6,12 +6,14 @@
     "pass-redeem-card": "/components/PassRedeemCard/index",
     "easter-egg-note": "/components/EasterEggNote/index",
     "app-toast": "/components/AppToast/index",
-    "app-modal": "/components/AppModal/index"
+    "app-modal": "/components/AppModal/index",
+    "skin-deco": "/subpackages/plays/components/SkinDeco/index"
   },
   "componentPlaceholder": {
     "user-vip-card": "view",
     "collector-journey": "view",
-    "member-level-modal": "view"
+    "member-level-modal": "view",
+    "skin-deco": "view"
   },
   "navigationStyle": "custom",
   "enablePullDownRefresh": true,

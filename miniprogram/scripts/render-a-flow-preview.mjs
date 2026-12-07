@@ -188,7 +188,9 @@ const PAGES = {
   wiki: { wxml: 'subpackages/content/collection-detail/index.wxml', wxss: 'subpackages/content/collection-detail/index.wxss' },
   detail: { wxml: 'subpackages/feature/detail/index.wxml', wxss: 'subpackages/feature/detail/index.wxss' },
   calendar: { wxml: 'subpackages/content/calendar/index/index.wxml', wxss: 'subpackages/content/calendar/index/index.wxss' },
-  stamps: { wxml: 'subpackages/content/calendar/stamps/index.wxml', wxss: 'subpackages/content/calendar/stamps/index.wxss' }
+  stamps: { wxml: 'subpackages/content/calendar/stamps/index.wxml', wxss: 'subpackages/content/calendar/stamps/index.wxss' },
+  skinConfig: { wxml: 'subpackages/manager/skin-config/index.wxml', wxss: 'subpackages/manager/skin-config/index.wxss' },
+  user: { wxml: 'pages/user/index.wxml', wxss: 'pages/user/index.wxss' }
 }
 
 // 2026-12-06 博物日历：数据从真源现读（与页面同一个 calendarData）；2026-12-07 2.0：刻版线描 / 日戳 / 节气印 / 纪念邮票同源计算
@@ -240,6 +242,10 @@ function demoStamps() {
 
 const scenes = [
   { name: 'home', page: 'home', h: 3600, data: homeData() },
+  { name: 'home-christmas', page: 'home', h: 1700, data: homeData(skinDecoData(true)) },
+  { name: 'skin-config', page: 'skinConfig', h: 1500, data: { ready: true, loading: false, saving: false, dirty: true, preview: 'christmas', hint: '',
+    modes: [{ key: 'off', label: '关闭' }, { key: 'auto', label: '按档期' }, { key: 'on', label: '立即开启' }], activeText: '有改动未保存',
+    rows: [{ id: 'christmas', name: '圣诞', en: 'CHRISTMAS', desc: '首页松枝花环与轻雪、节日卡（去礼赠）、Tab 栏花环线与小星、馆藏 / 购物车 / 我的页顶花环。', swatches: ['#4F7A5E', '#C2463A', '#C4A76C', '#F4EFE6'], mode: 'auto', from: '12-18', to: '12-26', fromDate: '2026-12-18', toDate: '2026-12-26', status: { text: '等档期 · 12-18 自动换上', tone: 'wait' } }] } },
   { name: 'calendar-day', page: 'calendar', h: 2900, data: calendarScene('2027-03-21', { stamped: true }) },
   { name: 'calendar-plain', page: 'calendar', h: 2700, data: calendarScene('2027-01-07', { stamped: true, stampFresh: false }) },
   { name: 'calendar-stamps', page: 'stamps', h: 1800, data: stampsScene(2, demoStamps(), false) },
@@ -319,7 +325,22 @@ function inlineTemplates(s) {
   s = s.replace(/<template\s+name="([^"]+)"\s*>([\s\S]*?)<\/template>/g, (_, name, body) => { defs[name] = body; return '' })
   return s.replace(/<template\s+is="([^"]+)"[^>]*\/>/g, (_, name) => defs[name] || '')
 }
-const unwrapGate = (s) => inlineTemplates(unwrapGateOnly(s))
+// 2026-12-07 多皮肤：把 <skin-deco variant="x" /> 换成组件本体（variant 写死），组件样式随场景追加
+const SKIN_DECO = 'subpackages/plays/components/SkinDeco/index'
+function inlineSkinDeco(s) {
+  if (!/<skin-deco\b/.test(s)) return s
+  const body = read(join(MP, SKIN_DECO + '.wxml')).replace(/<!--[\s\S]*?-->/g, '')
+  return s.replace(/<skin-deco\s+variant="([a-z]+)"(?:\s+class="([^"]*)")?\s*\/>/g, (_, v, cls) =>
+    `<view class="${cls || ''}">${body.replace(/\{\{variant === '([a-z]+)'\}\}/g, (m, w) => (w === v ? '{{true}}' : '{{false}}'))}</view>`)
+}
+function skinDecoData(on) {
+  if (!on) return { skin: '' }
+  const mm = { exports: {} }
+  new Function('module', 'exports', 'require', read(join(MP, 'subpackages/plays/components/SkinDeco/art.js')))(mm, mm.exports, () => ({}))
+  const flakes = Array.from({ length: 14 }, (_, i) => ({ key: 'f' + i, style: `left:${(i * 53 + 7) % 100}%;width:${6 + ((i * 7) % 4) * 3}rpx;height:${6 + ((i * 7) % 4) * 3}rpx;top:${(i * 37) % 420}rpx;opacity:.7;` }))
+  return { skin: 'christmas', garland: mm.exports.garland(), holly: mm.exports.holly(), flakes }
+}
+const unwrapGate = (s) => inlineSkinDeco(inlineTemplates(unwrapGateOnly(s)))
 
 async function shoot(scene) {
   const missing = new Set()
@@ -332,7 +353,7 @@ async function shoot(scene) {
   }
   const latin = { display: (s) => s || '' }
   const body = renderWxml(wxml, { latin, ...scene.data }, { lenient: true, onMissing: (k) => missing.add(k) })
-  const css = rpx2px(loadWxss(join(MP, 'app.wxss')) + '\n' + loadWxss(join(MP, page.wxss)))
+  const css = rpx2px(loadWxss(join(MP, 'app.wxss')) + '\n' + loadWxss(join(MP, page.wxss)) + (/<skin-deco\b/.test(read(join(MP, page.wxml))) ? '\n' + loadWxss(join(MP, SKIN_DECO + '.wxss')).replace(/animation[^;]*;/g, '') : ''))
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html, body { margin: 0; padding: 0; width: 750px; background: #1a1814; color: #fff; font-family: -apple-system, "PingFang SC", sans-serif; }
 img { object-fit: cover; }

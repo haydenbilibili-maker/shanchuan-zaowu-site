@@ -1,0 +1,94 @@
+/* 圣诞皮肤：夜墨底不变，只加松绿与冬青红点缀；金仍只给细线与挂饰（VI「克制的金」） */
+.skd-hero {
+  position: relative;
+  height: 100rpx;
+  margin: -12rpx 0 0;
+  pointer-events: none;
+}
+.skd-garland {
+  display: block;
+  width: 100%;
+}
+.skd-garland.is-strip {
+  opacity: 0.9;
+}
+.skd-strip {
+  height: 44rpx;
+  overflow: hidden;
+  pointer-events: none;
+}
+.skd-snow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 520rpx;
+  overflow: hidden;
+  pointer-events: none;
+}
+.skd-flake {
+  position: absolute;
+  top: -20rpx;
+  border-radius: 50%;
+  background: rgba(244, 239, 230, 0.75);
+  animation-name: skd-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes skd-fall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: 0.85; }
+  85% { opacity: 0.6; }
+  100% { transform: translate3d(24rpx, 540rpx, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skd-flake {
+    animation: none;
+    top: 40%;
+    opacity: 0.35;
+  }
+}
+
+.skd-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin: 24rpx 32rpx 8rpx;
+  padding: 20rpx 24rpx 20rpx 12rpx;
+  border-radius: var(--r-card, 16rpx);
+  background: linear-gradient(135deg, rgba(79, 122, 94, 0.22), rgba(194, 70, 58, 0.14));
+  border: 1rpx solid rgba(196, 167, 108, 0.45);
+}
+.skd-card-art {
+  width: 132rpx;
+  height: 132rpx;
+  flex-shrink: 0;
+}
+.skd-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.skd-card-en {
+  font-size: 18rpx;
+  letter-spacing: 3rpx;
+  color: #c4a76c;
+}
+.skd-card-title {
+  margin-top: 6rpx;
+  font-family: var(--font-brand);
+  font-size: 32rpx;
+  color: #f4efe6;
+}
+.skd-card-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #c9c2b4;
+}
+.skd-card-go {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: #e0c48a;
+}

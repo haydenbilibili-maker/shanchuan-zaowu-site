@@ -1,0 +1,23 @@
+<!-- 节日皮肤装饰：默认皮肤不渲染任何节点 -->
+<block wx:if="{{skin === 'christmas'}}">
+  <view class="skd-hero" wx:if="{{variant === 'hero'}}" aria-hidden="true">
+    <image class="skd-garland" src="{{garland}}" mode="widthFix" binderror="onArtError" />
+    <view class="skd-snow">
+      <view class="skd-flake" wx:for="{{flakes}}" wx:key="key" style="{{item.style}}"></view>
+    </view>
+  </view>
+
+  <view class="skd-card" wx:elif="{{variant === 'card'}}" bindtap="onCardTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="圣诞季，去挑一份礼物">
+    <image class="skd-card-art" src="{{holly}}" mode="aspectFit" aria-hidden="true" binderror="onArtError" />
+    <view class="skd-card-body">
+      <text class="skd-card-en">MERRY CHRISTMAS · 12.25</text>
+      <text class="skd-card-title">圣诞季 · 送一份山海</text>
+      <text class="skd-card-sub">冬至与新年之间，把一只蝴蝶、一枚螺装进礼盒。</text>
+    </view>
+    <text class="skd-card-go">去挑礼物 ›</text>
+  </view>
+
+  <view class="skd-strip" wx:else aria-hidden="true">
+    <image class="skd-garland is-strip" src="{{garland}}" mode="widthFix" binderror="onArtError" />
+  </view>
+</block>

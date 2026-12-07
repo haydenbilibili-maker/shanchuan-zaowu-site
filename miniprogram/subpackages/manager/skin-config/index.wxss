@@ -1,0 +1,132 @@
+/* 节日皮肤（2026-12-07）：与工作台同一套暗底 + 铜金 */
+.sk-page {
+  min-height: 100vh;
+  padding: 24rpx 28rpx calc(180rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: var(--color-bg, #1A1814);
+}
+.sk-head { padding: 8rpx 4rpx 20rpx; }
+.sk-overline {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-18);
+  letter-spacing: .3em;
+  color: var(--brass-400, #C4A76C);
+  margin-bottom: 8rpx;
+}
+.sk-title {
+  display: block;
+  font-family: var(--font-brand);
+  font-size: var(--fs-34);
+  color: #F1E6CC;
+}
+.sk-desc { display: block; margin-top: 8rpx; font-size: var(--fs-22); line-height: 1.6; color: #A09A90; }
+.sk-now {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: 20rpx;
+  padding: 18rpx 22rpx;
+  border-radius: var(--radius-md);
+  background: rgba(196, 167, 108, 0.06);
+}
+.sk-now-tx { font-size: var(--fs-26); color: #F1E6CC; }
+.sk-card {
+  margin-bottom: 20rpx;
+  padding: 24rpx;
+  border-radius: var(--radius-md);
+  background: rgba(196, 167, 108, 0.06);
+  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.28);
+}
+.sk-card-top { display: flex; align-items: flex-end; justify-content: space-between; }
+.sk-card-name { display: flex; flex-direction: column; }
+.sk-card-en { font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: .2em; color: var(--brass-400, #C4A76C); }
+.sk-card-title { margin-top: 4rpx; font-family: var(--font-brand); font-size: var(--fs-34); color: #F1E6CC; }
+.sk-swatches { display: flex; gap: 10rpx; }
+.sk-swatch { width: 28rpx; height: 28rpx; border-radius: 50%; box-shadow: inset 0 0 0 1rpx rgba(241, 230, 204, 0.3); }
+.sk-card-desc { display: block; margin-top: 12rpx; font-size: var(--fs-22); line-height: 1.6; color: #C9C2B4; }
+.sk-seg {
+  display: flex;
+  margin-top: 20rpx;
+  border-radius: var(--r-control, 12rpx);
+  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.4);
+  overflow: hidden;
+}
+.sk-seg-i {
+  flex: 1;
+  padding: 16rpx 0;
+  text-align: center;
+  font-size: var(--fs-24);
+  color: #C9C2B4;
+}
+.sk-seg-i.is-on { background: #C4A76C; color: #1A1814; font-weight: 600; }
+.sk-window {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+.sk-window.is-dim { opacity: 0.55; }
+.sk-window-k, .sk-window-to { font-size: var(--fs-24); color: #C9C2B4; }
+.sk-date {
+  padding: 8rpx 20rpx;
+  font-family: var(--font-mono);
+  font-size: var(--fs-26);
+  color: #F1E6CC;
+  border-radius: var(--r-control, 12rpx);
+  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.4);
+}
+.sk-window-note { font-size: var(--fs-20); color: #A09A90; }
+.sk-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(196, 167, 108, 0.2);
+}
+.sk-status { font-size: var(--fs-22); color: #A09A90; }
+.sk-status.is-on { color: #8FC79E; }
+.sk-status.is-wait { color: #E0C48A; }
+.sk-preview {
+  padding: 10rpx 22rpx;
+  font-size: var(--fs-22);
+  color: #E0C48A;
+  border-radius: var(--r-pill, 999rpx);
+  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.5);
+}
+.sk-preview.is-on { background: rgba(196, 167, 108, 0.18); }
+.sk-foot { display: block; margin-top: 8rpx; font-size: var(--fs-20); line-height: 1.6; color: #A09A90; }
+.sk-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #1A1814;
+  box-shadow: 0 -1rpx 0 rgba(196, 167, 108, 0.2);
+}
+.sk-save {
+  padding: 22rpx 0;
+  text-align: center;
+  font-size: var(--fs-28);
+  font-weight: 600;
+  color: #1A1814;
+  background: #C4A76C;
+  border-radius: var(--r-control, 12rpx);
+}
+.sk-save.is-disabled { opacity: 0.45; }
+.sk-hintbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(160rpx + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 16rpx 28rpx;
+  max-width: 80%;
+  font-size: var(--fs-24);
+  color: #F1E6CC;
+  background: rgba(26, 24, 20, 0.95);
+  border-radius: var(--r-pill, 999rpx);
+  box-shadow: 0 0 0 1rpx rgba(196, 167, 108, 0.4);
+}

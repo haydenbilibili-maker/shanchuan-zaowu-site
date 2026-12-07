@@ -5,7 +5,8 @@
     "easter-egg-note": "/components/EasterEggNote/index",
     "wish-wall-entry": "/components/WishWallEntry/index",
     "home-reco": "/components/HomeReco/index",
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "skin-deco": "/subpackages/plays/components/SkinDeco/index"
   },
   "navigationStyle": "custom",
   "navigationBarTitleText": "山海造物",
@@ -17,5 +18,8 @@
   "backgroundColorBottom": "#1A1814",
   "backgroundColorContent": "#1A1814",
   "navigationBarBackgroundColor": "#1A1814",
-  "navigationBarTextStyle": "white"
+  "navigationBarTextStyle": "white",
+  "componentPlaceholder": {
+    "skin-deco": "view"
+  }
 }
