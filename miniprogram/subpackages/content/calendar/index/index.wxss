@@ -1001,3 +1001,38 @@
 }
 .ask-q-tx { flex: 1; min-width: 0; font-size: 26rpx; line-height: 1.5; color: var(--color-text-primary); }
 .ask-q-go { flex-shrink: 0; font-size: 28rpx; color: #7fa97a; }
+
+/* ———— 天象（2026-12-07 夜）———— */
+.sky { margin-top: 12rpx; display: flex; flex-direction: column; gap: 4rpx; }
+.sky-row { display: flex; align-items: center; gap: 8rpx; }
+.sky-moon { width: 28rpx; height: 28rpx; flex-shrink: 0; }
+.sky-tx { font-size: 20rpx; line-height: 1.5; letter-spacing: 1rpx; color: #6b5a24; }
+.sky-sun { font-family: var(--font-mono); }
+
+/* 月历：节气季节色带（格子顶边），同季相邻节气深浅交替 */
+.cell { position: relative; }
+.cell[class*='band-']::before {
+  content: '';
+  position: absolute;
+  left: 6rpx;
+  right: 6rpx;
+  top: 0;
+  height: 6rpx;
+  border-radius: 0 0 4rpx 4rpx;
+}
+.cell.band-chun.b0::before { background: rgba(141, 178, 122, 0.85); }
+.cell.band-chun.b1::before { background: rgba(141, 178, 122, 0.45); }
+.cell.band-xia.b0::before { background: rgba(111, 168, 151, 0.85); }
+.cell.band-xia.b1::before { background: rgba(111, 168, 151, 0.45); }
+.cell.band-qiu.b0::before { background: rgba(217, 162, 78, 0.85); }
+.cell.band-qiu.b1::before { background: rgba(217, 162, 78, 0.45); }
+.cell.band-dong.b0::before { background: rgba(140, 160, 184, 0.85); }
+.cell.band-dong.b1::before { background: rgba(140, 160, 184, 0.45); }
+/* 朔望：右上角一枚小月（实点 = 朔，空圈 = 望） */
+.cell-moon { position: absolute; top: 12rpx; right: 10rpx; width: 12rpx; height: 12rpx; border-radius: 50%; box-sizing: border-box; }
+.cell-moon.is-new { background: #6b5a24; }
+.cell-moon.is-full { border: 2rpx solid #8a6a34; background: #f6efdc; }
+.month-light { display: flex; align-items: baseline; gap: 14rpx; margin: 20rpx 0 4rpx; padding: 16rpx 20rpx; border-radius: 12rpx; background: var(--color-bg-card); }
+.month-light-k { font-size: 22rpx; color: var(--brass-400); }
+.month-light-v { flex: 1; font-family: var(--font-mono); font-size: 24rpx; color: var(--color-text-primary); }
+.month-light-d { font-size: 22rpx; color: var(--brass-300); }

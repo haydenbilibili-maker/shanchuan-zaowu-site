@@ -14,6 +14,7 @@
  *   · 撕页手感：翻日时旧页像撕页历一样掀走（方向随前后），轻触感；盖下日戳重触感
  *   · 纸本厚度：日签下面叠着还没撕的页，越往年底越薄（剩余天数分 0–3 层）；顶边一排撕线孔
  *   · 节气 · 三候：这一节气的三候与日期、今天走到第几天、离下一个节气还有几天
+ *   · 天象（2026-12-07 夜）：北京日出日落、昼长、当天月相（utils/sky，纯计算）；月历按节气着季节色带、标朔望、报本月昼长变化
  *   · 问博物君：两句与当天物种相关的问题，点了带着问题打开博物君（只填进输入框，不自动发；闭馆时不出）
  * 入口：?date=YYYY-MM-DD 打开指定日；&from=gift 为礼赠打开；不带参数打开今天（2027 年前为 1 月 1 日预览）。
  */
@@ -23,6 +24,7 @@ const { postmarkView, termSealView, festStampView } = require('../utils/stamps')
 const { plateUri } = require('../plates/index')
 const { MONTH_PICKS, TERM_GIFTS } = require('../data/almanacConfig')
 const { readStamps, mergeStamps, streaks, newBadges } = require('../utils/stampBook')
+const { sunTimes, moonPhase, moonSvg } = require('../utils/sky')
 const { shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../../../utils/brandShareCard')
 
 /** 触感：light 翻页 / heavy 盖戳；不支持的机型静默 */
@@ -76,6 +78,7 @@ Page({
     newBadge: '',
     sheet: { open: false, path: '', saved: false, busy: false, err: '' },
     flip: '',
+    sky: null,
     pad: 0,
     term: null,
     asks: [],
@@ -133,7 +136,10 @@ Page({
     const isToday = day.date === this._today
     const stamped = !!this._stamps[day.mmdd]
     const plate = plateUri(day.mmdd)
+    const sun = sunTimes(YEAR, day.month, day.day)
+    const moon = moonPhase(day.lunar)
     this.setData({
+      sky: { rise: sun.rise, set: sun.set, len: sun.lenText, moon: moon ? moon.name : '', moonImg: moon ? moonSvg(moon, '#FFFCF2', 'rgba(90,68,38,0.42)') : '' },
       term: termInfo(date),
       pad: left > 240 ? 3 : left > 120 ? 2 : left > 0 ? 1 : 0,
       asks: asksFor(day),
@@ -464,6 +470,11 @@ Page({
   },
 
   noop() {},
+
+  /** 月相小图解不出：只留文字 */
+  onSkyImgError() {
+    if (this.data.sky) this.setData({ 'sky.moonImg': '' })
+  },
 
   onOpenSetting() {
     this.setData({ needAlbumAuth: false, 'sheet.err': '' })

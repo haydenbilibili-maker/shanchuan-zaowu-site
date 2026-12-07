@@ -39,6 +39,14 @@
           <text class="sheet-sub">{{day.weekday}}</text>
           <text class="sheet-sub">农历{{day.lunar}}</text>
           <text class="sheet-sub">{{day.ganzhiYear}}</text>
+          <!-- 天象：月相 · 昼长 / 日出日落（北京） -->
+          <view class="sky" wx:if="{{sky}}">
+            <view class="sky-row" wx:if="{{sky.moon}}">
+              <image class="sky-moon" wx:if="{{sky.moonImg}}" src="{{sky.moonImg}}" mode="aspectFit" aria-hidden="true" binderror="onSkyImgError" />
+              <text class="sky-tx">{{sky.moon}} · 昼 {{sky.len}}</text>
+            </view>
+            <text class="sky-tx sky-sun">日出 {{sky.rise}}　日落 {{sky.set}}</text>
+          </view>
         </view>
         <view class="hero-r">
           <!-- 节日 / 自然纪念日：纪念邮票（齿孔 + 当天刻版线描） -->
@@ -250,7 +258,7 @@
       <view
         wx:for="{{grid.cells}}"
         wx:key="key"
-        class="cell {{item.empty ? 'is-empty' : ''}} {{item.date === day.date ? 'is-current' : ''}} {{item.jieqi ? 'is-term' : ''}}"
+        class="cell {{item.empty ? 'is-empty' : ''}} {{item.date === day.date ? 'is-current' : ''}} {{item.jieqi ? 'is-term' : ''}} {{item.band ? 'band-' + item.band : ''}}"
         data-date="{{item.date}}"
         bindtap="onPickDay"
         hover-class="{{item.empty ? 'none' : 'tap-press'}}"
@@ -258,12 +266,18 @@
       >
         <block wx:if="{{!item.empty}}">
           <text class="cell-d">{{item.day}}</text>
+          <view class="cell-moon is-{{item.moon}}" wx:if="{{item.moon}}" aria-label="{{item.moon === 'full' ? '望（满月）' : '朔（新月）'}}"></view>
           <text class="cell-n {{item.atlas ? 'is-atlas' : ''}}">{{item.name}}</text>
           <text class="cell-m" wx:if="{{item.mark}}">{{item.mark}}</text>
         </block>
       </view>
     </view>
-    <text class="month-note">名字下带细线的日子属于山海图鉴，在当天打开日签可以点亮那一页；节气日格子带一道朱线。</text>
+    <view class="month-light" wx:if="{{grid.light}}">
+      <text class="month-light-k">本月昼长</text>
+      <text class="month-light-v">{{grid.light.from}} → {{grid.light.to}}</text>
+      <text class="month-light-d">{{grid.light.diff}}</text>
+    </view>
+    <text class="month-note">名字下带细线的日子属于山海图鉴，在当天打开日签可以点亮那一页；节气日格子带一道朱线；格子顶边的色带是所在节气（春绿 · 夏青 · 秋金 · 冬灰蓝，深浅交替分段）；右上实点为朔（新月）、空圈为望（满月）。</text>
 
     <!-- 当月藏品 -->
     <view class="related" wx:if="{{monthPick}}">

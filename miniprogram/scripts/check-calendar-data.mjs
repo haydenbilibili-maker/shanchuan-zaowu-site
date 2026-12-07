@@ -22,6 +22,8 @@
  *      保存先出整页预览、存好在图上钤「已存进相册」；折行避头（句读不起新行）
  *  K16 质感轮（2026-12-07 晚）：真跑 termInfo —— 365 天每天都有三候名、当前候唯一、天数与「距下一个节气」对得上交节日；
  *      年初冬至补上 2026 年那 10 天；翻页连点只认最后一次且离开页面清定时器；问博物君只填不发、闭馆不出；重触感只给首次盖戳
+ *  K17 天象（2026-12-07 夜）：北京日出日落对照天文台公布值（夏至 / 冬至 / 春分 / 秋分，容差 3 分钟）；朔望落在初一 / 十五；
+ *      月历每格都有节气色带、同季相邻节气深浅交替；本月昼长 1–5 月变长、7–11 月变短；日签图片天象行不压节气块
  *
  * 用法：node miniprogram/scripts/check-calendar-data.mjs [--selftest]
  */
@@ -290,6 +292,41 @@ function check(S) {
   if (/museum-guide\/index\?[^`]*auto=1/.test(S.dayJs)) e.push('K16 问博物君只填进输入框，不得自动发问（会替人花掉次数）')
   if (!/wx:if="\{\{guideOpen && asks\.length\}\}"/.test(S.dayWxml)) e.push('K16 博物君闭馆时不出「问博物君」')
   if (!/if \(stamp\.first\) buzz\('heavy'\)/.test(S.dayJs)) e.push('K16 重触感只给当天首次盖戳')
+  // K17 天象
+  try {
+    const sky = S.sky
+    const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3))
+    const REF = [[6, 21, '04:46', '19:46'], [12, 22, '07:33', '16:53'], [3, 21, '06:18', '18:26'], [9, 23, '06:02', '18:12']]
+    REF.forEach(([m, d, r, st]) => {
+      const t = sky.sunTimes(2027, m, d)
+      if (Math.abs(toMin(t.rise) - toMin(r)) > 3 || Math.abs(toMin(t.set) - toMin(st)) > 3) e.push(`K17 ${m} 月 ${d} 日北京日出日落 ${t.rise}/${t.set}，与公布值 ${r}/${st} 相差超过 3 分钟`)
+    })
+    const ph = (l) => (sky.moonPhase(l) || {}).key
+    if (ph('正月初一') !== 'new' || ph('八月十五') !== 'full' || ph('三月初七') !== '' || sky.moonPhase('')) e.push('K17 朔望应落在初一 / 十五')
+    const cd = S.calData
+    let noBand = 0
+    let altBad = 0
+    for (let m = 1; m <= 12; m++) {
+      const g = cd.monthGrid(m)
+      const cells = g.cells.filter((c) => !c.empty)
+      noBand += cells.filter((c) => !c.band).length
+      for (let i = 1; i < cells.length; i++) {
+        const a = S.data.DAYS.find((x) => x.d === cells[i - 1].mmdd).t
+        const b = S.data.DAYS.find((x) => x.d === cells[i].mmdd).t
+        if (a !== b && cells[i - 1].band === cells[i].band) altBad++
+      }
+      const grow = /^长了/.test(g.light.diff)
+      if ((m <= 5 && !grow) || (m >= 7 && m <= 11 && grow)) e.push(`K17 ${m} 月昼长应${m <= 5 ? '变长' : '变短'}，实际「${g.light.diff}」`)
+      const firsts = cells.filter((c) => c.moon === 'new').map((c) => c.mmdd)
+      firsts.forEach((k) => { if (!/初一$/.test(S.data.DAYS.find((x) => x.d === k).l)) altBad++ })
+    }
+    if (noBand) e.push(`K17 月历有 ${noBand} 格没有节气色带`)
+    if (altBad) e.push(`K17 节气色带相邻两段没有深浅交替 / 朔标错 ${altBad} 处`)
+  } catch (err) { e.push(`K17 跑不动天象：${err.message}`) }
+  const skyY = Number((S.cardSrc.match(/日出 \$\{sun\.rise\} · 日落 \$\{sun\.set\}`, m, (\d+)\)/) || [])[1])
+  // 海报（paintPoster）里的那一处：分享卡（paintShare）在前面也有一处 outlineSeal，取最后一处
+  const sealY = Number(([...S.cardSrc.matchAll(/else outlineSeal\(ctx, m, (\d+),/g)].pop() || [])[1])
+  if (!skyY || !sealY || sealY - skyY < 18) e.push('K17 日签图片要有天象行，且不压节气块（相隔 ≥ 18px）')
   if (!S.homeJs.includes(`wx.getStorageSync('${S.stampBook.KEY}')`)) e.push(`K14 首页日历撕页读的集章缓存键要与集章册一致（${S.stampBook.KEY}），否则「已盖」永远不亮`)
   if (/collectCalendarDay/.test(S.stampsPage)) e.push('K14 集章册页面不得盖戳（只读；盖戳只在当天打开日签时）')
   if (!/miss: !got && !this\.data\.preview && date < this\._today/.test(S.stampsPage)) e.push('K14「缺」只能标在过去没盖的日子')
@@ -303,6 +340,7 @@ const S = {
   cardSrc: readFileSync(join(MP, 'subpackages/content/calendar/utils/calendarCard.js'), 'utf8'),
   card: loadCjs('subpackages/content/calendar/utils/calendarCard.js'),
   calData: loadTree('subpackages/content/calendar/utils/calendarData.js'),
+  sky: loadTree('subpackages/content/calendar/utils/sky.js'),
   dayJs: readFileSync(join(MP, 'subpackages/content/calendar/index/index.js'), 'utf8'),
   dayWxml: readFileSync(join(MP, 'subpackages/content/calendar/index/index.wxml'), 'utf8'),
   config: loadCjs(P.config),
@@ -359,6 +397,10 @@ if (process.argv.includes('--selftest')) {
     ['今天没盖就算断', { ...S, stampBook: { ...S.stampBook, streaks: (st, t) => { const r = S.stampBook.streaks(st, t); return r.today ? r : { ...r, current: 0 } } } }],
     ['章谱少一枚', { ...S, stampBook: { ...S.stampBook, badges: (st, t) => S.stampBook.badges(st, t).slice(1) } }],
     ['集章册页面代盖', { ...S, stampsPage: S.stampsPage.replace('onGoToday() {', "onGoToday() {\n    wx.cloud.callFunction({ name: 'manageAtlas', data: { action: 'collectCalendarDay' } })") }],
+    ['日出算偏', { ...S, sky: { ...S.sky, sunTimes: (y, m, d) => { const t = S.sky.sunTimes(y, m, d); return { ...t, rise: '05:30' } } } }],
+    ['朔望错位', { ...S, sky: { ...S.sky, moonPhase: (l) => { const p = S.sky.moonPhase(l); return p && p.n === 2 ? { ...p, key: 'new' } : p && p.n === 1 ? { ...p, key: '' } : p } } }],
+    ['色带不分段', { ...S, calData: { ...S.calData, monthGrid: (m) => { const g = S.calData.monthGrid(m); return { ...g, cells: g.cells.map((c) => (c.band ? { ...c, band: c.band.replace(/b1$/, 'b0') } : c)) } } } }],
+    ['天象行压节气块', { ...S, cardSrc: S.cardSrc.replace('else outlineSeal(ctx, m, 376,', 'else outlineSeal(ctx, m, 360,') }],
     ['三候错一天', { ...S, calData: { termInfo: (d) => { const t = S.calData.termInfo(d); return d === '2027-03-21' ? { ...t, nth: 2 } : t } } }],
     ['年初冬至不补去年天数', { ...S, calData: { termInfo: (d) => { const t = S.calData.termInfo(d); return d === '2027-01-02' ? { ...t, nth: 2 } : t } } }],
     ['连点翻页不认最后一次', { ...S, dayJs: S.dayJs.replace('if (seq !== this._flipSeq) return\n      this.showDate', 'this.showDate') }],
