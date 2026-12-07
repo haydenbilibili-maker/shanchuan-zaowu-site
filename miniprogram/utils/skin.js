@@ -7,12 +7,12 @@
  * 皮肤外观（花环、雪、节日卡）在分包 plays/components/SkinDeco，主包这里只给 id 与订阅。
  */
 /** 已就绪的皮肤（规划中的只在云函数年历里登记日期，不下发） */
-const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'duanwu', 'qixi', 'zhongqiu', 'season']
+const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'duanwu', 'qixi', 'zhongqiu', 'midyear', 'double11', 'earthday', 'museumday', 'kidsday', 'season']
 const TONE = { 春: 'chun', 夏: 'xia', 秋: 'qiu', 冬: 'dong' }
 const PREVIEW_KEY = 'SKIN_PREVIEW'
 
 let current = null
-let info = { id: '', label: '', term: '', tone: '' }
+let info = { id: '', label: '', term: '', tone: '', fx: 'full' }
 const listeners = []
 
 function fromFlags(flags) {
@@ -36,7 +36,7 @@ function resolveSkin(flags) {
   const m = new Date(Date.now() + 8 * 3600 * 1000).getUTCMonth() + 1
   const guess = m >= 11 || m <= 1 ? '冬' : m >= 8 ? '秋' : m >= 5 ? '夏' : '春'
   const label = id === 'season' ? (s.label || guess) : s.label || ''
-  info = { id, label, term: s.term || '', tone: id === 'season' ? TONE[label] || '' : '' }
+  info = { id, label, term: s.term || '', tone: id === 'season' ? TONE[label] || '' : '', fx: s.fx || 'full' }
   return id
 }
 
@@ -61,9 +61,9 @@ function currentSkinId() {
 
 /** 开关回来时由 contentDisplayFlags 调用：皮肤变了才通知 */
 function publishSkin(flags) {
-  const before = `${current}|${info.label}|${info.term}`
+  const before = `${current}|${info.label}|${info.term}|${info.fx}`
   const id = resolveSkin(flags)
-  if (`${id}|${info.label}|${info.term}` === before) return
+  if (`${id}|${info.label}|${info.term}|${info.fx}` === before) return
   current = id
   listeners.slice().forEach((fn) => {
     try { fn(id, Object.assign({}, info)) } catch (e) { /* ignore */ }

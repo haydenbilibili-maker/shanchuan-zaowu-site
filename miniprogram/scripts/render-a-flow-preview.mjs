@@ -249,6 +249,11 @@ const scenes = [
   { name: 'home-duanwu', page: 'home', h: 1700, tab: { skin: 'duanwu', skinHue: '#8DB27A' }, data: homeData(skinDecoData({ id: 'duanwu', label: '', term: '', tone: '' })) },
   { name: 'home-qixi', page: 'home', h: 1700, tab: { skin: 'qixi', skinHue: '#9FB2D6' }, data: homeData(skinDecoData({ id: 'qixi', label: '', term: '', tone: '' })) },
   { name: 'home-zhongqiu', page: 'home', h: 1700, tab: { skin: 'zhongqiu', skinHue: '#EFE3C2' }, data: homeData(skinDecoData({ id: 'zhongqiu', label: '', term: '', tone: '' })) },
+  { name: 'home-earthday', page: 'home', h: 1700, tab: { skin: 'earthday', skinHue: '#8DB27A' }, data: homeData(skinDecoData({ id: 'earthday', label: '', term: '', tone: '' })) },
+  { name: 'home-museumday', page: 'home', h: 1700, tab: { skin: 'museumday', skinHue: '#E0C48A' }, data: homeData(skinDecoData({ id: 'museumday', label: '', term: '', tone: '' })) },
+  { name: 'home-kidsday', page: 'home', h: 1700, tab: { skin: 'kidsday', skinHue: '#C8402F' }, data: homeData(skinDecoData({ id: 'kidsday', label: '', term: '', tone: '' })) },
+  { name: 'home-midyear', page: 'home', h: 1700, tab: { skin: 'midyear', skinHue: '#D9C9A4' }, data: homeData(skinDecoData({ id: 'midyear', label: '', term: '', tone: '' })) },
+  { name: 'home-double11', page: 'home', h: 1700, tab: { skin: 'double11', skinHue: '#E0C48A' }, data: homeData(skinDecoData({ id: 'double11', label: '', term: '', tone: '' })) },
   { name: 'home-season-chun', page: 'home', h: 1700, tab: { skin: 'season' }, data: homeData(skinDecoData({ id: 'season', label: '春', term: '', tone: 'chun' })) },
   { name: 'home-season-dong', page: 'home', h: 1700, tab: { skin: 'season' }, data: homeData(skinDecoData({ id: 'season', label: '冬', term: '大雪', tone: 'dong' })) },
   { name: 'home-season-qiu', page: 'home', h: 1700, tab: { skin: 'season' }, data: homeData(skinDecoData({ id: 'season', label: '秋', term: '', tone: 'qiu' })) },
@@ -347,7 +352,7 @@ function skinConfigScene() {
   const fnReq = (r) => (r === 'wx-server-sdk' ? { init() {}, DYNAMIC_CURRENT_ENV: '', database: () => ({ command: {}, serverDate() {} }), getWXContext: () => ({}) } : {})
   new Function('module', 'exports', 'require', read(join(MP, 'cloudfunctions/getContentDisplayFlags/index.js')))(fn, fn.exports, fnReq)
   const sk = fn.exports._skin
-  const cfg = sk.normalizeSkinConfig({ auto: true, seasons: true, skins: { chunjie: { mode: 'auto' }, newyear: { mode: 'auto' }, christmas: { mode: 'auto' }, season: { mode: 'off' } } })
+  const cfg = sk.normalizeSkinConfig({ auto: true, seasons: true, fx: 'full', skins: { chunjie: { mode: 'auto' }, newyear: { mode: 'auto' }, christmas: { mode: 'auto' }, duanwu: { mode: 'auto' }, qixi: { mode: 'auto' }, zhongqiu: { mode: 'auto' }, earthday: { mode: 'auto' }, museumday: { mode: 'auto' }, kidsday: { mode: 'auto' }, season: { mode: 'off' } } })
   let def
   new Function('Page', 'require', 'wx', read(join(MP, 'subpackages/manager/skin-config/index.js')))((d) => { def = d }, () => ({}), {})
   const self = { data: JSON.parse(JSON.stringify(def.data)), setData(d) { Object.assign(this.data, d) } }

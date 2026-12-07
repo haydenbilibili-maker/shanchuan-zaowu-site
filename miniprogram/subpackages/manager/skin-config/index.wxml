@@ -16,7 +16,7 @@
     <view class="sk-sw">
       <view class="sk-sw-main">
         <text class="sk-sw-label">自动切换</text>
-        <text class="sk-sw-sub">到了档期自动换上，档期结束自动收起；大节优先，其次商业节点，最后节气底色</text>
+        <text class="sk-sw-sub">到了档期自动换上，档期结束自动收起；大节优先，其次商业节点、自然纪念日，最后节气底色</text>
       </view>
       <switch checked="{{auto}}" disabled="{{saving}}" color="#C4A76C" bindchange="onAuto" />
     </view>
@@ -26,6 +26,15 @@
         <text class="sk-sw-sub">没有节日的日子，按立春 / 立夏 / 立秋 / 立冬换季；交节当天首页出节气卡</text>
       </view>
       <switch checked="{{seasons}}" disabled="{{saving || !auto}}" color="#C4A76C" bindchange="onSeasons" />
+    </view>
+    <view class="sk-sw">
+      <view class="sk-sw-main">
+        <text class="sk-sw-label">动效强度</text>
+        <text class="sk-sw-sub">首页飘落的粒子与点按绽开；「轻」减半，「关」只留静态装饰</text>
+      </view>
+    </view>
+    <view class="sk-seg">
+      <view class="sk-seg-i {{fx === f.key ? 'is-on' : ''}}" wx:for="{{fxs}}" wx:for-item="f" wx:key="key" data-fx="{{f.key}}" bindtap="onFx" hover-class="tap-press" hover-stay-time="80">{{f.label}}</view>
     </view>
   </view>
 

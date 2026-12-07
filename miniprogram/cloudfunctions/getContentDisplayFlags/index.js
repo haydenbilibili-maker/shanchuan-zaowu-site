@@ -20,7 +20,7 @@ const SKIN_DOC = 'main'
 /**
  * 皮肤年历与自动切换（2026-12-07；与小程序 utils/skin.js SKIN_IDS、工作台皮肤页 SKINS 同一份 id，守卫 check:skins 比对）
  *
- * tier（层，越小越优先）：A 大节 / B 商业节点（须超管单独开启）/ D 节气四季底（总开关 seasons 控制）
+ * tier（层，越小越优先）：A 大节 / B 商业节点（须超管单独开启）/ C 自然纪念日（地球日 · 博物馆日 · 儿童节）/ D 节气四季底（总开关 seasons 控制）
  * window：fixed 公历 MM-DD（含首尾，可跨年，超管可改）/ lunar 按农历节日表（正月初一等公历日期，前后偏移天数）/ season 按当年节气表
  * ready：图与样式已就绪才参与切换；规划中的皮肤只在工作台年历里显示日期
  */
@@ -32,8 +32,11 @@ const SKIN_REGISTRY = {
   qixi: { name: '七夕', tier: 'A', ready: true, window: { type: 'lunar', fest: 'qixi', before: 2, after: 0 } },
   zhongqiu: { name: '中秋', tier: 'A', ready: true, window: { type: 'lunar', fest: 'zhongqiu', before: 4, after: 2 } },
   guoqing: { name: '国庆', tier: 'A', ready: false, window: { type: 'fixed', from: '10-01', to: '10-07' } },
-  midyear: { name: '年中藏品节', tier: 'B', ready: false, window: { type: 'fixed', from: '06-14', to: '06-18' } },
-  double11: { name: '双十一', tier: 'B', ready: false, window: { type: 'fixed', from: '11-01', to: '11-11' } },
+  midyear: { name: '年中藏品节', tier: 'B', ready: true, window: { type: 'fixed', from: '06-14', to: '06-18' } },
+  double11: { name: '双十一', tier: 'B', ready: true, window: { type: 'fixed', from: '11-01', to: '11-11' } },
+  earthday: { name: '地球日', tier: 'C', ready: true, window: { type: 'fixed', from: '04-20', to: '04-22' } },
+  museumday: { name: '博物馆日', tier: 'C', ready: true, window: { type: 'fixed', from: '05-16', to: '05-18' } },
+  kidsday: { name: '儿童节', tier: 'C', ready: true, window: { type: 'fixed', from: '05-30', to: '06-01' } },
   season: { name: '节气四季', tier: 'D', ready: true, window: { type: 'season' } }
 }
 
@@ -55,7 +58,9 @@ const SOLAR_TERMS = {
   }
 }
 
-const TIER_ORDER = ['A', 'B', 'D']
+const TIER_ORDER = ['A', 'B', 'C', 'D']
+/** 动效强度：full 标准 / lite 粒子减半、不出点按绽开 / off 只留静态装饰 */
+const SKIN_FX = ['full', 'lite', 'off']
 const SKIN_MODES = ['off', 'auto', 'on']
 
 function getDefaultFlags() {
@@ -350,7 +355,7 @@ function normalizeSkinConfig(raw) {
   const src = r.skins && typeof r.skins === 'object' ? r.skins : {}
   const skins = {}
   Object.keys(SKIN_REGISTRY).forEach((id) => { skins[id] = normalizeSkinEntry(id, src[id]) })
-  return { auto: r.auto === true, seasons: r.seasons === true, skins }
+  return { auto: r.auto === true, seasons: r.seasons === true, fx: SKIN_FX.indexOf(r.fx) >= 0 ? r.fx : 'full', skins }
 }
 
 /** 北京时间的 { y, mmdd }（不依赖云函数所在时区） */
@@ -419,7 +424,7 @@ function resolveActiveSkin(config, now, opts) {
   const ids = Object.keys(SKIN_REGISTRY).filter((id) => SKIN_REGISTRY[id].ready)
   const out = (id, mode, until) => {
     const sea = id === 'season' ? seasonOf(y, mmdd) : null
-    return { id, name: SKIN_REGISTRY[id].name, mode, until: until || '', label: sea ? sea.label : labelOf(id, y, mmdd), term: sea ? sea.term : '' }
+    return { id, name: SKIN_REGISTRY[id].name, mode, until: until || '', label: sea ? sea.label : labelOf(id, y, mmdd), term: sea ? sea.term : '', fx: config.fx || 'full' }
   }
   const forced = ids.find((id) => config.skins[id].mode === 'on' && (id !== 'season' || seasonOf(y, mmdd)))
   if (forced) return out(forced, 'on', '')
@@ -478,10 +483,10 @@ async function saveSkinConfig(event, openid) {
   if (!guard.ok) return { success: false, code: guard.code, msg: guard.msg }
   const isSuper = await isSuperAdminOpenidAsync(db, openid)
   if (!isSuper) return { success: false, code: 'FORBIDDEN', msg: '仅超管可设置皮肤' }
-  const config = normalizeSkinConfig({ auto: event && event.auto, seasons: event && event.seasons, skins: event && event.skins })
+  const config = normalizeSkinConfig({ auto: event && event.auto, seasons: event && event.seasons, fx: event && event.fx, skins: event && event.skins })
   try {
     // 文档只存皮肤配置，整份 set（不存在即创建）；不涉及内容开关文档
-    await db.collection(SKIN_COLLECTION).doc(SKIN_DOC).set({ data: { auto: config.auto, seasons: config.seasons, skins: config.skins, updatedBy: openid, updateTime: db.serverDate() } })
+    await db.collection(SKIN_COLLECTION).doc(SKIN_DOC).set({ data: { auto: config.auto, seasons: config.seasons, fx: config.fx, skins: config.skins, updatedBy: openid, updateTime: db.serverDate() } })
     return { success: true, skinConfig: config, skin: resolveActiveSkin(config, null, { reviewMode: await readReviewMode() }) }
   } catch (e) {
     console.error('getContentDisplayFlags saveSkin', e)

@@ -115,8 +115,8 @@ async function check(src) {
   const ids = (re, text) => { const m = text.match(re); return m ? m[1] : '' }
   const reg = (makeFn(src, {}).skin || {}).SKIN_REGISTRY || {}
   const fnIds = Object.keys(reg).filter((id) => reg[id].ready).sort().join(',')
-  const clientIds = (ids(/const SKIN_IDS = \[([^\]]*)\]/, src.skin).match(/'([a-z]+)'/g) || []).map((x) => x.slice(1, -1)).sort().join(',')
-  const pageIds = (src.page.match(/^\s{4}id: '([a-z]+)'/gm) || []).map((x) => x.replace(/.*'([a-z]+)'/, '$1')).sort().join(',')
+  const clientIds = (ids(/const SKIN_IDS = \[([^\]]*)\]/, src.skin).match(/'([a-z][a-z0-9]*)'/g) || []).map((x) => x.slice(1, -1)).sort().join(',')
+  const pageIds = (src.page.match(/^\s{4}id: '([a-z][a-z0-9]*)'/gm) || []).map((x) => x.replace(/.*'([a-z][a-z0-9]*)'/, '$1')).sort().join(',')
   const decoIds = Object.keys(reg).filter((id) => new RegExp(`^  ${id}: \\{`, 'm').test(src.deco)).sort().join(',')
   if (!fnIds || fnIds !== clientIds || fnIds !== pageIds || fnIds !== decoIds) e.push(`S1 就绪皮肤 id 不一致：云函数 [${fnIds}] / utils/skin [${clientIds}] / 工作台 [${pageIds}] / 装饰组件 [${decoIds}]`)
   if (!Object.keys(reg).some((id) => !reg[id].ready)) e.push('S1 2027 皮肤年历应登记规划中的皮肤（国庆 / 商业节点）')
@@ -131,7 +131,7 @@ async function check(src) {
   })
   const A = (skins, extra) => Object.assign({ auto: true, skins }, extra || {})
   const C = (mode, from, to) => ({ christmas: { mode, from, to } })
-  const ALL = { chunjie: { mode: 'auto' }, newyear: { mode: 'auto', from: '12-30', to: '01-03' }, christmas: { mode: 'auto', from: '12-18', to: '12-26' }, duanwu: { mode: 'auto' }, qixi: { mode: 'auto' }, zhongqiu: { mode: 'auto' }, season: { mode: 'off' } }
+  const ALL = { chunjie: { mode: 'auto' }, newyear: { mode: 'auto', from: '12-30', to: '01-03' }, christmas: { mode: 'auto', from: '12-18', to: '12-26' }, duanwu: { mode: 'auto' }, qixi: { mode: 'auto' }, zhongqiu: { mode: 'auto' }, midyear: { mode: 'auto' }, double11: { mode: 'auto' }, earthday: { mode: 'auto' }, museumday: { mode: 'auto' }, kidsday: { mode: 'auto' }, season: { mode: 'off' } }
   const FULL = A(ALL, { seasons: true })
   const cases = [
     ['没配置 → 默认', '2027-12-20T04:00:00Z', null, null],
@@ -162,6 +162,13 @@ async function check(src) {
     ['七夕次日回到节气底 · 秋', '2027-08-09T04:00:00Z', FULL, 'season', '秋'],
     ['中秋（2027-09-15）', '2027-09-15T04:00:00Z', FULL, 'zhongqiu'],
     ['中秋后 2 天 09-17 仍生效、09-18 收起', '2027-09-18T04:00:00Z', FULL, 'season', '秋'],
+    ['档期撞车时大节压过自然纪念日（儿童节档期改到圣诞）', '2027-12-20T04:00:00Z', A(Object.assign({}, ALL, { kidsday: { mode: 'auto', from: '12-18', to: '12-26' } })), 'christmas'],
+    ['地球日压过同日谷雨（2027-04-20）', '2027-04-20T04:00:00Z', FULL, 'earthday'],
+    ['博物馆日 05-18', '2027-05-18T04:00:00Z', FULL, 'museumday'],
+    ['儿童节 06-01', '2027-06-01T04:00:00Z', FULL, 'kidsday'],
+    ['年中藏品节 06-16', '2027-06-16T04:00:00Z', FULL, 'midyear'],
+    ['双十一 11-11', '2027-11-11T04:00:00Z', FULL, 'double11'],
+    ['商业节点默认关：没设成按档期时 11-11 是节气底', '2027-11-11T04:00:00Z', A(Object.assign({}, ALL, { double11: { mode: 'off' } }), { seasons: true }), 'season', '冬'],
     ['规划中的国庆（2027-10-03）不生效、也不能被立即开启', '2027-10-03T04:00:00Z', A({ guoqing: { mode: 'on' } }), null]
   ]
   for (const [name, iso, doc, want, label, term, opts] of cases) {
@@ -173,6 +180,14 @@ async function check(src) {
     else if (term && got.term !== term) e.push(`S2 ${name}：节气期望 ${term}，实际 ${got.term || '无'}`)
   }
 
+  // S2b 动效强度随 flags.skin 下发
+  try {
+    const got = await run('2027-12-20T04:00:00Z', A(C('auto', '12-18', '12-26'), { fx: 'lite' }))
+    if (!got || got.fx !== 'lite') e.push(`S2 动效强度没随皮肤下发（期望 lite，实际 ${got && got.fx}）`)
+    const bad = await run('2027-12-20T04:00:00Z', A(C('auto', '12-18', '12-26'), { fx: 'crazy' }))
+    if (!bad || bad.fx !== 'full') e.push('S2 非法动效强度应回落 full')
+  } catch (err) { e.push(`S2 动效强度：云函数抛错 ${err.message}`) }
+
   // S3
   for (const [name, who] of [['非员工', { openid: 'u1' }], ['店长（非超管）', { openid: 'm1', staff: true }]]) {
     const f = makeFn(src, who)
@@ -181,12 +196,12 @@ async function check(src) {
   }
   {
     const f = makeFn(src, { openid: 's1', staff: true, superAdmin: true })
-    const r = await withClock('2027-12-20T04:00:00Z', () => f.main({ action: 'saveSkin', auto: true, seasons: true, skins: Object.assign(C('auto', '12-18', '12-26'), { evil: { mode: 'on' } }) }))
+    const r = await withClock('2027-12-20T04:00:00Z', () => f.main({ action: 'saveSkin', auto: true, seasons: true, fx: 'lite', skins: Object.assign(C('auto', '12-18', '12-26'), { evil: { mode: 'on' } }) }))
     const bad = f.writes.filter((w) => !(w.name === 'app_skin_config' && w.id === 'main'))
     if (!r.success || !f.writes.length || bad.length) e.push(`S3 超管保存应只写 app_skin_config/main（success=${r.success}，越界写入 ${bad.length} 次）`)
     const saved = f.store.app_skin_config.main
     if (saved && saved.skins && saved.skins.evil) e.push('S3 未登记的皮肤 id 被写进库')
-    if (saved && (saved.auto !== true || saved.seasons !== true)) e.push('S3 自动切换 / 随节气两个总开关没写进库')
+    if (saved && (saved.auto !== true || saved.seasons !== true || saved.fx !== 'lite')) e.push('S3 自动切换 / 随节气 / 动效强度没写进库')
   }
   {
     const f = makeFn(src, { openid: 's1', staff: true, superAdmin: true })
@@ -207,7 +222,9 @@ async function check(src) {
   } catch (err) { norm = null }
   if (!norm) e.push('S4 读不到 normalizeContentDisplayFlags')
   else {
-    const ok = norm({ skin: { id: 'christmas', name: '圣诞', until: '12-26' } }).skin
+    const ok = norm({ skin: { id: 'christmas', name: '圣诞', until: '12-26', fx: 'off' } }).skin
+    if (!norm({ skin: { id: 'double11' } }).skin) e.push('S4 带数字的皮肤 id（double11）被 C 端归一丢掉了')
+    if (ok && ok.fx !== 'off') e.push('S4 C 端归一丢了动效强度 fx')
     const bad1 = norm({ skin: { id: '<script>' } }).skin
     const bad2 = norm({}).skin
     if (!ok || ok.id !== 'christmas') e.push('S4 合法 skin 被丢了')
@@ -234,7 +251,18 @@ async function check(src) {
   if (!src.pageJsons.some((x) => /<skin-deco variant="hero"/.test(x.wxml)) || !src.pageJsons.some((x) => /<skin-deco variant="card"/.test(x.wxml))) e.push('S6 首页缺花环或节日卡')
   if (/require\([^)]*SkinDeco|art\.js/.test(src.skin + src.tabbar)) e.push('S6 主包不得引分包里的皮肤图')
   if (!/^<block wx:if="\{\{skin\}\}">/m.test(src.decoWxml) || !/if \(!id\) \{\s*\n\s*if \(before\) this\.setData\(\{ skin: ''/.test(src.deco)) e.push('S6 默认皮肤时装饰组件必须不渲染任何节点')
-  if (!/action: 'saveSkin', auto: this\.data\.auto, seasons: this\.data\.seasons, skins/.test(src.page)) e.push('S6 工作台保存要带上自动切换 / 随节气两个总开关')
+  if (!/action: 'saveSkin', auto: this\.data\.auto, seasons: this\.data\.seasons, fx: this\.data\.fx, skins/.test(src.page)) e.push('S6 工作台保存要带上自动切换 / 随节气 / 动效强度')
+  // S6b 真跑装饰组件：动效强度 off → 0 粒子，lite → 减半，full → 全量
+  try {
+    const artMod = { exports: {} }
+    vm.runInThisContext(`(function (module, exports, require) {\n${read('subpackages/plays/components/SkinDeco/art.js')}\n})`)(artMod, artMod.exports, () => ({}))
+    let def
+    const fake = { currentSkinId() {}, currentSkinInfo: () => ({}), subscribeSkin() {}, ensureSkin() {} }
+    vm.runInThisContext(`(function (Component, require, wx) {\n${src.deco}\n})`)((d) => { def = d }, (r) => (/art$/.test(r) ? artMod.exports : fake), {})
+    const count = (fx) => { const self = { data: {}, properties: { variant: 'hero' }, setData(d) { Object.assign(this.data, d) }, triggerEvent() {} }; def.methods.apply.call(self, { id: 'christmas', fx }); return self.data.particles.length }
+    const [full, lite, off] = [count('full'), count('lite'), count('off')]
+    if (!(full > 0 && lite > 0 && lite < full && off === 0)) e.push(`S6 动效强度没生效（标准 ${full} / 轻 ${lite} / 关 ${off}）`)
+  } catch (err) { e.push(`S6 跑不动装饰组件：${err.message}`) }
   if (/animation-iteration-count:\s*infinite/.test(src.decoWxss) && !/@media \(prefers-reduced-motion: reduce\)/.test(src.decoWxss)) e.push('S6 落雪 / 花瓣 / 萤火 / 摆灯等粒子是无限动画，必须有 prefers-reduced-motion 分支')
   if (!/subscribeSkin/.test(src.tabbar) || !/_unsubSkin\(\)/.test(src.tabbar)) e.push('S6 Tab 栏要订阅皮肤并在卸载时退订')
   if (!src.reg.rules || !/"read":\s*false/.test(src.reg.rules) || !/"write":\s*false/.test(src.reg.rules) || !src.reg.schema || !src.reg.cloud) e.push('S6 app_skin_config 三处同步不全或规则不是读写全拒')
@@ -252,31 +280,34 @@ async function main() {
   if (process.argv.includes('--selftest')) {
     const rep = (k, a, b) => Object.assign({}, src, { [k]: src[k].replace(a, b) })
     const injections = [
-      ['小程序多登记一套皮肤', rep('skin', "const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'duanwu', 'qixi', 'zhongqiu', 'season']", "const SKIN_IDS = ['chunjie', 'newyear', 'christmas', 'duanwu', 'qixi', 'zhongqiu', 'season', 'guoqing']")],
+      ['小程序多登记一套皮肤', rep('skin', "'kidsday', 'season']", "'kidsday', 'season', 'guoqing']")],
       ['生效判定改用 UTC 日期', rep('fn', 'new Date((now || new Date()).getTime() + 8 * 3600 * 1000)', 'new Date((now || new Date()).getTime())')],
       ['档期不含末日', rep('fn', 'return mmdd >= from && mmdd <= to', 'return mmdd >= from && mmdd < to')],
       ['跨年档期判反', rep('fn', 'return mmdd >= from || mmdd <= to', 'return mmdd >= from && mmdd <= to')],
       ['立即开启也受总开关管', rep('fn', "  if (forced) return out(forced, 'on', '')\n  if (!config.auto) return null", "  if (!config.auto) return null\n  if (forced) return out(forced, 'on', '')")],
       ['总开关形同虚设', rep('fn', "  if (!config.auto) return null\n", '')],
-      ['节气底压过大节', rep('fn', "const TIER_ORDER = ['A', 'B', 'D']", "const TIER_ORDER = ['D', 'A', 'B']")],
+      ['节气底压过大节', rep('fn', "const TIER_ORDER = ['A', 'B', 'C', 'D']", "const TIER_ORDER = ['D', 'A', 'B', 'C']")],
       ['审核模式也换装', rep('fn', '  if (opts && opts.reviewMode) return null\n', '')],
       ['规划中的皮肤也能开（两道闸都拆）', rep('fn', /SKIN_REGISTRY\[id\]\.ready\)\n  const out|reg\.ready && SKIN_MODES/g, (m) => (m.startsWith('reg') ? 'SKIN_MODES' : 'id)\n  const out'))],
       ['春节农历表错一年', rep('fn', "2027: '02-06'", "2027: '01-26'")],
       ['装饰组件漏画春节', rep('deco', /^  chunjie: \{/m, '  chunjie_x: {')],
       ['店长也能保存皮肤', rep('fn', "if (!isSuper) return { success: false, code: 'FORBIDDEN', msg: '仅超管可设置皮肤' }", '')],
       ['皮肤混进内容开关文档', rep('fn', '    reviewSnapshot: incoming.reviewSnapshot\n  })', '    reviewSnapshot: incoming.reviewSnapshot\n  })\n  flags.skin = incoming.skin')],
-      ['C 端放行任意 skin', rep('flags', "/^[a-z]{2,20}$/.test(src.skin.id)", 'true')],
+      ['C 端放行任意 skin', rep('flags', "/^[a-z][a-z0-9]{1,19}$/.test(src.skin.id)", 'true')],
       ['SWR 回调不交给皮肤', rep('flags', '          applySkinFlag(data.flags || data)\n', '')],
       ['磁贴不判权限', rep('cfg', '    if (!canSeeMenu(this.data.workspaceRole, MENU_KEYS.SKIN_CONFIG)) {\n      this.showHubTip', '    if (false) {\n      this.showHubTip')],
       ['皮肤页放宽到店长', rep('page', "const staff = await guardStaffPage('super_admin')", "const staff = await guardStaffPage('manager')")],
       ['默认皮肤也渲染节点', rep('decoWxml', '<block wx:if="{{skin}}">', '<block>')],
-      ['工作台保存丢了总开关', rep('page', "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, skins", "action: 'saveSkin', skins")],
+      ['工作台保存丢了总开关', rep('page', "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, fx: this.data.fx, skins", "action: 'saveSkin', auto: this.data.auto, seasons: this.data.seasons, skins")],
       ['落雪没有减弱动态分支', rep('decoWxss', '@media (prefers-reduced-motion: reduce)', '@media (min-width: 9999px)')],
       ['首页同步引用分包组件', Object.assign({}, src, { pageJsons: src.pageJsons.map((x) => (x.p === 'index' ? Object.assign({}, x, { json: x.json.replace(/,?\s*"skin-deco": "view"/, '') }) : x)) })],
       ['购物车花边又放回头部外', rep('cart', '  <skin-deco variant="strip" bind:skinchange="remeasureScroll" />\n  </view>\n', '  </view>\n  <skin-deco variant="strip" />\n')],
       ['馆藏花边又绝对定位挂出头部', rep('catWxml', '<skin-deco variant="strip" bind:skinchange="measureHeader" />', '<skin-deco variant="strip" class="skin-hang" />')],
-      ['节气四季又改 Tab 栏', rep('tabbar', "zhongqiu: '#EFE3C2' }", "zhongqiu: '#EFE3C2', season: '#9DBB86' }")],
+      ['节气四季又改 Tab 栏', rep('tabbar', "kidsday: '#C8402F' }", "kidsday: '#C8402F', season: '#9DBB86' }")],
       ['Tab 栏又整条换色', rep('tabWxss', '.tab-skin-mark {', '.tab-bar { background-image: repeating-linear-gradient(90deg, #4f7a5e 0, #c2463a 18rpx); }\n.tab-skin-mark {')],
+      ['自然纪念日压过大节', rep('fn', "const TIER_ORDER = ['A', 'B', 'C', 'D']", "const TIER_ORDER = ['C', 'A', 'B', 'D']")],
+      ['动效强度关了还出粒子', rep('deco', 'const FX_SCALE = { full: 1, lite: 0.5, off: 0 }', 'const FX_SCALE = { full: 1, lite: 1, off: 1 }')],
+      ['动效强度没存进库', rep('fn', 'fx: config.fx, skins: config.skins,', 'skins: config.skins,')],
       ['新集合漏登记规则', Object.assign({}, src, { reg: Object.assign({}, src.reg, { rules: '' }) })]
     ]
     let fail = 0
