@@ -131,6 +131,20 @@
           </div>
         </el-form-item>
 
+        <el-form-item label="首页 · 博物日历">
+          <div class="switch-row">
+            <el-switch
+              v-model="form.showNatureCalendar"
+              active-text="展示"
+              inactive-text="隐藏"
+              inline-prompt
+            />
+            <span class="hint">
+              缺配置默认<b>展示</b>。关闭后首页头部「日签」与内容区日历入口一起隐藏，日历页深链也不再可达。
+            </span>
+          </div>
+        </el-form-item>
+
         <el-form-item label="我的 · 我的成就">
           <div class="switch-row">
             <el-switch
@@ -244,6 +258,8 @@ const DEFAULT_FLAGS = {
   // 需求 22/23：现网已开放 → 默认展示
   showAtlas: true,
   showAchievements: true,
+  // 博物日历（2026-12-07）：上线即展示
+  showNatureCalendar: true,
   showAiIdentify: true,
   museumGuideOpen: true,
   showStorePickup: true
@@ -273,6 +289,7 @@ function applyFlags(raw = {}, id = '') {
   form.imageThumbEnabled = raw.imageThumbEnabled !== false
   form.showAtlas = raw.showAtlas !== false
   form.showAchievements = raw.showAchievements !== false
+  form.showNatureCalendar = raw.showNatureCalendar !== false
   form.showAiIdentify = raw.showAiIdentify !== false
   form.museumGuideOpen = raw.museumGuideOpen !== false
   form.showStorePickup = raw.showStorePickup !== false
@@ -319,6 +336,7 @@ function buildPayload() {
     imageThumbEnabled: form.imageThumbEnabled !== false,
     showAtlas: form.showAtlas !== false,
     showAchievements: form.showAchievements !== false,
+    showNatureCalendar: form.showNatureCalendar !== false,
     showAiIdentify: form.showAiIdentify !== false,
     museumGuideOpen: form.museumGuideOpen !== false,
     showStorePickup: form.showStorePickup !== false,

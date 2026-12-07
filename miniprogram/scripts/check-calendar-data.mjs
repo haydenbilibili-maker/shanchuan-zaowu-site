@@ -33,7 +33,13 @@ const P = {
   core: 'cloudfunctions/manageAtlas/collectCore.js',
   cloud: 'cloudfunctions/manageAtlas/calendarDays.js',
   atlas: 'subpackages/feature/config/atlasCatalog.js',
-  index: 'cloudfunctions/manageAtlas/index.js'
+  index: 'cloudfunctions/manageAtlas/index.js',
+  calendarPage: 'subpackages/content/calendar/index/index.js',
+  flagsFn: 'cloudfunctions/getContentDisplayFlags/index.js',
+  flagsUtil: 'utils/contentDisplayFlags.js',
+  homeWxml: 'pages/index/index.wxml',
+  mgrWxml: 'subpackages/manager/manager/workspace/_subviews.wxml',
+  erpFlags: '../admin/src/components/ContentDisplayFlags.vue'
 }
 
 /** 带真 require 的 CommonJS 加载（图版模块互相引用） */
@@ -202,6 +208,14 @@ function check(S) {
   if (!/action === 'calendarStamps'[\s\S]{0,120}listCalendarStamps\(db, openid\)/.test(S.indexSrc)) e.push('K12 calendarStamps 只能读本人（不收客户端 openid）')
   if (!/match: 'same'/.test(S.indexSrc) || !/match: 'kin'/.test(S.indexSrc)) e.push('K12 calendarRelated 要标注 same / kin')
   if (!S.reg.rules || !S.reg.schema || !S.reg.cloud) e.push('K12 calendar_stamps 三处同步不全（rules / schema / COLLECTIONS）')
+  // K13 内容开关「博物日历」（2026-12-07）：入口可关、深链也不可达、双端都有开关
+  if (!/showNatureCalendar: src\.showNatureCalendar !== false/.test(S.flagsFn)) e.push('K13 云端缺 showNatureCalendar 归一化（默认展示）')
+  if (!/showNatureCalendar: incoming\.showNatureCalendar/.test(S.flagsFn)) e.push('K13 云端保存没带 showNatureCalendar（会被静默重置）')
+  if (!/showNatureCalendar: src\.showNatureCalendar !== false/.test(S.flagsUtil)) e.push('K13 C 端工具没映射 showNatureCalendar')
+  if (!/<view class="home-leaf" wx:if="\{\{showNatureCalendar\}\}"/.test(S.homeWxml)) e.push('K13 首页日签没接开关')
+  if (!/showNatureCalendar === false/.test(S.calendarPage) || !/wx\.switchTab\(\{\s*url: '\/pages\/index\/index'/.test(S.calendarPage)) e.push('K13 日历页深链没按开关拦截')
+  if (!/data-field="showNatureCalendar"/.test(S.mgrWxml)) e.push('K13 店长端内容开关面板没有「博物日历」行')
+  if (!/v-model="form\.showNatureCalendar"/.test(S.erpFlags)) e.push('K13 ERP 内容开关没有「博物日历」开关')
   return e
 }
 
@@ -217,7 +231,13 @@ const S = {
   data: loadCjs(P.data),
   cloud: loadCjs(P.cloud),
   atlas: loadCjs(P.atlas),
-  indexSrc: readFileSync(join(MP, P.index), 'utf8')
+  indexSrc: readFileSync(join(MP, P.index), 'utf8'),
+  calendarPage: readFileSync(join(MP, P.calendarPage), 'utf8'),
+  flagsFn: readFileSync(join(MP, P.flagsFn), 'utf8'),
+  flagsUtil: readFileSync(join(MP, P.flagsUtil), 'utf8'),
+  homeWxml: readFileSync(join(MP, P.homeWxml), 'utf8'),
+  mgrWxml: readFileSync(join(MP, P.mgrWxml), 'utf8'),
+  erpFlags: readFileSync(join(ROOT, P.erpFlags.replace('../', '')), 'utf8')
 }
 
 if (process.argv.includes('--selftest')) {
@@ -249,7 +269,9 @@ if (process.argv.includes('--selftest')) {
     ['盖戳挪到图鉴判断之后', { ...S, coreSrc: S.coreSrc.replace(/  const stamp = await stampCalendarDay\(db, openid, mmdd, now \? now\.getTime\(\) : Date\.now\(\)\)\n  const speciesId = CALENDAR_ATLAS_DAYS\[mmdd\]\n/, '  const speciesId = CALENDAR_ATLAS_DAYS[mmdd]\n  const stamp = await stampCalendarDay(db, openid, mmdd, now ? now.getTime() : Date.now())\n') }],
     ['集章册改读客户端 openid', { ...S, indexSrc: S.indexSrc.replace('listCalendarStamps(db, openid)', 'listCalendarStamps(db, event.openid)') }],
     ['同类不标注', { ...S, indexSrc: S.indexSrc.replace("match: 'kin'", "match: 'same'") }],
-    ['新集合漏登记规则', { ...S, reg: { ...S.reg, rules: false } }]
+    ['新集合漏登记规则', { ...S, reg: { ...S.reg, rules: false } }],
+    ['首页日签拆掉开关', { ...S, homeWxml: S.homeWxml.replace('<view class="home-leaf" wx:if="{{showNatureCalendar}}"', '<view class="home-leaf"') }],
+    ['日历深链不拦', { ...S, calendarPage: S.calendarPage.replace('if (flags && flags.showNatureCalendar === false) {', 'if (false) {') }]
   ]
   let ok = true
   for (const [name, st] of cases) {

@@ -3245,6 +3245,13 @@
             </view>
             <switch class="cfg-switch" checked="{{contentFlags.showGift}}" data-field="showGift" color="#C4A76C" bindchange="onContentFlagToggle"/>
           </view>
+          <view class="sw-row">
+            <view class="sw-main">
+              <text class="sw-label">博物日历</text>
+              <text class="sw-state {{contentFlags.showNatureCalendar ? 'on' : ''}}">{{contentFlags.showNatureCalendar ? '展示中' : '已隐藏'}}</text>
+            </view>
+            <switch class="cfg-switch" checked="{{contentFlags.showNatureCalendar}}" data-field="showNatureCalendar" color="#C4A76C" bindchange="onContentFlagToggle"/>
+          </view>
           <view class="sw-row is-parent">
             <view class="sw-main">
               <text class="sw-label">马上有 · 心愿签</text>

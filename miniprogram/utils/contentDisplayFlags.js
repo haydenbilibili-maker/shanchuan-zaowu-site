@@ -34,6 +34,8 @@ function normalizeContentDisplayFlags(raw) {
     showStoredValue: src.showStoredValue === true,
     // 缺字段 / undefined → 开启；现网已开放，仅显式 false 关闭
     showAiIdentify: src.showAiIdentify === true,
+    // 博物日历（2026-12-07）：缺字段按展示（上线即用），仅显式 false 关闭
+    showNatureCalendar: src.showNatureCalendar !== false,
     // C 端看到的是两把开关的 AND（2026-11-23）：内容开关文档里的 museumGuideOpen，以及超管「开馆/闭馆」。
     // 缺字段 / undefined → 开启。编辑面板回写原值要用响应里的 museumGuideFlag，不能把这个 AND 再存回去。
     // 刻意不叫 showXxx：不属于 check:hook-registration 的「展示开关」一族；端到端由 test:museum-guide-monitor 的 M5 钉住。

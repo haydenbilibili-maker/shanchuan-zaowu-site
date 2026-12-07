@@ -1804,7 +1804,9 @@ const managerPageConfig = {
       allowIosStoredValue: true,
       imageThumbEnabled: true,
       showAtlas: true,
-      showAchievements: true
+      showAchievements: true,
+      // 博物日历（2026-12-07）：缺字段默认开；与 ERP 同源，保存时原值回传
+      showNatureCalendar: true
     },
 
     analyticsDays: 7,
@@ -12870,7 +12872,8 @@ bindSubCatChange(e) {
           allowIosStoredValue: flags.allowIosStoredValue !== false,
           imageThumbEnabled: flags.imageThumbEnabled !== false,
           showAtlas: flags.showAtlas !== false,
-          showAchievements: flags.showAchievements !== false
+          showAchievements: flags.showAchievements !== false,
+          showNatureCalendar: flags.showNatureCalendar !== false
         }
       })
     } catch (e) {

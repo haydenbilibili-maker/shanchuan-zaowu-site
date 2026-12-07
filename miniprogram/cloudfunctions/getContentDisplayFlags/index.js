@@ -91,6 +91,7 @@ function getDefaultFlags() {
     // 山海图鉴 / 我的成就（需求 22/23）：现网已开放 → 缺配置默认**开启**（关掉会让现有入口消失，属回归）
     showAtlas: true,
     showAchievements: true,
+    showNatureCalendar: true,
     // 需求 28：「马上有」祈福弹幕。UGC 从零开发的**新**能力 → 缺配置默认**关闭**，
     // 由超管在内容模块显式开启；出事时一键关闭写入与展示，无需发版。
     showMaShangYou: false,
@@ -162,6 +163,8 @@ function normalizeFlags(doc) {
     // 需求 22/23：缺字段 / undefined → true；仅显式 false 关闭
     showAtlas: src.showAtlas !== false,
     showAchievements: src.showAchievements !== false,
+    // 博物日历（2026-12-07）：首页日签 / 内容区日历入口；上线即默认展示，仅显式 false 关闭
+    showNatureCalendar: src.showNatureCalendar !== false,
     // 需求 28：缺字段 / undefined → false；UGC 新能力默认关闭
     showMaShangYou: src.showMaShangYou === true,
     // 祈福墙连续记录云保存钩子：缺字段 / undefined → false；身份新能力默认关闭
@@ -248,6 +251,8 @@ async function saveFlags(event, openid) {
     imageThumbEnabled: incoming.imageThumbEnabled,
     showAtlas: incoming.showAtlas,
     showAchievements: incoming.showAchievements,
+    // ⚠️ 漏这一行 = 店长端保存成功、但「博物日历」关闭被静默重置为默认（开）
+    showNatureCalendar: incoming.showNatureCalendar,
     showMaShangYou: incoming.showMaShangYou,
     // ⚠️ 漏这一行 = 店长端保存成功、但 showMuyuCertificate 被静默重置为默认（关）
     showMuyuCertificate: incoming.showMuyuCertificate,

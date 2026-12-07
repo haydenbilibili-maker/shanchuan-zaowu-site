@@ -213,6 +213,8 @@ Page({
     showStore: true,
     /** 祈福墙开关（`showMaShangYou`，缺字段默认关）：首页入口与跑马灯都由它决定 */
     showMaShangYou: false,
+    // 博物日历（2026-12-07）：缺字段按展示；仅显式 false 关闭首页日签
+    showNatureCalendar: true,
     /** 跑马灯文案（**真实**心愿，取自默认墙）；空数组 = 整行不渲染，绝不编造 */
     wishWallWishes: [],
     liveSession: null,
@@ -247,6 +249,7 @@ Page({
           showLive: cached.flags.showLive === true,
           showStore,
           showMaShangYou: cached.flags.showMaShangYou === true,
+          showNatureCalendar: cached.flags.showNatureCalendar !== false,
           showExploreStore: showStore && this.data.showExploreStore
         });
         if (cached.flags.showMaShangYou === true) this.loadWishWallMarquee();
@@ -316,6 +319,7 @@ Page({
           showLive: flags.showLive === true,
           showStore,
           showMaShangYou: flags.showMaShangYou === true,
+          showNatureCalendar: flags.showNatureCalendar !== false,
           showExploreStore: showStore && this.data.showExploreStore
         });
         if (flags.showMaShangYou === true) this.loadWishWallMarquee();

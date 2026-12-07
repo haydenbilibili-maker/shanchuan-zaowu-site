@@ -60,8 +60,28 @@ Page({
       preview: today < `${YEAR}-01-01`,
       stampCount: Object.keys(this._stamps).length
     })
-    this.showDate(date)
-    this.collectToday()
+    // 2026-12-07：内容开关新增「博物日历」——关掉后深链也不可达（入口已隐藏）
+    this.guardOpen().then((ok) => {
+      if (!ok) return
+      this.showDate(date)
+      this.collectToday()
+    })
+  },
+
+  /** 开关关闭时直接回首页（不弹原生框；首页日签也已隐藏，不会形成循环） */
+  async guardOpen() {
+    try {
+      const { fetchContentDisplayFlags } = require('../../../../utils/contentDisplayFlags')
+      const { flags } = await fetchContentDisplayFlags()
+      if (flags && flags.showNatureCalendar === false) {
+        wx.switchTab({
+          url: '/pages/index/index',
+          fail: () => wx.navigateBack({ fail: () => {} })
+        })
+        return false
+      }
+    } catch (e) { /* 开关读不到：按开（与 C 端缺字段口径一致） */ }
+    return true
   },
 
   onShow() {
