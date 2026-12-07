@@ -24,7 +24,9 @@
 
   <!-- 日签 -->
   <block wx:if="{{view === 'day' && day}}">
-    <view class="sheet" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <!-- 纸本：日签下面叠着还没撕的页（越往年底越薄）；翻日时旧页像撕页历一样掀走 -->
+    <view class="pad pad-{{pad}}">
+    <view class="sheet {{flip ? 'is-' + flip : ''}}" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
       <view class="sheet-top">
         <text class="sheet-month">2027 · {{day.monthCn}}</text>
         <text class="sheet-month-en">{{day.monthEn}}</text>
@@ -134,6 +136,8 @@
       </view>
     </view>
 
+    </view>
+
     <!-- 翻日 -->
     <view class="pager">
       <view class="pager-btn {{day.index === 0 ? 'is-off' : ''}}" bindtap="onPrev" hover-class="tap-press" hover-stay-time="80">
@@ -144,6 +148,32 @@
       </view>
       <view class="pager-btn {{day.index === 364 ? 'is-off' : ''}}" bindtap="onNext" hover-class="tap-press" hover-stay-time="80">
         <text class="pager-tx">后一天 ›</text>
+      </view>
+    </view>
+
+    <!-- 节气 · 三候：这一节气走到第几天、三候与日期、离下一个节气还有几天 -->
+    <view class="season" wx:if="{{term}}">
+      <view class="season-head">
+        <text class="season-en">THE SEASON</text>
+        <text class="season-t">{{term.term}} · 第 {{term.nth}} 天</text>
+        <text class="season-next" wx:if="{{term.next}}">距{{term.next.name}} {{term.next.inDays}} 天</text>
+      </view>
+      <view class="hou-line">
+        <view class="hou {{item.cur ? 'is-cur' : ''}}" wx:for="{{term.hous}}" wx:key="hi">
+          <view class="hou-dot"></view>
+          <text class="hou-hi">{{item.hi}}</text>
+          <text class="hou-name">{{item.name}}</text>
+          <text class="hou-range">{{item.range}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 问博物君：带着问题打开（只填进输入框，不自动发）；闭馆时不出 -->
+    <view class="ask" wx:if="{{guideOpen && asks.length}}">
+      <view class="ask-head"><text class="season-en">ASK THE CURATOR</text><text class="ask-t">问博物君</text></view>
+      <view class="ask-q" wx:for="{{asks}}" wx:key="*this" data-q="{{item}}" bindtap="onAsk" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
+        <text class="ask-q-tx">{{item}}</text>
+        <text class="ask-q-go">›</text>
       </view>
     </view>
 

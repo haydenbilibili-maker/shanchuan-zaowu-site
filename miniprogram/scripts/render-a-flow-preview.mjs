@@ -209,7 +209,9 @@ function calendarScene(date, extra = {}) {
   const day = cd.dayView(date)
   const plate = pl.plateUri(day.mmdd)
   const stamped = !!extra.stamped
-  return { day, plate, view: 'day', grid: cd.monthGrid(day.month), isToday: false, preview: true, gift: false,
+  const left = 364 - day.index
+  return { day, plate, term: cd.termInfo(date), pad: left > 240 ? 3 : left > 120 ? 2 : left > 0 ? 1 : 0, guideOpen: true,
+    asks: [`讲讲${day.nameZh}：它有什么有意思的地方？`, `${day.nameZh}做成标本，怎么保存才不褪色？`], flip: '', view: 'day', grid: cd.monthGrid(day.month), isToday: false, preview: true, gift: false,
     atlasNote: day.atlasId ? `这一种在山海图鉴第 ${day.atlasId} 页 · 在当天打开日签可以点亮` : '', atlasLit: false,
     stamped, postmark: stamped ? st.postmarkView(day, 200) : null, stampCount: stamped ? 12 : 0,
     saving: false, notice: '', termSeal: day.jieqi ? st.termSealView(day.jieqi, true) : null, fest: st.festStampView(day, plate),

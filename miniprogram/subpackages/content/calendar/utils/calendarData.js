@@ -136,8 +136,41 @@ function monthGrid(month) {
   return { month: m, monthCn: MONTH_CN[m - 1], monthEn: MONTH_EN[m - 1], cells }
 }
 
+/**
+ * 节气 · 三候（2026-12-07 质感轮）：这一天所在节气的三候、走到第几天、离下一个节气还有几天。
+ * 1 月 1–4 日属 2026-12-22 起的冬至（年初那段只剩末候）：天数补上 10 天，候名取年底冬至那段。
+ */
+const HOU_ORDER = ['初候', '次候', '末候']
+const PREV_WINTER_DAYS = 10 // 2026-12-22 至 12-31
+function termInfo(dateStr) {
+  const i = indexOfDate(dateStr)
+  const t = DAYS[i].t
+  let a = i
+  while (a > 0 && DAYS[a - 1].t === t) a--
+  let b = i
+  while (b < DAYS.length - 1 && DAYS[b + 1].t === t) b++
+  const names = {}
+  DAYS.forEach((d) => { if (d.t === t && !names[d.hi]) names[d.hi] = d.h })
+  const hous = HOU_ORDER.map((hi) => {
+    const own = []
+    for (let k = a; k <= b; k++) if (DAYS[k].hi === hi) own.push(k)
+    const fmt = (k) => `${Number(DAYS[k].d.slice(0, 2))}.${Number(DAYS[k].d.slice(2))}`
+    return { hi, name: names[hi] || '', range: own.length ? `${fmt(own[0])}–${fmt(own[own.length - 1])}` : a === 0 ? '2026 年底' : '2028 年初', cur: DAYS[i].hi === hi }
+  })
+  let n = i + 1
+  while (n < DAYS.length && !DAYS[n].j) n++
+  const offset = a === 0 && !DAYS[0].j ? PREV_WINTER_DAYS : 0
+  return {
+    term: t,
+    nth: i - a + 1 + offset,
+    hous,
+    next: n < DAYS.length ? { name: DAYS[n].j, inDays: n - i } : null
+  }
+}
+
 module.exports = {
   YEAR,
+  termInfo,
   DAYS,
   todayCst,
   clampDate,

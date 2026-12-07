@@ -887,3 +887,117 @@
 @media (prefers-reduced-motion: reduce) {
   .ps-saved { animation: none; }
 }
+
+/* ———— 质感轮（2026-12-07 晚）———— */
+/* 纸本：日签下面叠着还没撕的页。pad-3 年初厚 → pad-1 年底薄 → pad-0 最后一天只剩这一张 */
+.pad { position: relative; }
+.pad::before,
+.pad::after {
+  content: '';
+  position: absolute;
+  left: 10rpx;
+  right: 10rpx;
+  bottom: -8rpx;
+  height: 40rpx;
+  border-radius: 0 0 var(--r-object) var(--r-object);
+  background: #e9dfc6;
+  box-shadow: 0 6rpx 14rpx rgba(0, 0, 0, 0.35);
+  z-index: 0;
+}
+.pad::after { left: 20rpx; right: 20rpx; bottom: -16rpx; background: #d9ccad; }
+.pad-0::before,
+.pad-0::after,
+.pad-1::after { display: none; }
+.pad-3 { margin-bottom: 8rpx; }
+.pad-3::after { bottom: -18rpx; box-shadow: 0 2rpx 0 #cfc1a0, 0 8rpx 16rpx rgba(0, 0, 0, 0.35); }
+.pad .sheet { position: relative; z-index: 1; }
+
+/* 撕线孔：顶边一排半圆小孔（像从撕页本上撕下来的一页）；纸面一层极淡的纸纹 */
+.sheet {
+  background-image: radial-gradient(rgba(107, 90, 36, 0.035) 1rpx, transparent 1.5rpx), radial-gradient(rgba(107, 90, 36, 0.025) 1rpx, transparent 1.5rpx);
+  background-size: 9rpx 9rpx, 13rpx 13rpx;
+  background-position: 0 0, 4rpx 6rpx;
+}
+.sheet::before {
+  content: '';
+  position: absolute;
+  left: 24rpx;
+  right: 24rpx;
+  top: 0;
+  height: 8rpx;
+  background: radial-gradient(circle at 7rpx 0, rgba(26, 24, 20, 0.9) 3.5rpx, transparent 4rpx) repeat-x;
+  background-size: 14rpx 8rpx;
+  pointer-events: none;
+}
+
+/* 翻日：旧页掀走（往后翻向左上掀，往前翻向右上掀），新页从纸本里浮上来 */
+.sheet.is-out-next { animation: tear-next 200ms cubic-bezier(0.4, 0, 0.8, 0.6) forwards; transform-origin: 85% 0; }
+.sheet.is-out-prev { animation: tear-prev 200ms cubic-bezier(0.4, 0, 0.8, 0.6) forwards; transform-origin: 15% 0; }
+.sheet.is-in-next,
+.sheet.is-in-prev { animation: page-rise 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes tear-next {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate3d(-36%, -60rpx, 0) rotate(-9deg); opacity: 0; }
+}
+@keyframes tear-prev {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate3d(36%, -60rpx, 0) rotate(9deg); opacity: 0; }
+}
+@keyframes page-rise {
+  0% { transform: translate3d(0, 14rpx, 0) scale(0.985); opacity: 0.4; }
+  100% { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet.is-out-next,
+  .sheet.is-out-prev,
+  .sheet.is-in-next,
+  .sheet.is-in-prev { animation: none; }
+}
+
+/* 节气 · 三候 */
+.season {
+  margin: 28rpx 0 0;
+  padding: 24rpx 28rpx 26rpx;
+  border-radius: var(--r-card, 16rpx);
+  background: var(--color-bg-card);
+  border: 1rpx solid rgba(196, 167, 108, 0.22);
+}
+.season-head { display: flex; align-items: baseline; gap: 14rpx; }
+.season-en { font-size: 18rpx; letter-spacing: 4rpx; color: var(--brass-400); }
+.season-t { font-family: var(--font-brand); font-size: 30rpx; color: var(--color-text-primary); }
+.season-next { margin-left: auto; font-size: 22rpx; color: var(--brass-300); }
+.hou-line { position: relative; display: flex; margin-top: 24rpx; }
+.hou-line::before {
+  content: '';
+  position: absolute;
+  left: 16.6%;
+  right: 16.6%;
+  top: 9rpx;
+  height: 2rpx;
+  background: rgba(196, 167, 108, 0.3);
+}
+.hou { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; }
+.hou-dot { width: 20rpx; height: 20rpx; border-radius: 50%; box-sizing: border-box; border: 2rpx solid rgba(196, 167, 108, 0.55); background: var(--color-bg-card); }
+.hou.is-cur .hou-dot { border: none; background: #b04535; box-shadow: 0 0 0 6rpx rgba(176, 69, 53, 0.2); }
+.hou-hi { margin-top: 12rpx; font-size: 20rpx; color: var(--color-text-secondary); }
+.hou-name { margin-top: 4rpx; font-family: var(--font-brand); font-size: 28rpx; color: var(--color-text-secondary); }
+.hou.is-cur .hou-name { color: var(--color-text-primary); }
+.hou.is-cur .hou-hi { color: #e0a093; }
+.hou-range { margin-top: 4rpx; font-family: var(--font-mono); font-size: 18rpx; color: var(--brass-400); }
+
+/* 问博物君 */
+.ask { margin-top: 20rpx; }
+.ask-head { display: flex; align-items: baseline; gap: 14rpx; margin-bottom: 12rpx; }
+.ask-t { font-family: var(--font-brand); font-size: 30rpx; color: var(--color-text-primary); }
+.ask-q {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 12rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--r-card, 16rpx);
+  background: rgba(127, 169, 122, 0.08);
+  border: 1rpx solid rgba(127, 169, 122, 0.35);
+}
+.ask-q-tx { flex: 1; min-width: 0; font-size: 26rpx; line-height: 1.5; color: var(--color-text-primary); }
+.ask-q-go { flex-shrink: 0; font-size: 28rpx; color: #7fa97a; }
