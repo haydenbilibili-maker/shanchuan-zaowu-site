@@ -235,6 +235,11 @@ async function runChecks() {
   ok('H4 点按走 onCastTap、可点条目带 ›（问答 / 门店 / 目标页三类都可点）',
     /bindtap="onCastTap"/.test(wxml) && /class="home-cast-go" wx:if="\{\{item\.q \|\| item\.store \|\| item\.path\}\}"/.test(wxml))
   ok('H4 回到首页重排（昵称 / 时段）', /onShow\(\) \{[\s\S]{0,400}this\.refreshCast\(\);/.test(js))
+  ok('H4d 藏品室植物格 emoji 跟皮肤走：圣诞 🎄、平时 🍀，皮肤变化时只改这一格',
+    /plantIcon\(\) \{[\s\S]{0,220}currentSkinId\(\) === 'christmas' \? '🎄' : '🍀'/.test(js) &&
+    /icon: this\.plantIcon\(\)/.test(js) &&
+    /subscribeSkin\(\(\) => this\.applyPlantIcon\(\)\)/.test(js) &&
+    /if \(this\._unsubSkin\) \{ this\._unsubSkin\(\); this\._unsubSkin = null; \}/.test(js))
   ok('H4c 2027 年前撕页显示「月份 + 当天数字」，不再放「历」占位',
     /const LEAF_MONTHS = \['JAN'/.test(js) &&
     /if \(cst\.getFullYear\(\) < 2027\) \{[\s\S]{0,400}top: LEAF_MONTHS\[m\], big: String\(d\)/.test(js) &&
@@ -271,6 +276,7 @@ async function runChecks() {
 }
 
 const INJECTIONS = [
+  { name: '植物格写死圣诞树', file: P.homeJs, find: "currentSkinId() === 'christmas' ? '🎄' : '🍀'", replace: "'🎄'" },
   { name: '口播印章退回「博」字', file: P.homeWxml, find: '<image class="home-cast-seal-icon" src="{{cast.avatar}}" mode="aspectFit"></image>', replace: '<text>博</text>' },
   { name: '访客问候露出空昵称', file: P.cast, find: "${nick || '欢迎来馆'}", replace: '${nick}' },
   { name: '昵称不截断', file: P.cast, find: "return s.length > NICK_MAX ? s.slice(0, NICK_MAX) + '…' : s;", replace: 'return s;' },

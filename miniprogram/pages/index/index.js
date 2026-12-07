@@ -238,6 +238,11 @@ Page({
   },
 
   onLoad(options) {
+    // 皮肤变化时同步植物格 emoji（圣诞 🎄 / 平时 🍀）
+    try {
+      const { subscribeSkin } = require('../../utils/skin');
+      this._unsubSkin = subscribeSkin(() => this.applyPlantIcon());
+    } catch (e) { /* 皮肤不可用时保持默认 */ }
     const singlePage = isSinglePageMode(options);
     const { getWindowInfo } = require('../../utils/systemInfo');
     const win = getWindowInfo();
@@ -470,6 +475,7 @@ Page({
   },
 
   onUnload() {
+    if (this._unsubSkin) { this._unsubSkin(); this._unsubSkin = null; }
     clearTimeout(this._brandShareTimer);
     this._teardownFeedScrollGuard();
     if (this._categoryPrefetchTimer) clearTimeout(this._categoryPrefetchTimer);
@@ -1216,13 +1222,31 @@ Page({
     }
   },
 
+  /** 藏品室植物格 emoji：圣诞皮肤期间 🎄，其余时间 🍀（2026-12-07 产品负责人） */
+  plantIcon() {
+    try {
+      const { currentSkinId } = require('../../utils/skin');
+      return currentSkinId() === 'christmas' ? '🎄' : '🍀';
+    } catch (e) { return '🍀'; }
+  },
+
+  /** 皮肤切走 / 切回时只改这一格的 emoji，不重排整排瓦片 */
+  applyPlantIcon() {
+    const cats = this.data.categories || [];
+    const i = cats.findIndex((c) => c && c._id === 'plant');
+    if (i < 0) return;
+    const icon = this.plantIcon();
+    if (cats[i].icon === icon) return;
+    this.setData({ [`categories[${i}].icon`]: icon });
+  },
+
   async loadCategories(config = {}) {
     try {
       const limit = config.limit || 4;
       const cats = [
         { _id: 'insect', displayName: '蝴蝶昆虫', enName: 'INSECTA', icon: '🦋' },
         { _id: 'animal', displayName: '动物世界', enName: 'ANIMALIA', icon: '🐥' },
-        { _id: 'plant', displayName: '植物果实', enName: 'PLANTAE', icon: '🎄' },
+        { _id: 'plant', displayName: '植物果实', enName: 'PLANTAE', icon: this.plantIcon() },
         { _id: 'marine', displayName: '海洋标本', enName: 'MARINE', icon: '🦀' }
       ].slice(0, limit);
       this.setData({ categories: cats, loadingCategories: false });
