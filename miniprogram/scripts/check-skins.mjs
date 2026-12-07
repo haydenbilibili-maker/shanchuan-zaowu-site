@@ -277,6 +277,7 @@ async function check(src) {
   const COND = '{{!(showBanners || (showLive && liveSession && liveSession.pullUrl))}}'
   if (!home.includes(`<skin-deco variant="hero" wx:if="${COND}" />`) || !home.includes(`<skin-deco variant="card" wx:if="${COND}" />`)) e.push('S7 问候区上方的挂饰与节日卡只在头图关闭时回退出现（否则会把首屏挤出一屏）')
   if (!/\.skd-hero\.is-over \{[^}]*pointer-events: none/.test(src.decoWxss) || !/\.skd-pill \{[^}]*pointer-events: auto/.test(src.decoWxss)) e.push('S7 叠层不得吃掉头图点按（只有玻璃小签可点）')
+  if (!/const heroImg = overlay \? \(def\.lanterns \? '' : def\.strip\(info\)\) : def\.hero\(info\)/.test(src.deco)) e.push('S7 叠在头图上只挂门楣细花边（整幅头图像贴纸浮在照片中间），整幅头图只给回退布局')
   if (/repeating-linear-gradient|background-size:\s*100% [2-9]rpx/.test(src.tabWxss)) e.push('S7 Tab 栏不得再整条换色横条，只用顶缘渐隐金线')
   return e
 }
@@ -316,6 +317,7 @@ async function main() {
       ['动效强度没存进库', rep('fn', 'fx: config.fx, skins: config.skins,', 'skins: config.skins,')],
       ['挂饰又占首屏版面', Object.assign({}, src, { pageJsons: src.pageJsons.map((x) => (x.p === 'index' ? Object.assign({}, x, { wxml: x.wxml.replace(/<skin-deco variant="hero" wx:if="[^"]*" \/>/, '<skin-deco variant="hero" />') }) : x)) })],
       ['叠层吃掉头图点按', rep('decoWxss', '  margin: 0;\n  pointer-events: none;', '  margin: 0;')],
+      ['叠层又挂整幅头图', rep('deco', "const heroImg = overlay ? (def.lanterns ? '' : def.strip(info)) : def.hero(info)", 'const heroImg = def.hero(info)')],
       ['新集合漏登记规则', Object.assign({}, src, { reg: Object.assign({}, src.reg, { rules: '' }) })]
     ]
     let fail = 0

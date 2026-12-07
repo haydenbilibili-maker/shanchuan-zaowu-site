@@ -90,7 +90,7 @@ const SKINS = {
     card: () => ({ en: 'DOUBLE ELEVEN · 11.11', title: '双十一 · 囤一份山海', sub: '两枚标本针立成一个「11」：年末的礼，这时候挑最从容。', go: '去馆藏 ›', to: 'category' })
   },
   earthday: {
-    hero: () => once('earthday', art.earthday), strip: () => once('grass', art.grassStrip), cardImg: () => once('edCard', art.earthCard),
+    hero: () => once('earthday', art.earthday), strip: () => once('seeds', art.seedStrip), cardImg: () => once('edCard', art.earthCard),
     fx: [['seed', 12, C.seed]], burst: ['seed', C.seed],
     card: () => ({ en: 'EARTH DAY · 04.22', title: '地球日 · 吹散一朵蒲公英', sub: '我们只用人工养殖、自然死亡的标本：带走的是一份对自然的记录。', go: '看日签 ›', to: 'calendar' })
   },
@@ -114,22 +114,23 @@ const SKINS = {
 }
 
 /** 粒子：种类决定起点与动画，序号决定位置 / 大小 / 节奏（确定性，不用随机数，前后两次渲染一致） */
-const SIZE = { snow: [6, 3], spark: [8, 4], rise: [5, 2], petal: [14, 4], catkin: [10, 3], firefly: [7, 2], leaf: [18, 5], floret: [7, 2], flutter: [30, 6], seed: [10, 3], mote: [4, 2], bubble: [16, 8], tag: [14, 4] }
+const SIZE = { snow: [6, 3], spark: [8, 4], rise: [5, 2], petal: [14, 4], catkin: [10, 3], firefly: [7, 2], leaf: [18, 5], floret: [7, 2], flutter: [30, 6], seed: [18, 4], mote: [4, 2], bubble: [16, 8], tag: [14, 4] }
 const DUR = { snow: [9, 6], spark: [2.4, 2], rise: [4, 3], petal: [8, 5], catkin: [12, 6], firefly: [5, 4], leaf: [9, 5], floret: [7, 5], flutter: [14, 6], seed: [11, 6], mote: [7, 5], bubble: [6, 4], tag: [8, 5] }
 /** 动效强度：full 全量 / lite 减半 / off 不出粒子（静态装饰照常） */
 const FX_SCALE = { full: 1, lite: 0.5, off: 0 }
-function particles(list, tone, fx) {
+function particles(list, tone, fx, over) {
   const out = []
-  const scale = FX_SCALE[fx] === undefined ? 1 : FX_SCALE[fx]
+  // 叠在照片上：数量与个头都收到七成，照片是主角
+  const scale = (FX_SCALE[fx] === undefined ? 1 : FX_SCALE[fx]) * (over ? 0.7 : 1)
   list.forEach(([kind, total, colors], k) => {
     const n = Math.round(total * scale)
     for (let i = 0; i < n; i++) {
       const j = i + k * 7
-      const size = SIZE[kind][0] + ((j * 7) % 4) * SIZE[kind][1] / 2
+      const size = r2((SIZE[kind][0] + ((j * 7) % 4) * SIZE[kind][1] / 2) * (over ? 0.7 : 1))
       const dur = DUR[kind][0] + ((j * 5) % 6) * DUR[kind][1] / 5
       const delay = -((j * 13) % 11) * dur / 11
       const top = kind === 'spark' || kind === 'firefly' || kind === 'mote' ? `top:${(j * 37) % 130}rpx;` : kind === 'rise' || kind === 'bubble' || kind === 'seed' ? `top:${150 + (j % 4) * 30}rpx;` : ''
-      const bg = kind === 'flutter' ? '' : kind === 'bubble' ? `border-color:${colors[j % colors.length]};` : `background:${colors[j % colors.length]};`
+      const bg = kind === 'flutter' || kind === 'seed' ? '' : kind === 'bubble' ? `border-color:${colors[j % colors.length]};` : `background:${colors[j % colors.length]};`
       const glow = kind === 'firefly' ? `box-shadow:0 0 ${size * 2}rpx ${colors[0]};` : ''
       out.push({ key: `${kind}${i}`, cls: `is-${kind}${kind === 'flutter' ? ' f' + (j % 3) : ''}${kind === 'leaf' && tone ? ' ' + tone : ''}`, style: `left:${(j * 53 + 7) % 100}%;${top}width:${size}rpx;height:${kind === 'leaf' && tone === 'ai' ? size * 0.42 : kind === 'tag' ? size * 1.4 : size}rpx;${bg}${glow}animation-duration:${dur}s;animation-delay:${r2(delay)}s;` })
     }
@@ -151,7 +152,9 @@ function build(id, info, variant, overlay) {
   if (variant === 'strip') return Object.assign(base, { stripImg: def.strip(info) })
   const pillCard = overlay ? def.card(info) : null
   if (pillCard) Object.assign(base, { card: pillCard, cardImg: def.cardImg(info) })
-  const out = Object.assign(base, { heroImg: def.hero(info), beam: !!def.beam, particles: particles(val(def.fx, info), id === 'duanwu' ? 'ai' : '', info.fx) })
+  // 叠在头图上只挂「门楣」：一条细花边从照片顶缘垂下（春节是四盏宫灯），整幅头图留给没有头图时的回退
+  const heroImg = overlay ? (def.lanterns ? '' : def.strip(info)) : def.hero(info)
+  const out = Object.assign(base, { heroImg, beam: !overlay && !!def.beam, particles: particles(val(def.fx, info), id === 'duanwu' ? 'ai' : '', info.fx, overlay) })
   if (def.lanterns) {
     const l = once('lantern', art.lantern)
     out.lanterns = [6, 24, 76, 92].map((x, i) => ({ key: `l${i}`, src: l, style: `left:${x}%;animation-delay:${-i * 0.7}s;${i % 2 ? 'height:120rpx;width:60rpx;' : ''}` }))

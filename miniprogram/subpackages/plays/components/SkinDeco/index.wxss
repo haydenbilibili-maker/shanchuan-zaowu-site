@@ -21,13 +21,27 @@
 .skd-hero.is-over {
   margin: 0;
   pointer-events: none;
+  height: 64rpx;
 }
-.skd-hero.is-over .skd-fx { height: 500rpx; }
+/* 门楣：照片顶缘一层淡墨，花边挂在里面才有着落（不是贴纸浮在照片中间） */
+.skd-hero.is-over::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 150rpx;
+  background: linear-gradient(180deg, rgba(26, 24, 20, 0.6), rgba(26, 24, 20, 0));
+}
+.skd-hero.is-over.skd-hero-christmas { height: 104rpx; }
+.skd-hero.is-over.skd-hero-chunjie { height: 112rpx; }
+.skd-hero.is-over .skd-hero-img { position: relative; opacity: 0.95; }
+.skd-hero.is-over .skd-fx { height: 480rpx; opacity: 0.7; }
 .skd-pill {
   position: absolute;
   left: 32rpx;
   top: 100%;
-  margin-top: 6rpx;
+  margin-top: 10rpx;
   display: flex;
   align-items: center;
   gap: 10rpx;
@@ -153,7 +167,13 @@
 .skd-p.is-floret,
 .skd-bp.is-floret { clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); }
 .skd-p.is-floret { animation-name: skd-flutter-fall; }
-.skd-p.is-seed { border-radius: 50%; box-shadow: 0 0 6rpx rgba(244, 239, 230, 0.6); animation-name: skd-float; animation-timing-function: ease-in-out; }
+.skd-p.is-seed {
+  /* 蒲公英冠毛：亮芯 + 一圈很淡的绒，不是实心白点 */
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.95) 12%, rgba(244, 239, 230, 0.28) 16%, rgba(244, 239, 230, 0.12) 55%, rgba(244, 239, 230, 0) 70%);
+  animation-name: skd-float;
+  animation-timing-function: ease-in-out;
+}
 .skd-p.is-mote { border-radius: 50%; animation-name: skd-wander; animation-timing-function: ease-in-out; }
 .skd-p.is-bubble,
 .skd-bp.is-bubble { border-radius: 50%; border: 2rpx solid; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0) 40%); }
