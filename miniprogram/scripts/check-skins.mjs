@@ -271,6 +271,12 @@ async function check(src) {
   if (/skin-hang|position:\s*absolute[^}]*bottom:\s*-40rpx/.test(src.catWxml + src.catWxss)) e.push('S7 馆藏花边不得再绝对定位挂出头部（会压住列表）')
   if (/<skin-deco\b/.test(src.catWxml) && !/<skin-deco variant="strip" bind:skinchange="measureHeader" \/>/.test(src.catWxml)) e.push('S7 馆藏花边换皮肤后要重量吸顶头部')
   if (!/wx:if="\{\{skinHue\}\}"/.test(src.tabWxml) || /season:/.test((src.tabbar.match(/const HUE = \{[^}]*\}/) || [''])[0]) || !/const HUE = \{/.test(src.tabbar)) e.push('S7 节气四季不得改 Tab 栏（金线只按 HUE 表里的节日皮肤出现）')
+  const home = (src.pageJsons.find((x) => x.p === 'index') || {}).wxml || ''
+  const heroSec = (home.match(/<view class="hero-section"[\s\S]*?<view class="dots-row">/) || [''])[0]
+  if (!/<skin-deco variant="hero" overlay="\{\{true\}\}" class="skin-over" \/>/.test(heroSec)) e.push('S7 首页有头图时，节日挂饰要叠在头图顶缘（overlay），不占首屏版面')
+  const COND = '{{!(showBanners || (showLive && liveSession && liveSession.pullUrl))}}'
+  if (!home.includes(`<skin-deco variant="hero" wx:if="${COND}" />`) || !home.includes(`<skin-deco variant="card" wx:if="${COND}" />`)) e.push('S7 问候区上方的挂饰与节日卡只在头图关闭时回退出现（否则会把首屏挤出一屏）')
+  if (!/\.skd-hero\.is-over \{[^}]*pointer-events: none/.test(src.decoWxss) || !/\.skd-pill \{[^}]*pointer-events: auto/.test(src.decoWxss)) e.push('S7 叠层不得吃掉头图点按（只有玻璃小签可点）')
   if (/repeating-linear-gradient|background-size:\s*100% [2-9]rpx/.test(src.tabWxss)) e.push('S7 Tab 栏不得再整条换色横条，只用顶缘渐隐金线')
   return e
 }
@@ -308,6 +314,8 @@ async function main() {
       ['自然纪念日压过大节', rep('fn', "const TIER_ORDER = ['A', 'B', 'C', 'D']", "const TIER_ORDER = ['C', 'A', 'B', 'D']")],
       ['动效强度关了还出粒子', rep('deco', 'const FX_SCALE = { full: 1, lite: 0.5, off: 0 }', 'const FX_SCALE = { full: 1, lite: 1, off: 1 }')],
       ['动效强度没存进库', rep('fn', 'fx: config.fx, skins: config.skins,', 'skins: config.skins,')],
+      ['挂饰又占首屏版面', Object.assign({}, src, { pageJsons: src.pageJsons.map((x) => (x.p === 'index' ? Object.assign({}, x, { wxml: x.wxml.replace(/<skin-deco variant="hero" wx:if="[^"]*" \/>/, '<skin-deco variant="hero" />') }) : x)) })],
+      ['叠层吃掉头图点按', rep('decoWxss', '  margin: 0;\n  pointer-events: none;', '  margin: 0;')],
       ['新集合漏登记规则', Object.assign({}, src, { reg: Object.assign({}, src.reg, { rules: '' }) })]
     ]
     let fail = 0

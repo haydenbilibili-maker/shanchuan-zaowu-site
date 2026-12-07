@@ -3,6 +3,9 @@
  *
  * 每套皮肤 = 一张 SKINS 配置：头图 hero、细条 strip、节日卡 card、粒子 fx（种类 × 数量 × 色板）。
  * variant：
+ *   hero  overlay=true（首页有头图时）：叠在头图顶缘，不占任何版面高度；挂饰与粒子落在照片上，
+ *         挂饰下方一枚玻璃小签（节日卡的精简版，点了去礼赠 / 日历 / 馆藏）。
+ *         overlay=false（头图关了时的回退）：在问候区上方占位，同第一版
  *   hero  首页问候区上方：头图（出场淡入）+ 粒子层（落雪 / 花瓣 / 银杏 / 萤火 / 桂花 / 蝴蝶 / 升腾火星 / 星光 /
  *         蒲公英种子 / 光束里的金尘 / 气泡 / 标本签）；
  *         点一下头图，从点按处绽开一小簇同款粒子（1.4 秒后收起）
@@ -136,7 +139,7 @@ function particles(list, tone, fx) {
 const r2 = (n) => Math.round(n * 100) / 100
 const val = (v, info) => (typeof v === 'function' ? v(info) : v)
 
-function build(id, info, variant) {
+function build(id, info, variant, overlay) {
   const def = SKINS[id]
   const base = { skin: id, tone: info.tone || '', heroImg: '', stripImg: '', cardImg: '', card: null, particles: [], lanterns: [], beam: false }
   if (!def) return Object.assign(base, { skin: '' })
@@ -146,6 +149,8 @@ function build(id, info, variant) {
     return Object.assign(base, { card, cardImg: def.cardImg(info) })
   }
   if (variant === 'strip') return Object.assign(base, { stripImg: def.strip(info) })
+  const pillCard = overlay ? def.card(info) : null
+  if (pillCard) Object.assign(base, { card: pillCard, cardImg: def.cardImg(info) })
   const out = Object.assign(base, { heroImg: def.hero(info), beam: !!def.beam, particles: particles(val(def.fx, info), id === 'duanwu' ? 'ai' : '', info.fx) })
   if (def.lanterns) {
     const l = once('lantern', art.lantern)
@@ -169,7 +174,8 @@ function motionOk() {
 Component({
   options: { addGlobalClass: true },
   properties: {
-    variant: { type: String, value: 'strip' }
+    variant: { type: String, value: 'strip' },
+    overlay: { type: Boolean, value: false }
   },
   data: {
     skin: '',
@@ -204,7 +210,7 @@ Component({
         if (before) this.setData({ skin: '', bursts: [] }, () => this.triggerEvent('skinchange', { skin: '' }))
         return
       }
-      const next = build(id, info, this.properties.variant)
+      const next = build(id, info, this.properties.variant, this.properties.overlay)
       this.setData(next, () => { if (next.skin !== before) this.triggerEvent('skinchange', { skin: next.skin }) })
     },
 

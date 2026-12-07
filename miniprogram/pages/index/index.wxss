@@ -1226,3 +1226,13 @@ page {
   pointer-events: none;
   opacity: 0;
 }
+
+/* 节日皮肤叠层（2026-12-07 质感轮）：挂在头图顶缘，不占版面；层级在顶部渐变之上、轮播文字之下不冲突 */
+.skin-over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 4;
+  pointer-events: none;
+}
