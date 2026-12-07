@@ -10,15 +10,43 @@
  * 联动：
  *   ① 图鉴：真实的「今天」（北京时间）打开当天日签，若当天物种在山海图鉴里，就点亮那一页（偶遇采集）。日期只由云函数判定。
  *   ② 礼赠：「送出这一天」转发给朋友，对方打开是同一天的日签，页顶一行「有人把这一天送给你」——不带分享人信息。
+ * 质感轮（2026-12-07 晚）：
+ *   · 撕页手感：翻日时旧页像撕页历一样掀走（方向随前后），轻触感；盖下日戳重触感
+ *   · 纸本厚度：日签下面叠着还没撕的页，越往年底越薄（剩余天数分 0–3 层）；顶边一排撕线孔
+ *   · 节气 · 三候：这一节气的三候与日期、今天走到第几天、离下一个节气还有几天
+ *   · 问博物君：两句与当天物种相关的问题，点了带着问题打开博物君（只填进输入框，不自动发；闭馆时不出）
  * 入口：?date=YYYY-MM-DD 打开指定日；&from=gift 为礼赠打开；不带参数打开今天（2027 年前为 1 月 1 日预览）。
  */
-const { todayCst, clampDate, indexOfDate, dateOfIndex, dayView, monthGrid, YEAR } = require('../utils/calendarData')
+const { todayCst, clampDate, indexOfDate, dateOfIndex, dayView, monthGrid, termInfo, YEAR } = require('../utils/calendarData')
 const { renderCalendarCard } = require('../utils/calendarCard')
 const { postmarkView, termSealView, festStampView } = require('../utils/stamps')
 const { plateUri } = require('../plates/index')
 const { MONTH_PICKS, TERM_GIFTS } = require('../data/almanacConfig')
 const { readStamps, mergeStamps, streaks, newBadges } = require('../utils/stampBook')
 const { shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../../../utils/brandShareCard')
+
+/** 触感：light 翻页 / heavy 盖戳；不支持的机型静默 */
+function buzz(type) {
+  try { wx.vibrateShort({ type, fail: () => {} }) } catch (e) { /* ignore */ }
+}
+
+/** 问博物君：一句「讲讲它」+ 一句按类别的实用问题（标本怎么养护 / 去哪看） */
+const ASK_BY_CAT = {
+  植物: (n) => `${n}做成标本，怎么保存才不褪色？`,
+  昆虫: (n) => `${n}的标本怎么防虫防潮？`,
+  鸟类: (n) => `${n}在城市里什么季节最容易见到？`,
+  兽类: (n) => `${n}为什么受保护？标本从哪里来才合规？`,
+  海洋: (n) => `${n}的标本放在家里要注意什么？`,
+  鱼类: (n) => `${n}的骨骼标本是怎么做出来的？`,
+  两栖爬行: (n) => `${n}有哪些容易被误会的地方？`
+}
+function asksFor(day) {
+  const n = day.nameZh
+  const out = [`讲讲${n}：它有什么有意思的地方？`]
+  const f = ASK_BY_CAT[day.category]
+  if (f) out.push(f(n))
+  return out
+}
 
 const SWIPE_MIN = 60
 
@@ -47,6 +75,11 @@ Page({
     notice: '',
     newBadge: '',
     sheet: { open: false, path: '', saved: false, busy: false, err: '' },
+    flip: '',
+    pad: 0,
+    term: null,
+    asks: [],
+    guideOpen: false,
     needAlbumAuth: false,
     saving: false,
     stampCount: 0
@@ -75,6 +108,7 @@ Page({
     try {
       const { fetchContentDisplayFlags } = require('../../../../utils/contentDisplayFlags')
       const { flags } = await fetchContentDisplayFlags()
+      this.setData({ guideOpen: !!(flags && flags.museumGuideOpen === true) })
       if (flags && flags.showNatureCalendar === false) {
         wx.switchTab({
           url: '/pages/index/index',
@@ -95,10 +129,14 @@ Page({
 
   showDate(date) {
     const day = dayView(date)
+    const left = 364 - day.index
     const isToday = day.date === this._today
     const stamped = !!this._stamps[day.mmdd]
     const plate = plateUri(day.mmdd)
     this.setData({
+      term: termInfo(date),
+      pad: left > 240 ? 3 : left > 120 ? 2 : left > 0 ? 1 : 0,
+      asks: asksFor(day),
       day,
       plate,
       isToday,
@@ -145,6 +183,7 @@ Page({
         const r = (res && res.result) || {}
         const stamp = r.stamp || {}
         if (stamp.stamped) {
+          if (stamp.first) buzz('heavy')
           const at = Date.now()
           const before = readStamps()
           this._stamps = mergeStamps({ [r.mmdd || mmdd]: at })
@@ -237,10 +276,36 @@ Page({
     }, 300)
   },
 
+  /**
+   * 翻一页：旧页先掀走（撕页历的手感），再换上新的一天从下面浮上来。
+   * 掀页 200ms + 浮上 320ms；减弱动态时 CSS 不播，逻辑照常。连点时只认最后一次。
+   */
   step(delta) {
     const i = indexOfDate(this.data.day.date) + delta
     if (i < 0 || i > 364) return
-    this.showDate(dateOfIndex(i))
+    const seq = (this._flipSeq = (this._flipSeq || 0) + 1)
+    buzz('light')
+    this.setData({ flip: delta > 0 ? 'out-next' : 'out-prev' })
+    clearTimeout(this._flipT1)
+    clearTimeout(this._flipT2)
+    this._flipT1 = setTimeout(() => {
+      if (seq !== this._flipSeq) return
+      this.showDate(dateOfIndex(i))
+      this.setData({ flip: delta > 0 ? 'in-next' : 'in-prev' })
+      this._flipT2 = setTimeout(() => { if (seq === this._flipSeq) this.setData({ flip: '' }) }, 340)
+    }, 200)
+  },
+
+  onUnload() {
+    clearTimeout(this._flipT1)
+    clearTimeout(this._flipT2)
+  },
+
+  /** 问博物君：带着问题打开（只填进输入框，不自动发，问不问由人决定） */
+  onAsk(e) {
+    const q = e.currentTarget.dataset.q
+    if (!q) return
+    wx.navigateTo({ url: `/subpackages/feature/museum-guide/index?from=daily&q=${encodeURIComponent(q)}` })
   },
 
   onPrev() {

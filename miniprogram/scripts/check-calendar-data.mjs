@@ -20,6 +20,8 @@
  *      全年盖满即全得、newBadges 只报本次新得；集章册页面只读不盖（没有 collectCalendarDay），「缺」只给过去的日子
  *  K15 日签图片（2026-12-07）：页脚画小程序码（素材存在、≥ 240px 可扫）、画幅与页面离屏 canvas 一致；
  *      保存先出整页预览、存好在图上钤「已存进相册」；折行避头（句读不起新行）
+ *  K16 质感轮（2026-12-07 晚）：真跑 termInfo —— 365 天每天都有三候名、当前候唯一、天数与「距下一个节气」对得上交节日；
+ *      年初冬至补上 2026 年那 10 天；翻页连点只认最后一次且离开页面清定时器；问博物君只填不发、闭馆不出；重触感只给首次盖戳
  *
  * 用法：node miniprogram/scripts/check-calendar-data.mjs [--selftest]
  */
@@ -265,6 +267,29 @@ function check(S) {
     const lines = S.card.wrapText(fake, '一二三四五六七八九十。后', 100, 3)
     if (lines.some((l) => /^[，。、；：！？]/.test(l))) e.push('K15 折行把句读放到了行首（避头没生效）')
   } catch (err) { e.push(`K15 跑不动 wrapText：${err.message}`) }
+  // K16 质感轮
+  try {
+    const cd = S.calData
+    const D = S.data.DAYS
+    let bad = 0
+    D.forEach((d, i) => {
+      const date = `2027-${d.d.slice(0, 2)}-${d.d.slice(2)}`
+      const t = cd.termInfo(date)
+      if (t.hous.length !== 3 || t.hous.some((h) => !h.name) || t.hous.filter((h) => h.cur).length !== 1) bad++
+      if (d.j && t.nth !== 1) bad++
+      let n = i + 1
+      while (n < D.length && !D[n].j) n++
+      if (n < D.length ? !t.next || t.next.name !== D[n].j || t.next.inDays !== n - i : t.next !== null) bad++
+    })
+    if (bad) e.push(`K16 三候 / 节气天数有 ${bad} 处对不上`)
+    const j2 = cd.termInfo('2027-01-02')
+    if (j2.term !== '冬至' || j2.nth !== 12) e.push(`K16 1 月 2 日应是冬至第 12 天（2026-12-22 起），实际 ${j2.term} 第 ${j2.nth} 天`)
+  } catch (err) { e.push(`K16 跑不动 termInfo：${err.message}`) }
+  if (!/const seq = \(this\._flipSeq = /.test(S.dayJs) || !/if \(seq !== this\._flipSeq\) return/.test(S.dayJs)) e.push('K16 连点翻页要只认最后一次（否则会翻到别的日子再跳回来）')
+  if (!/onUnload\(\) \{\s*clearTimeout\(this\._flipT1\)\s*clearTimeout\(this\._flipT2\)/.test(S.dayJs)) e.push('K16 离开日签页要清翻页定时器')
+  if (/museum-guide\/index\?[^`]*auto=1/.test(S.dayJs)) e.push('K16 问博物君只填进输入框，不得自动发问（会替人花掉次数）')
+  if (!/wx:if="\{\{guideOpen && asks\.length\}\}"/.test(S.dayWxml)) e.push('K16 博物君闭馆时不出「问博物君」')
+  if (!/if \(stamp\.first\) buzz\('heavy'\)/.test(S.dayJs)) e.push('K16 重触感只给当天首次盖戳')
   if (!S.homeJs.includes(`wx.getStorageSync('${S.stampBook.KEY}')`)) e.push(`K14 首页日历撕页读的集章缓存键要与集章册一致（${S.stampBook.KEY}），否则「已盖」永远不亮`)
   if (/collectCalendarDay/.test(S.stampsPage)) e.push('K14 集章册页面不得盖戳（只读；盖戳只在当天打开日签时）')
   if (!/miss: !got && !this\.data\.preview && date < this\._today/.test(S.stampsPage)) e.push('K14「缺」只能标在过去没盖的日子')
@@ -277,6 +302,7 @@ const S = {
   homeJs: readFileSync(join(MP, 'pages/index/index.js'), 'utf8'),
   cardSrc: readFileSync(join(MP, 'subpackages/content/calendar/utils/calendarCard.js'), 'utf8'),
   card: loadCjs('subpackages/content/calendar/utils/calendarCard.js'),
+  calData: loadTree('subpackages/content/calendar/utils/calendarData.js'),
   dayJs: readFileSync(join(MP, 'subpackages/content/calendar/index/index.js'), 'utf8'),
   dayWxml: readFileSync(join(MP, 'subpackages/content/calendar/index/index.wxml'), 'utf8'),
   config: loadCjs(P.config),
@@ -333,6 +359,11 @@ if (process.argv.includes('--selftest')) {
     ['今天没盖就算断', { ...S, stampBook: { ...S.stampBook, streaks: (st, t) => { const r = S.stampBook.streaks(st, t); return r.today ? r : { ...r, current: 0 } } } }],
     ['章谱少一枚', { ...S, stampBook: { ...S.stampBook, badges: (st, t) => S.stampBook.badges(st, t).slice(1) } }],
     ['集章册页面代盖', { ...S, stampsPage: S.stampsPage.replace('onGoToday() {', "onGoToday() {\n    wx.cloud.callFunction({ name: 'manageAtlas', data: { action: 'collectCalendarDay' } })") }],
+    ['三候错一天', { ...S, calData: { termInfo: (d) => { const t = S.calData.termInfo(d); return d === '2027-03-21' ? { ...t, nth: 2 } : t } } }],
+    ['年初冬至不补去年天数', { ...S, calData: { termInfo: (d) => { const t = S.calData.termInfo(d); return d === '2027-01-02' ? { ...t, nth: 2 } : t } } }],
+    ['连点翻页不认最后一次', { ...S, dayJs: S.dayJs.replace('if (seq !== this._flipSeq) return\n      this.showDate', 'this.showDate') }],
+    ['问博物君自动发问', { ...S, dayJs: S.dayJs.replace('?from=daily&q=${', '?from=daily&auto=1&q=${') }],
+    ['闭馆仍出问博物君', { ...S, dayWxml: S.dayWxml.replace('wx:if="{{guideOpen && asks.length}}"', 'wx:if="{{asks.length}}"') }],
     ['日签不印小程序码', { ...S, cardSrc: S.cardSrc.replace('ctx.drawImage(opt.qr,', 'ctx.noop(opt.qr,') }],
     ['画幅改了离屏 canvas 没改', { ...S, dayWxml: S.dayWxml.replace('height: 1100px;', 'height: 1000px;') }],
     ['保存又直接存、不出预览', { ...S, dayJs: S.dayJs.replace("this.setData({ saving: false, sheet: { open: true, path,", "wx.saveImageToPhotosAlbum({ filePath: path }); this.setData({ saving: false, sheet: { open: true, path,") }],
