@@ -66,8 +66,9 @@
   >
     
     <!-- 问候即标题（2026-12-01 方案 B）：页面唯一主角 -->
-    <!-- 节日皮肤（2026-12-07）：默认皮肤时组件不渲染任何节点 -->
-    <skin-deco variant="hero" />
+    <!-- 节日皮肤（2026-12-07）：默认皮肤时组件不渲染任何节点。
+         有头图时挂饰叠在头图顶缘（不占首屏）；头图关了才回退到问候区上方 + 节日卡 -->
+    <skin-deco variant="hero" wx:if="{{!(showBanners || (showLive && liveSession && liveSession.pullUrl))}}" />
     <view class="home-greet" wx:if="{{cast.hello}}">
       <view class="home-greet-main">
         <view class="home-greet-eyebrow">
@@ -103,7 +104,7 @@
       </view>
     </view>
 
-    <skin-deco variant="card" />
+    <skin-deco variant="card" wx:if="{{!(showBanners || (showLive && liveSession && liveSession.pullUrl))}}" />
 
     <!-- 轮播图模块：有直播时首位抢插「直播中」帧；无直播时恢复 baseBanners -->
     <view class="hero-section" wx:if="{{showBanners || (showLive && liveSession && liveSession.pullUrl)}}">
@@ -161,6 +162,7 @@
       </swiper>
       <!-- 顶部从页面底色渐入（方案 B：头图上不再叠口播） -->
       <view class="hero-top-fade" aria-hidden="true"></view>
+      <skin-deco variant="hero" overlay="{{true}}" class="skin-over" />
       <view class="dots-row">
         <block wx:for="{{banners}}" wx:key="id">
            <view class="dot-line {{currentBannerIndex === index ? 'active' : ''}} {{item.isLive ? 'live' : ''}}">

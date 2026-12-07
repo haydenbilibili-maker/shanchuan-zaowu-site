@@ -436,6 +436,9 @@ Page({
     if (!this.data.heroAutoplay) this.setData({ heroAutoplay: true });
     // 口播每次回到首页重排一次：昵称（刚登录 / 刚改名）与时段问候跟着变
     this.refreshCast();
+    // 日签跨过零点（含 2026-12-31 → 2027-01-01 从预告切成当天）不重启也跟上
+    const leaf = calendarLeaf();
+    if (leaf.aria !== this.data.calendarLeaf.aria) this.setData({ calendarLeaf: leaf });
     this.loadMailUnread();
     this.loadGuideStatus();
     if (this.data.showLive) this.loadActiveLive();

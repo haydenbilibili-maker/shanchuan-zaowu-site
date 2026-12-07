@@ -55,8 +55,9 @@
             </view>
           </view>
           <block wx:else>
-            <image class="plate" src="{{plate}}" mode="aspectFit" wx:if="{{plate}}" aria-label="{{day.nameZh}}刻版线描" binderror="onPlateError" />
+            <!-- 图版号放在图上方：日戳盖在图的右下，不再压住编号 -->
             <text class="plate-no">PLATE No.{{day.no}}</text>
+            <image class="plate" src="{{plate}}" mode="aspectFit" wx:if="{{plate}}" aria-label="{{day.nameZh}}刻版线描" binderror="onPlateError" />
           </block>
         </view>
         <!-- 日戳：当天打开才盖（服务端判日期），进集章册 -->

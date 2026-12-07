@@ -142,7 +142,8 @@
   height: 300rpx;
 }
 .plate-no {
-  margin-top: 4rpx;
+  align-self: flex-end;
+  margin-bottom: 4rpx;
   font-family: var(--font-mono);
   font-size: var(--fs-16);
   letter-spacing: 2rpx;
@@ -216,7 +217,7 @@
 .pm {
   position: absolute;
   right: -24rpx;
-  top: 232rpx;
+  top: 196rpx;
   width: 340rpx;
   height: 200rpx;
   display: flex;
@@ -226,7 +227,7 @@
   transform: rotate(-10deg);
 }
 .pm.on-stamp {
-  top: 330rpx;
+  top: 246rpx;
   right: -36rpx;
 }
 .pm.is-fresh {
@@ -684,7 +685,9 @@
   margin-top: 12rpx;
 }
 .cell {
-  min-height: 128rpx;
+  /* 定高：长物种名（银喉长尾山雀）与纪念日名不再把一行撑高，月历行齐 */
+  height: 136rpx;
+  overflow: hidden;
   padding: 10rpx 6rpx;
   display: flex;
   flex-direction: column;
@@ -701,6 +704,10 @@
 }
 .cell.is-current {
   box-shadow: var(--ring-brass);
+}
+/* 今天恰好是交节日：两道都要（原先后者把前者盖掉） */
+.cell.is-current.is-term {
+  box-shadow: var(--ring-brass), inset 0 -4rpx 0 #9e3b2e;
 }
 .cell-d {
   font-family: var(--font-mono);
@@ -726,9 +733,13 @@
 }
 .cell-m {
   margin-top: 4rpx;
+  max-width: 100%;
   font-size: var(--fs-16);
   color: var(--brass-300);
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .month-note {
   display: block;

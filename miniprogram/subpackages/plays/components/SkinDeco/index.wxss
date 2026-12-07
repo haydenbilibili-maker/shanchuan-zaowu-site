@@ -17,6 +17,50 @@
 .skd-hero-earthday,
 .skd-hero-museumday,
 .skd-hero-kidsday { height: 150rpx; }
+/* 叠在头图顶缘：整层不吃点按（照片照常可点），只有玻璃小签可点 */
+.skd-hero.is-over {
+  margin: 0;
+  pointer-events: none;
+}
+.skd-hero.is-over .skd-fx { height: 500rpx; }
+.skd-pill {
+  position: absolute;
+  left: 32rpx;
+  top: 100%;
+  margin-top: 6rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  max-width: 560rpx;
+  height: 60rpx;
+  padding: 0 22rpx 0 6rpx;
+  border-radius: 30rpx;
+  background: rgba(26, 24, 20, 0.72);
+  border: 1rpx solid rgba(196, 167, 108, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+  animation: skd-enter 0.8s 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.skd-pill-art {
+  width: 48rpx;
+  height: 48rpx;
+  flex-shrink: 0;
+}
+.skd-pill-t {
+  min-width: 0;
+  font-family: var(--font-brand);
+  font-size: 24rpx;
+  color: #f4efe6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skd-pill-go {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: #e0c48a;
+}
 .skd-hero-img {
   display: block;
   width: 100%;
@@ -235,6 +279,7 @@
   .skd-lantern,
   .skd-beam,
   .skd-hero-img,
+  .skd-pill,
   .skd-card {
     animation: none;
   }

@@ -1,14 +1,20 @@
 <!-- 节日皮肤装饰：默认皮肤不渲染任何节点 -->
 <block wx:if="{{skin}}">
-  <view class="skd-hero skd-hero-{{skin}} tone-{{tone}}" wx:if="{{variant === 'hero'}}" bindtap="onBurst" aria-hidden="true">
+  <view class="skd-hero skd-hero-{{skin}} tone-{{tone}} {{overlay ? 'is-over' : ''}}" wx:if="{{variant === 'hero'}}" bindtap="onBurst">
     <view class="skd-beam" wx:if="{{beam}}"></view>
-    <image class="skd-hero-img" wx:if="{{heroImg}}" src="{{heroImg}}" mode="widthFix" binderror="onArtError" />
+    <image class="skd-hero-img" wx:if="{{heroImg}}" src="{{heroImg}}" mode="widthFix" binderror="onArtError" aria-hidden="true" />
     <image class="skd-lantern" wx:for="{{lanterns}}" wx:key="key" src="{{item.src}}" style="{{item.style}}" mode="aspectFit" binderror="onArtError" />
     <view class="skd-fx" wx:if="{{particles.length}}">
       <view class="skd-p {{item.cls}}" wx:for="{{particles}}" wx:key="key" style="{{item.style}}"></view>
     </view>
     <view class="skd-burst" wx:for="{{bursts}}" wx:key="key" style="{{item.wrap}}">
       <view class="skd-bp {{item.cls}}" style="{{item.style}}"></view>
+    </view>
+    <!-- 叠在头图上时：挂饰下方一枚玻璃小签（节日卡精简版） -->
+    <view class="skd-pill" wx:if="{{overlay && card}}" catchtap="onCardTap" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="{{card.title}}">
+      <image class="skd-pill-art" src="{{cardImg}}" mode="aspectFit" aria-hidden="true" binderror="onArtError" />
+      <text class="skd-pill-t">{{card.title}}</text>
+      <text class="skd-pill-go" aria-hidden="true">›</text>
     </view>
   </view>
 

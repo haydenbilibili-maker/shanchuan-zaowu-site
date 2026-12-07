@@ -212,7 +212,7 @@ function calendarScene(date, extra = {}) {
   return { day, plate, view: 'day', grid: cd.monthGrid(day.month), isToday: false, preview: true, gift: false,
     atlasNote: day.atlasId ? `这一种在山海图鉴第 ${day.atlasId} 页 · 在当天打开日签可以点亮` : '', atlasLit: false,
     stamped, postmark: stamped ? st.postmarkView(day, 200) : null, stampCount: stamped ? 12 : 0,
-    termSeal: day.jieqi ? st.termSealView(day.jieqi, true) : null, fest: st.festStampView(day, plate),
+    saving: false, notice: '', termSeal: day.jieqi ? st.termSealView(day.jieqi, true) : null, fest: st.festStampView(day, plate),
     termGift: day.jieqi ? Object.assign({ term: day.jieqi }, cfg.TERM_GIFTS[day.jieqi], { product: { _id: 'g1', image: pics[1] } }) : null,
     monthPick: cfg.MONTH_PICKS[day.month - 1],
     monthPicks: [{ _id: 'm1', title: '大蓝闪蝶玻璃罩（单只）', price: 268, image: pics[0] }, { _id: 'm2', title: '天堂凤蝶实木框', price: 468, image: pics[1] }],
@@ -229,7 +229,7 @@ function stampsScene(month, stamps, preview) {
   const ctx = { data: { preview }, _today: '2027-06-30', _stamps: stamps }
   const sum = sb.summarize(stamps)
   const CN = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
-  return { preview, month, sum, page: def.buildPage.call(ctx, month),
+  return { preview, month, sum, saving: false, notice: '', page: def.buildPage.call(ctx, month),
     months: CN.map((cn, i) => ({ m: i + 1, cn, count: sum.monthCount[i], total: sum.monthTotal[i], full: sum.monthFull.indexOf(i + 1) >= 0 })) }
 }
 
@@ -343,8 +343,16 @@ const SKIN_DECO = 'subpackages/plays/components/SkinDeco/index'
 function inlineSkinDeco(s) {
   if (!/<skin-deco\b/.test(s)) return s
   const body = read(join(MP, SKIN_DECO + '.wxml')).replace(/<!--[\s\S]*?-->/g, '')
-  return s.replace(/<skin-deco\s+variant="([a-z]+)"((?:\s+[\w:-]+="[^"]*")*)\s*\/>/g, (_, v, attrs) => ((cls) =>
-    `${v === 'card' ? '<block wx:if="{{card}}">' : ''}<view class="${cls || ''}">${body.replace(/\{\{variant === '([a-z]+)'\}\}/g, (m, w) => (w === v ? '{{true}}' : '{{false}}'))}</view>${v === 'card' ? '</block>' : ''}`)(((attrs || '').match(/\sclass="([^"]*)"/) || [])[1]))
+  return s.replace(/<skin-deco\s+variant="([a-z]+)"((?:\s+[\w:-]+="[^"]*")*)\s*\/>/g, (_, v, attrs = '') => {
+    const attr = (k) => ((attrs.match(new RegExp(`\\s${k}="([^"]*)"`)) || [])[1])
+    const over = !!attr('overlay')
+    let b = body.replace(/\{\{variant === '([a-z]+)'\}\}/g, (m, w) => (w === v ? '{{true}}' : '{{false}}'))
+      .replace("{{overlay ? 'is-over' : ''}}", over ? 'is-over' : '').replace('{{overlay && card}}', over ? '{{card}}' : '{{false}}')
+    let html = `<view class="${attr('class') || ''}">${b}</view>`
+    if (v === 'card') html = `<block wx:if="{{card}}">${html}</block>`
+    if (attr('wx:if')) html = `<block wx:if="${attr('wx:if')}">${html}</block>`
+    return html
+  })
 }
 /** 真跑工作台皮肤页 + 云函数 skinCalendar（假 wx / 假页门禁），取 applyRows 后的数据 */
 function skinConfigScene() {
@@ -404,7 +412,7 @@ img:not([src]), img[src=""] { visibility: hidden; }
 .floating, .floating-shadow, .slide-up-anim, .blink { animation: none !important; }
 ${scene.fragment ? `img[aria-mode="aspectFill"] { object-fit: cover; } img[aria-mode="aspectFit"] { object-fit: contain; } img[aria-mode="widthFix"] { height: auto !important; }
 .detail-spec-swiper { position: relative; } .detail-spec-swiper > div:not(:first-child) { display: none; } .detail-spec-swiper > div { height: 100%; }` : ''}
-</style></head><body>${body.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`)}${scene.tab ? (() => { const t = tabBarHtml(rpx2px, scene.tab); return `<style>${t.css}</style>${t.html.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`)}` })() : ''}${measure ? `<script>${MEASURE_JS}</script>` : ''}${scene.fragment ? specEmulation() : ''}</body></html>`
+</style></head><body>${body.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`).replace(/src="\/(?!\/)/g, `src="file://${MP}/`)}${scene.tab ? (() => { const t = tabBarHtml(rpx2px, scene.tab); return `<style>${t.css}</style>${t.html.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`)}` })() : ''}${measure ? `<script>${MEASURE_JS}</script>` : ''}${scene.fragment ? specEmulation() : ''}</body></html>`
   const htmlPath = join(tmpdir(), `a-flow-${scene.name}-${process.pid}.html`)
   writeFileSync(htmlPath, html)
   const out = join(outDir, `${scene.name}.png`)
@@ -488,9 +496,12 @@ async function shootDevices() {
     const navTop = d.top + 4
     const px = (t) => t.replace(/(-?\d*\.?\d+)rpx/g, (_, n) => `${+(n * k).toFixed(3)}px`)
       .replace(/(?:env|constant)\(safe-area-inset-bottom\)/g, `${d.bottom}px`).replace(/(?:env|constant)\(safe-area-inset-top\)/g, `${d.top}px`)
-    const body = renderWxml(wxml, { latin: { display: (s) => s || '' }, ...homeData({ navTop }) }, { lenient: true })
+    // PREVIEW_SKIN=christmas：真机尺寸下量节日皮肤占掉多少首屏
+    const skinId = process.env.PREVIEW_SKIN || ''
+    const skinData = skinId ? skinDecoData({ id: skinId, label: '', term: '', tone: '' }) : {}
+    const body = renderWxml(wxml, { latin: { display: (s) => s || '' }, ...homeData({ navTop, ...skinData }) }, { lenient: true })
     const tab = tabBarHtml(px)
-    const css = px(loadWxss(join(MP, 'app.wxss')) + '\n' + loadWxss(join(MP, page.wxss)))
+    const css = px(loadWxss(join(MP, 'app.wxss')) + '\n' + loadWxss(join(MP, page.wxss)) + (skinId ? '\n' + loadWxss(join(MP, SKIN_DECO + '.wxss')).replace(/animation[^;]*;/g, '') : ''))
     const base = (script) => `<!doctype html><html><head><meta charset="utf-8"><style>
 html, body { margin: 0; padding: 0; width: ${d.w}px; background: #1a1814; color: #fff; font-family: -apple-system, "PingFang SC", sans-serif; }
 img { object-fit: cover; } img:not([src]), img[src=""] { visibility: hidden; }
@@ -500,7 +511,7 @@ img { object-fit: cover; } img:not([src]), img[src=""] { visibility: hidden; }
 #__wxbar { position: fixed; top: 0; left: 0; right: 0; height: ${d.top}px; z-index: 10001; font: 600 14px -apple-system; display: flex; align-items: center; padding-left: 24px; }
 #__wxcap { position: fixed; right: 7px; top: ${navTop}px; width: 87px; height: 32px; border-radius: 16px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.3); z-index: 10001; box-sizing: border-box; }
 #__home { position: fixed; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #fff; z-index: 10002; display: ${d.bottom ? 'block' : 'none'}; }
-</style></head><body>${body}${tab.html}<div id="__wxbar">9:41</div><div id="__wxcap"></div><div id="__home"></div><script>${script}</script></body></html>`
+</style></head><body>${body.replace(/src="\/(?!\/)/g, `src="file://${MP}/`)}${tab.html}<div id="__wxbar">9:41</div><div id="__wxcap"></div><div id="__home"></div><script>${script}</script></body></html>`
     const htmlPath = join(tmpdir(), `a-flow-dev-${d.name}-${process.pid}.html`)
     writeFileSync(htmlPath, base(DEVICE_JS))
     const flags = ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--allow-file-access-from-files', '--hide-scrollbars', '--force-device-scale-factor=1', '--virtual-time-budget=3000', `--window-size=${d.w},${d.h}`]
@@ -510,7 +521,7 @@ img { object-fit: cover; } img:not([src]), img[src=""] { visibility: hidden; }
     const m = /<pre id="__m"[^>]*>([\s\S]*?)<\/pre>/.exec(r.stdout || '')
     const res = m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')) : { error: 'no measure' }
     summary.push({ device: d.label, size: `${d.w}×${d.h}`, safeTop: d.top, safeBottom: d.bottom, navTop, ...res })
-    const out = join(outDir, `home-${d.name}.png`)
+    const out = join(outDir, `home-${d.name}${skinId ? '-' + skinId : ''}.png`)
     if (existsSync(out)) rmSync(out)
     const p2 = mkdtempSync(join(tmpdir(), 'a-flow-preview-'))
     writeFileSync(htmlPath, base(''))
