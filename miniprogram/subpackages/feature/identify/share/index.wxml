@@ -19,12 +19,15 @@
   </view>
 
   <view class="actions">
-    <button
-      class="btn primary"
-      open-type="share"
-      disabled="{{generating || !posterReady}}"
-    >发给微信好友</button>
-    <button class="btn ghost" bindtap="onSaveAlbum" disabled="{{generating || !posterReady}}">保存到相册</button>
+    <!-- 2026-12-07 底部按钮重排：主/次行动同一行等宽，辅助动作收进下方一行小按钮 -->
+    <view class="action-row">
+      <button
+        class="btn primary"
+        open-type="share"
+        disabled="{{generating || !posterReady}}"
+      >发给微信好友</button>
+      <button class="btn ghost" bindtap="onSaveAlbum" disabled="{{generating || !posterReady}}">保存到相册</button>
+    </view>
     <view class="action-row">
       <button class="btn ghost compact" bindtap="onPreview" disabled="{{!posterPath}}">预览</button>
       <button class="btn ghost compact" bindtap="onRedraw" disabled="{{generating || !hasAssets}}">重绘</button>

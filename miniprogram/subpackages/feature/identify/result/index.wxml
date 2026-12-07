@@ -294,8 +294,11 @@
       </view>
     </view>
 
-    <view class="retake-block" wx:if="{{confidenceLevel === 'low' || speciesInfo.is_specimen === false}}">
-      <button class="act primary" bindtap="onRetake" hover-class="act-primary-press" hover-stay-time="80">重新拍摄</button>
+    <!-- 低置信 / 非标本：主行动「重新拍摄」与次要「分享海报」并排一行（2026-12-07 底部按钮重排；
+         分享海报此时不再在下方工具格里重复出现，避免一条窄长条孤零零占一行） -->
+    <view class="retake-row" wx:if="{{confidenceLevel === 'low' || speciesInfo.is_specimen === false}}">
+      <button class="act primary retake-btn" bindtap="onRetake" hover-class="act-primary-press" hover-stay-time="80">重新拍摄</button>
+      <button class="act ghost retake-btn" bindtap="onGoShare" hover-class="act-ghost-press" hover-stay-time="80">分享海报</button>
     </view>
 
     <!-- 行动区（2026-11-23 重排，产品负责人「继续优化 AI 标本鉴定页面」）：
@@ -347,7 +350,7 @@
           <text class="tool-en">ASK</text>
           <text class="tool-t">问问博物君</text>
         </view>
-        <view class="tool" bindtap="onGoShare" hover-class="tool-press" hover-stay-time="80" aria-role="button">
+        <view class="tool" wx:if="{{confidenceLevel !== 'low' && speciesInfo.is_specimen !== false}}" bindtap="onGoShare" hover-class="tool-press" hover-stay-time="80" aria-role="button">
           <text class="tool-en">SHARE</text>
           <text class="tool-t">分享海报</text>
         </view>

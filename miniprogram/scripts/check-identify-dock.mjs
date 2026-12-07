@@ -55,7 +55,9 @@ function runChecks() {
   ok('D2 工具带最多 4 格、每格有按压态', tools.length > 0 && tools.length <= 4 && tools.every((t) => /hover-class="tool-press"/.test(t)))
   const again = tools.find((t) => /bindtap="onRetake"/.test(t)) || ''
   ok('D2 再拍一张：低置信 / 非标本时不出（不与「重新拍摄」重复）', /wx:if="\{\{confidenceLevel !== 'low' && speciesInfo\.is_specimen !== false\}\}"/.test(again) &&
-    /<view class="retake-block" wx:if="\{\{confidenceLevel === 'low' \|\| speciesInfo\.is_specimen === false\}\}">/.test(wxml))
+    /<view class="retake-row" wx:if="\{\{confidenceLevel === 'low' \|\| speciesInfo\.is_specimen === false\}\}">/.test(wxml) &&
+    /class="act ghost retake-btn" bindtap="onGoShare"/.test(wxml) &&
+    /<view class="tool" wx:if="\{\{confidenceLevel !== 'low' && speciesInfo\.is_specimen !== false\}\}" bindtap="onGoShare"/.test(wxml))
   const ask = tools.find((t) => /bindtap="onAskGuide"/.test(t)) || ''
   // 2026-11-25 审核驳回：博物君关掉后 C 端不得残留入口 → 条件前面多一层 guideOpen
   ok('D3 问问博物君只在识别出物种、且博物君开馆时出', /wx:if="\{\{guideOpen && speciesInfo\.species_name_zh && speciesInfo\.is_specimen !== false\}\}"/.test(ask))

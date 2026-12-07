@@ -112,6 +112,10 @@
   display: flex;
   gap: 12rpx;
 }
+.action-row .btn {
+  flex: 1;
+  min-width: 0;
+}
 
 .btn {
   height: 88rpx;
