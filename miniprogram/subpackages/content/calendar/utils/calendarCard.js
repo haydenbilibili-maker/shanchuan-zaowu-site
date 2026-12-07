@@ -17,6 +17,7 @@ const { drawBrandSeal } = require('../../../../utils/brandSeal')
 const { plateSvg } = require('../plates/index')
 const { drawPlate } = require('../plates/plateCanvas')
 const { drawPostmark, drawTermSeal, festStampView, drawFestStamp } = require('./stamps')
+const { sunTimes, moonPhase } = require('./sky')
 
 const PAPER = '#FAF6ED'
 const INK = '#2C2C2C'
@@ -179,18 +180,24 @@ function paintPoster(ctx, day, w, h, opt = {}) {
   ctx.fillStyle = INK_SOFT
   ctx.fillText(day.weekday, m, 300)
   ctx.fillText(`农历${day.lunar} · ${day.ganzhiYear}`, m, 328)
+  // 天象一行（北京）：月相 · 日出 · 日落
+  const sun = sunTimes(2027, day.month, day.day)
+  const moon = moonPhase(day.lunar)
+  ctx.fillStyle = BRASS
+  ctx.font = '400 14px sans-serif'
+  ctx.fillText(`${moon ? moon.name + ' · ' : ''}日出 ${sun.rise} · 日落 ${sun.set}`, m, 354)
   if (day.jieqi) {
-    drawTermSeal(ctx, m + 30, 386, 50, day.jieqi, { solid: true })
+    drawTermSeal(ctx, m + 30, 402, 50, day.jieqi, { solid: true })
     ctx.fillStyle = BRASS
     ctx.font = '500 18px serif'
-    ctx.fillText(`${day.jieqi}交节`, m + 68, 380)
+    ctx.fillText(`${day.jieqi}交节`, m + 68, 396)
     ctx.font = '400 16px serif'
-    ctx.fillText(`${day.houIdx} · ${day.hou}`, m + 68, 404)
-  } else outlineSeal(ctx, m, 362, `${day.term} · ${day.houIdx} · ${day.hou}`, 17)
+    ctx.fillText(`${day.houIdx} · ${day.hou}`, m + 68, 420)
+  } else outlineSeal(ctx, m, 376, `${day.term} · ${day.houIdx} · ${day.hou}`, 17)
   if (day.festival) {
     ctx.fillStyle = BRASS
     ctx.font = '500 18px sans-serif'
-    ctx.fillText(day.festival, m, 452)
+    ctx.fillText(day.festival, m, 464)
   }
   const fest = festStampView(day)
   if (fest) {

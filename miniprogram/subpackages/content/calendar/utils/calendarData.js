@@ -3,6 +3,7 @@
  * 数据真源：../data/calendar2027.js（365 天）；这里只做查询与展示字段的整理，不改数据。
  */
 const { YEAR, DAYS } = require('../data/calendar2027')
+const { sunTimes, moonPhase } = require('./sky')
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
 const MONTH_CN = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
@@ -115,6 +116,14 @@ function splitSource(text, sep) {
 }
 
 /** 月历格：周日起排；每格带日期、物种名与是否交节 / 节日 */
+/** 节气所属季节（月历色带用）：立春起每 6 个一季；同季相邻两个节气深浅交替，看得出每段从哪天到哪天 */
+const TERM_ORDER = ['立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '小暑', '大暑', '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒']
+const SEASON_KEY = ['chun', 'xia', 'qiu', 'dong']
+function bandOf(term) {
+  const i = TERM_ORDER.indexOf(term)
+  return i < 0 ? '' : `${SEASON_KEY[Math.floor(i / 6)]} b${i % 2}`
+}
+
 function monthGrid(month) {
   const m = Math.max(1, Math.min(12, Number(month) || 1))
   const first = weekdayOf(YEAR, m, 1)
@@ -130,10 +139,18 @@ function monthGrid(month) {
       mark: d.j || d.f || '',
       atlas: !!d.a,
       mmdd: d.d,
-      jieqi: d.j || ''
+      jieqi: d.j || '',
+      band: bandOf(d.t),
+      moon: (moonPhase(d.l) || {}).key || ''
     })
   })
-  return { month: m, monthCn: MONTH_CN[m - 1], monthEn: MONTH_EN[m - 1], cells }
+  // 本月昼长：月初 → 月末，长了还是短了
+  const last = new Date(Date.UTC(YEAR, m, 0)).getUTCDate()
+  const a = sunTimes(YEAR, m, 1)
+  const b = sunTimes(YEAR, m, last)
+  const diff = b.len - a.len
+  const light = { from: a.lenText, to: b.lenText, diff: diff === 0 ? '持平' : `${diff > 0 ? '长了' : '短了'} ${Math.abs(diff)} 分钟` }
+  return { month: m, monthCn: MONTH_CN[m - 1], monthEn: MONTH_EN[m - 1], cells, light }
 }
 
 /**
