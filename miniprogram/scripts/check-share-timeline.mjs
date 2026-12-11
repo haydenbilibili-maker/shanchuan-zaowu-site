@@ -110,6 +110,11 @@ export function check(files) {
   }
   if (!/if \(mode === 'mine' && this\.blockSinglePage\(\)\) return/.test(files['subpackages/feature/wish-labels/index.js'])) e.push('T2 心愿签「我的」视图未拦截单页预览')
   for (const p of PRIVATE_PAGES) if (/onShareTimeline/.test(files[p])) e.push(`T3 私密页 ${p} 不得分享到朋友圈`)
+  // T5 私密页会话分享：链接必须落到公开入口，不能把私密 id/口令带出去
+  {
+    const b = body(files['subpackages/business/certificate/index.js'], 'onShareAppMessage') || ''
+    if (!/path:\s*'\/pages\/index\/index'/.test(b)) e.push('T5 证书分享必须落到首页公开入口（好友点开不会变成无权限页）')
+  }
   return e
 }
 
@@ -128,6 +133,7 @@ if (process.argv.includes('--selftest')) {
     ['文章收藏不拦截单页', { [A]: SRC[A].replace('  async toggleCollect() {\n    if (blockIfSinglePage()) return', '  async toggleCollect() {\n    ') }],
     ['心愿签写签不拦截单页', { [W]: SRC[W].replace('  async openCompose() {\n    if (this.blockSinglePage()) return\n', '  async openCompose() {\n') }],
     ['心愿签「我的」不拦截', { [W]: SRC[W].replace("if (mode === 'mine' && this.blockSinglePage()) return", '') }],
+    ['证书分享又把私密页发出去', { 'subpackages/business/certificate/index.js': SRC['subpackages/business/certificate/index.js'].replace("      path: '/pages/index/index',\n", '') }],
     ['礼赠领取页开了朋友圈', { 'subpackages/feature/gift/receive/index.js': SRC['subpackages/feature/gift/receive/index.js'] + '\nPage.onShareTimeline = 1\n' }],
     ['朋友圈分享图用 cloud://', { [A]: SRC[A].replace('imageUrl: this.data.shareImageUrl || undefined\n    }\n  },\n\n  // 跳转相关文章', "imageUrl: 'cloud://x'\n    }\n  },\n\n  // 跳转相关文章") }],
     ['搜索页删掉朋友圈', { [S]: SRC[S].replace(/\bonShareTimeline\s*\(/, 'onShareTimelineX(') }],

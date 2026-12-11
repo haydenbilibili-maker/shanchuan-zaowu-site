@@ -330,6 +330,12 @@ Page({
   },
   onShareAppMessage() {
     const titles = { gift_voucher: '我赠出的一份山海 · 赠予凭证', gift_holder: '我收到的一份山海 · 收藏证书' };
-    return { title: titles[this.data.certKind] || '我的博物收藏证书', imageUrl: this.data.tempFilePath || this.data.certImageUrl }
+    // 2026-12-11：证书页是私密页（按 orderId 读订单，好友打开会被 orderScope 拦成无权限）。
+    // 分享只送「图片 + 标题」，链接落到首页公开入口，不把 orderId 带出去。
+    return {
+      title: titles[this.data.certKind] || '我的博物收藏证书',
+      path: '/pages/index/index',
+      imageUrl: this.data.tempFilePath || this.data.certImageUrl
+    }
   }
 });
