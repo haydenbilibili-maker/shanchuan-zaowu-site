@@ -2,6 +2,7 @@
 const { getLegalDoc } = require('../../utils/legalContent')
 const { getPageNavInsets } = require('../../utils/pageNav')
 const { measureFixedScroll } = require('../../../../utils/scrollArea')
+const { pageShareAppMessage } = require('../../../../utils/brandShareCard')
 
 Page({
   data: {
@@ -58,5 +59,6 @@ Page({
       url: '/subpackages/extra/user/support/index',
       fail: () => wx.showToast({ title: '无法打开专员页', icon: 'none' })
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 })

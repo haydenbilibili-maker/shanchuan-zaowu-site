@@ -2,6 +2,7 @@
 const app = getApp()
 const { getWindowInfo } = require('../../../utils/systemInfo')
 const { cdnPath } = require('../../../config/cloudEnv')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const FALLBACK_COVER = cdnPath('stores/store_shanhaizaowu.png')
 
@@ -192,11 +193,7 @@ Page({
     this.setData({ showSearch: !this.data.showSearch })
   },
 
-  onShareAppMessage() {
-    return {
-      title: '山海造物 · 知识文章',
-      path: '/subpackages/feature/articles/index'
-    }
-  }
+  onShareAppMessage() { return pageShareAppMessage('山海造物 · 知识文章', '/subpackages/feature/articles/index') },
+  onShareTimeline() { return pageShareTimeline('山海造物 · 知识文章') }
 })
 

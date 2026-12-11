@@ -15,6 +15,7 @@ const copy = {
 }
 const { buildView, pickRows, PAGE_ROWS } = require('./donationView')
 const { isLocalLoggedOut } = require('../../../utils/userSession')
+const { pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const CACHE_KEY = 'my_donation_view_v1'
 const COUNT_MS = 900
@@ -78,6 +79,8 @@ Page({
     // 分享不带个人金额：对方打开看到的是规则与去向
     return { title: copy.SHARE_TITLE, path: '/subpackages/business/donations/index' }
   },
+
+  onShareTimeline() { return pageShareTimeline(copy.SHARE_TITLE) },
 
   async load() {
     try {

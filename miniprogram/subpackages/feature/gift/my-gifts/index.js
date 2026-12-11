@@ -8,6 +8,7 @@ const { ensureSession } = require('../../../../utils/userSession')
 const { requestGiftSubscribe } = require('../../utils/giftSubscribe')
 const { loadReceiverVerify, saveReceiverPhone, sheetCopy, setClaimPasscode, resetShareLink } = require('../receiverVerify')
 const { openAppModal } = require('../../../../utils/appModal')
+const { pageShareAppMessage } = require('../../../../utils/brandShareCard')
 const {
   giftFlowSignal,
   giftDateSignal,
@@ -1575,5 +1576,6 @@ Page({
       url: '/pages/atelier/index',
       fail: () => wx.showToast({ title: '无法打开工坊', icon: 'none' })
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 礼赠", "/subpackages/feature/gift/hub/index") }
 })

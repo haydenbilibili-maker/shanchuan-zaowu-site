@@ -5,6 +5,7 @@ const { splitWaterfall } = require('../utils/communityWaterfall')
 const { mapArticleItem } = require('../utils/communityPublish')
 const easterEggHost = require('../../../utils/easterEggHost')
 const { getPageNavInsets } = require('../utils/pageNav')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 Page({
   behaviors: [easterEggHost],
@@ -229,5 +230,7 @@ Page({
         })
       }
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 社区", "/subpackages/feature/community/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 社区") }
 })

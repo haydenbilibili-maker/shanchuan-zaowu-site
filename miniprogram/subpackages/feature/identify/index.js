@@ -4,6 +4,7 @@ const { identifyFailureCopy } = require('../utils/identifyFailure')
 const { trackBehavior } = require('../../../utils/trackBehavior')
 const easterEggHost = require('../../../utils/easterEggHost')
 const { openAppModal } = require('../../../utils/appModal')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 const {
   fetchContentDisplayFlags,
   toastAiIdentifyClosed
@@ -403,5 +404,7 @@ Page({
         showCancel: false
       }, this)
     }
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · AI 标本鉴定", "/subpackages/feature/identify/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · AI 标本鉴定") }
 })

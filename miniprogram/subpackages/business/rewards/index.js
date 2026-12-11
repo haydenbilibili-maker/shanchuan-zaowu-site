@@ -1,4 +1,5 @@
 const { pickWalletTab, urlForTab } = require('../../../utils/rewardsNav')
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 
 Page({
   data: {},
@@ -23,5 +24,6 @@ Page({
         })
       }
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 })

@@ -2,6 +2,7 @@
 const app = getApp();
 const db = wx.cloud.database();
 const { navigateToProductDetail } = require('../../../utils/productDetailNav');
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 Page({
   data: {
@@ -228,5 +229,7 @@ Page({
       seed: seed || { _id: id },
       failToast: '无法打开藏品'
     });
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 藏品详情", "/subpackages/content/collection-detail/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 藏品详情") }
 });

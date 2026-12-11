@@ -4,6 +4,7 @@ const { batchTempFileURLs, getFirstImage } = require('../../../../utils/util')
 const { ensureOpenId, markCartDirty, fetchCartCount, updateCartTabBadge } = require('../../../../utils/cartHelper')
 const { navigateToConfirmOrder } = require('../../../../utils/checkout')
 const { openAppModal } = require('../../../../utils/appModal')
+const { pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const app = getApp()
 const POLL_MS = 8000
@@ -194,6 +195,8 @@ Page({
     if (imageUrl && /^https:\/\//i.test(imageUrl)) share.imageUrl = imageUrl
     return share
   },
+
+  onShareTimeline() { return pageShareTimeline("山海造物 · 直播") },
 
   startPoll() {
     this.stopPoll()

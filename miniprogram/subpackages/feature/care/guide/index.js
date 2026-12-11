@@ -10,6 +10,7 @@ const {
 const { fetchCareGuide } = require('../../utils/careApi')
 const { loadCareOrderContext } = require('../../utils/careSpecimens')
 const { carePlateOf } = require('../../utils/atlasPlates')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const SECTION_OVERLINE = {
   environment: 'ENVIRONMENT',
@@ -284,5 +285,7 @@ Page({
 
   goBack() {
     wx.navigateBack({ fail: () => wx.redirectTo({ url: '/subpackages/feature/care/index' }) })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 养护指南", "/subpackages/feature/care/guide/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 养护指南") }
 })

@@ -32,6 +32,7 @@ const WORKBENCH_TILE_ICONS = {
 const { fetchUserSession, needsOnboarding, ensureOpenId, isLocalLoggedOut, resumeLocalSession } = require('../../utils/userSession');
 const { formatBadgeText, getAchievementNewCount, markAchievementsSeen } = require('../../utils/badgeDisplay');
 const { INTEREST_OPTIONS, LEVEL_BENEFITS, ZODIAC_OPTIONS } = require('../../utils/profileConstants');
+const { tabShareAppMessage, tabShareTimeline } = require('../../utils/brandShareCard');
 const {
   getInterestTags,
   birthdayCountdown,
@@ -3252,5 +3253,8 @@ Page(withAppModal({
         duration: 2000
       });
     }
-  }
+  },
+
+  onShareAppMessage() { return tabShareAppMessage('user') },
+  onShareTimeline() { return tabShareTimeline('user') }
 }));

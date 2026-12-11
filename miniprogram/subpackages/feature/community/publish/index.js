@@ -5,6 +5,7 @@ const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { buildPublishPayload, CATEGORY_VALUES, CATEGORY_NAMES } = require('../../utils/communityPublish')
 const { ensureOpenId } = require('../../../../utils/orderScope')
 const { openAppModal } = require('../../../../utils/appModal')
+const { pageShareAppMessage } = require('../../../../utils/brandShareCard')
 
 Page({
   data: {
@@ -298,5 +299,6 @@ Page({
       wx.showToast({ title: e.message || '发布失败', icon: 'none' })
       releaseSubmit()
     }
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 社区", "/subpackages/feature/community/index") }
 })

@@ -1,3 +1,4 @@
+const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 // subpackages/feature/custom/hub/index.js
 // 兼容旧路径：标本工坊已提升为主包 Tab（pages/atelier）
 Page({
@@ -20,5 +21,7 @@ Page({
         })
       }
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 定制工坊", "/subpackages/feature/custom/hub/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 定制工坊") }
 })

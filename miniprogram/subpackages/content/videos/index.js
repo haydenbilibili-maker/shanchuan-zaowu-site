@@ -4,6 +4,7 @@ const db = wx.cloud.database()
 const _ = db.command
 const { getWindowInfo } = require('../../../utils/systemInfo')
 const { cdnPath } = require('../../../config/cloudEnv')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const FALLBACK_COVER = cdnPath('stores/store_shanhaizaowu.png')
 
@@ -199,12 +200,8 @@ Page({
     this.loadVideos(true)
   },
 
-  onShareAppMessage() {
-    return {
-      title: '山海造物 · 影像内容',
-      path: '/subpackages/content/videos/index'
-    }
-  },
+  onShareAppMessage() { return pageShareAppMessage('山海造物 · 影像', '/subpackages/content/videos/index') },
+  onShareTimeline() { return pageShareTimeline('山海造物 · 影像') },
 
   // 返回
   goBack() {

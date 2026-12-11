@@ -3,12 +3,7 @@
 <view class="page-ency">
   <view class="grain-overlay"></view>
 
-  <!-- 吸顶头部（2026-12-01 重构）：
-       ① 标题行：只留「馆藏」，与微信胶囊同高、右侧让出胶囊（筛选钮不再压在胶囊底下）；
-       ② 工具行：轻量搜索框 + 独立的「鉴定」「筛选」两枚方钮（筛选带已选数角标）；
-       ③ 一级馆：四列两行（11-26 产品负责人口径不变），按钮更矮更轻；
-       ④ 二级品类：一行横滑（「全部」打头、右侧渐隐），去掉「品类 ——」标签行。
-       英文馆名移到下面区块标题的眉标里。头部高度实测（二级行出现 / 消失后重新量）。 -->
+  <!-- 吸顶头部：标题行 + 搜索/鉴定/筛选 + 一级馆四列两行 + 二级横滑 -->
   <view class="sticky-header" style="padding-top: {{statusBarHeight}}px;">
     <view class="nav-row" style="height: {{navRowH}}px; padding-right: {{navRightGap}}px;">
       <text class="nav-title">馆藏</text>
@@ -41,7 +36,7 @@
       </view>
     </view>
     <view class="cat-filter-block">
-      <!-- 2026-11-25 / 11-26 产品负责人：分类筛选两行换行 → 四列等宽两行（长馆名省略号） -->
+      <!-- 一级馆：四列两行 -->
       <view class="cat-filter-grid">
         <view class="category-wrap is-grid">
           <view

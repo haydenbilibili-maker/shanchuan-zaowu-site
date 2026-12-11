@@ -16,6 +16,7 @@ const { ensureShippingRules } = require('../../utils/shippingRulesSync')
 const { withAppModal } = require('../../utils/appModal')
 // 需求 1：结账台「顺手带走一件」（¥10 以下优先 → ¥50 以下）——纯逻辑见 utils/checkoutAddon.js
 const checkoutAddon = require('../../utils/checkoutAddon')
+const { tabShareAppMessage, tabShareTimeline } = require('../../utils/brandShareCard')
 
 /**
  * 单张券在本单的实际节省额（与 orderPricing/makeOrder 口径一致）。
@@ -1067,5 +1068,8 @@ Page(withAppModal({
     const idx = e.currentTarget.dataset.index;
     if (idx == null || idx === '') return;
     this.setData({ [`cartList[${idx}].image`]: '' });
-  }
+  },
+
+  onShareAppMessage() { return tabShareAppMessage('cart') },
+  onShareTimeline() { return tabShareTimeline('cart') }
 }));

@@ -100,6 +100,13 @@ const requireStub = (id) => {
       getCachedContentDisplayFlags: () => null
     }
   }
+  if (String(id).includes('brandShareCard')) {
+    return {
+      pageShareTimeline: (title) => ({ title, imageUrl: '/assets/brand/share-fallback.jpg' }),
+      pageShareAppMessage: (title, path) => ({ title, path, imageUrl: '/assets/brand/share-fallback.jpg' }),
+      BRAND_FALLBACK_IMAGE: '/assets/brand/share-fallback.jpg'
+    }
+  }
   throw new Error('unexpected require ' + id)
 }
 

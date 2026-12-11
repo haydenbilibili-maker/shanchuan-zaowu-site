@@ -21,6 +21,7 @@ const { ROLES, byId } = require('./roles')
 const { tasksOf } = require('./tasks')
 const V = require('./centerView')
 const { openAppModal } = require('../../../utils/appModal')
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 
 const STORE_V2 = 'ai_center_v2_'
 const STORE_V1 = 'ai_center_session_v1_'
@@ -607,5 +608,6 @@ Page({
     const n = (this.data.messages || []).length
     if (!n) return
     this.setData({ scrollTo: `m${n - 1}` })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 })

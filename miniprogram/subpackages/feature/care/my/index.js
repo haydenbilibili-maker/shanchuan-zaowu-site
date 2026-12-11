@@ -3,6 +3,7 @@ const app = getApp()
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { buildGuideUrl } = require('../../utils/careDefaults')
 const { loadUserSpecimens } = require('../../utils/careSpecimens')
+const { pageShareAppMessage } = require('../../../../utils/brandShareCard')
 
 Page({
   data: {
@@ -59,5 +60,6 @@ Page({
 
   goBack() {
     wx.navigateBack({ fail: () => wx.redirectTo({ url: '/subpackages/feature/care/index' }) })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 标本养护", "/subpackages/feature/care/index") }
 })

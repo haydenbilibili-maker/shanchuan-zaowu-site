@@ -3,7 +3,7 @@
  * 蓝图：miniprogram/docs/博物君_AI馆员_蓝图_2026-11-23.md
  * 纯函数在 guideChat.js（守卫 test:museum-guide）；云函数 askMuseumGuide。
  */
-const { renderBrandShareImage, shareImagePayload } = require('../../../utils/brandShareCard')
+const { renderBrandShareImage, shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../../utils/brandShareCard')
 const G = require('./guideChat')
 const { GUIDE_AVATAR } = require('../../../utils/guideAvatar')
 const N = require('./naturalist')
@@ -121,6 +121,13 @@ Page({
     return shareImagePayload(this, { title: '博物君 · 山海造物标本馆的馆员', path: '/subpackages/feature/museum-guide/index?from=share' },
       () => renderBrandShareImage('#brandShareCanvas', this, { kicker: 'MUSEUM GUIDE', line: '博物君 · 标本馆里的馆员' })
         .then((p) => { if (p) this._shareImageUrl = p; return p }))
+  },
+
+  onShareTimeline() {
+    return {
+      title: '博物君 · 山海造物标本馆的馆员',
+      imageUrl: this._shareImageUrl || BRAND_FALLBACK_IMAGE
+    }
   },
 
   /* ------------------------------ 输入 ------------------------------ */

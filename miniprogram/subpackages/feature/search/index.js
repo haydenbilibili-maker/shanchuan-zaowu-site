@@ -24,6 +24,7 @@ const {
 const { sanitizeProductTags } = require('../utils/productTags');
 const { isSensitiveBlurProduct } = require('../../../utils/sensitiveBlur');
 const { buildCraftDisplayTags } = require('../../../config/productTaxonomy');
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const FILTER_TABS = [
   { id: 'all', label: '全部' },
@@ -987,5 +988,7 @@ Page(withAppModal({
     wx.navigateBack({
       fail: () => wx.switchTab({ url: '/pages/index/index' })
     });
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 搜索馆藏", "/subpackages/feature/search/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 搜索馆藏") }
 }));

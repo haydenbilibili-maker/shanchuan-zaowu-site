@@ -5,6 +5,7 @@
 const W = require('../workshopKit')
 const { ATLAS_SPECIES } = require('../../config/atlasCatalog')
 const { thumbUrl } = require('../../../../utils/imageUrl')
+const { pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const GUIDE = '/subpackages/feature/museum-guide/index'
 const MAX_QUERIES = 3
@@ -69,6 +70,8 @@ Page({
     const w = this.data.work
     return { title: w ? `我在山海造物做了一只${w.nameZh}标本 · ${w.grade.label}` : '博物君 · 标本工坊：亲手做一只标本', path: '/subpackages/feature/museum-guide/workshop/index' }
   },
+
+  onShareTimeline() { return pageShareTimeline("博物君 · 我的观察") },
 
   onTab(e) {
     const tab = e.currentTarget.dataset.tab

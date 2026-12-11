@@ -1,15 +1,6 @@
 /**
- * 品牌分享封面（2026-12-05）
- *
- * 为什么要有：页面 onShareAppMessage 不给 imageUrl 时，微信会截当前页面顶部当封面 ——
- * 首页截到的是「早上好，XX」问候与博物君状态，等于把分享人的昵称发给了别人。
- * 这里在页面里一块离屏 2d canvas 上画一张固定的品牌封面（5:4，500×400），不含任何用户信息：
- *   有配图（如首页精选头图）→ 满版照片 + 底部暗渐变 + 品牌铭牌；
- *   没配图 / 取图失败 → 纯品牌卡（墨底 + 黄铜双框 + 方寸篆印）。
- *
- * 用法（页面 wxml 放一块离屏 canvas：<canvas type="2d" id="brandShareCanvas" class="brand-share-canvas" />）：
- *   const { renderBrandShareImage } = require('../../utils/brandShareCard')
- *   const path = await renderBrandShareImage('#brandShareCanvas', this, { photo, kicker, line })
+ * 品牌分享封面（2026-12-05）：onShare 不给 imageUrl 时微信会截页顶（含昵称），
+ * 故用离屏 canvas 画 500×400 固定品牌卡。用法见首页 #brandShareCanvas。
  */
 const { drawBrandSeal } = require('./brandSeal')
 const W = 500
@@ -195,4 +186,41 @@ function shareImagePayload(page, base, render) {
 /** 兜底封面：主包里已有的品牌图（不含任何用户信息），只在画布不可用时用 */
 const BRAND_FALLBACK_IMAGE = '/assets/brand/share-fallback.jpg'
 
-module.exports = { renderBrandShareImage, shareImagePayload, paintBrandShareCard, BRAND_FALLBACK_IMAGE, W, H }
+/** Tab 分享（缺钩子则转发置灰）；cart/user 的 path 落到首页，封面一律品牌图 */
+const TAB_SHARE = {
+  category: ['山海造物 · 馆藏', '/pages/category/index'],
+  atelier: ['山海造物 · 标本工坊', '/pages/atelier/index'],
+  cart: ['山海造物 · 把山海带回家', '/pages/index/index'],
+  user: ['山海造物 · 把山海带回家', '/pages/index/index']
+}
+function tabShareAppMessage(k) {
+  const t = TAB_SHARE[k]
+  return { title: t[0], path: t[1], imageUrl: BRAND_FALLBACK_IMAGE }
+}
+function tabShareTimeline(k) {
+  return { title: TAB_SHARE[k][0], imageUrl: BRAND_FALLBACK_IMAGE }
+}
+
+/** 任意页会话分享：固定品牌封面，避免微信截页面 */
+function pageShareAppMessage(title, path) {
+  return { title: String(title || '山海造物'), path: String(path || '/pages/index/index'), imageUrl: BRAND_FALLBACK_IMAGE }
+}
+
+/** 任意页朋友圈分享：固定品牌封面 */
+function pageShareTimeline(title) {
+  return { title: String(title || '山海造物'), imageUrl: BRAND_FALLBACK_IMAGE }
+}
+
+module.exports = {
+  renderBrandShareImage,
+  shareImagePayload,
+  paintBrandShareCard,
+  tabShareAppMessage,
+  tabShareTimeline,
+  pageShareAppMessage,
+  pageShareTimeline,
+  TAB_SHARE,
+  BRAND_FALLBACK_IMAGE,
+  W,
+  H
+}

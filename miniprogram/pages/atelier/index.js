@@ -1,15 +1,4 @@
-// pages/atelier/index.js — 主包 Tab 壳：标本工坊
-//
-// 需求（2026-09-16）：工坊新增「AI 标本鉴定」入口，开关沿用 `showAiIdentify`；
-// 功能展示改为**宫格**；默认四格 = 礼赠 / 定制 / 鉴定 / 伴宠。
-//
-// 为什么把四格抽成模块级 FEATURES + 运行时 buildTiles()：
-//   1. 原实现把「序号」写成 `{{showGift ? '02' : '01'}}` 这类嵌套三元 ——
-//      任何一格开关变化，后面所有编号都会跟着漂移（01/02/03 不再对应同一个功能）；
-//   2. 四格各有各的守卫、跳转与埋点，散在 WXML 里必然重复四遍；
-//   3. 宫格布局要求同一份数据既驱动渲染也驱动守卫，单一真源最省心。
-// 2026-09-17：**取消 01–04 序号展示** —— 功能可开关，跳号会被误读成页面 bug；
-// 某一格关闭只是不渲染，其余编号不变。
+// pages/atelier/index.js — 主包 Tab：标本工坊宫格（FEATURES + buildTiles；号序已取消）
 const { trackBehavior } = require('../../utils/trackBehavior')
 const { xingchenCover } = require('../../config/storeMediaCdn')
 const {
@@ -19,6 +8,7 @@ const {
   toastGiftClosed,
   toastAiIdentifyClosed
 } = require('../../utils/contentDisplayFlags')
+const { tabShareAppMessage, tabShareTimeline } = require('../../utils/brandShareCard')
 
 /**
  * 工坊四功能（固定顺序 = 宫格编号顺序）。
@@ -215,5 +205,8 @@ Page({
       url: '/subpackages/feature/custom/orders/index?from=hub',
       fail: () => wx.showToast({ title: '无法打开订单', icon: 'none' })
     })
-  }
+  },
+
+  onShareAppMessage() { return tabShareAppMessage('atelier') },
+  onShareTimeline() { return tabShareTimeline('atelier') }
 })
