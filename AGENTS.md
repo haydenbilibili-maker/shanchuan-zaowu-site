@@ -86,6 +86,7 @@
   **`docs/全面审计_2026-09-17/后续工作基座.md`**（标准命令 / 守卫地图 / 改动落点 / 完成定义）—— **开工前先读这两份**
 - **`docs/AI施工错题本.md`（AI 施工者**开工前必读**：反复犯错的底层模式 + 自检 5 问 + 错误→守卫对照表）**
 - `docs/README.md`（仓库级文档索引与登记规则）
+- **`docs/CURSOR_协同开发_上下文.md`（给 Cursor 等并行 AI 施工者的粘贴用 Prompt：双仓同步 / 合并节奏 / 部署 / 红线 / 交付自检）**
 - `docs/项目定位与开发基座.md`（全仓定位 + 现状地图 + 改动规范）
 - `docs/monorepo.md` · `docs/cloudbase-collections.md` · `docs/项目总览与后续工作框架.md`
 - `admin/docs/PLATFORM_CAPABILITIES.md`（ERP 能力边界，勿将演示当生产）
