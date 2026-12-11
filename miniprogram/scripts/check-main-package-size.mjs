@@ -12,7 +12,7 @@
  *   · 主包可达：从 app.json pages + app.js + usingComponents 出发沿 require 静态图
  *   · 体积两条线（**产品负责人 2026-09-27 口径：「主包 1.5M 是推荐，2M 以内可以」**）：
  *       - 硬线（失败）：主包**源码原始字节** > 1,950,000（微信主包硬上限 2M = 2,000,000 − 余量 50,000）；
- *       - 推荐线（仅警告）：> 1,500,000 时打印警告、不失败 —— 此时微信「代码质量」扫描的
+ *       - 推荐线（仅警告）：> 1,800,000 时打印警告、不失败（2026-12-11 起由 1.5 MB 放宽） —— 此时微信「代码质量」扫描的
  *         「主包大小」项会变红，但那是**建议项**，不阻塞上传。
  *     微信按十进制判源码体积：2026-09-27 实测 1,561,498 字节（< 1.5 MiB 却 > 1.5e6）被判未通过推荐项；
  *     同一份代码 CLI 编译后仅 1,076,622，所以不能用编译后体积、也不能用 MiB 当口径。
@@ -37,7 +37,8 @@ const MP_DEFAULT = resolve(HERE, '..')
 const WECHAT_MAIN_HARD_LIMIT_BYTES = 2000000
 const MARGIN_BYTES = 50000
 const MAIN_BUDGET_BYTES = WECHAT_MAIN_HARD_LIMIT_BYTES - MARGIN_BYTES
-const MAIN_RECOMMENDED_BYTES = 1500000
+// 2026-12-11 产品负责人：主包上线口径拓展到 1.8 MB（硬线仍是 1,950,000 B，微信上限 2 MB）
+const MAIN_RECOMMENDED_BYTES = 1800000
 const SUB_WARN_BYTES = 2048 * 1024
 
 
@@ -239,10 +240,10 @@ function selftest() {
   if (a.status === 0) fail('超硬线 + 不可达注入后仍 exit 0', a.out)
   if (!/__junk_unreachable/.test(a.out) || !/utils\/workNoticeVoice\.js/.test(a.out)) fail('未点名不可达文件', a.out)
   if (!/硬线 1950000 字节/.test(a.out)) fail('未点名硬线', a.out)
-  // ② 1,600,000 字节、无不可达：介于推荐线与硬线之间 —— 只警告、不失败
-  const b = runFake(1600000, false)
+  // ② 1,850,000 字节、无不可达：介于推荐线与硬线之间 —— 只警告、不失败
+  const b = runFake(1850000, false)
   if (b.status !== 0) fail('介于推荐线与硬线之间却失败了（推荐线只应警告）', b.out)
-  if (!/⚠ 主包 \d+ 字节 > 推荐线 1500000 字节/.test(b.out)) fail('超推荐线未打印警告', b.out)
+  if (!/⚠ 主包 \d+ 字节 > 推荐线 1800000 字节/.test(b.out)) fail('超推荐线未打印警告', b.out)
   // ③ 仅不可达 JS（体积远低于推荐线）：「不可达 = 0」仍是硬失败
   const c = runFake(1000, true)
   if (c.status === 0) fail('不可达 JS 未失败', c.out)

@@ -10,6 +10,8 @@ let performanceMonitor = null;
 
 App({
   onLaunch: function () {
+    // 朋友圈单页预览（scene 1154）：拦截所有跳转，给一句「前往小程序」，否则点了像没反应
+    try { require('./utils/singlePageMode').installNavigationGuard(); } catch (e) { /* ignore */ }
     // 延迟初始化监控工具
     try {
       errorMonitor = require('./utils/errorMonitor');

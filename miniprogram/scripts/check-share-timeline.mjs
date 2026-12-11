@@ -57,7 +57,6 @@ const PUBLIC_PAGES = [
   'subpackages/content/collection-detail/index.js',
   'subpackages/content/videos/index.js',
   'subpackages/content/live/watch/index.js',
-  'subpackages/content/calendar/stamps/index.js',
   'subpackages/plays/utils/ritualPlayPage.js',
 ]
 // 新开放页面 → 单页预览里必须先拦截的处理函数
@@ -75,6 +74,7 @@ const PRIVATE_PAGES = [
   'subpackages/feature/gift/my-gifts/index.js',
   'subpackages/feature/community/publish/index.js',
   'subpackages/feature/care/my/index.js',
+  'subpackages/content/calendar/stamps/index.js',
   'subpackages/ai/ai-center/index.js',
 ]
 
@@ -110,6 +110,16 @@ export function check(files) {
   }
   if (!/if \(mode === 'mine' && this\.blockSinglePage\(\)\) return/.test(files['subpackages/feature/wish-labels/index.js'])) e.push('T2 心愿签「我的」视图未拦截单页预览')
   for (const p of PRIVATE_PAGES) if (/onShareTimeline/.test(files[p])) e.push(`T3 私密页 ${p} 不得分享到朋友圈`)
+  // T6 单页预览：全局导航拦截（scene 1154 下所有跳转给「前往小程序」提示，而不是静默失败）
+  {
+    const util = files['utils/singlePageMode.js'] || ''
+    if (!/function installNavigationGuard\(\)/.test(util) ||
+        !/\['navigateTo', 'redirectTo', 'switchTab', 'reLaunch', 'navigateBack'\]/.test(util) ||
+        !/wx\[name\] = wrapped/.test(util)) {
+      e.push('T6 单页预览必须包一层导航拦截（navigateTo/redirectTo/switchTab/reLaunch/navigateBack）')
+    }
+    if (!/installNavigationGuard\(\)/.test(files['app.js'] || '')) e.push('T6 app.js onLaunch 必须安装单页导航拦截')
+  }
   // T5 私密页会话分享：链接必须落到公开入口，不能把私密 id/口令带出去
   {
     const b = body(files['subpackages/business/certificate/index.js'], 'onShareAppMessage') || ''
@@ -118,7 +128,7 @@ export function check(files) {
   return e
 }
 
-const all = [...new Set([...PUBLIC_PAGES, ...Object.keys(GUARDED), ...PRIVATE_PAGES])]
+const all = [...new Set(['app.js', 'utils/singlePageMode.js', ...PUBLIC_PAGES, ...Object.keys(GUARDED), ...PRIVATE_PAGES])]
 const SRC = Object.fromEntries(all.map((p) => [p, read(p)]))
 
 if (process.argv.includes('--selftest')) {
@@ -133,6 +143,7 @@ if (process.argv.includes('--selftest')) {
     ['文章收藏不拦截单页', { [A]: SRC[A].replace('  async toggleCollect() {\n    if (blockIfSinglePage()) return', '  async toggleCollect() {\n    ') }],
     ['心愿签写签不拦截单页', { [W]: SRC[W].replace('  async openCompose() {\n    if (this.blockSinglePage()) return\n', '  async openCompose() {\n') }],
     ['心愿签「我的」不拦截', { [W]: SRC[W].replace("if (mode === 'mine' && this.blockSinglePage()) return", '') }],
+    ['单页预览不拦跳转', { 'app.js': SRC['app.js'].replace("require('./utils/singlePageMode').installNavigationGuard();", '') }],
     ['证书分享又把私密页发出去', { 'subpackages/business/certificate/index.js': SRC['subpackages/business/certificate/index.js'].replace("      path: '/pages/index/index',\n", '') }],
     ['礼赠领取页开了朋友圈', { 'subpackages/feature/gift/receive/index.js': SRC['subpackages/feature/gift/receive/index.js'] + '\nPage.onShareTimeline = 1\n' }],
     ['朋友圈分享图用 cloud://', { [A]: SRC[A].replace('imageUrl: this.data.shareImageUrl || undefined\n    }\n  },\n\n  // 跳转相关文章', "imageUrl: 'cloud://x'\n    }\n  },\n\n  // 跳转相关文章") }],

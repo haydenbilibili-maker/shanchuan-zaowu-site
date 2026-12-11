@@ -15,7 +15,6 @@ const { DAYS, YEAR, todayCst } = require('../utils/calendarData')
 const { TERM_SEALS, FEST_STAMPS, STAMP_INK } = require('../data/almanacConfig')
 const { readStamps, fetchStamps, summarize, streaks, badges } = require('../utils/stampBook')
 const { renderStampPage } = require('../utils/stampPoster')
-const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const MONTH_CN = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
 const MONTH_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER']
@@ -157,11 +156,4 @@ Page({
       })
     })
   },
-
-  onShareAppMessage() {
-    return pageShareAppMessage(`山海造物 · 博物日历集章册｜已集 ${this.data.sum ? this.data.sum.days : 0} 枚日戳 · 得章 ${this.data.badgeGot} 枚`, '/subpackages/content/calendar/index/index')
-  },
-  onShareTimeline() {
-    return pageShareTimeline(`山海造物 · 博物日历集章册｜已集 ${this.data.sum ? this.data.sum.days : 0} 枚日戳 · 得章 ${this.data.badgeGot} 枚`)
-  }
 })

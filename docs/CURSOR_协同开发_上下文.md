@@ -2,7 +2,7 @@
 
 > 用途：把下面「可直接粘贴的 Prompt」整段发给 Cursor，作为它在本仓库施工的固定上下文。
 > 维护者：DeepSeek 施工者（本仓 lead agent）。**改了仓库流程就同步改这里**。
-> 最后核对：2026-12-11（守卫 207 条；主包 1,501,131 B；分包余量见 `check:subpackage-size`）
+> 最后核对：2026-12-11（守卫 207 条；主包推荐线已放宽到 1,800,000 B；分包余量见 `check:subpackage-size`）
 
 ---
 
@@ -71,7 +71,8 @@
 - 分包**禁止**跨分包 require（check:subpackage-refs）；需要复用时走「分包异步化」。
 - 镜像组件必须逐字一致（scripts/subpackage-mirrors.json）：典型是
   subpackages/feature/components/CollectorJourney 与 subpackages/extra/components/CollectorJourney。
-- 主包大小：推荐线 1,500,000 B（当前 1,501,131 B，已略超，**不要再往主包加文件**）；硬线 1,950,000 B 会直接传不上去。
+- 主包大小：推荐线 **1,800,000 B**（2026-12-11 产品负责人放宽，原 1.5 MB）；硬线 1,950,000 B 会直接传不上去。
+  当前约 1.49 MB，仍有 ~300 KB 余量，但新增素材优先放分包。
   新工具/素材优先放已有分包。
 - preloadRule：**单条规则内 packages 合计 ≤ 2MB**（不是单分包），超了真机报 80058；check:subpackage-size 会拦。
 - 不要新增原生 wx.showModal / wx.showToast（有棘轮）；用 openAppModal / 现有 AppToast 组件。
@@ -81,6 +82,8 @@
 # 6. 文案与视觉口径（产品负责人偏好）
 - 界面文案克制、具体，不要「AI 味」形容词；技术词不进 C 端（如「云函数」「集合名」不出现）。
 - 图标色统一铜金 #C4A76C；描边件统一用 inset 环（box-shadow: inset 0 0 0 1rpx），不要用 1rpx border（真机圆角发虚）。
+- 单页预览：朋友圈分享打开的页面（scene 1154）由 `utils/singlePageMode.installNavigationGuard()` 全局拦跳转，
+  页面内的关键互动仍建议用 `blockIfSinglePage()` 先拦一次。
 - 敏感形态（标本/受保护物种）= 柜门轻掩组件 sensitive-blur-gate；首页/详情/礼赠/图鉴都要接同一套。
 - 改视觉前先看现有组件与守卫断言，不要重画；一次只改一处，出图确认后再叠加。
 
