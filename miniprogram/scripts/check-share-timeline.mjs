@@ -17,6 +17,10 @@ const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const PUBLIC_PAGES = [
   'pages/index/index.js',
+  'pages/category/index.js',
+  'pages/atelier/index.js',
+  'pages/cart/index.js',
+  'pages/user/index.js',
   'subpackages/feature/detail/index.js',
   'subpackages/feature/collection/index.js',
   'subpackages/feature/collection/detail/index.js',

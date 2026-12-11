@@ -25,6 +25,7 @@ const {
 const easterEgg = require('../../utils/easterEgg');
 const feedCache = require('../../utils/categoryFeedCache');
 const { thumbUrl } = require('../../utils/imageUrl');
+const { tabShareAppMessage, tabShareTimeline } = require('../../utils/brandShareCard');
 
 const EMPTY_FILTERS = {
   categoryValue: '',
@@ -1182,5 +1183,8 @@ Page({
       if (idx < 0 || list[idx].coverImage === fallback) return;
       this.setData({ [`contentItems[${idx}].coverImage`]: fallback });
     }
-  }
+  },
+
+  onShareAppMessage() { return tabShareAppMessage('category') },
+  onShareTimeline() { return tabShareTimeline('category') }
 });
