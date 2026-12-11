@@ -5,6 +5,7 @@ const {
 const { fetchStoreCatalog, mapStoreOptions } = require('../../../utils/storeCatalog');
 const { ensureOpenId } = require('../../../utils/orderScope');
 const { withAppModal } = require('../../../utils/appModal');
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 const app = getApp();
 
 const STATUS_SHORT = {
@@ -402,5 +403,6 @@ Page(withAppModal({
       this.setData({ orderBindSubmitting: false });
       wx.showToast({ title: '网络错误', icon: 'none' });
     }
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 }));

@@ -312,6 +312,13 @@ const requireStub = (id) => {
       giftDatesPaneSignal: () => 'lamp-idle'
     }
   }
+  if (key.includes('brandShareCard')) {
+    return {
+      pageShareAppMessage: (title, path) => ({ title, path, imageUrl: '/assets/brand/share-fallback.jpg' }),
+      pageShareTimeline: (title) => ({ title, imageUrl: '/assets/brand/share-fallback.jpg' }),
+      BRAND_FALLBACK_IMAGE: '/assets/brand/share-fallback.jpg'
+    }
+  }
   throw new Error('unstubbed require ' + id)
 }
 

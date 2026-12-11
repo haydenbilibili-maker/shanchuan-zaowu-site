@@ -71,6 +71,7 @@ const textFx = require('../giftTextEffect')
 /** 自定义顶栏（index.json navigationStyle: custom）：高度按胶囊位置算，与藏品详情同一套 */
 const { getCustomNavLayout } = require('../../utils/customNav')
 const { openAppModal } = require('../../../../utils/appModal')
+const { pageShareAppMessage } = require('../../../../utils/brandShareCard')
 
 const VOICE_CANCEL_SLIDE_PX = 56
 
@@ -1360,5 +1361,6 @@ Page({
           fail: () => wx.showToast({ title: '无法打开馆藏', icon: 'none' })
         })
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 礼赠", "/subpackages/feature/gift/hub/index") }
 })

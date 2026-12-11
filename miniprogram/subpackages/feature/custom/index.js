@@ -25,6 +25,7 @@ const {
 const { trackBehavior } = require('../../../utils/trackBehavior')
 const { getCustomNavLayout } = require('../utils/customNav')
 const { openAppModal } = require('../../../utils/appModal')
+const { pageShareTimeline } = require('../../../utils/brandShareCard')
 const {
   fetchContentDisplayFlags,
   toastSpecimenCustomClosed
@@ -771,5 +772,7 @@ Page({
       title: '山海造物 · 标本工坊',
       path: '/subpackages/feature/custom/index'
     }
-  }
+  },
+
+  onShareTimeline() { return pageShareTimeline("山海造物 · 标本定制") }
 })

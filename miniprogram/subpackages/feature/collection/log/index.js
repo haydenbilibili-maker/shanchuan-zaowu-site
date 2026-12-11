@@ -1,6 +1,7 @@
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { inferCollectionCategory, ATLAS_TAB_LIST } = require('../../utils/speciesCategory')
 const { callAtlas, formatLogTime, methodLabel } = require('../../utils/atlas')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const db = wx.cloud.database()
 const TAB_ALL = '全部'
@@ -266,5 +267,7 @@ Page({
     wx.navigateBack({
       fail: () => wx.redirectTo({ url: '/subpackages/feature/collection/index' })
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海图鉴 · 点亮日志", "/subpackages/feature/collection/log/index") },
+  onShareTimeline() { return pageShareTimeline("山海图鉴 · 点亮日志") }
 })

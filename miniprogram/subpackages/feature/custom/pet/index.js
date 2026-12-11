@@ -14,6 +14,7 @@ const {
 const { buildOrderPayload, buildSummaryLines } = require('../../utils/petMemorialHelper')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { getCustomNavLayout } = require('../../utils/customNav')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 const {
   fetchContentDisplayFlags,
   toastPetMemorialClosed
@@ -402,5 +403,7 @@ Page({
       return
     }
     wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/atelier/index' }) })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 伴宠标本", "/subpackages/feature/custom/pet/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 伴宠标本") }
 })

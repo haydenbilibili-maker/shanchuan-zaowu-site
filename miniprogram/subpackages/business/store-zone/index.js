@@ -5,6 +5,7 @@ const { trackBehavior } = require('../../../utils/trackBehavior')
 const { getFirstImage } = require('../../../utils/util')
 const { navigateToProductDetail } = require('../../../utils/productDetailNav')
 const { withAppModal } = require('../../../utils/appModal')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const db = wx.cloud.database()
 const _ = db.command
@@ -297,5 +298,7 @@ Page(withAppModal({
     const urls = this.data.swiperImages || []
     if (!src || !urls.length) return
     wx.previewImage({ current: src, urls })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 门店专区", "/subpackages/business/store-zone/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 门店专区") }
 }))

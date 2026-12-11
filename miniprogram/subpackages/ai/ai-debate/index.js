@@ -8,6 +8,7 @@
  */
 const { ROLES, byId } = require('../ai-center/roles')
 const { openAppModal } = require('../../../utils/appModal')
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 
 const STORE_KEY = 'ai_debate_last'
 const MIN_MEMBERS = 2
@@ -162,5 +163,6 @@ Page({
     try {
       wx.setStorageSync(STORE_KEY, { topic, members, speeches, verdict, at: Date.now() })
     } catch (e) { /* ignore */ }
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 })

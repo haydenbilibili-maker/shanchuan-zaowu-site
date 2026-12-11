@@ -72,6 +72,8 @@ function buildViewReview(selected) {
   }
 }
 
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
+
 Page({
   data: {
     targetType: 'product',
@@ -537,5 +539,7 @@ Page({
       this.tip('提交失败', '网络不太稳，稍后再试', 'NOT SENT')
       this.setData({ submitting: false })
     }
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 评论", "/subpackages/content/comment/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 评论") }
 })

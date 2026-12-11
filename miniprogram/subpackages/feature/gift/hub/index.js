@@ -8,6 +8,7 @@ const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { GIFT_SCENES, getSceneByKey } = require('../../utils/giftScenes')
 const { isProtectedProduct } = require('../../../../utils/protectionBadge')
 const { decodeQueryText } = require('../decodeQueryText')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const PAGE_SIZE = 6
 
@@ -270,5 +271,7 @@ Page({
     wx.navigateBack({
       fail: () => wx.switchTab({ url: '/pages/atelier/index' })
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 礼赠", "/subpackages/feature/gift/hub/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 礼赠") }
 })

@@ -4,6 +4,7 @@ const db = wx.cloud.database()
 const _ = db.command
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { ensureOpenId } = require('../../../../utils/orderScope')
+const { pageShareAppMessage } = require('../../../../utils/brandShareCard')
 const {
   fetchContentDisplayFlags,
   toastSpecimenCustomClosed
@@ -149,5 +150,6 @@ Page({
     wx.navigateBack({
       fail: () => wx.switchTab({ url: '/pages/atelier/index' })
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 定制工坊", "/subpackages/feature/custom/hub/index") }
 })

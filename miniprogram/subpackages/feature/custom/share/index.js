@@ -1,5 +1,6 @@
 // subpackages/feature/custom/share/index.js
 const { buildPreviewSummary } = require('../../utils/customHelper')
+const { pageShareTimeline } = require('../../../../utils/brandShareCard')
 const {
   fetchContentDisplayFlags,
   toastSpecimenCustomClosed
@@ -104,5 +105,7 @@ Page({
         ? `/subpackages/feature/custom/share/index?token=${token}`
         : '/subpackages/feature/custom/index'
     }
-  }
+  },
+
+  onShareTimeline() { return pageShareTimeline("山海造物 · 定制分享") }
 })

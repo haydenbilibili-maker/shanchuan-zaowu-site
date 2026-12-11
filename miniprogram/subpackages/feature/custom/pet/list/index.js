@@ -1,6 +1,7 @@
 // subpackages/feature/custom/pet/list/index.js
 const { mapOrderListItem } = require('../../../utils/petMemorialHelper')
 const { trackBehavior } = require('../../../../../utils/trackBehavior')
+const { pageShareAppMessage } = require('../../../../../utils/brandShareCard')
 const {
   fetchContentDisplayFlags,
   toastPetMemorialClosed
@@ -80,5 +81,6 @@ Page({
 
   goBack() {
     wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/atelier/index' }) })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 伴宠标本", "/subpackages/feature/custom/pet/index") }
 })

@@ -25,6 +25,7 @@ const { shanghaiDayKey, TEXT_MAX } = require('../../../utils/wishWall')
 const { wishTextTruncate } = require('../../../utils/wishTextCount')
 const { trackBehavior } = require('../../../utils/trackBehavior')
 const { exhibitFor } = require('../../../config/wallExhibit')
+const { BRAND_FALLBACK_IMAGE } = require('../../../utils/brandShareCard')
 
 /**
  * 结果区下拉收起的手势阈值（纯函数，便于单测）。
@@ -390,9 +391,15 @@ function createRitualPlayPage(playId) {
       if (this.data.shareFrom) this.setData({ shareFrom: '' })
       const path = `${WISH_WALL_PAGE}?productKey=${encodeURIComponent(this.data.productKey || '')}`
       const r = this.data.result
-      if (r && r.share && fromPlay) return { title: r.share, path }
+      if (r && r.share && fromPlay) return { title: r.share, path, imageUrl: BRAND_FALLBACK_IMAGE }
       const ex = exhibitFor(this.data.productKey)
-      return { title: (r && r.share) || (ex && ex.line) || '马上有 · 祈福玩法', path }
+      return { title: (r && r.share) || (ex && ex.line) || '马上有 · 祈福玩法', path, imageUrl: BRAND_FALLBACK_IMAGE }
+    },
+
+    onShareTimeline() {
+      const r = this.data.result
+      const ex = exhibitFor(this.data.productKey)
+      return { title: (r && r.share) || (ex && ex.line) || '马上有 · 祈福玩法', imageUrl: BRAND_FALLBACK_IMAGE }
     },
 
     /**

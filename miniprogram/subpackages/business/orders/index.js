@@ -12,6 +12,7 @@ const {
   isGiftReceiverOf
 } = require('../../../utils/orderScope');
 const { resolveDepositDisplay } = require('../utils/depositOrderDisplay');
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 
 // 1. 定义严格的状态机枚举 (State Enum)
 const ORDER_STATUS = {
@@ -614,5 +615,6 @@ Page(withAppModal({
           url: `/subpackages/business/order-detail/index?id=${id}`
         })
     });
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 }));

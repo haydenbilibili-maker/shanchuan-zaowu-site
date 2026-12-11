@@ -3,6 +3,7 @@ const db = wx.cloud.database();
 const { drawMemberQr } = require('../utils/qrCanvas');
 const { withAppModal } = require('../../../utils/appModal');
 const { postmarkDate } = require('../order-detail/postmark');
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 Page(withAppModal({
   data: { 
     statusBarHeight: 20,
@@ -223,5 +224,6 @@ Page(withAppModal({
   // 阻止事件冒泡
   stopPropagation() {
     // 空函数，用于阻止事件冒泡
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 }));

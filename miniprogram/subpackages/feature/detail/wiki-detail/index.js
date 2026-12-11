@@ -6,6 +6,7 @@ const { cdnPath } = require('../../../../config/cloudEnv');
 const { navigateToProductDetail } = require('../../../../utils/productDetailNav');
 const { seedProductPreview } = require('../../../../utils/productDetailCache');
 const { buildCraftDisplayTags } = require('../../../../config/productTaxonomy');
+const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 function getProductStock(p) {
   if (!p) return 0;
@@ -276,5 +277,7 @@ Page({
     const current = e.currentTarget.dataset.src;
     const urls = this.data.wiki.gallery || [];
     if (urls.length) wx.previewImage({ urls, current });
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 标本档案", "/subpackages/feature/detail/wiki-detail/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 标本档案") }
 });

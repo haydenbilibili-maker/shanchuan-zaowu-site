@@ -1,3 +1,4 @@
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 /**
  * 兼容旧「我的预约」路由：合并进预约参观页「我的预约」Tab，避免断链。
  * 深度链接 / 站内信 / 票据返回仍可打开本页，随即 redirect。
@@ -27,5 +28,6 @@ Page({
         });
       }
     });
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 });

@@ -52,6 +52,7 @@ const SAFE_IMAGE_EXPR = [
   /resolveShareImage\s*\(/,                     // 显式解析
   /shareImageUrl/,                              // 已解析的 data 字段（本项目约定名）
   /posterPath|tempFilePath|giftShareImageUrl|shareImagePath|heroImage(?:Url)?/,
+  /BRAND_FALLBACK_IMAGE/,                       // 主包品牌兜底图（本地路径，非 cloud://）
   /^\s*['"`]\//,                                // 本地包内路径 /assets/...
   /^\s*['"`]https?:\/\//,                       // 已是 https
   /urlMap\[/,                                   // 已由 batchTempFileURLs 映射过

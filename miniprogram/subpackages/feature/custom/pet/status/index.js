@@ -7,6 +7,7 @@ const {
 } = require('../../../utils/petMemorialHelper')
 const { trackBehavior } = require('../../../../../utils/trackBehavior')
 const { openAppModal } = require('../../../../../utils/appModal')
+const { pageShareAppMessage } = require('../../../../../utils/brandShareCard')
 
 Page({
   data: {
@@ -171,5 +172,6 @@ Page({
 
   goBack() {
     wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/atelier/index' }) })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 伴宠标本", "/subpackages/feature/custom/pet/index") }
 })

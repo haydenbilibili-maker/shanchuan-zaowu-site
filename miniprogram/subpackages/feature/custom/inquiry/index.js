@@ -2,6 +2,7 @@
 const { buildInquirySummary, buildDraftTitle } = require('../../utils/customHelper')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { openAppModal } = require('../../../../utils/appModal')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 Page({
   data: {
@@ -146,5 +147,7 @@ Page({
     wx.navigateBack({
       fail: () => wx.switchTab({ url: '/pages/atelier/index' })
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 定制咨询", "/subpackages/feature/custom/inquiry/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 定制咨询") }
 })

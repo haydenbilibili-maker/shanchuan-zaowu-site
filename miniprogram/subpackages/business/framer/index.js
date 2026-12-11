@@ -3,6 +3,7 @@ const imageUrl = require('../../../utils/imageUrl')
 const { resolveShareImage } = require('../../../utils/util');
 const { navigateToProductDetail } = require('../../../utils/productDetailNav');
 const { seedProductPreview } = require('../../../utils/productDetailCache');
+const { pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const FALLBACK_AVATAR = '/assets/icons/user.png';
 const FALLBACK_COVER = cdnPath('stores/store_shanhaizaowu.png');
@@ -62,6 +63,8 @@ Page({
     if (this.data.shareImageUrl) payload.imageUrl = this.data.shareImageUrl;
     return payload;
   },
+
+  onShareTimeline() { return pageShareTimeline("山海造物 · 装裱师") },
 
   async loadData(id, options = {}) {
     const silent = !!(options && options.silent);

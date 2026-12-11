@@ -2,6 +2,7 @@ const app = getApp();
 const db = wx.cloud.database();
 const { ensureOpenId, isOrderOwnedBy, denyOrderAccess } = require('../../../utils/orderScope');
 const { openAppModal } = require('../../../utils/appModal')
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 const {
   getPolicy,
   canUserRequestRefund,
@@ -261,5 +262,6 @@ Page({
       const m = String((err && err.message) || '');
       wx.showToast({ title: /上传失败$/.test(m) ? `${m}，请重试` : '提交没成功，请检查网络后再试', icon: 'none' });
     }
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 });

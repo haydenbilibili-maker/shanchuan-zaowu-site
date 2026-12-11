@@ -9,6 +9,7 @@ const { withAppModal } = require('../../../utils/appModal');
 const { drawMemberQr } = require('../utils/qrCanvas');
 const { todayKey, isActivityExpired } = require('../../../utils/activityExpiry');
 const { requestBookingSubscribe } = require('../utils/bookingSubscribe');
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const BOOKING_TYPE_CN = {
   museum_visit: '到店参观',
@@ -966,5 +967,7 @@ Page(withAppModal({
       console.error('发送提醒失败:', err);
       // 不阻塞主流程，静默失败
     }
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 活动预约", "/subpackages/business/booking/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 活动预约") }
 }));

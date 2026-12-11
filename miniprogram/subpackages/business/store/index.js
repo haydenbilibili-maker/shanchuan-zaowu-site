@@ -21,6 +21,7 @@ const { findNearestStore, formatDistance } = require('../../../utils/storeGeo')
 const { todayKey, isActivityExpired } = require('../../../utils/activityExpiry')
 const { getFirstImage, formatPrice } = require('../../../utils/util')
 const { getAuthorizedLocation } = require('../../../utils/locationAuth')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const db = wx.cloud.database()
 const LBS_SWITCH_KM = 1
@@ -754,5 +755,7 @@ Page(withAppModal({
       query: { from: 'store', storeId },
       failToast: '无法打开藏品'
     })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 这有店", "/subpackages/business/store/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 这有店") }
 }))

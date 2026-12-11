@@ -4,6 +4,7 @@ const { trackBehavior } = require('../../../utils/trackBehavior')
 const { buildSessionFrom } = require('../utils/supportHelper')
 const { ensureSession } = require('../../../utils/userSession')
 const { FRAMER_RECRUIT_BANNER_FILE_ID } = require('../../../config/cdn')
+const { pageShareTimeline } = require('../../../utils/brandShareCard')
 
 const SUPPORT_TOPIC = 'framer_recruit'
 const RECRUIT_PATH = '/subpackages/business/framer-recruit/index'
@@ -190,6 +191,8 @@ Page({
       imageUrl: this.data.heroImage
     }
   },
+
+  onShareTimeline() { return pageShareTimeline("标本师招募 · 山海造物") },
 
   goBack() {
     wx.navigateBack({

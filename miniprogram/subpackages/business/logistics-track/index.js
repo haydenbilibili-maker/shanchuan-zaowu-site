@@ -1,3 +1,4 @@
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 /**
  * 店长/超管查物流专用页（business 分包声明 logisticsPlugin）
  * 不走 C 端订单详情所有权校验，凭 waybillToken 或 orderId+ensureWxExpress 打开官方轨迹。
@@ -114,5 +115,6 @@ Page({
         wx.redirectTo({ url: '/subpackages/manager/manager/index' });
       }
     });
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 });

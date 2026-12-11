@@ -3,6 +3,7 @@
  * 删除两步确认（第一下只亮出「再点一次删除」），不弹原生框。
  */
 const N = require('../naturalist')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const app = getApp()
 const GUIDE = '/subpackages/feature/museum-guide/index'
@@ -67,5 +68,7 @@ Page({
 
   onGoGuide() {
     wx.navigateBack({ fail: () => wx.redirectTo({ url: GUIDE }) })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("博物君 · 观察笔记", "/subpackages/feature/museum-guide/notes/index") },
+  onShareTimeline() { return pageShareTimeline("博物君 · 观察笔记") }
 })

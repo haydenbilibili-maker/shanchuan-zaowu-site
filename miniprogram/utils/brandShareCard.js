@@ -201,12 +201,24 @@ function tabShareTimeline(k) {
   return { title: TAB_SHARE[k][0], imageUrl: BRAND_FALLBACK_IMAGE }
 }
 
+/** 任意页会话分享：固定品牌封面，避免微信截页面 */
+function pageShareAppMessage(title, path) {
+  return { title: String(title || '山海造物'), path: String(path || '/pages/index/index'), imageUrl: BRAND_FALLBACK_IMAGE }
+}
+
+/** 任意页朋友圈分享：固定品牌封面 */
+function pageShareTimeline(title) {
+  return { title: String(title || '山海造物'), imageUrl: BRAND_FALLBACK_IMAGE }
+}
+
 module.exports = {
   renderBrandShareImage,
   shareImagePayload,
   paintBrandShareCard,
   tabShareAppMessage,
   tabShareTimeline,
+  pageShareAppMessage,
+  pageShareTimeline,
   TAB_SHARE,
   BRAND_FALLBACK_IMAGE,
   W,

@@ -4,6 +4,7 @@
  */
 const N = require('../naturalist')
 const { ATLAS_SPECIES, ATLAS_SERIES } = require('../../config/atlasCatalog')
+const { pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const GUIDE = '/subpackages/feature/museum-guide/index'
 
@@ -19,6 +20,8 @@ Page({
     const c = this.data.card
     return { title: c ? `今日一物 · ${c.nameZh}` : '博物君 · 今日一物', path: '/subpackages/feature/museum-guide/daily/index' }
   },
+
+  onShareTimeline() { return pageShareTimeline("博物君 · 今日一问") },
 
   /** 问博物君关于它：带着问题过去自动发问 */
   onAsk() {

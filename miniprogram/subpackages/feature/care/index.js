@@ -6,6 +6,7 @@ const { loadUserSpecimens } = require('../utils/careSpecimens')
 const { fetchCareHub, getSeasonalTip } = require('../utils/careApi')
 const { carePlateOf } = require('../utils/atlasPlates')
 const easterEggHost = require('../../../utils/easterEggHost')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 /** 品类卡配刻版线描（与山海图鉴同一套；未登记的品类不配图，卡片照常） */
 function withPlates(cards) {
@@ -123,5 +124,7 @@ Page({
 
   goBack() {
     wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) })
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 标本养护", "/subpackages/feature/care/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · 标本养护") }
 })

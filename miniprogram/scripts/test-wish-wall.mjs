@@ -807,8 +807,8 @@ const INJECTIONS = {
   // **分享必须只读 `result.share`**。注入把 title 换成 result.title，判据必须变红。
   'sheet-share-reads-card-text': {
     file: 'miniprogram/subpackages/plays/utils/ritualPlayPage.js',
-    from: "      if (r && r.share && fromPlay) return { title: r.share, path }",
-    to: "      if (r && fromPlay) return { title: r.title, path }"
+    from: '      if (r && r.share && fromPlay) return { title: r.share, path, imageUrl: BRAND_FALLBACK_IMAGE }',
+    to: '      if (r && fromPlay) return { title: r.title, path, imageUrl: BRAND_FALLBACK_IMAGE }'
   },
   'share-from-never-reset': {
     file: 'miniprogram/subpackages/plays/utils/ritualPlayPage.js',
@@ -3377,7 +3377,7 @@ check(
 check(
   '★ 结果页分享必须是 <button open-type="share">（view 点了不会转发），且只读 result.share（工厂里没有 card 这个输入）',
   livePlays.every((p) => /<button[\s\S]{0,240}?open-type="share"[\s\S]{0,240}?bindtap="onShareTap"/.test(readSrc(playPageWxml(p)))) &&
-    /if \(r && r\.share && fromPlay\) return \{ title: r\.share, path \}/.test(readSrc('miniprogram/subpackages/plays/utils/ritualPlayPage.js')) &&
+    /if \(r && r\.share && fromPlay\) return \{ title: r\.share, path, imageUrl: BRAND_FALLBACK_IMAGE \}/.test(readSrc('miniprogram/subpackages/plays/utils/ritualPlayPage.js')) &&
     // 去注释再判：文件头那句「**没有** `card` 这个输入」是说明文字，不是代码（本仓 E7 老坑）
     !/\bcard\b/.test(stripComments(readSrc('miniprogram/subpackages/plays/utils/ritualPlayPage.js')))
 )

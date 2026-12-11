@@ -1,5 +1,6 @@
 // subpackages/business/ar/index.js
 const { getFrameStyle, getFrameOptions, DEFAULT_FRAME_ID } = require('../utils/customFrameStyles')
+const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 Page({
   data: {
@@ -156,5 +157,7 @@ Page({
   },
 
   goBack() { wx.navigateBack() },
-  error(e) { console.log(e.detail) }
+  error(e) { console.log(e.detail) },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · AR 体验", "/subpackages/business/ar/index") },
+  onShareTimeline() { return pageShareTimeline("山海造物 · AR 体验") }
 })

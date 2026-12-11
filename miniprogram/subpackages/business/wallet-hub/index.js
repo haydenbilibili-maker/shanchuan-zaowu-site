@@ -1,3 +1,4 @@
+const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 /**
  * 钱包枢纽（宿主页）—— 钱包 / 礼券夹 / 积分 三面板，页内切 tab（不做页面跳转，因此丝滑无感）
  *
@@ -76,5 +77,6 @@ Page({
   onHide() {
     const p = this.activePanel()
     if (p && typeof p.onHide === 'function') p.onHide()
-  }
+  },
+  onShareAppMessage() { return pageShareAppMessage("山海造物 · 把山海带回家", "/pages/index/index") }
 })

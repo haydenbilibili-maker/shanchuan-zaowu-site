@@ -11,6 +11,7 @@
  *   C 礼笺领取页：分享带 imageUrl（封缄卡，sealed: true），有离屏 #giftShareCanvas
  *   D 主包四个 Tab（馆藏 / 工坊 / 购物车 / 我的）：必须有 onShareAppMessage + onShareTimeline，
  *     走 tabShareAppMessage / tabShareTimeline（品牌兜底图；购物车/我的会话 path 落到首页）
+ *   E pageShareAppMessage / pageShareTimeline：分包页通用助手，固定品牌封面
  *
  * 用法：node miniprogram/scripts/check-brand-share-cover.mjs [--selftest]
  */
@@ -139,6 +140,17 @@ async function runChecks() {
     ok(new RegExp(`tabShareAppMessage\\('${key}'\\)`).test(s), `D ${name} 须走 tabShareAppMessage('${key}')`)
     ok(new RegExp(`tabShareTimeline\\('${key}'\\)`).test(s), `D ${name} 须走 tabShareTimeline('${key}')`)
   }
+
+  // E · 分包通用分享助手（2026-12-11 全链路）
+  {
+    ok(typeof U.pageShareAppMessage === 'function' && typeof U.pageShareTimeline === 'function', 'E 必须导出 pageShareAppMessage / pageShareTimeline')
+    const a = U.pageShareAppMessage('山海造物 · 测试', '/subpackages/feature/search/index')
+    ok(a.imageUrl === U.BRAND_FALLBACK_IMAGE && a.title === '山海造物 · 测试' && a.path === '/subpackages/feature/search/index', 'E pageShareAppMessage 须含 title/path/品牌封面')
+    const tl = U.pageShareTimeline('山海造物 · 测试')
+    ok(tl.imageUrl === U.BRAND_FALLBACK_IMAGE && tl.title === '山海造物 · 测试', 'E pageShareTimeline 须含 title/品牌封面')
+    const fallback = U.pageShareAppMessage('', '')
+    ok(fallback.path === '/pages/index/index' && fallback.imageUrl === U.BRAND_FALLBACK_IMAGE, 'E pageShareAppMessage 空参回落到首页 + 品牌封面')
+  }
   return fails
 }
 
@@ -153,7 +165,8 @@ const INJECTIONS = [
   { name: '领取页封面画藏品', file: P.recvJs, find: "        hasVoice: !!this.data.hasVoice,\n        sealed: true", replace: "        hasVoice: !!this.data.hasVoice,\n        sealed: false" },
   { name: '馆藏删掉转发钩子', file: P.catJs, find: "  onShareAppMessage() { return tabShareAppMessage('category') },", replace: "  onShareAppMessageX() { return tabShareAppMessage('category') }," },
   { name: '馆藏会话不走 tabShare', file: P.catJs, find: "return tabShareAppMessage('category')", replace: "return { title: '馆藏' }" },
-  { name: '购物车分享仍指向购物车', file: P.util, find: "  cart: ['山海造物 · 把山海带回家', '/pages/index/index'],", replace: "  cart: ['山海造物 · 把山海带回家', '/pages/cart/index']," }
+  { name: '购物车分享仍指向购物车', file: P.util, find: "  cart: ['山海造物 · 把山海带回家', '/pages/index/index'],", replace: "  cart: ['山海造物 · 把山海带回家', '/pages/cart/index']," },
+  { name: 'pageShare 不带品牌封面', file: P.util, find: 'function pageShareAppMessage(title, path) {\n  return { title: String(title || \'山海造物\'), path: String(path || \'/pages/index/index\'), imageUrl: BRAND_FALLBACK_IMAGE }\n}', replace: 'function pageShareAppMessage(title, path) {\n  return { title: String(title || \'山海造物\'), path: String(path || \'/pages/index/index\') }\n}' }
 ]
 
 async function main() {
@@ -164,7 +177,7 @@ async function main() {
     base.forEach((f) => console.error(`  - ${f}`))
     process.exit(1)
   }
-  if (!self) { console.log('✓ 分享封面守卫通过（首页 / 山海图鉴 / 博物君 / 礼笺领取页 / 四个 Tab 不截页面、封面不含个人信息）'); return }
+  if (!self) { console.log('✓ 分享封面守卫通过（首页 / 山海图鉴 / 博物君 / 礼笺领取页 / 四个 Tab / pageShare 助手不截页面、封面不含个人信息）'); return }
   let missed = 0
   for (const inj of INJECTIONS) {
     INJECT = inj

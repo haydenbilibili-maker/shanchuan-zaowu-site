@@ -479,6 +479,11 @@ function bootOrdersPage(js, total) {
     '../../../utils/appModal': { withAppModal: (o) => o },
     '../../../utils/orderScope': { ensureOpenId: async () => 'oMe', isOrderOwnedBy: (o, id) => !!o && o._openid === id, isGiftReceiverOf: () => false },
     '../utils/depositOrderDisplay': { resolveDepositDisplay: () => ({}) },
+    '../../../utils/brandShareCard': {
+      pageShareAppMessage: (title, path) => ({ title, path, imageUrl: '/assets/brand/share-fallback.jpg' }),
+      pageShareTimeline: (title) => ({ title, imageUrl: '/assets/brand/share-fallback.jpg' }),
+      BRAND_FALLBACK_IMAGE: '/assets/brand/share-fallback.jpg'
+    },
     // 2026-12-01 邮戳体系统一：列表邮戳用面单同一个 resolvePostmark（真源，无依赖）
     '../order-detail/postmark': (() => {
       const m = { exports: {} }
@@ -547,7 +552,19 @@ async function checkOrderPaging(src, check) {
 function loadBuildViewReview(js) {
   const head = js.slice(0, js.indexOf('\nPage({'))
   try {
-    return new Function(`${head}\nreturn typeof buildViewReview === 'function' ? buildViewReview : null`)()
+    // 顶层若有 require（如 brandShareCard 分享助手），必须给桩，否则 new Function 直接抛错 → B16 全红
+    return new Function('require', `${head}\nreturn typeof buildViewReview === 'function' ? buildViewReview : null`)(
+      (id) => {
+        if (String(id).includes('brandShareCard')) {
+          return {
+            pageShareAppMessage: (title, path) => ({ title, path, imageUrl: '/assets/brand/share-fallback.jpg' }),
+            pageShareTimeline: (title) => ({ title, imageUrl: '/assets/brand/share-fallback.jpg' }),
+            BRAND_FALLBACK_IMAGE: '/assets/brand/share-fallback.jpg'
+          }
+        }
+        throw new Error('unexpected require ' + id)
+      }
+    )
   } catch {
     return null
   }
