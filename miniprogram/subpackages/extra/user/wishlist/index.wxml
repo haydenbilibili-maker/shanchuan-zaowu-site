@@ -19,6 +19,8 @@
   <text class="tab-note" wx:if="{{tab === 'favorite'}}">有货藏品的个人备忘，不会通知馆员补货。</text>
   <text class="tab-note" wx:else>只用于售罄藏品：登记到货意向；付定金可进一步锁定优先制作权。</text>
 
+  <view wx:if="{{loadError}}" class="btn-go" aria-role="button" bindtap="retryList">{{loadError}} · 重试</view>
+  <text wx:if="{{depositUnknown}}" class="empty-sub">定金状态暂时无法确认，请以详情页为准</text>
   <view class="skeleton" wx:if="{{loading}}">
     <view class="sk-row" wx:for="{{[1,2,3]}}" wx:key="*this"></view>
   </view>
@@ -42,14 +44,15 @@
           <text class="tag sold" wx:if="{{item.soldOut || tab === 'wishlist'}}">售罄候补</text>
           <text class="tag deposit" wx:if="{{item.hasDeposit}}">定金意向</text>
         </view>
-        <text class="note" wx:if="{{tab === 'wishlist'}}">到货时馆员会优先联系你{{item.savedText ? ' · ' + item.savedText : ''}}</text>
+        <text class="note" wx:if="{{tab === 'wishlist'}}">已登记，可在山海有信查看到货消息{{item.savedText ? ' · ' + item.savedText : ''}}</text>
         <text class="note" wx:elif="{{item.savedText}}">{{item.savedText}}</text>
       </view>
       <view class="remove" catchtap="removeItem" data-id="{{item._id}}" data-pid="{{item.productId}}" hover-class="tap-press" hover-stay-time="80" hover-stop-propagation aria-role="button">移除</view>
     </view>
+    <view class="btn-go" wx:if="{{hasMore && !loadError}}" bindtap="onReachBottom" aria-role="button">{{loadingMore ? '读取中…' : '继续查看'}}</view>
   </view>
 
-  <view class="empty-state" wx:else>
+  <view class="empty-state" wx:elif="{{!loadError}}">
     <text class="empty-title">{{tab === 'favorite' ? '还没有收藏' : '还没有想要候补'}}</text>
     <text class="empty-sub">{{tab === 'favorite' ? '在藏品详情点「收藏」，即可记下心仪的那一件' : '售罄时点「想要」，到货会优先通知馆员'}}</text>
     <view class="btn-go" hover-class="tap-press" hover-stay-time="80" bindtap="goExplore">去馆里看看 ›</view>

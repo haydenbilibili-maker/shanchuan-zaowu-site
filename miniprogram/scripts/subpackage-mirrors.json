@@ -1,5 +1,10 @@
 [
   {
+    "source": "subpackages/extra/utils/careChecks.js",
+    "mirror": "subpackages/content/utils/careChecks.js",
+    "identical": true
+  },
+  {
     "source": "subpackages/feature/gift/giftShareCard.js",
     "mirror": "subpackages/manager/utils/giftShareCard.js",
     "identical": true

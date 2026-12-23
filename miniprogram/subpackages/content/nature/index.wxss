@@ -1,0 +1,36 @@
+.book { min-height: 100vh; box-sizing: border-box; padding: 42rpx 36rpx 108rpx; background: var(--color-bg); color: var(--color-text-primary); font-size: var(--fs-26); }
+.folio, .small, .number { font: var(--fs-20) var(--font-mono); letter-spacing: 2rpx; }
+.folio, .gold, .number, .notice, .action, .back, .links { color: var(--color-primary); }
+.heading { margin: 12rpx 0 18rpx; font: var(--fs-44) var(--font-brand); letter-spacing: 3rpx; }
+.tabs, .spread, .filters { display: flex; align-items: center; }
+.tabs { gap: 46rpx; color: var(--color-text-secondary); border-bottom: 1rpx solid var(--border-gold); margin-bottom: 32rpx; font-size: var(--fs-28); }
+.tabs > view { padding: 18rpx 0; border-bottom: 3rpx solid transparent; }
+.tabs .active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+.spread { justify-content: space-between; gap: 18rpx; }
+.paper { background: var(--brass-50); border-radius: var(--r-object); padding: 32rpx; color: var(--brass-900); }
+.small, .fine, .latin { color: var(--brass-700); }
+.caption, .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.plate { width: 220rpx; height: 220rpx; flex-shrink: 0; }
+.title { font: var(--fs-36) var(--font-brand); margin: 20rpx 0; }
+.latin { font: italic var(--fs-26) var(--font-brand); }
+.muted, .foot, .fine { font-size: var(--fs-24); line-height: 1.75; }
+.muted, .foot { color: var(--color-text-secondary); }
+.foot { margin-top: 34rpx; font-size: var(--fs-22); }
+.essay, .ask { font: var(--fs-28)/1.85 var(--font-brand); margin: 18rpx 0; }
+.ask { padding: 14rpx 0; color: var(--color-text-body); }
+.section { font: var(--fs-32) var(--font-brand); margin: 42rpx 0 18rpx; }
+.row { padding: 28rpx 0; border-bottom: 1rpx solid var(--border-gold); }
+.number { font-size: var(--fs-24); }
+.name { font: var(--fs-30) var(--font-brand); }
+.action, .links > navigator { padding: 30rpx 0; }
+.notice, .back { margin-bottom: 24rpx; }
+.action, .button { text-align: center; }
+.button { flex: 1; padding: 24rpx 0; border-radius: var(--r-object); border: 1rpx solid var(--color-primary); background: var(--color-primary); color: var(--color-bg); }
+.outline { background: transparent; color: var(--color-primary); }
+.query { height: 88rpx; padding: 0 26rpx; background: var(--color-bg-elevated); border: 1rpx solid var(--border-gold); border-radius: var(--r-object); }
+.filters { flex-wrap: wrap; gap: 14rpx; margin-top: 24rpx; }
+.pill { font-size: var(--fs-24); padding: 12rpx 24rpx; border-radius: 40rpx; border: 1rpx solid var(--border-gold); color: var(--color-primary); }
+.on { color: var(--color-bg); background: var(--color-primary); }
+.results { padding: 32rpx 0; }
+.track { height: 5rpx; background: var(--border-gold); margin-top: 20rpx; }
+.track > view { height: 100%; background: var(--color-primary); }

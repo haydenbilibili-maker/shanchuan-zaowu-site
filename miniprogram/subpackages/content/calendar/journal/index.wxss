@@ -1,0 +1,28 @@
+.book { padding: 44rpx 36rpx 100rpx; color: var(--color-text-primary); }
+.folio, .number, .date { font: var(--fs-20) var(--font-mono); letter-spacing: 2rpx; }
+.folio, .link, .date { color: var(--color-primary); }
+.title { margin: 10rpx 0; font: var(--fs-44) var(--font-brand); }
+.copy, .intro, .foot { font-size: var(--fs-26); line-height: 1.7; color: var(--color-text-body); }
+.intro, .foot { margin-top: 36rpx; }
+.foot { color: var(--color-text-secondary); font-size: var(--fs-22); }
+.paper { margin: 36rpx 0 22rpx; padding: 0 32rpx; background: var(--brass-50); color: var(--brass-700); border-radius: var(--r-object); }
+.between, .tabs, .specimen { display: flex; align-items: center; justify-content: space-between; }
+.between { min-height: 80rpx; font-size: var(--fs-24); }
+.swap { padding: 22rpx 0 22rpx 24rpx; flex-shrink: 0; }
+.specimen { gap: 30rpx; padding: 22rpx 0; border-top: 1rpx solid var(--border-gold); }
+.plate { width: 220rpx; height: 206rpx; flex-shrink: 0; }
+.caption { flex: 1; }
+.name { margin: 12rpx 0; font: var(--fs-40) var(--font-brand); color: var(--color-bg); }
+.latin { font: italic var(--fs-24) Georgia, serif; }
+.detail { padding: 0 0 22rpx; font-size: var(--fs-26); color: var(--color-bg); line-height: 1.7; }
+.actions { border-top: 1rpx solid var(--border-gold); font-size: var(--fs-26); }
+.actions > view, .tabs > view { padding: 24rpx 0; }
+.tabs { justify-content: flex-start; gap: 38rpx; color: var(--color-text-secondary); font-size: var(--fs-26); }
+.active { color: var(--color-primary); border-bottom: 3rpx solid var(--color-primary); }
+.search { margin-top: 14rpx; padding: 0 22rpx; height: 80rpx; font-size: var(--fs-26); border: 1rpx solid var(--border-gold); border-radius: var(--r-object); }
+.entry { padding: 14rpx 0 24rpx; border-bottom: 1rpx solid var(--border-gold); }
+.species { font: var(--fs-32) var(--font-brand); }
+.note { white-space: pre-wrap; word-break: break-all; }
+.link { padding: 28rpx; text-align: center; font-size: var(--fs-26); }
+
+.year-link { padding: 22rpx 0 22rpx 24rpx; color: var(--color-primary); }

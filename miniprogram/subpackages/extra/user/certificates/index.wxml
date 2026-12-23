@@ -15,6 +15,11 @@
     <view class="filter {{filter === 'given' ? 'on' : ''}}" data-key="given" bindtap="onFilter" hover-class="tap-press" hover-stay-time="80">赠出</view>
   </view>
 
+  <navigator class="care-entry" wx:if="{{!loading && !loadError && holderCount && filter !== 'given'}}"
+    url="/subpackages/extra/user/care-log/index" hover-stay-time="80" hover-class="tap-press-soft">
+    <text>养护记录</text><text>查看指南与检查日期 ›</text>
+  </navigator>
+
   <view class="cert-grid" wx:if="{{visible.length}}">
     <block wx:for="{{visible}}" wx:key="_id">
       <view class="cert-item stagger-item {{item.sealed ? 'is-sealed' : ''}}" style="animation-delay: {{index < 8 ? index * 0.06 : 0.48}}s" hover-class="tap-press-soft" hover-stay-time="80" bindtap="viewCert" data-id="{{item._id}}" aria-role="button" aria-label="{{item.displayTitle}}{{item.kindLabel ? '，' + item.kindLabel : ''}}">

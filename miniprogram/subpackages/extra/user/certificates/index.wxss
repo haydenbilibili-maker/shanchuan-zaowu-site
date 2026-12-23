@@ -271,3 +271,5 @@ page {
   .c-wax,
   .c-wax-half { transition: none; }
 }
+
+.care-entry { display: flex; justify-content: space-between; padding: 28rpx 0; margin-bottom: 24rpx; color: var(--color-primary); border-bottom: 1rpx solid var(--border-gold); font-size: var(--fs-26); }

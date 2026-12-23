@@ -1,0 +1,110 @@
+<view class="book">
+  <text class="folio">NATURAL HISTORY　/　2027</text>
+  <view class="heading">自然博物志</view>
+  <view class="muted" wx:if="{{loading}}">正在整理图版…</view>
+  <view class="action" wx:elif="{{error}}" bindtap="onShow" aria-role="button">{{error}} · 重新读取</view>
+  <block wx:elif="{{enabled}}">
+    <view class="tabs">
+      <view wx:for="{{tabs}}" wx:key="id" data-tab="{{item.id}}" bindtap="select" aria-role="button"
+        class="{{tab === item.id ? 'active' : ''}}">{{item.label}}</view>
+    </view>
+    <view class="notice" wx:if="{{warning || notice}}">{{warning}} {{notice}}</view>
+    <block wx:if="{{focus}}">
+      <view class="spread back">
+        <text>{{focus.title}}</text>
+        <text data-tab="{{tab}}" bindtap="select" aria-role="button">返回列表 ›</text>
+      </view>
+      <view class="paper">
+        <view class="spread">
+          <view class="caption">
+            <view class="small">{{focus.label}}　{{focus.term}} · {{focus.category}}</view>
+            <view class="title">{{focus.name}}</view>
+            <view class="latin">{{focus.latin}}</view>
+          </view>
+          <image wx:if="{{plate}}" class="plate" src="{{plate}}" mode="aspectFit" binderror="noPicture" />
+        </view>
+        <view class="essay">{{focus.essay}}</view>
+        <view wx:if="{{focus.origin}}" class="fine">分布　{{focus.origin}}</view>
+        <view wx:if="{{focus.habit}}" class="fine">习性　{{focus.habit}}</view>
+      </view>
+      <view class="ask">观察一下　{{focus.ask}}</view>
+      <view class="spread controls">
+        <view class="button" bindtap="mark" aria-role="button" wx:if="{{!warning}}">{{focus.read ? '已读 · 撤销' : '标为已读'}}</view>
+        <view class="button outline" bindtap="bookmark" aria-role="button">{{saved ? '取消收藏' : '收藏日签'}}</view>
+      </view>
+      <view class="spread links">
+        <navigator url="/subpackages/content/calendar/index/index?date={{focus.date}}">日签与笔记 ›</navigator>
+        <navigator wx:if="{{atlas && focus.atlasId}}" url="/subpackages/feature/collection/detail/index?id={{focus.atlasId}}">图鉴 ›</navigator>
+        <navigator wx:if="{{guide}}" url="{{guideUrl}}">问馆员 ›</navigator>
+      </view>
+      <navigator class="spread row gold" url="/subpackages/content/study/index?day={{focus.day}}">
+        <text>对照研读</text><text>找一种来比较 ›</text>
+      </navigator>
+      <view class="section" wx:if="{{focus.siblings.length}}">同辑阅读</view>
+      <view class="spread row" wx:for="{{focus.siblings}}" wx:key="day" bindtap="open" data-day="{{item.day}}" aria-role="button">
+        <text class="number">0{{index + 1}}</text>
+        <text class="name {{item.day === focus.day ? 'gold' : ''}}">{{item.name}}</text>
+        <text class="muted">{{item.read ? '已读 ' : ''}}{{item.day === focus.day ? '本页' : '›'}}</text>
+      </view>
+    </block>
+    <block wx:elif="{{tab === 'topics'}}">
+      <view class="paper spread" bindtap="topic" data-id="{{lead.id}}" aria-role="button">
+        <view class="caption">
+          <view class="small">{{lead.label}}　/　{{lead.count}} · {{lead.days.length}} 页</view>
+          <view class="title">{{lead.title}}</view>
+          <view class="fine">翻到《{{lead.name}}》 ›</view>
+        </view>
+        <image wx:if="{{plate}}" class="plate" src="{{plate}}" mode="aspectFit" binderror="noPicture" />
+      </view>
+      <view class="spread section">
+        <text>更多专题</text>
+        <text class="muted" data-tab="index" bindtap="select" aria-role="button">检索 {{stats.total}} 页 ›</text>
+      </view>
+      <view class="spread row" wx:for="{{others}}" wx:key="id" bindtap="topic" data-id="{{item.id}}" aria-role="button">
+        <text class="name">{{item.title}}</text><text class="number">{{item.count}} / {{item.days.length}}　›</text>
+      </view>
+      <navigator class="spread row gold" url="/subpackages/content/study/index">
+        <text>博物研习室</text><text>六辑辨识挑战 ›</text>
+      </navigator>
+      <view class="spread section" bindtap="personalize" aria-role="button">
+        <text>首页兴趣推荐</text><text class="pill {{interested ? 'on' : ''}}">{{interested ? '已开启 · 关闭' : '开启'}}</text>
+      </view>
+      <view class="muted">开启后，按专题内日签的收藏和笔记日期推荐，不分析正文。关闭后按日期轮换，优先续读。</view>
+    </block>
+    <block wx:elif="{{tab === 'index'}}">
+      <input class="query" value="{{query}}" bindinput="input" maxlength="60" placeholder="搜物种、学名、节气或日期" confirm-type="search" />
+      <view class="filters">
+        <view wx:for="{{categories}}" wx:key="*this" class="pill {{category === item ? 'on' : ''}}" data-category="{{item}}" bindtap="category" aria-role="button">{{item}}</view>
+      </view>
+      <view class="spread results">
+        <text class="muted">{{total}} 页</text>
+        <text class="gold" bindtap="onlyRead" aria-role="button">{{readOnly ? '显示全部进度' : '只看已读'}}</text>
+        <text class="gold" bindtap="clear" aria-role="button">重置</text>
+      </view>
+      <view wx:if="{{!total}}" class="muted">这一页没有匹配的记录，试试其他分类或关键词。</view>
+      <view class="spread row" wx:for="{{rows}}" wx:key="day" bindtap="open" data-day="{{item.day}}" aria-role="button">
+        <text class="number">{{item.label}}</text><text class="name">{{item.name}}</text>
+        <text class="muted">{{item.read ? '已读 · ' : ''}}{{item.category}} ›</text>
+      </view>
+      <view class="action" wx:if="{{rows.length < total}}" bindtap="more" aria-role="button">再翻一页　{{rows.length}} / {{total}}</view>
+    </block>
+    <block wx:else>
+      <view class="paper">
+        <view class="small">2027　/　阅读足迹</view>
+        <view class="title">读过 {{stats.count}} 页 · {{stats.kinds}} 类</view>
+        <view class="fine">完成 {{stats.finished}} 辑专题　达成 {{stats.earned}} 项里程碑</view>
+      </view>
+      <view class="section">我的里程碑</view>
+      <view wx:for="{{stats.awards}}" wx:key="title" class="row">
+        <view class="spread">
+          <text class="name">{{item.title}}</text>
+          <text class="number">{{item.earned ? '已达成' : item.count + ' / ' + item.goal + ' ' + item.unit}}</text>
+        </view>
+        <view class="track"><view style="width: {{item.earned ? 100 : item.count * 100 / item.goal}}%"></view></view>
+      </view>
+      <view class="action" data-tab="index" bindtap="history" aria-role="button">{{stats.count ? '重温读过的日签' : '翻开第一篇'}} ›</view>
+      <view class="muted">手动标记已读后计入，撤销时同步更新。阅读足迹不计为日戳或图鉴采集。</view>
+    </block>
+    <view class="foot">阅读进度、推荐偏好和日签收藏保存在本机，同设备账号共用。</view>
+  </block>
+</view>

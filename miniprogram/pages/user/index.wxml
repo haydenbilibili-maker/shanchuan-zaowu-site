@@ -308,8 +308,13 @@
     <view class="panel-head">
       <text class="ph-title">馆藏与内容</text>
       <text class="ph-en">COLLECTION</text>
+      <navigator class="ph-more archive-link" url="/subpackages/content/archive/index" hover-class="tap-press-soft" hover-stay-time="80">个人博物档案 ›</navigator>
     </view>
     <view class="svc-grid is-n{{svcCount}}">
+      <navigator class="svc-tile" wx:if="{{showNatureCalendar}}" url="/subpackages/content/calendar/journal/index" hover-stay-time="80" hover-class="tap-press-soft">
+        <image class="m-img" src="/assets/icons/calendar_gold.png" mode="aspectFit"></image>
+        <text class="svc-cn">观察手记</text>
+      </navigator>
       <view class="svc-tile" hover-class="tap-press-soft" hover-stay-time="80" bindtap="handleMenuClick" data-path="collection" wx:if="{{showAtlas}}">
         <image class="m-img" src="/assets/icons/atlas.png" mode="aspectFit"></image>
         <text class="svc-cn">山海图鉴</text>

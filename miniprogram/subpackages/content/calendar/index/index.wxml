@@ -22,6 +22,13 @@
     </view>
   </view>
 
+  <view class="cal-tools" wx:if="{{day && view === 'day'}}">
+    <view bindtap="toggleBookmark" aria-role="button" aria-label="{{bookmarked ? '取消收藏日签' : '收藏日签'}}">{{bookmarked ? '已收藏 · 取消' : '＋ 收藏日签'}}</view>
+    <view wx:if="{{resume}}" bindtap="resumeReading" aria-role="button">接着读 {{resume}}</view>
+    <view bindtap="openJournal" aria-role="button">观察手记 ›</view>
+  </view>
+  <view class="cal-warning" wx:if="{{journalError}}">{{journalError}}</view>
+
   <!-- 日签 -->
   <block wx:if="{{view === 'day' && day}}">
     <!-- 纸本：日签下面叠着还没撕的页（越往年底越薄）；翻日时旧页像撕页历一样掀走 -->
@@ -210,6 +217,7 @@
     <view class="mn">
       <view class="ask-head"><text class="season-en">MY OBSERVATION</text><text class="ask-t">我的观察</text><text class="mn-lock">只存在这台手机</text></view>
       <view class="mn-box" wx:if="{{noteEditing}}">
+        <text class="notice-tx" wx:if="{{noteError}}">{{noteError}}</text>
         <textarea class="mn-ta" value="{{noteDraft}}" maxlength="{{noteMax}}" auto-height focus placeholder="今天在身边看到的：一朵花、一只鸟、一阵风……" placeholder-class="mn-ph" bindinput="onNoteInput" />
         <view class="mn-bar">
           <text class="mn-n">{{noteDraft.length}} / {{noteMax}}</text>
@@ -228,7 +236,7 @@
     </view>
 
     <!-- 图鉴联动 -->
-    <view class="atlas-row" wx:if="{{atlasNote}}" bindtap="onOpenAtlas" hover-class="tap-press-soft" hover-stay-time="80">
+    <view class="atlas-row" wx:if="{{atlasOpen && atlasNote}}" bindtap="onOpenAtlas" hover-class="tap-press-soft" hover-stay-time="80">
       <view class="signal-light {{atlasLit && isToday ? 'lamp-success' : 'lamp-muted'}}"></view>
       <text class="atlas-tx">{{atlasNote}}</text>
       <text class="atlas-go">翻开 ›</text>
@@ -246,6 +254,10 @@
       <view class="btn-ghost act-btn" bindtap="onSavePoster" hover-class="tap-press" hover-stay-time="80">
         <text>{{saving ? '正在画日签…' : '保存日签图片'}}</text>
       </view>
+    </view>
+    <view wx:if="{{syncError}}" class="notice" bindtap="refreshToday" aria-role="button">
+      <text class="notice-tx">{{syncError}}</text>
+      <text class="notice-link">重新同步 ›</text>
     </view>
     <view class="notice {{newBadge ? 'has-badge' : ''}}" wx:if="{{notice}}">
       <view class="notice-badge" wx:if="{{newBadge}}" aria-hidden="true"><text class="notice-badge-ch">{{newBadge}}</text></view>

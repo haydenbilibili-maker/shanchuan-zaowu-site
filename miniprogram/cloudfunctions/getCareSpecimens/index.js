@@ -1,7 +1,7 @@
 /**
  * 标本养护 — 我的藏品 / 订单上下文（云函数侧，真机 openid 可靠）
  * action:
- *   list（默认）/ orderContext
+ *   list（默认）/ orderContext / careTickets（仅本人养护留言）
  *   saveCertificate —— 证书首次签发后固化：签发时间 certMeta.issuedAt + 本人那一版证书图 fileID（之后打开直接展示，不再重绘）
  */
 const cloud = require('wx-server-sdk')
@@ -251,6 +251,10 @@ exports.main = async (event) => {
   }
 
   try {
+    if (action === 'careTickets') {
+      const { customerTickets } = require('./customerTickets')
+      return await customerTickets(db, openid, event)
+    }
     if (action === 'orderContext') {
       if (!orderId) return { success: false, msg: '缺少 orderId' }
       return loadOrderContext(openid, orderId, productId)

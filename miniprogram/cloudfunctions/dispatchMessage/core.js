@@ -109,7 +109,18 @@ async function writeMessage(db, payload) {
   // 根本没有 photos 键，读到 undefined 与读到 [] 走的是同一个「不渲染」分支。
   if (Array.isArray(photos) && photos.length) data.photos = photos
 
-  const addRes = await db.collection('user_messages').add({ data })
+  // 仅候补回柜通知使用批次级唯一键，覆盖并发与跨日重试。
+  const batched = type === 'wishlist_available' && /:[a-f0-9]{32}$/.test(relatedId)
+  if (batched) data._id = require('crypto').createHash('sha256').update(dedupeKey).digest('hex').slice(0, 32)
+  let addRes
+  try {
+    addRes = await db.collection('user_messages').add({ data })
+  } catch (e) {
+    if (!batched) throw e
+    const old = await db.collection('user_messages').doc(data._id).get()
+    if (!old.data || old.data.dedupeKey !== dedupeKey) throw e
+    return data._id
+  }
 
   try {
     await db.collection('notification_logs').add({

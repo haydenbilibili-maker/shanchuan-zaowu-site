@@ -1,7 +1,7 @@
 /**
  * 博物日历 · 日签画布（2026-12-06）
  *
- * 两种画幅，都画在页面里一块离屏 2d canvas 上：
+ * 三种画幅，都画在页面里一块离屏 2d canvas 上：
  * 落款统一用方寸篆印（2026-12-07）。
  *   share  5:4（500×400）：转发卡片封面。只有日期、节气与物种，不含任何用户信息（同 utils/brandShareCard 口径）。
  *   poster 600×1100：「保存日签」到相册的整页日签：刻版线描、短文、古名典籍与物候（2.0）；
@@ -28,7 +28,8 @@ const SEAL = '#9E3B2E'
 
 const SIZES = {
   share: { w: 500, h: 400 },
-  poster: { w: 600, h: 1100 }
+  poster: { w: 600, h: 1100 },
+  year: { w: 600, h: 840 }
 }
 
 /** 页脚小程序码（产品负责人提供的「山海造物」小程序码；扫码进小程序首页） */
@@ -101,6 +102,53 @@ function outlineSeal(ctx, x, y, text, size) {
 /** 品牌落款：方寸篆印（VIS 3.0 方案 B）实心朱砂钤印，与 utils/brandSeal.js 同一份几何 */
 function brandStamp(ctx, cx, cy, size) {
   drawBrandSeal(ctx, cx, cy, size, { color: SEAL, ground: PAPER, rotate: -6 })
+}
+
+// 年鉴只使用公开物种元数据与本机汇总，不绘制笔记正文、订单、身份或门店信息。
+function paintYear(ctx, species, w, h, stats) {
+  ctx.save()
+  const middle = w / 2
+  ctx.strokeStyle = BRASS
+  ctx.lineWidth = 1
+  ctx.strokeRect(22, 22, w - 44, h - 44)
+  ctx.strokeRect(28, 28, w - 56, h - 56)
+  ctx.fillStyle = BRASS
+  ctx.font = '16px monospace'
+  ctx.fillText('SHANHAI   /   FOUR SEASONS', 52, 68)
+  ctx.textAlign = 'right'
+  ctx.fillText(stats.preview ? '2027 · 预览' : '2027', w - 52, 68)
+  hairline(ctx, 50, 89, w - 50, 89)
+  ctx.textAlign = 'center'
+  ctx.fillStyle = INK
+  ctx.font = '38px serif'
+  ctx.fillText('我的四季观察', middle, 148)
+  plate(ctx, species, middle - 136, 168, 272)
+  ctx.font = '30px serif'
+  ctx.fillText(species.name, middle, 480, w - 110)
+  ctx.font = 'italic 17px serif'
+  ctx.fillStyle = BRASS
+  ctx.fillText(species.latin, middle, 511, w - 104)
+  ctx.font = '18px serif'
+  ctx.fillText(species.term + '  ·  ' + species.category, middle, 546)
+  hairline(ctx, 50, 572, w - 50, 572)
+  const cells = [[stats.total, '收录日签'], [stats.classes, '收录门类'], [stats.progress, '观察节气']]
+  cells.forEach(([n, label], i) => {
+    ctx.fillStyle = INK
+    ctx.font = '36px serif'
+    ctx.fillText(String(n), 135 + i * 165, 628)
+    ctx.fillStyle = BRASS
+    ctx.font = '18px serif'
+    ctx.fillText(label, 135 + i * 165, 661)
+  })
+  hairline(ctx, 50, 691, w - 50, 691)
+  ctx.textAlign = 'left'
+  ctx.font = '23px serif'
+  ctx.fillText('山海造物  ·  博物日历', 56, 742)
+  ctx.fillStyle = INK_SOFT
+  ctx.font = '17px serif'
+  ctx.fillText('本机手记  /  按 2027 年日签日期整理', 56, 775)
+  brandStamp(ctx, w - 94, 752, 64)
+  ctx.restore()
 }
 
 function paintShare(ctx, day, w, h, opt = {}) {
@@ -302,7 +350,7 @@ function getCanvasNode(selector, component) {
  * @param {string} selector  离屏 canvas 的选择器
  * @param {*} component      页面实例（this）
  * @param {object} day       calendarData.dayView() 的结果
- * @param {'share'|'poster'} mode
+ * @param {'share'|'poster'|'year'} mode
  * @param {{stamped?: boolean}} [opt]  stamped = 今天已盖日戳（日签上叠一枚邮戳）
  * @returns {Promise<string>} 临时文件路径；失败返回 ''
  */
@@ -320,7 +368,8 @@ async function renderCalendarCard(selector, component, day, mode, opt) {
     ctx.fillRect(0, 0, size.w, size.h)
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
-    if (mode === 'poster') {
+    if (mode === 'year') paintYear(ctx, day, size.w, size.h, opt)
+    else if (mode === 'poster') {
       const qr = await loadImage(canvas, QR_SRC)
       paintPoster(ctx, day, size.w, size.h, Object.assign({}, opt || {}, { qr }))
     }
@@ -328,13 +377,11 @@ async function renderCalendarCard(selector, component, day, mode, opt) {
     return await new Promise((resolve) => {
       wx.canvasToTempFilePath({
         canvas,
-        x: 0,
-        y: 0,
-        width: size.w,
-        height: size.h,
+        // 年鉴导出整个 2D 画布，包含高分屏底边和落款。
+        ...(mode === 'year' ? {} : { x: 0, y: 0, width: size.w, height: size.h }),
         destWidth: size.w * dpr,
         destHeight: size.h * dpr,
-        fileType: mode === 'poster' ? 'png' : 'jpg',
+        fileType: mode === 'share' ? 'jpg' : 'png',
         quality: 0.92,
         success: (r) => resolve(r.tempFilePath || ''),
         fail: () => resolve('')
@@ -346,4 +393,4 @@ async function renderCalendarCard(selector, component, day, mode, opt) {
   }
 }
 
-module.exports = { renderCalendarCard, paintShare, paintPoster, SIZES, QR_SRC, wrapText, hairline }
+module.exports = { renderCalendarCard, paintYear, paintShare, paintPoster, SIZES, QR_SRC, wrapText, hairline }

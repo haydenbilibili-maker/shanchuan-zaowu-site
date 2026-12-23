@@ -65,6 +65,14 @@ const GUARDED = {
   'subpackages/feature/wish-labels/index.js': { re: /this\.blockSinglePage\(\)/, fns: ['openCompose', 'toggleEcho', 'goQian', 'onNavBack'] },
 }
 const PRIVATE_PAGES = [
+  'subpackages/extra/user/care-tickets/index.js',
+  'subpackages/content/seasons/index.js',
+  'subpackages/content/nature/index.js',
+  'subpackages/content/study/index.js',
+  'subpackages/content/archive/index.js',
+  'subpackages/content/calendar/journal/index.js',
+  'subpackages/extra/user/care-log/index.js',
+  'subpackages/content/visit/index.js',
   'subpackages/feature/gift/receive/index.js',
   'subpackages/business/certificate/index.js',
   'subpackages/feature/identify/share/index.js',

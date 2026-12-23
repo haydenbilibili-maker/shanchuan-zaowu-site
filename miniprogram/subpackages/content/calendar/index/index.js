@@ -27,6 +27,7 @@ const { plateUri } = require('../plates/index')
 const { MONTH_PICKS, TERM_GIFTS } = require('../data/almanacConfig')
 const { readStamps, mergeStamps, streaks, newBadges } = require('../utils/stampBook')
 const { sunTimes, moonPhase, moonSvg } = require('../utils/sky')
+const journal = require('../utils/journal')
 const { quizFor } = require('../utils/dayQuiz')
 
 /** 今日一题与我的观察：只存本机（观察是私人笔记，不上云、不进分享图） */
@@ -86,12 +87,16 @@ Page({
     guideOpen: false,
     needAlbumAuth: false,
     saving: false,
+    atlasOpen: true,
+    syncError: '',
     stampCount: 0
   },
 
   onLoad(query) {
     const today = todayCst()
+    this._followToday = !(query && query.date)
     this._today = today
+    this._drafts = {}
     this._stamps = readStamps()
     const date = clampDate((query && query.date) || today)
     this.setData({
@@ -101,9 +106,9 @@ Page({
     })
     // 2026-12-07：内容开关新增「博物日历」——关掉后深链也不可达（入口已隐藏）
     this.guardOpen().then((ok) => {
-      if (!ok) return
-      this.showDate(date)
-      this.collectToday()
+      if (!ok || this._disposed) return
+      this.showDate(this._followToday ? clampDate(this._today) : date, this._followToday)
+      if (!this._hidden) this.refreshToday()
     })
   },
 
@@ -112,7 +117,7 @@ Page({
     try {
       const { fetchContentDisplayFlags } = require('../../../../utils/contentDisplayFlags')
       const { flags } = await fetchContentDisplayFlags()
-      this.setData({ guideOpen: !!(flags && flags.museumGuideOpen === true) })
+      this.setData({ atlasOpen: flags.showAtlas !== false, guideOpen: !!(flags && flags.museumGuideOpen === true) })
       if (flags && flags.showNatureCalendar === false) {
         wx.switchTab({
           url: '/pages/index/index',
@@ -125,13 +130,43 @@ Page({
   },
 
   onShow() {
-    // 从集章册回来时，本地记录可能已与云端合并过
-    if (!this._today) return
-    this._stamps = readStamps()
-    if (this.data.day) this.setData({ stampCount: Object.keys(this._stamps).length })
+    this._hidden = false
+    if (this.data.day) this.refreshToday()
   },
 
-  showDate(date) {
+  onHide() {
+    this._hidden = true
+    clearTimeout(this._midnight)
+  },
+
+  refreshToday() {
+    clearTimeout(this._midnight)
+    const today = todayCst()
+    const switched = today !== this._today
+    this._today = today
+    this._stamps = { ...this._stamps, ...readStamps() }
+    this.setData({ stampCount: Object.keys(this._stamps).length })
+    if (switched) {
+      this.setData({ preview: today < YEAR + '-01-01', atlasLit: false, newBadge: '', syncError: '' })
+      this.showDate(this._followToday ? clampDate(today) : this.data.day.date, this._followToday)
+    } else {
+      const day = this.data.day
+      const stamped = !!this._stamps[day.mmdd]
+      if (stamped !== this.data.stamped) {
+        this.setData({ stamped, postmark: stamped ? postmarkView(day, 200) : null })
+        this._shareImageUrl = ''
+        this.prepareShareImage(day)
+      }
+    }
+    // 下一次北京时间零点。后台恢复直接重算，避免依赖暂停期间的计时器。
+    const ms = 86400000 - (Date.now() + 28800000) % 86400000
+    this._midnight = setTimeout(() => this.refreshToday(), ms + 100)
+    this.collectToday()
+  },
+
+  showDate(date, followToday = false) {
+    this._followToday = followToday
+    if (this.data.day && this.data.noteEditing) this._drafts[this.data.day.mmdd] = this.data.noteDraft
     const day = dayView(date)
     const left = 364 - day.index
     const isToday = day.date === this._today
@@ -139,13 +174,18 @@ Page({
     const plate = plateUri(day.mmdd)
     const sun = sunTimes(YEAR, day.month, day.day)
     const moon = moonPhase(day.lunar)
+    if (!this.data.day || this.data.day.date !== day.date) {
+      journal.record('calendar_day_view', day.date, followToday ? 'today' : 'date')
+    }
     this.setData({
+      ...journal.state(day, !followToday && !this.data.gift),
       sky: { rise: sun.rise, set: sun.set, len: sun.lenText, moon: moon ? moon.name : '', moonImg: moon ? moonSvg(moon, '#FFFCF2', 'rgba(90,68,38,0.42)') : '' },
       term: termInfo(date),
       quiz: this.quizView(day),
+      noteError: '',
       note: readMap(NOTE_KEY)[day.mmdd] || '',
-      noteEditing: false,
-      noteDraft: '',
+      noteEditing: Object.prototype.hasOwnProperty.call(this._drafts, day.mmdd),
+      noteDraft: this._drafts[day.mmdd] || '',
       pad: left > 240 ? 3 : left > 120 ? 2 : left > 0 ? 1 : 0,
       asks: asksFor(day),
       day,
@@ -176,28 +216,40 @@ Page({
     return `这一种在山海图鉴第 ${day.atlasId} 页 · 在当天打开日签可以点亮`
   },
 
-  /** 真实的今天 → 让云函数判定：盖日戳（集章册）+ 点亮图鉴；同一天只调一次 */
+  /** 日戳和图鉴可以独立成功。只信服务端日期，失败时允许同日重试。 */
   collectToday() {
     const today = this._today
-    if (!today || today.slice(0, 4) !== String(YEAR)) return
+    if (!today || today.slice(0, 4) !== String(YEAR) || this._collecting === today) return
     const mmdd = today.slice(5, 7) + today.slice(8, 10)
-    const key = `calendar_lit_${today}`
-    try {
-      if (wx.getStorageSync(key)) {
-        this.setData({ atlasLit: true, atlasNote: this.atlasNoteFor(this.data.day, this.data.isToday) })
-        return
-      }
-    } catch (e) { /* 存储不可用则照常请求 */ }
-    wx.cloud
+    const needsAtlas = !!dayView(today).atlasId
+    const key = 'calendar_lit_' + today
+    let lit = this._litDate === today
+    try { lit = lit || !!wx.getStorageSync(key) } catch (e) { /* 无缓存仍可同步 */ }
+    if (lit) this.setData({ atlasLit: true })
+    this.setData({ atlasNote: this.atlasNoteFor(this.data.day, this.data.isToday) })
+    if (this._stamps[mmdd] && (!needsAtlas || lit)) {
+      this.setData({ syncError: '' })
+      return
+    }
+    this._collecting = today
+    this.setData({ syncError: '' })
+    return wx.cloud
       .callFunction({ name: 'manageAtlas', data: { action: 'collectCalendarDay' } })
       .then((res) => {
+        if (this._disposed || this._today !== today) return
         const r = (res && res.result) || {}
+        journal.record('calendar_stamp_result', today, r.mmdd !== mmdd ? 'mismatch' :
+          r.stamp && r.stamp.stamped ? (r.stamp.first ? 'first' : 'confirmed') : 'pending')
+        if (r.mmdd !== mmdd) {
+          this.setData({ syncError: '当天记录尚未确认' })
+          return
+        }
         const stamp = r.stamp || {}
         if (stamp.stamped) {
           if (stamp.first) buzz('heavy')
           const at = Date.now()
-          const before = readStamps()
-          this._stamps = mergeStamps({ [r.mmdd || mmdd]: at })
+          const before = { ...this._stamps, ...readStamps() }
+          this._stamps = mergeStamps({ ...before, [mmdd]: at })
           // 集章册 2.0：盖完报连续天数；新得的里程碑章单独一句
           const run = streaks(this._stamps, today).current
           const got = stamp.first ? newBadges(before, this._stamps, today) : []
@@ -213,9 +265,16 @@ Page({
             notice: stamp.first ? firstMsg + badgeMsg : this.data.notice,
             newBadge: got.length ? got[0].name : ''
           })
-          if (onToday) this.prepareShareImage(d)
+          if (onToday) {
+            this._shareImageUrl = ''
+            this.prepareShareImage(d)
+          }
         }
+        const missingStamp = !this._stamps[mmdd]
+        const missingAtlas = needsAtlas && !r.matched && !lit
+        this.setData({ syncError: missingStamp ? '今天的日戳还没同步' : missingAtlas ? '图鉴还没同步' : '' })
         if (!r.matched) return
+        this._litDate = today
         try { wx.setStorageSync(key, 1) } catch (e) { /* ignore */ }
         this.setData({
           atlasLit: true,
@@ -223,7 +282,13 @@ Page({
         })
         this.setData({ atlasNote: this.atlasNoteFor(this.data.day, this.data.isToday) })
       })
-      .catch((e) => console.warn('[calendar] collect failed', e && e.errMsg))
+      .catch(() => {
+        if (!this._disposed && this._today === today) {
+          journal.record('calendar_stamp_result', today, 'unconfirmed')
+          this.setData({ syncError: '当天记录尚未确认' })
+        }
+      })
+      .finally(() => { if (this._collecting === today) this._collecting = '' })
   },
 
   /** 馆藏里的它：先同种，再同类（关联词）；每件照实标注 */
@@ -310,6 +375,9 @@ Page({
   onUnload() {
     clearTimeout(this._flipT1)
     clearTimeout(this._flipT2)
+    this._disposed = true
+    this._shareSeq = (this._shareSeq || 0) + 1
+    clearTimeout(this._midnight)
   },
 
   /** 今日一题：题面 + 这一天答过没有（答过直接亮出对错与解析） */
@@ -331,6 +399,7 @@ Page({
     const done = readMap(QUIZ_KEY)
     done[this.data.day.mmdd] = { i, ok: opt.ok }
     writeMap(QUIZ_KEY, done)
+    journal.record('calendar_action', this.data.day.date, 'quiz')
     try { wx.vibrateShort({ type: opt.ok ? 'light' : 'medium', fail: () => {} }) } catch (err) { /* ignore */ }
     this.setData({ quiz: Object.assign({}, quiz, { pick: i, ok: opt.ok, right: quiz.right + (opt.ok ? 1 : 0) }) })
   },
@@ -344,7 +413,7 @@ Page({
   },
 
   onNoteEdit() {
-    this.setData({ noteEditing: true, noteDraft: this.data.note })
+    this.setData({ noteEditing: true, noteError: '', noteDraft: this.data.note })
   },
 
   onNoteInput(e) {
@@ -352,16 +421,28 @@ Page({
   },
 
   onNoteCancel() {
+    delete this._drafts[this.data.day.mmdd]
     this.setData({ noteEditing: false, noteDraft: '' })
   },
 
   /** 存：空白即删；只存本机 */
   onNoteSave() {
     const text = String(this.data.noteDraft || '').trim().slice(0, NOTE_MAX)
-    const map = readMap(NOTE_KEY)
-    if (text) map[this.data.day.mmdd] = text
-    else delete map[this.data.day.mmdd]
-    writeMap(NOTE_KEY, map)
+    const key = this.data.day.mmdd
+    let map
+    try {
+      map = wx.getStorageSync(NOTE_KEY) || {}
+      if (typeof map !== 'object' || Array.isArray(map)) throw new Error('invalid note store')
+      if (text) map[key] = text
+      else delete map[key]
+      wx.setStorageSync(NOTE_KEY, map)
+    } catch (e) {
+      this._drafts[key] = this.data.noteDraft
+      this.setData({ noteError: '未存下，请复制内容或重试' })
+      return
+    }
+    delete this._drafts[key]
+    if (text) journal.record('calendar_action', this.data.day.date, 'note')
     this.setData({ note: text, noteEditing: false, noteDraft: '' })
     if (this.data.grid) this.setData({ grid: monthGrid(this.data.grid.month, map) })
   },
@@ -369,7 +450,7 @@ Page({
   /** 问博物君：带着问题打开（只填进输入框，不自动发，问不问由人决定） */
   onAsk(e) {
     const q = e.currentTarget.dataset.q
-    if (!q) return
+    if (!q || !this.data.guideOpen) return
     wx.navigateTo({ url: `/subpackages/feature/museum-guide/index?from=daily&q=${encodeURIComponent(q)}` })
   },
 
@@ -382,7 +463,7 @@ Page({
   },
 
   onToday() {
-    this.showDate(clampDate(this._today))
+    this.showDate(clampDate(this._today), true)
   },
 
   onTouchStart(e) {
@@ -421,7 +502,41 @@ Page({
     this.showDate(date)
   },
 
+  toggleBookmark() {
+    if (require('../../../../utils/singlePageMode').blockIfSinglePage()) return
+    const day = this.data.day
+    try {
+      const bookmarked = journal.toggle(day.mmdd)
+      this.setData({ bookmarked, journalError: '' })
+      journal.record('calendar_action', day.date, bookmarked ? 'bookmark' : 'remove')
+    } catch (_) {
+      this.setData({ journalError: '未能更新手记，请检查本机存储后重试' })
+    }
+  },
+
+  openJournal() {
+    const pages = getCurrentPages()
+    const prev = pages[pages.length - 2]
+    if (prev && prev.route === 'subpackages/content/calendar/journal/index') {
+      wx.navigateBack()
+      return
+    }
+    wx.navigateTo({ url: '/subpackages/content/calendar/journal/index',
+      fail: () => this.setData({ journalError: '手记暂时打不开，请重试' }) })
+  },
+
+  selectFromJournal(date) {
+    this.setData({ view: 'day', gift: false })
+    this.showDate(date)
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 })
+  },
+
+  resumeReading() {
+    if (this.data.resume) this.selectFromJournal(this.data.resume)
+  },
+
   onOpenAtlas() {
+    if (!this.data.atlasOpen) return
     const id = this.data.day && this.data.day.atlasId
     if (!id) return
     wx.navigateTo({ url: `/subpackages/feature/collection/detail/index?id=${id}` })

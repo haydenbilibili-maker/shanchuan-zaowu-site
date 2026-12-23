@@ -214,7 +214,13 @@
         "user/legal/index",
         "live/watch/index",
         "calendar/index/index",
-        "calendar/stamps/index"
+        "calendar/stamps/index",
+        "calendar/journal/index",
+        "visit/index",
+        "archive/index",
+        "seasons/index",
+        "nature/index",
+        "study/index"
       ]
     },
     {
@@ -233,6 +239,8 @@
         "user/invoice-request/index",
         "user/feedback/index",
         "user/certificates/index",
+        "user/care-log/index",
+        "user/care-tickets/index",
         "user/stored-value/index",
         "user/wishlist/index",
         "staff-permissions/index",

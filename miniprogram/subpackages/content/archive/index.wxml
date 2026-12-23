@@ -1,0 +1,126 @@
+<view class="archive">
+  <text class="eyebrow">NATURAL HISTORY　/　MY ARCHIVE</text>
+  <view class="title">个人博物档案</view>
+  <view class="retry" wx:if="{{failed || localError}}" bindtap="onShow" aria-role="button">{{localError ? '本机手记读取失败' : '部分档案暂未取到'}} · 重新读取</view>
+  <view wx:if="{{!ready && !failed}}" class="muted">正在整理档案…</view>
+  <block wx:if="{{ready}}">
+    <view class="tabs" wx:if="{{calendar}}">
+      <view class="{{tab === 'home' ? 'active' : ''}}" bindtap="selectHome" aria-role="button">我的馆藏</view>
+      <view class="{{tab === 'year' ? 'active' : ''}}" bindtap="selectYear" aria-role="button">日签年鉴</view>
+    </view>
+    <block wx:if="{{tab === 'home'}}">
+      <view wx:if="{{calendar && year}}" class="paper intro" bindtap="selectYear" aria-role="button">
+        <view class="caption">
+          <text class="small">2027　/　{{preview ? '年鉴预览' : '日签年鉴'}}</text>
+          <view class="headline">{{year.pages ? '收录 ' + year.pages + ' 张日签' : '从一页日签开始'}}</view>
+          <view class="paper-copy">本机收藏 {{year.saved}} 页 · 笔记 {{year.notes}} 则</view>
+          <view class="read">翻阅十二个月 ›</view>
+        </view>
+        <image class="plate" wx:if="{{cover}}" src="{{cover}}" mode="aspectFit" binderror="noPicture" />
+      </view>
+      <view class="spread" wx:if="{{calendar}}">
+        <navigator class="link" url="/subpackages/content/seasons/index" hover-class="tap-press-soft" hover-stay-time="80">四季观察 ›</navigator>
+        <view class="link" bindtap="open" data-target="journal">观察手记 ›</view>
+        <view class="link" bindtap="open" data-target="stamps">集章册{{preview ? ' · 预览' : state.stamps === 'ok' && year ? ' · ' + year.stamps + ' 枚' : ''}} ›</view>
+      </view>
+      <navigator wx:if="{{calendar}}" class="spread rule" url="/subpackages/content/nature/index?tab=growth">
+        <text class="name">阅读足迹</text><text class="gold">{{reading}} ›</text>
+      </navigator>
+      <view wx:if="{{!signed}}" class="hint">登录后可在这里查看个人馆藏和探索记录。<text class="gold" bindtap="onShow">重新读取 ›</text></view>
+      <block wx:else>
+        <view wx:if="{{atlas}}" class="spread rule" bindtap="open" data-target="atlas" aria-role="button">
+          <text class="name">山海图鉴</text>
+          <text class="gold">{{atlasStats ? '已点亮 ' + atlasStats.unlocked + ' / ' + atlasStats.total : state.atlas === 'loading' ? '读取中' : '暂未取到'}} ›</text>
+        </view>
+        <view class="section rule">
+          <view class="spread">
+            <text class="name">藏品养护</text>
+            <view class="gold" bindtap="open" data-target="certificates">我的证书 ›</view>
+          </view>
+          <view class="spread care" data-target="care" bindtap="open" aria-role="button">
+            <view class="muted" wx:if="{{care}}">
+              <view>近期签收 {{care.total}} 件 · 最多 50 件</view>
+              <text class="gold" wx:if="{{care.due}}">{{care.due}} 件已到检查日</text>
+              <text wx:elif="{{care.next}}">下次检查 {{care.next}}</text>
+              <text wx:else>可为持有的藏品设置检查日期</text>
+            </view>
+            <text wx:else class="muted">{{state.care === 'loading' ? '正在核对藏品…' : '养护资料暂未取到'}}</text>
+            <text class="gold">养护记录 ›</text>
+          </view>
+        </view>
+        <navigator class="case-link" url="/subpackages/extra/user/care-tickets/index" hover-class="tap-press-soft" hover-stay-time="80">查看养护与修复留言 ›</navigator>
+        <view class="section rule" wx:if="{{atlas || identify}}">
+          <view class="spread">
+            <text class="name">探索足迹</text>
+            <view class="gold" wx:if="{{identify}}" bindtap="open" data-target="identify">去鉴定 ›</view>
+          </view>
+          <view class="filters" wx:if="{{atlas}}">
+            <view class="{{filter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="filter">全部</view>
+            <view class="{{filter === 'shop' ? 'active' : ''}}" data-filter="shop" bindtap="filter">展柜采集</view>
+            <view wx:if="{{identify}}" class="{{filter === 'identify' ? 'active' : ''}}" data-filter="identify" bindtap="filter">鉴定参考</view>
+          </view>
+          <view class="muted">{{atlas ? '近 30 条图鉴记录中的已收录物种' : ''}}{{atlas && identify ? ' · ' : ''}}{{identify ? '近 10 条鉴定参考' : ''}}</view>
+          <view class="hint" wx:if="{{state.atlas === 'loading' || state.identify === 'loading'}}">正在整理足迹…</view>
+          <view class="hint" wx:elif="{{!count}}">{{state.atlas === 'error' || state.identify === 'error' ? '部分足迹暂未取到' : '这里还没有对应的记录'}}</view>
+          <view class="spread activity" wx:for="{{recent}}" wx:key="key" bindtap="openRecent" data-key="{{item.key}}" aria-role="button">
+            <view class="grow"><view class="small">{{item.type}}</view><view class="name">{{item.title}}</view></view>
+            <text class="date">{{item.date}} ›</text>
+          </view>
+          <view class="link" wx:if="{{count > recent.length}}" bindtap="more">继续查看 · 还有 {{count - recent.length}} 条</view>
+          <view class="link" wx:if="{{store && atlas}}" bindtap="open" data-target="store">去门店寻找展柜印记 ›</view>
+        </view>
+      </block>
+    </block>
+    <block wx:elif="{{calendar && year && issue}}">
+      <view class="paper book">
+        <view class="spread">
+          <text class="small">2027　/　本机手记</text>
+          <text class="paper-copy">共 {{year.pages}} 页</text>
+        </view>
+        <view class="chart">
+          <view wx:for="{{year.bars}}" wx:key="month" bindtap="pickMonth" data-month="{{item.month}}" aria-role="button" aria-label="{{item.month}}月，{{item.count}}页" class="column {{item.month === month ? 'chosen' : ''}}">
+            <text class="amount">{{item.count || ''}}</text>
+            <view class="track"><view class="bar" style="height: {{item.height}}%"></view></view>
+            <text class="month">{{item.month}}</text>
+          </view>
+        </view>
+        <view class="fine">点月份查看收录的日签。同一页收藏和笔记只计一次。</view>
+      </view>
+      <navigator class="seasons-link" url="/subpackages/content/study/index?tab=year">
+        <text>个人博物年度报告</text><text>阅读、手记与研习 ›</text>
+      </navigator>
+      <navigator class="seasons-link" url="/subpackages/content/seasons/index" hover-class="tap-press-soft" hover-stay-time="80">
+        <text>四季观察</text><text>节气进度与年度纪念卡 ›</text>
+      </navigator>
+      <view class="spread month-head">
+        <text class="headline">{{month}} 月 · {{issue.rows.length}} 页</text>
+        <view class="gold" data-target="stamps" bindtap="open">{{preview ? '集章预览' : state.stamps === 'ok' ? '账号日戳 ' + issue.stamps + ' 枚' : '集章册'}} ›</view>
+      </view>
+      <view class="muted">本机收藏 {{issue.saved}} 页 · 笔记 {{issue.notes}} 则</view>
+      <view class="muted">按日签日期归档，与写下笔记的时间无关。</view>
+      <view class="groups">
+        <text wx:for="{{issue.groups}}" wx:key="name">{{item.name}} {{item.count}}</text>
+      </view>
+      <view class="hint" wx:if="{{!issue.rows.length}}">这个月还没有收录日签。<text class="gold" data-date="{{'2027-' + (month < 10 ? '0' : '') + month + '-01'}}" bindtap="openDay">从月初翻起 ›</text></view>
+      <view class="compare" wx:if="{{year.pages >= 2}}">
+        <view class="spread">
+          <text class="name">对照观察</text>
+          <view class="gold" wx:if="{{compare.length}}" bindtap="resetChoice">清空选择</view>
+        </view>
+        <view class="muted">{{compare.length ? compare[0] + (compare.length === 2 ? ' 与 ' + compare[1] : ' · 再选一种') : '可跨月选两种，直接并排查看日签。'}}</view>
+        <view wx:if="{{compare.length === 2}}" class="link" bindtap="studyPair">并排阅读两张日签 ›</view>
+        <view wx:if="{{guide && compare.length === 2}}" class="link" bindtap="ask">预览给博物君的问题 ›</view>
+      </view>
+      <view class="spread activity" wx:for="{{issue.rows}}" wx:key="date">
+        <view class="grow" bindtap="openDay" data-date="{{item.date}}" aria-role="button">
+          <view class="small">{{item.label}}{{item.saved ? '　收藏' : ''}}{{item.noted ? '　笔记' : ''}}{{item.stamped ? '　日戳' : ''}}</view>
+          <view class="name">{{item.name}} ›</view>
+        </view>
+        <view class="choice {{item.chosen ? 'picked' : ''}}" wx:if="{{year.pages >= 2}}" data-date="{{item.date}}" bindtap="toggleChoice" aria-role="button">{{item.chosen ? '已选' : '对照'}}</view>
+      </view>
+      <view class="link" bindtap="open" data-target="journal">回看观察手记 ›</view>
+    </block>
+    <view class="foot" wx:if="{{calendar}}">手记保存在本机，同一设备上的账号共用。{{preview ? '预览日戳不计入档案。' : '日戳只计本账号已确认的记录。'}}</view>
+  </block>
+  <view class="notice" wx:if="{{notice}}" bindtap="resetNotice">{{notice}}</view>
+</view>

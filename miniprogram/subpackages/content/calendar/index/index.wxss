@@ -1083,3 +1083,7 @@
 
 /* 月历格：记过观察的日子左上一枚 ✎ */
 .cell-note { position: absolute; top: 10rpx; left: 10rpx; font-size: 22rpx; line-height: 1; color: #e0c48a; }
+
+.cal-tools { display: flex; justify-content: space-between; color: var(--color-primary); font-size: var(--fs-24); margin: -16rpx 0 8rpx; }
+.cal-tools > view { padding: 20rpx 0; }
+.cal-warning { color: var(--color-text-body); font-size: var(--fs-24); margin-bottom: 20rpx; }

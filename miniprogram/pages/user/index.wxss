@@ -1022,3 +1022,5 @@ page {
 
 /* 藏家护照主入口（2026-12-01）：与 panel-box 同一节奏 */
 .journey-slot { margin-top: 30rpx; }
+
+.panel-head .archive-link { padding: 18rpx 0 12rpx 20rpx; color: var(--color-primary); font-size: var(--fs-26); }

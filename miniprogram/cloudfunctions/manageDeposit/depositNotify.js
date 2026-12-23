@@ -116,41 +116,58 @@ async function notifyWishlistAvailable(db, payload = {}) {
     if (v) exclude[v] = true
   })
 
-  let rows = []
-  try {
-    const res = await db
-      .collection('collections')
-      .where({ productId, type: 'wishlist' })
-      .limit(100)
-      .get()
-    rows = res.data || []
-  } catch (e) {
-    console.warn('notifyWishlistAvailable query', e && e.message)
-    return { success: false, msg: e && e.message }
-  }
-
+  // 以登记人作稳定游标，同一人的重复登记只触达一次；撤销后下一次查询不再命中。
+  const size = payload.size || 50
+  let cursor = payload.cursor || ''
   const results = []
-  const seen = {}
-  for (const row of rows) {
-    const openid = String((row && (row._openid || row.openid)) || '').trim()
-    if (!openid || exclude[openid] || seen[openid]) continue
-    seen[openid] = true
-    try {
-      const r = await dispatchOne({
-        eventType: 'wishlist_available',
-        openid,
-        relatedId: `wishlist_available:${productId}:${openid}`,
-        vars: {
-          productTitle: (row && row.title) || title,
-          relatedId: productId
+  let more = true
+  let skipped = 0
+  const seen = new Set()
+  while (more) {
+    const where = { productId, type: 'wishlist' }
+    if (cursor) where._openid = db.command.gt(cursor)
+    const res = await db.collection('collections').where(where).orderBy('_openid', 'asc').limit(size).get()
+    const rows = res.data || []
+    more = rows.length === size
+    const last = rows.length && rows[rows.length - 1]
+    if (last) cursor = last._openid || last.openid
+    if (more && !cursor) throw new Error('候补分页缺少游标')
+    for (let i = 0; i < rows.length; i += 5) {
+      const group = rows.slice(i, i + 5)
+      const ready = group.filter(row => {
+        const id = row._openid || row.openid
+        if (!id || seen.has(id)) return false
+        if (exclude[id] || (payload.created && new Date(row.createTime).getTime() > payload.created)) {
+          skipped++
+          return false
         }
+        seen.add(id)
+        return true
       })
-      results.push({ openid, ...(r || {}) })
-    } catch (e) {
-      results.push({ openid, success: false, msg: e && e.message })
+      if (!ready.length) continue
+      let active
+      if (payload.batchId) {
+        const check = await db.collection('collections').where({
+          productId, type: 'wishlist', _id: db.command.in(ready.map(r => r._id))
+        }).get()
+        active = new Set(check.data.map(r => r._id))
+      }
+      await Promise.all(ready.map(async row => {
+        if (active && !active.has(row._id)) { skipped++; return }
+        const openid = row._openid || row.openid
+        const r = await dispatchOne({
+          eventType: 'wishlist_available', openid,
+          relatedId: 'wishlist_available:' + productId + ':' + (payload.batchId || openid),
+          vars: { productTitle: title || row.title, relatedId: productId }
+        })
+        results.push({ openid, ...r })
+      }))
     }
+    if (payload.size) break
   }
-  return { success: true, count: results.length, results }
+  const delivered = results.filter(r => r.success).length
+  return { success: delivered === results.length, count: results.length, delivered,
+    failed: results.length - delivered, skipped, cursor, more, results }
 }
 
 /** 定金已付 → 顾客有信 + 标本师/店长工作信息 */

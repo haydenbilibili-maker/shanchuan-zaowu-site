@@ -7,7 +7,7 @@
   </view>
 
   <!-- 今日条：盖了没有 · 连续几天；没盖去今天的日签（去了才盖，这里不代盖） -->
-  <view class="today {{streak.today ? 'is-done' : ''}}" wx:if="{{streak && !preview}}" bindtap="onGoToday" hover-class="{{streak.today ? 'none' : 'tap-press-soft'}}" hover-stay-time="80">
+  <view class="today {{streak.today ? 'is-done' : ''}}" wx:if="{{streak && !preview && !archived}}" bindtap="onGoToday" hover-class="{{streak.today ? 'none' : 'tap-press-soft'}}" hover-stay-time="80">
     <view class="today-pm" aria-hidden="true"><text class="today-pm-tx">{{streak.today ? '已盖' : '今'}}</text></view>
     <view class="today-main">
       <text class="today-t">{{streak.today ? '今天的日戳已盖' : '今天的日戳还没盖'}}</text>

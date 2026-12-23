@@ -558,10 +558,8 @@ Page(withAppModal({
     } catch (e) { /* ignore */ }
 
     this._trackMeta = {
-      from: options.from || '',
-      wikiId: options.wikiId || '',
-      recordId: options.recordId || '',
-      zone: options.zone || (options.from === 'wiki' ? 'related' : '')
+      navigationId: options.navigationId || '',
+      from: options.from || ''
     };
 
     this.setData({ pendingSkuId: options.skuId || '' });
@@ -1082,21 +1080,9 @@ Page(withAppModal({
         trackBehavior('product_view', 'product', data._id, {
           category: data.category || '',
           tags: Array.isArray(data.tags) ? data.tags : [],
+          navigationId: (this._trackMeta && this._trackMeta.navigationId) || '',
           source: (this._trackMeta && this._trackMeta.from) || 'direct'
         });
-
-        if (this._trackMeta && this._trackMeta.from === 'wiki' && this._trackMeta.wikiId) {
-          trackBehavior('wiki_to_product', 'product', data._id, {
-            wikiId: this._trackMeta.wikiId,
-            zone: this._trackMeta.zone || 'related',
-            source: 'product_detail'
-          });
-        } else if (this._trackMeta && this._trackMeta.from === 'identify') {
-          trackBehavior('identify_to_product', 'product', data._id, {
-            recordId: this._trackMeta.recordId || '',
-            source: 'product_detail'
-          });
-        }
       }
 
       setTimeout(() => this.computeSectionTops(), 400);
@@ -2055,7 +2041,7 @@ Page(withAppModal({
         trackBehavior('product_add_cart', 'product', p._id, {
           skuId,
           count,
-          action: res.result.action || 'add',
+          operation: res.result.action || 'add',
           tags: Array.isArray(p.tags) ? p.tags : []
         });
 
@@ -2198,7 +2184,7 @@ Page(withAppModal({
         });
       }
       trackBehavior('product_favorite', 'product', p._id, {
-        action: result.action || (wasIn ? 'remove' : 'add')
+        operation: result.action || (wasIn ? 'remove' : 'add')
       });
     } catch (e) {
       wx.showToast({ title: '网络异常', icon: 'none' });
@@ -2270,7 +2256,7 @@ Page(withAppModal({
         });
       }
       trackBehavior('product_wishlist', 'product', p._id, {
-        action: result.action || (wasIn ? 'remove' : 'add'),
+        operation: result.action || (wasIn ? 'remove' : 'add'),
         soldOut
       });
     } catch (e) {

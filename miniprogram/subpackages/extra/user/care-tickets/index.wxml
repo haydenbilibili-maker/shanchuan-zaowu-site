@@ -1,0 +1,44 @@
+<view class="casebook">
+  <text class="folio">COLLECTION CARE　/　CORRESPONDENCE</text>
+  <view class="title">养护与修复跟进</view>
+  <view class="intro">这里记录你与专员的留言往来。修复方案、费用和交付时间以专员确认为准。</view>
+  <view class="modes">
+    <view bindtap="select" data-mode="all" class="{{!single && !pending ? 'active' : ''}}">{{single ? '查看全部留言' : '全部留言'}}</view>
+    <view bindtap="select" data-mode="pending" class="{{pending ? 'active' : ''}}">待回复</view>
+    <view bindtap="reload" class="refresh" aria-role="button">刷新 ↻</view>
+  </view>
+  <view wx:for="{{rows}}" wx:key="id" class="ticket">
+    <view class="entry" data-id="{{item.id}}" bindtap="toggle" aria-role="button" aria-label="{{item.product}}，{{item.label}}，点按展开或收起">
+      <view class="spread">
+        <text class="number">{{item.type}}　/　{{item.suffix}}</text>
+        <text class="badge {{item.status === 'pending' ? 'waiting' : ''}}">{{item.label}}</text>
+      </view>
+      <view class="product">{{item.product}}</view>
+      <view wx:if="{{expanded !== item.id}}" class="digest">{{item.summary}}</view>
+      <view class="spread tail">
+        <text>{{item.date}}</text>
+        <text class="gold">{{expanded === item.id ? '收起' : '查看往来'}} {{expanded === item.id ? '−' : '＋'}}</text>
+      </view>
+    </view>
+    <view class="timeline" wx:if="{{expanded === item.id}}">
+      <view class="event" wx:for="{{item.events}}" wx:for-item="event" wx:key="index">
+        <view class="dot"></view>
+        <view class="spread">
+          <text class="event-title">{{event.label}}</text>
+          <text class="time">{{event.date}}</text>
+        </view>
+        <view class="body" wx:if="{{event.body}}">{{event.body}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="message" wx:if="{{loading}}">正在读取留言…</view>
+  <view class="message" wx:elif="{{error}}">{{error}}<view class="action" bindtap="load" aria-role="button">重新读取 ›</view></view>
+  <view class="message" wx:elif="{{!rows.length}}">{{single ? '没有找到这条留言，可返回全部留言查看。' : pending ? '暂无待回复的养护留言。' : '暂无养护留言，可从养护记录中选择藏品发起咨询。'}}</view>
+  <view class="action" wx:elif="{{more}}" bindtap="load" aria-role="button">加载更早的留言 ›</view>
+  <view class="spread tools">
+    <view class="action" bindtap="openCare" aria-role="button">养护记录 ›</view>
+    <navigator class="action" url="/subpackages/extra/user/messages/index?category=system" hover-class="tap-press-soft" hover-stay-time="80">山海有信 ›</navigator>
+  </view>
+  <view class="fine" wx:if="{{rows.length}}">时间为北京时间。每条留言最多保留最近 20 条回复，显示各状态最近一次变更。</view>
+  <view class="message" wx:if="{{warning}}">{{warning}}</view>
+</view>

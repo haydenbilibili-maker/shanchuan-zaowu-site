@@ -1,0 +1,64 @@
+<view class="field">
+  <text class="folio">FOUR SEASONS　/　2027</text>
+  <view class="title">四季观察</view>
+  <view wx:if="{{error}}" class="action" bindtap="onShow" aria-role="button">{{error}} · 重试</view>
+  <view wx:elif="{{!ready}}" class="copy">正在翻阅手记…</view>
+  <block wx:else>
+    <view class="copy">已观察 {{summary.progress}} 个节气 · 集得 {{summary.badges.length}} 枚四季印</view>
+    <view class="tabs">
+      <view wx:for="{{menu}}" wx:key="index" class="tab {{season.index === item.index ? 'current' : ''}}" bindtap="chooseSeason" data-index="{{item.index}}" aria-role="button">{{item.title}}{{item.complete ? ' ✓' : ''}}</view>
+    </view>
+    <view class="paper">
+      <view class="row">
+        <text class="term">{{active.term}}</text>
+        <text class="serial">{{active.label}}　交节</text>
+      </view>
+      <view class="specimen">
+        <image wx:if="{{plate}}" class="plate" src="{{plate}}" mode="aspectFit" binderror="noPlate" />
+        <view class="caption">
+          <text class="meta">{{active.category}}　/　{{active.date}}</text>
+          <view class="species">{{active.name}}</view>
+          <view class="prompt">{{active.prompt}}</view>
+        </view>
+      </view>
+      <view class="row">
+        <text class="meta">{{active.done ? '已写 ' + active.count + ' 则观察' : '尚未记录'}}</text>
+        <view class="turn" bindtap="openDay" aria-role="button">{{active.done ? '回看日签与笔记' : '翻开日签写观察'}} ›</view>
+      </view>
+    </view>
+    <view class="row season-heading">
+      <text class="section">{{season.title}} · {{season.count}} / 6</text>
+      <text class="seal" wx:if="{{season.complete}}">{{season.name}}印</text>
+    </view>
+    <view class="copy">{{season.theme}}</view>
+    <view class="grid">
+      <view wx:for="{{season.tasks}}" wx:key="term" class="tile {{active.term === item.term ? 'selected' : ''}}" bindtap="chooseTerm" data-term="{{item.term}}" aria-role="button">
+        <view class="term-name">{{item.term}}<text wx:if="{{item.done}}"> ✓</text></view>
+        <text class="hint">{{item.name}}</text>
+      </view>
+    </view>
+    <view class="fine">在任一日签的「我的观察」中保存笔记，即点亮所属节气。六个节气集齐可得当季印。按 2027 年日签归档，删去笔记后进度随之更新。</view>
+    <view class="rule"></view>
+    <view class="section">{{summary.preview ? '年度纪念卡 · 预览' : '年度纪念卡'}}</view>
+    <block wx:if="{{cover}}">
+      <view class="copy">收录 {{summary.total}} 页 · {{summary.classes}} 个门类 · {{summary.notes}} 则笔记</view>
+      <view class="row cover">
+        <text>封面物种　{{cover.name}}</text>
+        <view wx:if="{{summary.total > 1}}" class="action" bindtap="changeCover" aria-role="button">换一种 ↻</view>
+      </view>
+      <view class="fine">封面优先选自收录最多的门类「{{summary.favorite}}」。卡片只展示公开物种和本机统计，笔记正文不入图。</view>
+      <view wx:if="{{!poster}}" class="button" bindtap="draw" aria-role="button">{{drawing ? '绘制中…' : '生成纪念卡'}}</view>
+      <block wx:else>
+        <image class="card" src="{{poster}}" mode="widthFix" show-menu-by-longpress bindtap="preview" binderror="posterError" />
+        <view class="row">
+          <view class="action" bindtap="preview" aria-role="button">查看大图 · 长按保存</view>
+          <view class="action" bindtap="share" aria-role="button">分享图片 ›</view>
+        </view>
+      </block>
+    </block>
+    <view class="copy" wx:else>收藏一张日签或保存一则观察，就能制作自己的纪念卡。</view>
+    <view class="fine">四季印和手记仅保存在本机，同一设备上的账号共用。四季印与正式日戳分开计算。</view>
+  </block>
+  <view class="warning" wx:if="{{notice}}">{{notice}}</view>
+  <canvas type="2d" id="yearCanvas" class="offscreen" style="width:600px;height:840px;"></canvas>
+</view>

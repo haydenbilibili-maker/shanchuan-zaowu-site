@@ -535,6 +535,7 @@ Page(withAppModal({
     /** 礼赠入口；缺配置默认关闭（与商详送礼一致） */
     showGift: false,
     /** 山海图鉴入口（需求 22）；缺配置默认开启（现网已开放） */
+    showNatureCalendar: false,
     showAtlas: true,
     /** 我的成就入口（需求 23）；缺配置默认开启（现网已开放） */
     showAchievements: true,
@@ -736,6 +737,7 @@ Page(withAppModal({
         const showGift = flags.showGift === true
         // 2026-11-26：宫格按「实际可见格数」自适应（4 个就 4 宫格），这里先算出来
         const svcCount = 2 /* 收藏与候补 / 标本养护始终在 */
+          + (flags.showNatureCalendar !== false ? 1 : 0)
           + (flags.showAtlas !== false ? 1 : 0)
           + (flags.showAchievements !== false ? 1 : 0)
           + (flags.showAiIdentify === true ? 1 : 0)
@@ -749,6 +751,7 @@ Page(withAppModal({
           showAiIdentify: flags.showAiIdentify === true,
           museumGuideOpen: flags.museumGuideOpen === true,
           // 需求 22/23：缺字段 → 开启；仅显式 false 关闭
+          showNatureCalendar: flags.showNatureCalendar !== false,
           showAtlas: flags.showAtlas !== false,
           showAchievements: flags.showAchievements !== false,
           showStore: flags.showStore !== false,

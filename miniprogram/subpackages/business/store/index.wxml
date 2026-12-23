@@ -194,6 +194,10 @@
       </view>
     </view>
 
+    <navigator wx:if="{{atlasOpen && store}}" class="list-row" url="/subpackages/content/visit/index?storeId={{store.storeId}}" hover-stay-time="80" hover-class="list-row-press">
+      <text class="list-title">展柜寻踪</text><text class="list-arr">扫码采集图鉴 ›</text>
+    </navigator>
+
     <!-- 展陈 -->
     <view class="section {{enterReady ? 'reveal reveal-3' : 'is-entering'}}">
       <view class="mu-head"><view class="mu-head-t"><text class="mu-en">GALLERY GUIDE</text><text class="mu-cn">展陈导览</text>

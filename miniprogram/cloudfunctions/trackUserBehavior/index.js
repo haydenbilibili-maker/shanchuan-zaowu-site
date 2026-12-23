@@ -112,9 +112,9 @@ async function writeBehavior(event) {
   }
   await db.collection('user_behaviors').add({
     data: {
+      ...flattenProperties(properties),
       ...doc,
       properties,
-      ...flattenProperties(properties),
       tags: sanitizeProductTags(event && event.tags)
     }
   })
@@ -170,7 +170,9 @@ async function accumulateInterestTags(userId, tags, action) {
 function flattenProperties(properties) {
   if (!properties || typeof properties !== 'object') return {}
   const flat = {}
+  const reserved = new Set([...BEHAVIOR_ALLOWED_FIELDS, '_id', '_openid', 'userId', 'timestamp', 'serverTime', 'dateKey', 'module', 'properties', '__proto__', 'constructor', 'prototype'])
   Object.keys(properties).forEach((k) => {
+    if (reserved.has(k)) return
     const v = properties[k]
     if (v !== null && typeof v !== 'object') flat[k] = v
   })

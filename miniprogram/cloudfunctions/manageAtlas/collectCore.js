@@ -327,7 +327,7 @@ async function collectCalendarDay(db, openid, now) {
     return { success: true, matched: true, already: true, first: false, method: 'encounter', mmdd, stamp, species: publicSpecies(species, true) }
   }
   const result = await unlockSpecies(db, openid, species, { method: 'encounter', source: 'calendar', place: '博物日历' })
-  if (result.success === false) return Object.assign({}, result, { stamp })
+  if (result.success === false) return Object.assign({}, result, { stamp, mmdd })
   return {
     success: true,
     matched: true,

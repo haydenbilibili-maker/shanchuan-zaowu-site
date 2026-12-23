@@ -843,13 +843,15 @@ Page({
       wx.showToast({ title: '藏品不存在', icon: 'none' })
       return
     }
+    const navigationId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
     trackBehavior('identify_to_product', 'product', id, {
+      navigationId,
       recordId: this.data.recordId || '',
       species: (this.data.speciesInfo && this.data.speciesInfo.species_name_zh) || ''
     })
     const qs = this.data.recordId ? `&from=identify&recordId=${this.data.recordId}` : '&from=identify'
     wx.navigateTo({
-      url: `/subpackages/feature/detail/index?id=${id}${qs}`,
+      url: `/subpackages/feature/detail/index?id=${id}${qs}&navigationId=${navigationId}`,
       fail: () => wx.showToast({ title: '无法打开藏品', icon: 'none' })
     })
   },

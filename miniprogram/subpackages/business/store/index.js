@@ -86,6 +86,7 @@ Page(withAppModal({
         return false
       }
       const { flags } = await fetchContentDisplayFlags()
+      this.setData({ atlasOpen: flags.showAtlas !== false })
       if (!flags.showStore) {
         this.setData({ entryBlocked: true, loading: false })
         toastStoreClosed()

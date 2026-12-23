@@ -972,9 +972,10 @@ Page(withAppModal({
     }
     const source = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.source) || 'search';
     wx.vibrateShort({ type: 'light' });
-    trackBehavior('identify_entry_click', 'identification', source, { source });
+    const navigationId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    trackBehavior('identify_entry_click', 'identification', source, { source, navigationId });
     wx.navigateTo({
-      url: `/subpackages/feature/identify/index?from=${encodeURIComponent(source)}`,
+      url: `/subpackages/feature/identify/index?from=${encodeURIComponent(source)}&navigationId=${navigationId}`,
       fail: () => wx.showToast({ title: '无法打开鉴定', icon: 'none' })
     });
   },

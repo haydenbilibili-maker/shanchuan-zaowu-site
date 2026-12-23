@@ -41,7 +41,7 @@ Page({
     this._today = today
     const preview = today < `${YEAR}-01-01`
     const m = Math.max(1, Math.min(12, Number(query && query.month) || (preview ? 1 : Number(today.slice(5, 7)) || 1)))
-    this.setData({ preview, month: m })
+    this.setData({ preview, archived: today > YEAR + '-12-31', month: m })
     this.apply(readStamps())
     fetchStamps().then((s) => this.apply(s))
   },
@@ -91,9 +91,19 @@ Page({
   },
 
   onShow() {
-    // 从日签页盖完回来，重读一遍本地（云端并集已在日签页合进本地）
-    if (this._stamps && !this.data.preview) this.apply(readStamps())
+    const today = todayCst()
+    if (this._today !== today) {
+      this._today = today
+      this.setData({ preview: today < YEAR + '-01-01', archived: today > YEAR + '-12-31' })
+      fetchStamps().then((s) => this.apply(s))
+    }
+    if (this._stamps) this.apply(readStamps())
+    clearTimeout(this._midnight)
+    this._midnight = setTimeout(() => this.onShow(), 86400100 - (Date.now() + 28800000) % 86400000)
   },
+
+  onHide() { clearTimeout(this._midnight) },
+  onUnload() { clearTimeout(this._midnight) },
 
   buildPage(m) {
     const s = this._stamps || {}

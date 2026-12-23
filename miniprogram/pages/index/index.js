@@ -1,6 +1,7 @@
 // 「注记 X」长注释原文见 miniprogram/docs/源码注记_A流主包.md
 // pages/index/index.js
 const app = getApp();
+const natureTrails = require('../../utils/natureTrails');
 const db = wx.cloud.database();
 const _ = db.command;
 const { getFirstImage, batchTempFileURLs } = require('../../utils/util');
@@ -463,6 +464,7 @@ Page({
     // 日签跨过零点（含 2026-12-31 → 2027-01-01 从预告切成当天）不重启也跟上
     const leaf = calendarLeaf();
     if (leaf.aria !== this.data.calendarLeaf.aria) this.setData({ calendarLeaf: leaf });
+    if (!this.data.isSinglePage) this.setData({ naturePick: natureTrails.pick() });
     this.loadMailUnread();
     this.loadGuideStatus();
     if (this.data.showLive) this.loadActiveLive();
@@ -1663,13 +1665,16 @@ Page({
     }
     id = String(id);
     
-    trackBehavior('product_view', 'product', id, {
+    const navigationId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    trackBehavior('product_click', 'product', id, {
+      navigationId,
       category: (productInfo && productInfo.category) || '',
       tags: (productInfo && productInfo.tags) || [],
       source: 'explore_list'
     });
     
     navigateToProductDetail(id, {
+      query: { from: 'explore_list', navigationId },
       seed: productInfo || { _id: id },
       failToast: '无法打开藏品'
     });

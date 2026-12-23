@@ -46,6 +46,9 @@ function getSystemSnapshot() {
 function buildPayload(action, targetType, targetId, extra = {}) {
   const session = getSession()
   const { module: extraModule, properties, ...restExtra } = extra
+  // 业务扩展字段不得覆盖事件身份；旧版 action 参数仅作为操作结果。
+  if (restExtra.action && !restExtra.operation) restExtra.operation = restExtra.action
+  for (const key of ['action', 'userId', 'targetType', 'targetId', 'sessionId', 'scene', 'referrerPage', 'entrySource']) delete restExtra[key]
   const module = resolveModule(action, extraModule)
   const page = extra.page || getCurrentPageRoute()
   const timestamp = extra.timestamp || Date.now()

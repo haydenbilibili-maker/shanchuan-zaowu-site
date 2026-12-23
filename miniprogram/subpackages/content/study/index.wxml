@@ -1,0 +1,149 @@
+<view class="study">
+  <text class="folio">FIELD STUDIES　/　2027</text>
+  <view class="heading">博物研习室</view>
+  <view class="fine" wx:if="{{loading}}">正在整理图版…</view>
+  <view class="link" wx:elif="{{error}}" bindtap="onShow" aria-role="button">{{error}} · 重试</view>
+  <block wx:elif="{{ready}}">
+    <view class="tabs">
+      <view wx:for="{{tabs}}" wx:key="id" class="{{tab === item.id ? 'active' : ''}}"
+        bindtap="select" data-tab="{{item.id}}" aria-role="button">{{item.name}}</view>
+    </view>
+    <view class="link" wx:if="{{warning}}" bindtap="onShow" aria-role="button">{{warning}} · 重试</view>
+    <view class="fine" wx:if="{{notice}}">{{notice}}</view>
+    <block wx:if="{{slot}}">
+      <view class="line">
+        <text class="label">更换{{slot === 'left' ? '左' : '右'}}侧物种</text>
+        <text class="gold" data-slot="" bindtap="change" aria-role="button">取消</text>
+      </view>
+      <input class="search" placeholder="搜名称、学名、节气或日期" value="{{query}}" maxlength="60" bindinput="input" confirm-type="search" />
+      <view class="fine" wx:if="{{!total}}">没有其他匹配结果，请换一个关键词。</view>
+      <view class="line row" wx:for="{{matches}}" wx:key="day" bindtap="choose" data-day="{{item.day}}" aria-role="button">
+        <text class="label">{{item.name}}</text><text class="gold">{{item.category}} ›</text>
+      </view>
+      <view class="link" wx:if="{{matches.length < total}}" bindtap="more" aria-role="button">更多物种 · {{matches.length}} / {{total}}</view>
+    </block>
+    <block wx:elif="{{tab === 'pair'}}">
+      <view class="pair">
+        <view wx:for="{{cards}}" wx:key="day" class="card">
+          <view class="paper">
+            <view class="line">
+              <text class="number">{{index ? 'B' : 'A'}}　{{item.category}}</text>
+              <text class="swap" data-slot="{{index ? 'right' : 'left'}}" bindtap="change" aria-role="button">更换 ›</text>
+            </view>
+            <image class="plate" wx:if="{{item.plate}}" src="{{item.plate}}" mode="aspectFit" binderror="noPicture" data-day="{{item.day}}" />
+            <navigator url="/subpackages/content/calendar/index/index?date={{item.date}}">
+              <view class="name">{{item.name}} ›</view>
+              <view class="latin">{{item.latin}}</view>
+            </navigator>
+          </view>
+        </view>
+      </view>
+      <view class="facts">
+        <view class="tag">分布</view>
+        <view class="pair"><view wx:for="{{cards}}" wx:key="day" class="card">{{item.origin}}</view></view>
+        <view class="tag">习性</view>
+        <view class="pair"><view wx:for="{{cards}}" wx:key="day" class="card">{{item.habit}}</view></view>
+      </view>
+      <view class="quiz" wx:if="{{quiz}}">
+        <view class="line gold">
+          <text>辨识任务 · {{quiz.title}}</text><text>{{quiz.done ? '已答对' : ''}}</text>
+        </view>
+        <view class="prompt">{{quiz.quiz}}</view>
+        <view class="pair">
+          <view class="card choice" wx:for="{{cards}}" wx:key="day" bindtap="answer" data-day="{{item.day}}" aria-role="button">{{item.name}}</view>
+        </view>
+        <view class="feedback" wx:if="{{feedback}}">{{feedback}}</view>
+      </view>
+      <view class="section">请博物君比较</view>
+      <view class="chips">
+        <view wx:for="{{angles}}" wx:key="*this" class="chip {{angle === item ? 'on' : ''}}"
+          bindtap="angle" data-angle="{{item}}" aria-role="button">{{item}}</view>
+      </view>
+      <view class="prompt">{{question}}</view>
+      <block wx:if="{{guide}}">
+        <view class="action" bindtap="ask" aria-role="button">带到对话框 ›</view>
+        <view class="fine">只预填上方问题，由你确认发送。手记内容留在本机。</view>
+      </block>
+      <view class="fine" wx:else>馆员暂未开放，可先对照日签自行观察。</view>
+      <view class="tag">观察线索</view>
+      <view class="pair"><view wx:for="{{cards}}" wx:key="day" class="card">{{item.feature}}</view></view>
+      <view class="line section">
+        <text>六辑辨识任务</text><text class="gold" wx:if="{{scoresOk}}">{{done}} / 6</text>
+      </view>
+      <view class="line row" wx:for="{{tasks}}" wx:key="id" bindtap="topic" data-id="{{item.id}}" aria-role="button">
+        <text class="label">{{item.title}}</text><text class="gold">{{item.done ? '再练习' : '去辨识'}} ›</text>
+      </view>
+    </block>
+    <block wx:elif="{{tab === 'notes'}}">
+      <block wx:if="{{notesOk}}">
+        <view class="paper intro">
+          <view class="number">FIELD NOTES　/　{{noteCount}} 则</view>
+          <view class="name">从一则手记里找线索</view>
+          <view class="hint">根据关键词和问句在本机归类，可能有遗漏。点开条目可核对原文。</view>
+        </view>
+        <view class="chips">
+          <view wx:for="{{filters}}" wx:key="*this" class="chip {{filter === item ? 'on' : ''}}" data-filter="{{item}}" bindtap="filter" aria-role="button">{{item}}</view>
+        </view>
+        <view class="fine">{{total}} 则 · 按日签日期倒序</view>
+        <view class="row" wx:for="{{notes}}" wx:key="day">
+          <view bindtap="expand" data-day="{{item.day}}" aria-role="button">
+            <view class="line">
+              <text class="label">{{item.name}}</text><text class="gold">{{item.date}}　{{detail && detail.day === item.day ? '收起' : '展开'}}</text>
+            </view>
+            <view class="fine">{{item.tags}}</view>
+          </view>
+          <view wx:if="{{detail && detail.day === item.day}}">
+            <view class="tag" wx:if="{{detail.asks}}">摘出的疑问</view>
+            <view class="prompt" wx:if="{{detail.asks}}">{{detail.asks}}</view>
+            <view class="tag">手记原文</view>
+            <view class="note">{{detail.note}}</view>
+            <view class="line">
+              <navigator class="link" url="/subpackages/content/calendar/index/index?date={{item.date}}">回日签编辑 ›</navigator>
+              <text class="link" bindtap="studyNote" data-day="{{item.day}}" aria-role="button">找同类对照 ›</text>
+            </view>
+          </view>
+        </view>
+        <view class="link" wx:if="{{notes.length < total}}" bindtap="more" aria-role="button">再看一些 ›</view>
+        <view wx:if="{{!total && noteCount}}" class="link" data-filter="全部" bindtap="filter" aria-role="button">暂无匹配 · 查看全部手记 ›</view>
+        <navigator wx:if="{{!noteCount}}" class="link" url="/subpackages/content/calendar/index/index">去日签写第一则观察 ›</navigator>
+      </block>
+    </block>
+    <block wx:elif="{{report}}">
+      <view class="paper intro">
+        <view class="number">2027　/　个人博物年度报告</view>
+        <view class="name">翻过 {{report.total}} 页 · {{report.groups.length}} 类</view>
+        <view class="hint" wx:if="{{report.top}}">收录最多的门类　{{report.top}}</view>
+        <view class="chart">
+          <view wx:for="{{report.months}}" wx:key="month" class="column {{month === item.month ? 'picked' : ''}}"
+            data-month="{{item.month}}" bindtap="narrow" aria-role="button" aria-label="{{item.month}}月共{{item.count}}页">
+            <text>{{item.count || ''}}</text>
+            <view class="track"><view style="height: {{item.height}}%"></view></view>
+            <text>{{item.month}}</text>
+          </view>
+        </view>
+        <view class="hint">点月份回看。已读、收藏和笔记按日签日期合并，同一页只计一次。</view>
+      </view>
+      <view class="line row">
+        <text>标为已读 {{report.read}} 页</text><text>收藏 {{report.saved}} 页</text><text>笔记 {{report.notes}} 则</text>
+      </view>
+      <view class="line row" bindtap="resume" aria-role="button">
+        <text>读完 {{report.chapters}} 辑 · 答对 {{report.done}} 题</text><text class="gold">继续研习 ›</text>
+      </view>
+      <view class="line row" bindtap="questions" aria-role="button">
+        <text>含疑问的手记 {{report.pending}} 则</text><text class="gold">重读 ›</text>
+      </view>
+      <view class="chips">
+        <view class="chip {{!group && !month ? 'on' : ''}}" bindtap="narrow" aria-role="button">全部</view>
+        <view class="chip {{group === item.name ? 'on' : ''}}" wx:for="{{report.groups}}" wx:key="name" bindtap="narrow" data-group="{{item.name}}" aria-role="button">{{item.name}} {{item.count}}</view>
+      </view>
+      <view class="fine">{{month ? month + ' 月' : group || '全年'}} · {{total}} 页</view>
+      <navigator wx:for="{{pages}}" wx:key="day" class="line row" url="/subpackages/content/calendar/index/index?date={{item.date}}">
+        <text class="label">{{item.name}}</text><text class="gold">{{item.date}} ›</text>
+      </navigator>
+      <view class="link" wx:if="{{pages.length < total}}" bindtap="more" aria-role="button">再看一些 ›</view>
+      <navigator class="link" wx:if="{{!total}}" url="/subpackages/content/nature/index">去自然博物志读一页 ›</navigator>
+    </block>
+    <view wx:else class="fine">数据不完整，暂不生成年度报告。</view>
+    <view class="foot">按 2027 年日签归档，与实际阅读时间无关。手记与答题进度由同一设备上的账号共用，清理缓存可能丢失。</view>
+  </block>
+</view>

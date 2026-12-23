@@ -1,0 +1,24 @@
+.trail { padding: 44rpx 36rpx 96rpx; color: var(--color-text-primary); font-size: var(--fs-28); }
+.folio, .number { font: var(--fs-20) var(--font-mono); letter-spacing: 3rpx; }
+.trail > .folio, .number, .line { color: var(--color-primary); }
+.title { margin: 12rpx 0; font: var(--fs-44) var(--font-brand); }
+.copy { line-height: 1.75; color: var(--color-text-body); font-size: var(--fs-26); }
+.intro { margin: 34rpx 0 24rpx; }
+.clue { display: flex; gap: 36rpx; align-items: center; padding: 32rpx 0; border-top: 1rpx solid var(--border-gold); }
+.number { font-size: var(--fs-26); }
+.scan { margin: 24rpx 0; padding: 28rpx 0; background: var(--color-primary); color: var(--color-bg); text-align: center; border-radius: var(--r-object); }
+.paper { padding: 32rpx 32rpx 0; background: var(--brass-50); color: var(--brass-700); border-radius: var(--r-object); }
+.name { margin: 18rpx 0; font: var(--fs-40) var(--font-brand); color: var(--color-bg); }
+.links { display: flex; justify-content: space-between; border-top: 1rpx solid var(--border-gold); }
+.links > navigator, .line { padding: 28rpx 0; font-size: var(--fs-26); }
+.line { margin-top: 12rpx; }
+
+.trail-head { display: flex; align-items: center; justify-content: space-between; min-height: 92rpx; margin-top: 12rpx; }
+.filter, .status { color: var(--color-primary); font-size: var(--fs-24); }
+.filter { padding: 24rpx 0; }
+.progress { height: 5rpx; background: var(--border-gold); }
+.progress > view { height: 100%; background: var(--color-primary); }
+.hint { flex: 1; }
+
+.mission { font-size: var(--fs-26); line-height: 1.75; padding-bottom: 14rpx; }
+.mission navigator { padding: 16rpx 0; color: var(--brass-900); }

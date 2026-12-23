@@ -86,6 +86,7 @@ Page({
     let hasRecord = false
     try { hasRecord = !!wx.getStorageSync(HAS_RECORD_KEY) } catch (e) { /* ignore */ }
     this.setData({ entrySource: from, tipsOpen: !hasRecord })
+    this._entryId = (options && options.navigationId) || ''
     this.guardEntry(from)
   },
 
@@ -101,7 +102,9 @@ Page({
       }, 400)
       return
     }
-    trackBehavior('identify_entry_click', 'identification', from, { source: from })
+    const navigationId = this._entryId
+    if (!navigationId) trackBehavior('identify_entry_click', 'identification', from, { source: from })
+    trackBehavior('identify_page_ready', 'identification', from, { source: from, navigationId })
   },
 
   onShow() {

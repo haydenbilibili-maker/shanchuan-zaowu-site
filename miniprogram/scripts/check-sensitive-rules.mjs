@@ -125,6 +125,8 @@ export function checkSensitiveRules(files) {
       }
     }
     const isSensitive = collections.includes(c)
+    if (c === 'support_tickets' && rules[0].read !== false) errors.push('support_tickets：专员留言只允许服务端读取')
+    if (c === 'purchase_intents' && rules[0].read !== false) errors.push('purchase_intents：采购意向只允许服务端读取')
     const safe = readBlocksAnonymous(rules[0].read)
     if (isSensitive && !safe && !pendingSet.has(c)) {
       errors.push(`${c}：read=${JSON.stringify(rules[0].read)} 对 Web 匿名可读（匿名登录对公网开放 = 任何人可读）`)
@@ -250,6 +252,8 @@ function main() {
     const both = (c, patch) => (f) => setRule(RULE_DIRS[1], c, patch)(setRule(RULE_DIRS[0], c, patch)(f))
     const editList = (fn) => (f) => ({ ...f, [LIST_PATH]: JSON.stringify(fn(JSON.parse(f[LIST_PATH]))) })
     const cases = [
+      ['专员留言不可对普通微信账号开放', setRule(RULE_DIRS[0], 'support_tickets', { read: "auth != null && auth.openid != ''" })],
+      ['采购意向不可对普通微信账号开放', setRule(RULE_DIRS[0], 'purchase_intents', { read: "auth != null && auth.openid != ''" })],
       ['已收紧集合回退为 auth != null', both(applied, { read: 'auth != null' })],
       ['用 auth.openid != null（匿名空串放行）冒充收紧', both(applied, { read: 'auth.openid != null' })],
       ['只改了一份规则', setRule(RULE_DIRS[0], applied, { read: true })],

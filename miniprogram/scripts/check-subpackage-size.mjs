@@ -39,6 +39,8 @@ const WECHAT_SUB_LIMIT_BYTES = 2000000
 const MIN_MARGIN_BYTES = 50 * 1024
 const WARN_MARGIN_BYTES = 250 * 1024 // 2026-12-05 小程序审计第二轮：150 → 250，提早报警（manager 曾跌到 74.7 KiB 才被看到）
 const STALE_DRIFT_BYTES = 200 * 1024
+// 旧实测基线对缩小的分包不抵扣。低余量期间额外限制源码净增长，待编译余量恢复后自动解除。
+const LOW_SPACE_CAPS = { 'subpackages/manager': 2164000, 'subpackages/business': 1354000, 'subpackages/feature': 2405000 }
 const WECHAT_CLI = '/Applications/wechatwebdevtools.app/Contents/MacOS/cli'
 
 const kib = (b) => `${(b / 1024).toFixed(1)} KiB`
@@ -64,6 +66,9 @@ export function evaluate(mpRoot, baseline) {
     const drift = raw[root] - b.rawBytes
     const estimate = b.compiledBytes + Math.max(0, drift)
     const margin = WECHAT_SUB_LIMIT_BYTES - estimate
+    if (margin < WARN_MARGIN_BYTES && raw[root] > LOW_SPACE_CAPS[root]) {
+      problems.push('低余量分包 ' + root + ' 源码超出预算 ' + (raw[root] - LOW_SPACE_CAPS[root]) + ' B，请迁出内容或重测')
+    }
     rows.push({ root, raw: raw[root], drift, estimate, margin })
     if (estimate > WECHAT_SUB_LIMIT_BYTES) {
       problems.push(`分包 ${root} 估算编译后 ${estimate} B（${kib(estimate)}）> 微信单分包上限 2M（${WECHAT_SUB_LIMIT_BYTES} B），上传会失败`)
@@ -219,6 +224,9 @@ function selftest() {
   // ⑦ 余量介于 50–250 KiB → 只警告不失败
   const g = runFake({ subs: [S], pads: { [S]: 1 * KB }, baseline: { [S]: { compiledBytes: 1860 * KB, rawBytes: 1 * KB } } })
   if (g.status !== 0 || !/⚠ 分包 subpackages\/feature 余量/.test(g.out)) fail('警告带内应只警告不失败', g.out)
+
+  const capped = runFake({ subs: [S], pads: { [S]: 2450000 }, baseline: { [S]: { compiledBytes: 1850000, rawBytes: 2450000 } } })
+  if (capped.status === 0 || !/源码超出预算/.test(capped.out)) fail('低余量分包未限制源码增长', capped.out)
 
   // ⑧ 分包各自不超 2M，但同一条 preloadRule 合起来超 2M → 失败（2026-12-07 真机 80058）
   const h = runFake({

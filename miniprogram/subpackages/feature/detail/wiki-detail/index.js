@@ -191,7 +191,9 @@ Page({
       wx.showToast({ title: '藏品不存在', icon: 'none' });
       return;
     }
+    const navigationId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     trackBehavior('wiki_to_product', 'product', id, {
+      navigationId,
       wikiId: this.data.wikiId,
       zone: 'related',
       source: 'wiki_detail',
@@ -201,7 +203,7 @@ Page({
     navigateToProductDetail(id, {
       seed: seed || { _id: id },
       query: {
-        from: 'wiki',
+        from: 'wiki', navigationId,
         wikiId: this.data.wikiId,
         zone: 'related',
         ...(skuId ? { skuId } : {})
@@ -228,10 +230,12 @@ Page({
     const skuId = p.relatedSkuId || '';
     const hasSku = !!(p.hasSku || (p.skus && p.skus.length));
     if (hasSku) {
+      const navigationId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      trackBehavior('wiki_to_product', 'product', p._id, { navigationId, wikiId: this.data.wikiId, zone: 'buy' });
       navigateToProductDetail(p._id, {
         seed: p,
         query: {
-          from: 'wiki',
+          from: 'wiki', navigationId,
           wikiId: this.data.wikiId,
           zone: 'related',
           ...(skuId ? { skuId } : {})

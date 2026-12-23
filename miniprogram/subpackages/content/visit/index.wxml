@@ -1,0 +1,45 @@
+<view class="trail">
+  <text class="folio">GALLERY TRAIL</text>
+  <view class="title">展柜寻踪</view>
+  <view class="copy">{{storeName}}</view>
+  <view class="line" wx:if="{{loading}}">正在寻找展柜线索…</view>
+  <view class="line" wx:elif="{{error}}" bindtap="loadClues" aria-role="button">{{error}} · 重试</view>
+  <block wx:else>
+    <block wx:if="{{clues.length}}">
+      <view class="trail-head">
+        <text>本机寻踪　{{found}} / {{clues.length}}</text>
+        <view class="filter" wx:if="{{remaining && found}}" bindtap="toggleMissing" aria-role="button">{{onlyMissing ? '查看全部' : '只看未发现'}}</view>
+      </view>
+      <view class="progress"><view style="width: {{found * 100 / clues.length}}%"></view></view>
+      <view class="copy intro">{{next ? '从 ' + next + ' 号线索继续，找到展柜印记后扫码。' : '本店印记已集齐，去图鉴重温发现吧。'}}</view>
+      <view class="copy" wx:if="{{warning}}">{{warning}}</view>
+      <block wx:for="{{clues}}" wx:key="no">
+        <view wx:if="{{!onlyMissing || !item.done}}" class="clue">
+          <text class="number">{{item.no}}</text>
+          <text class="hint">{{item.hint}}</text>
+          <text class="status" wx:if="{{item.done && calendar && item.hasTask}}" data-no="{{item.no}}" bindtap="revisit" aria-role="button">重温 ›</text>
+          <text class="status" wx:elif="{{item.done}}">已发现</text>
+          <text class="status" wx:elif="{{item.no === next}}">下一站</text>
+        </view>
+      </block>
+      <navigator wx:if="{{!remaining}}" class="line" url="/subpackages/feature/collection/index">翻阅山海图鉴 ›</navigator>
+      <view class="scan" bindtap="scan" hover-stay-time="80" hover-class="tap-press" aria-role="button">{{busy ? '正在识别印记…' : '扫描展柜印记'}}</view>
+      <view class="copy" wx:if="{{message}}">{{message}}</view>
+      <view class="paper" wx:if="{{result && !busy && !message}}">
+        <text class="folio">{{result.recalled ? '本机重温' : result.first ? '新点亮' : '已在图鉴中'}}　/　NO. {{result.id}}</text>
+        <view class="name">{{result.name}}</view>
+        <view class="mission" wx:if="{{result.task}}">
+          <view>观察任务 · {{result.task.ask}}</view>
+          <navigator wx:if="{{result.task.day}}" url="/subpackages/content/nature/index?day={{result.task.day}}">翻阅专题 · {{result.task.title}} ›</navigator>
+        </view>
+        <view class="links">
+          <navigator url="/subpackages/feature/collection/detail/index?id={{result.id}}">查看图鉴 ›</navigator>
+          <navigator wx:if="{{result.date}}" url="/subpackages/content/calendar/index/index?date={{result.date}}">读同物种日签 ›</navigator>
+        </view>
+      </view>
+    </block>
+    <view class="line" wx:else>本店尚未设置展柜印记。</view>
+    <view class="line" bindtap="backToStore" aria-role="button">{{booking ? '返回门店 · 预约与签到' : '返回门店 · 到店签到'}} ›</view>
+    <view class="copy">仅统计本机已确认的展柜扫码，不含早期记录。采集与到店签到分开。</view>
+  </block>
+</view>

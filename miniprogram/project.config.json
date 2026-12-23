@@ -4,6 +4,11 @@
   "libVersion": "3.11.2",
   "packOptions": {
     "ignore": [
+      { "type": "file", "value": "subpackages/manager/utils/workspaceFeatures.js" },
+      { "type": "file", "value": "subpackages/manager/utils/studioInventoryParse.js" },
+      { "type": "file", "value": "subpackages/manager/utils/orderStatus.js" },
+      { "type": "file", "value": "subpackages/manager/utils/conceptStorage.js" },
+      { "type": "file", "value": "subpackages/feature/utils/orderStatus.js" },
       {
         "value": "assets/stores",
         "type": "folder"
@@ -192,6 +197,76 @@
           "name": "工坊分岔",
           "pathName": "subpackages/feature/custom/hub/index",
           "query": "from=devtest",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 个人博物档案",
+          "pathName": "subpackages/content/archive/index",
+          "query": "",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 日签年鉴",
+          "pathName": "subpackages/content/archive/index",
+          "query": "tab=year",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 四季观察",
+          "pathName": "subpackages/content/seasons/index",
+          "query": "",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 观察手记",
+          "pathName": "subpackages/content/calendar/journal/index",
+          "query": "",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 博物日历",
+          "pathName": "subpackages/content/calendar/index/index",
+          "query": "",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 展柜寻踪",
+          "pathName": "subpackages/content/visit/index",
+          "query": "storeId=store_shanhaizaowu",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 养护与修复跟进",
+          "pathName": "subpackages/extra/user/care-tickets/index",
+          "query": "",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 博物研习室",
+          "pathName": "subpackages/content/study/index",
+          "query": "",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 自然博物志",
+          "pathName": "subpackages/content/nature/index",
+          "query": "",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "本地验收 · 养护记录",
+          "pathName": "subpackages/extra/user/care-log/index",
+          "query": "",
           "scene": null,
           "launchMode": "default"
         }

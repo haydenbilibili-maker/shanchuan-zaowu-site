@@ -1,0 +1,29 @@
+.casebook { padding: 42rpx 36rpx 96rpx; color: var(--color-text-primary); font-size: var(--fs-26); }
+.folio, .number, .time { font: var(--fs-20) var(--font-mono); letter-spacing: 2rpx; }
+.folio, .number, .gold, .action { color: var(--color-primary); }
+.title { margin: 14rpx 0; font: var(--fs-44) var(--font-brand); }
+.intro, .message, .digest, .fine { line-height: 1.75; color: var(--color-text-body); }
+.modes, .spread { display: flex; align-items: center; gap: 20rpx; }
+.spread { justify-content: space-between; }
+.modes { gap: 42rpx; margin: 32rpx 0 0; color: var(--color-text-secondary); border-bottom: 1rpx solid var(--border-gold); }
+.modes > view { padding: 22rpx 0; border-bottom: 3rpx solid transparent; }
+.modes .active { border-color: var(--color-primary); color: var(--color-primary); }
+.refresh { margin-left: auto; }
+.ticket { padding: 32rpx 0; border-bottom: 1rpx solid var(--border-gold); }
+.badge { font-size: var(--fs-22); color: var(--color-text-body); }
+.waiting { color: var(--color-primary); }
+.product { margin: 16rpx 0; font: var(--fs-34) var(--font-brand); word-break: break-all; }
+.digest { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; }
+.tail, .fine { color: var(--color-text-secondary); font-size: var(--fs-22); }
+.tail { margin-top: 20rpx; }
+.timeline { background: var(--brass-50); color: var(--brass-900); margin-top: 24rpx; padding: 32rpx 28rpx 28rpx 42rpx; border-radius: var(--r-object); }
+.event { position: relative; border-left: 1rpx solid var(--border-gold); padding: 0 0 34rpx 30rpx; }
+.event:last-child { padding-bottom: 0; border-color: transparent; }
+.dot { position: absolute; left: -8rpx; top: 12rpx; width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--brass-700); }
+.event-title { font: var(--fs-28) var(--font-brand); }
+.time { color: var(--brass-700); letter-spacing: 0; }
+.body { margin-top: 12rpx; font-size: var(--fs-26); line-height: 1.7; white-space: pre-wrap; word-break: break-all; }
+.message { padding: 32rpx 0; }
+.tools { margin-top: 14rpx; }
+.action { padding: 24rpx 0; }
+.fine { margin-top: 22rpx; }

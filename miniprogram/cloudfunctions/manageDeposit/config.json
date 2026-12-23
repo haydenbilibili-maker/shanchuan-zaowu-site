@@ -8,6 +8,11 @@
       "name": "sweepDepositBalanceDue",
       "type": "timer",
       "config": "0 0 */1 * * * *"
+    },
+    {
+      "name": "sweepWishlistJobs",
+      "type": "timer",
+      "config": "0 */5 * * * * *"
     }
   ]
 }

@@ -180,6 +180,12 @@
       />
     </view>
 
+    <navigator wx:if="{{showNatureCalendar && !isSinglePage && naturePick}}" class="nature-entry"
+      url="/subpackages/content/nature/index?topic={{naturePick.id}}" hover-class="tap-press-soft" hover-stay-time="80">
+      <text>自然博物志</text>
+      <text class="nature-topic">{{naturePick.label}} · {{naturePick.title}}　›</text>
+    </navigator>
+
     <!-- 灵动球（博物标本室） -->
     <view class="section-box orbs-section orbs-first" wx:if="{{showCategories}}">
       <view class="section-header-row section-header-compact">

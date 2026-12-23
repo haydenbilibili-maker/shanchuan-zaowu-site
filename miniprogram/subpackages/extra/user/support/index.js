@@ -166,6 +166,7 @@ Page({
     contactPhone: '',
     submitting: false,
     showCommunity: false,
+    lastCareTicket: '',
     _draftApplied: false
   },
 
@@ -212,6 +213,7 @@ Page({
     const productImage = safeDecode(options.productImage || options.image || '');
     const base = {
       activeTopic: topic,
+      repair: topic === 'specimen_care' && options.intent === 'repair' && !!orderId,
       orderId,
       orderNo,
       productId: options.productId || options.id || '',
@@ -376,7 +378,7 @@ Page({
     const sendMsg = buildSendMessage(ctx);
     const contextCard = buildContextCard(ctx);
     const hasConsultContext = !!(ctx.orderId || ctx.orderNo || ctx.productId || ctx.productName);
-    const draft = buildLeaveMessageDraft(ctx);
+    const draft = (this.data.repair && ctx.topic === 'specimen_care' ? '【修复咨询】' : '') + buildLeaveMessageDraft(ctx);
     const patch = {
       contextSummary: buildContextSummary(ctx),
       sessionFrom: buildSessionFrom(ctx),
@@ -782,7 +784,9 @@ Page({
       wx.hideLoading();
 
       if (res.result && res.result.success) {
-        this.setData({ messageText: '', ticketImages: [], ticketImgBusy: false, ticketImgFailed: 0 });
+        const ticket = this.data.activeTopic === 'specimen_care' && res.result.ticketId
+        this.setData({ messageText: '', ticketImages: [], ticketImgBusy: false, ticketImgFailed: 0,
+          lastCareTicket: ticket ? encodeURIComponent(ticket) : '' });
         wx.showToast({ title: '留言已提交', icon: 'success' });
         trackBehavior('support_ticket_submit', 'topic', this.data.activeTopic);
       } else {

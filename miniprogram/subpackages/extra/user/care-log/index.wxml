@@ -1,0 +1,40 @@
+<view class="ledger">
+  <text class="folio">COLLECTION CARE</text>
+  <view class="title">养护记录</view>
+  <navigator class="cases" url="/subpackages/extra/user/care-tickets/index" hover-class="tap-press-soft" hover-stay-time="80">养护与修复跟进　·　查看专员回复 ›</navigator>
+  <view wx:if="{{loading}}" class="muted">正在核对藏品…</view>
+  <view wx:elif="{{error}}" class="action" bindtap="onShow" aria-role="button">{{error}} · 重试</view>
+  <view wx:elif="{{!total}}" class="muted">这里会列出你持有的已签收藏品。</view>
+  <block wx:else>
+    <view class="muted">近期签收的 {{total}} 件藏品，最多显示 50 件。计划保存在本机。</view>
+    <view class="line">
+      <text>已查 {{checked}} / {{total}}</text>
+      <view bindtap="filterDue" class="action" aria-role="button">{{dueOnly ? '查看全部' : '只看到期 ' + due}}</view>
+      <view class="action" bindtap="filter" aria-role="button">{{pending ? '显示全部' : '只看今日未查'}}</view>
+    </view>
+    <view class="calendar-note" wx:if="{{calendarError}}">手机日历添加记录暂时无法读取，养护计划仍可使用。</view>
+    <view class="calendar-note" wx:elif="{{canAdd}}">可为未来的检查日添加手机日历提醒。北京时间上午 10 点，同日共用一条。改期或取消后请另行调整手机日历。</view>
+    <view class="calendar-note" wx:else>当前设备暂不支持添加手机日历，可按计划日期手动设置提醒。</view>
+    <view class="meter"><view style="width: {{checked * 100 / total}}%"></view></view>
+    <view class="muted" wx:if="{{!rows.length}}">{{dueOnly ? '暂无到期计划，可切回全部查看其他藏品。' : '今天的藏品已全部查看。切回「显示全部」可撤销记录。'}}</view>
+    <view class="item" wx:for="{{rows}}" wx:key="index">
+      <view class="tag">{{item.category}}　/　{{item.last ? '上次检查 ' + item.last : '暂无检查记录'}}</view>
+      <view class="name">{{item.title}}</view>
+      <view class="summary">{{item.summary}}</view>
+      <view class="schedule">
+        <picker mode="date" start="{{tomorrow}}" value="{{item.next && !item.due ? item.next : tomorrow}}" data-index="{{item.index}}" bindchange="plan">
+          <view class="date-pick {{item.due ? 'due' : ''}}">{{item.next ? (item.due ? '待检查 ' : '下次检查 ') + item.next + ' ›' : '＋ 设定下次检查'}}</view>
+        </picker>
+        <view class="repair" data-index="{{item.index}}" data-repair="yes" bindtap="open" aria-role="button">修复咨询 ›</view>
+        <view wx:if="{{item.next}}" class="cancel-plan" data-index="{{item.index}}" data-clear="yes" bindtap="plan" aria-role="button">取消计划</view>
+      </view>
+      <view wx:if="{{item.next && !item.due && !calendarError && canAdd}}" class="to-calendar" data-index="{{item.index}}" bindtap="addCalendar" aria-role="button">{{item.added ? '已添加过此日提醒' : adding === item.next ? '正在添加…' : '＋ 提醒我 · 添加到手机日历'}}</view>
+      <view class="line">
+        <view class="action" data-index="{{item.index}}" bindtap="open" aria-role="button">养护指南 ›</view>
+        <view class="action" data-index="{{item.index}}" data-support="yes" bindtap="open" aria-role="button">咨询售后 ›</view>
+        <view class="check {{item.done ? 'done' : ''}}" data-index="{{item.index}}" bindtap="check" aria-role="button">{{item.done ? '已查 · 撤销' : '确认已检查'}}</view>
+      </view>
+    </view>
+  </block>
+  <view class="warning" wx:if="{{warning}}" bindtap="dismiss" aria-role="button">{{warning}}　×</view>
+</view>

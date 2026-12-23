@@ -12,6 +12,11 @@
     <text class="sp-desc">订单、售后、定制与养护问题，微信专员在 {{config.hours || '服务时间'}} 在线回复；不在线时可先留言。</text>
   </view>
 
+  <view wx:if="{{repair && activeTopic === 'specimen_care'}}" class="repair-guide">
+    <view>请描述受损部位、发现时间和目前的状态，可附整体与局部照片。专员会先评估能否修复。</view>
+    <view class="repair-write" bindtap="scrollToSection" data-to="sec-note" aria-role="button">填写修复咨询 ›</view>
+  </view>
+
   <!-- 会话上下文卡：订单/藏品进线时固定展示，便于用户与专员对齐 -->
   <view class="context-strip" wx:if="{{contextCard.visible}}">
     <view
@@ -208,6 +213,10 @@
         </view>
       </view>
 
+      <navigator wx:if="{{lastCareTicket && activeTopic === 'specimen_care'}}" class="receipt"
+        url="/subpackages/extra/user/care-tickets/index?ticketId={{lastCareTicket}}" hover-class="tap-press-soft" hover-stay-time="80">
+        已收到养护留言 · 查看本次进度 ›
+      </navigator>
       <!-- 留言表单 -->
       <view class="section" id="sec-note">
         <view class="mu-head"><view class="mu-head-t"><text class="mu-en">LEAVE A NOTE</text><text class="mu-cn">留言给专员</text></view></view>

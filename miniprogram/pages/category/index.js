@@ -1115,8 +1115,9 @@ Page({
       toastAiIdentifyClosed();
       return;
     }
-    trackBehavior('identify_entry_click', 'identification', 'gallery_search', { source: 'gallery_search' });
-    wx.navigateTo({ url: '/subpackages/feature/identify/index?from=gallery_search' });
+    const navigationId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    trackBehavior('identify_entry_click', 'identification', 'gallery_search', { source: 'gallery_search', navigationId });
+    wx.navigateTo({ url: '/subpackages/feature/identify/index?from=gallery_search&navigationId=' + navigationId });
   },
 
   goCustom() {

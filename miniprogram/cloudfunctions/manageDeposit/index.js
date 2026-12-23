@@ -32,9 +32,9 @@ const {
   notifyDepositPaid,
   notifyBalanceWindow,
   notifyDepositForfeited,
-  notifyDepositSettled,
-  notifyWishlistAvailable
+  notifyDepositSettled
 } = require('./depositNotify')
+const { enqueueWishlist, sweepWishlist } = require('./wishlistJobs')
 // 来源判定统一真源（负向子串判定对互调合并串会判反，详见 sourceOrigin.js 顶部说明）
 const { isNonClientSource } = require('./sourceOrigin')
 
@@ -474,18 +474,21 @@ async function onProductShelved(event) {
     }
   }
 
-  // 候补用户有信：排除定金得主（对方已收到「请付尾款」）
-  notifyWishlistAvailable(db, {
-    productId,
-    productTitle,
-    excludeOpenids: winnerOpenid ? [winnerOpenid] : []
-  }).catch((e) => console.warn('notifyWishlistAvailable', e && e.message))
+  // 只等待批次持久化，发信由独立定时器续跑，不阻塞尾款流程。
+  let wishlist
+  try {
+    wishlist = await enqueueWishlist(db, product, winnerOpenid)
+  } catch (e) {
+    console.warn('wishlist enqueue failed', productId, e && e.message)
+    wishlist = { status: 'enqueue_failed' }
+  }
+  const wishlistNotified = wishlist.status === 'done'
 
   if (!eligible) {
-    return { success: true, skipped: true, reason: 'not_deposit_eligible', wishlistNotified: true }
+    return { success: true, skipped: true, reason: 'not_deposit_eligible', wishlistNotified, wishlist }
   }
   if (!winner) {
-    return { success: true, skipped: true, reason: 'no_intents', wishlistNotified: true }
+    return { success: true, skipped: true, reason: 'no_intents', wishlistNotified, wishlist }
   }
 
   return {
@@ -496,7 +499,7 @@ async function onProductShelved(event) {
     balanceDueAt: dueAt,
     balanceWindowDays: windowDays,
     balanceAmount,
-    wishlistNotified: true,
+    wishlistNotified, wishlist,
     msg: `已进入待尾款（${windowDays} 天）`
   }
 }
@@ -793,6 +796,7 @@ async function listArtisanDeposits(event, actor) {
 exports.main = async (event = {}) => {
   // 定时分支同时要求「非客户端来源」，避免 C 端伪造 Type/TriggerName 触发全站结算
   if (isTimerEvent(event) && isNonClientSource()) {
+    if (event.TriggerName === 'sweepWishlistJobs') return sweepWishlist(db)
     return sweepBalanceDue(50)
   }
 

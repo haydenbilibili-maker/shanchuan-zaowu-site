@@ -840,3 +840,8 @@ page {
 .visit-meta { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
 .visit-hours { font-size: var(--fs-20); color: var(--mat-ink-soft); }
 .visit-link { flex-shrink: 0; font-size: var(--fs-22); color: var(--brass-200); }
+
+.repair-guide { margin: 24rpx 32rpx; padding: 26rpx 30rpx 0; color: var(--brass-900); background: var(--brass-50); font-size: var(--fs-26); line-height: 1.7; border-radius: var(--r-object); }
+.repair-write { padding: 22rpx 0; color: var(--brass-700); }
+
+.receipt { margin: 24rpx 32rpx; padding: 26rpx; color: var(--brass-900); background: var(--brass-50); border-radius: var(--r-object); font-size: var(--fs-26); }

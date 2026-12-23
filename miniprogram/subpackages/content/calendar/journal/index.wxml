@@ -1,0 +1,54 @@
+<view class="book">
+  <view class="between">
+    <text class="folio">FIELD NOTES　/　2027</text>
+    <view class="year-link" wx:if="{{ready}}" bindtap="openYear" aria-role="button">日签年鉴 ›</view>
+  </view>
+  <view class="title">观察手记</view>
+  <view class="copy" wx:if="{{error}}" bindtap="onShow" aria-role="button">{{error}} · 重试</view>
+  <view class="copy" wx:elif="{{!ready}}">正在整理手记…</view>
+  <block wx:else>
+    <view class="copy">收藏 {{saved}} 张日签　·　写下 {{notes}} 则观察</view>
+    <navigator class="between link" url="/subpackages/content/study/index?tab=notes">
+      <text>手记整理</text><text>按线索回看与追问 ›</text>
+    </navigator>
+    <view class="paper" wx:if="{{pick && !keyword}}">
+      <view class="between">
+        <text>{{pick.source ? '从' + pick.source + '看同类' : '下一页自然观察'}}</text>
+        <view wx:if="{{canChange}}" class="swap" bindtap="changePick" aria-role="button">换一页 ↻</view>
+      </view>
+      <view class="specimen" bindtap="openDate" data-date="{{pick.date}}" aria-role="button">
+        <image wx:if="{{pick.plate}}" class="plate" mode="aspectFit" src="{{pick.plate}}" binderror="noPlate" />
+        <view class="caption">
+          <text class="number">NO. {{pick.no}}　/　{{pick.category}}</text>
+          <view class="name">{{pick.name}}</view>
+          <text class="latin">{{pick.latin}}</text>
+        </view>
+      </view>
+      <view class="detail">{{pick.detail}}</view>
+      <view class="between actions">
+        <view bindtap="openDate" data-date="{{pick.date}}" aria-role="button">翻开日签 ›</view>
+        <view wx:if="{{guideOpen}}" bindtap="ask" aria-role="button">{{pick.source ? '请博物君比较' : '问问博物君'}} ›</view>
+      </view>
+    </view>
+    <view class="copy" wx:if="{{warning}}">{{warning}}</view>
+    <block wx:if="{{total}}">
+      <view class="tabs">
+        <view class="{{mode === 'all' ? 'active' : ''}}" data-mode="all" bindtap="selectMode">全部 {{total}}</view>
+        <view class="{{mode === 'saved' ? 'active' : ''}}" data-mode="saved" bindtap="selectMode">收藏 {{saved}}</view>
+        <view class="{{mode === 'note' ? 'active' : ''}}" data-mode="note" bindtap="selectMode">笔记 {{notes}}</view>
+      </view>
+      <input class="search" value="{{keyword}}" bindinput="search" maxlength="120" placeholder="搜物种、门类、日期或笔记" confirm-type="search" />
+      <view class="entry" wx:for="{{rows}}" wx:key="date" data-date="{{item.date}}" bindtap="openDate" aria-role="button">
+        <view class="between">
+          <text class="species">{{item.name}}</text>
+          <text class="date">{{item.saved ? '收藏 · ' : ''}}{{item.date}} ›</text>
+        </view>
+        <view class="copy note" wx:if="{{item.note}}">{{item.note}}</view>
+      </view>
+      <view class="link" wx:if="{{!count}}" bindtap="reset">没找到这一页 · 查看全部</view>
+      <view class="link" wx:if="{{rows.length < count}}" bindtap="more">再看一些 · 还有 {{count - rows.length}} 页</view>
+    </block>
+    <view class="intro" wx:else>在日签上点「收藏日签」，或写下一则观察，日后都能在这里找到。</view>
+    <view class="foot">收藏与笔记仅保存在本机，清理缓存可能丢失。</view>
+  </block>
+</view>
