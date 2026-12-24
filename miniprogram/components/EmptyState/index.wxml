@@ -2,6 +2,7 @@
 <view class="es es--{{size}} es--{{tone}} ext-class" aria-role="status">
   <view class="es-mark-wrap" wx:if="{{size !== 'inline'}}">
     <slot name="mark" wx:if="{{customMark}}"></slot>
+    <horse-motion wx:elif="{{mark === 'horse' && tone !== 'error'}}" state="idle" size="{{240}}" />
     <view class="es-mark" wx:else aria-hidden="true">
       <view class="es-mark-pin"></view>
       <view class="es-mark-line"></view>

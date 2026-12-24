@@ -25,7 +25,7 @@
   </view>
 
   <view class="list-footer">
-    <view class="loading-tip" wx:if="{{loading}}">加载中…</view>
+    <horse-motion wx:if="{{loading}}" state="run" size="{{140}}" label="加载中…" />
     <view class="end-tip" wx:elif="{{!hasMore && list.length > 0}}">— 已经到底了 —</view>
     <view
       class="load-fallback"

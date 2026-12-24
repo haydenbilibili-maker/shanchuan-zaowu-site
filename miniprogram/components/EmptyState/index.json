@@ -1,4 +1,6 @@
 {
   "component": true,
-  "usingComponents": {}
+  "usingComponents": {
+    "horse-motion": "/components/HorseMotion/index"
+  }
 }

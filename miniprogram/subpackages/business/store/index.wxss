@@ -22,10 +22,6 @@ page {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes store-spin {
-  to { transform: rotate(360deg); }
-}
-
 .is-entering { opacity: 0; }
 
 .reveal { animation: store-reveal 0.26s ease both; }
@@ -40,7 +36,6 @@ page {
 @media (prefers-reduced-motion: reduce) {
   .is-entering { opacity: 1; }
   .reveal { animation: none; }
-  .loading-pulse { animation: none; opacity: 0.7; }
   .picker-sheet,
   .lbs-sheet,
   .walking-body,
@@ -239,16 +234,6 @@ page {
   text-align: center;
 }
 
-.loading-pulse {
-  width: 40rpx;
-  height: 40rpx;
-  border-radius: 50%;
-  border: 2rpx solid rgba(196, 167, 108, 0.18);
-  border-top-color: var(--brass-400, #C4A76C);
-  animation: store-spin 0.8s linear infinite;
-}
-
-.loading-text,
 .empty-desc {
   font-size: var(--fs-24);
   color: var(--color-text-muted, #6B6560);

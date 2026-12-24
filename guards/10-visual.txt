@@ -28,3 +28,5 @@ npm run check:image-quality
 npm run check:a11y-icon-buttons
 npm run check:empty-state
 npm run check:sensitive-gate
+# 2026-12-24：「马上有」动画 —— 精灵图网格与样式一致 / ≤100KB / 减弱动态可停 / 失败态与支付、售后、伴宠等场合不出马；9 条内存注入
+npm run check:horse-motion

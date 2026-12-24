@@ -1,0 +1,39 @@
+/* 「马上有」动画 —— 只动 transform / opacity；网格：run 4×3 · idle 5×5 · nod 5×4（与 make-horse-sprites.mjs 的 SHEETS 一致，check:horse-motion 钉住） */
+.hm-wrap { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.hm-wrap--run { animation: hm-in 0.2s linear 0.18s both; }
+.hm { position: relative; overflow: hidden; }
+.hm-y { position: absolute; left: 0; top: 0; width: 100%; }
+.hm-x { display: block; height: 100%; }
+.hm-label { margin-top: 12rpx; font-size: var(--fs-24); letter-spacing: 0.04em; color: var(--color-text-secondary); }
+
+.hm--run .hm-y { height: 300%; animation: hm-y 0.72s steps(3) infinite; }
+.hm--run .hm-x { width: 400%; animation: hm-x 0.24s steps(4) infinite; }
+.hm--idle .hm-y { height: 500%; animation: hm-y 3s steps(5) infinite; }
+.hm--idle .hm-x { width: 500%; animation: hm-x 0.6s steps(5) infinite; }
+.hm--nod .hm-y { height: 400%; animation: hm-y 1.6s steps(4) infinite; }
+.hm--nod .hm-x { width: 500%; animation: hm-x 0.4s steps(5) infinite; }
+
+@keyframes hm-x { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes hm-y { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+@keyframes hm-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 送签：整匹马横穿屏幕一次，身后驮着一张纸签 */
+.hm-pass { position: fixed; left: 0; right: 0; bottom: 26vh; z-index: 1070; height: 260rpx; overflow: hidden; pointer-events: none; }
+.hm-pass-run { position: absolute; left: 0; top: 0; width: 320rpx; height: 256rpx; animation: hm-pass 1.4s cubic-bezier(0.35, 0.1, 0.65, 0.95) both; }
+.hm.is-pass { width: 320rpx; height: 256rpx; }
+.hm-slip { position: absolute; left: 84rpx; top: 46rpx; padding: 8rpx 14rpx; border-radius: 6rpx; background: var(--mat-paper-tone); color: var(--mat-ink); font-size: var(--fs-20); line-height: 1.2; letter-spacing: 0.08em; white-space: nowrap; transform: rotate(-9deg); }
+@keyframes hm-pass { from { transform: translateX(-340rpx); } to { transform: translateX(780rpx); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-wrap--run { animation: none; }
+  .hm--run .hm-y { animation: none; }
+  .hm--run .hm-x { animation: none; }
+  .hm--idle .hm-y { animation: none; }
+  .hm--idle .hm-x { animation: none; }
+  .hm--nod .hm-y { animation: none; }
+  .hm--nod .hm-x { animation: none; }
+  /* 停在「四蹄腾空」那一帧（第 7 帧 = 第 2 行第 3 列），不停在收腿的第 1 帧 */
+  .hm--run .hm-y { transform: translateY(-33.3333%); }
+  .hm--run .hm-x { transform: translateX(-50%); }
+  .hm-pass { display: none; }
+}

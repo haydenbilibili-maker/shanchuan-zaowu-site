@@ -4,6 +4,7 @@
   wx:if="{{visible}}"
 >
   <view class="at-plate">
+    <horse-motion wx:if="{{mark === 'horse'}}" class="at-horse" state="nod" size="{{180}}" />
     <text class="at-overline" wx:if="{{overline}}">{{overline}}</text>
     <text class="at-title" wx:if="{{title}}">{{title}}</text>
     <text class="at-desc" wx:if="{{desc}}">{{desc}}</text>

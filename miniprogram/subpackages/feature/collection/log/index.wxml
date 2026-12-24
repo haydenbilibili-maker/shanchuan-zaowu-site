@@ -43,6 +43,7 @@
 
     <empty-state
       wx:if="{{recordsEmpty}}"
+      mark="horse"
       eyebrow="IDENTIFICATIONS"
       title="{{stats.total ? '这一类还没有鉴定' : '还没有鉴定记录'}}"
       desc="拍下一件藏品，百科会写在这里。点开即可读详情。"
@@ -82,6 +83,7 @@
   <block wx:else>
     <empty-state
       wx:if="{{logsEmpty}}"
+      mark="horse"
       eyebrow="FIELD LOG"
       title="还没有一笔采集"
       desc="去馆里走走，或拍下一件藏品。笔记会自己写。"

@@ -350,6 +350,12 @@ function check(S) {
   if (/callFunction[^\n]*note|noteDraft[^\n]*callFunction/i.test(S.dayJs) || !/const NOTE_KEY = 'calendar_notes_2027'/.test(S.dayJs)) e.push('K18 我的观察只存本机（calendar_notes_2027），不得上云')
   if (!/slice\(0, NOTE_MAX\)/.test(S.dayJs) || !/maxlength="\{\{noteMax\}\}"/.test(S.dayWxml)) e.push('K18 观察笔记要限 120 字（输入框与存储两处）')
   if (!/if \(!quiz \|\| quiz\.pick >= 0\) return/.test(S.dayJs)) e.push('K18 今日一题答过不能再改（防反复点到对为止）')
+  // K20 2026-12-24 精简：笔记折叠后，保护物种「不可采集交易」的说明仍须常显；细读卡同时只开一行
+  const sf = (S.dayJs.match(/specimenFirst: \/([^/]+)\/\.test\(day\.specimen/) || [])[1]
+  const specRow = S.dayWxml.indexOf('wx:if="{{specimenFirst}}"')
+  if (!sf || specRow < 0 || specRow > S.dayWxml.indexOf('wx:if="{{notesOpen}}"')) e.push('K20 保护物种的标本说明被折起来了（应常显）')
+  else days.forEach((x) => { if (/保护|禁止|违法|不可采/.test(x.bz || '') && !new RegExp(sf).test(x.bz)) e.push(`K20 ${x.d} ${x.n} 的保护说明不会常显`) })
+  if (!/const fold = this\.data\.fold === key \? '' : key/.test(S.dayJs)) e.push('K20 今日细读应同时只开一行、再点收起')
   if (!/require\.async\('\.\.\/\.\.\/content\/calendar\/utils\/calendarData\.js'\)/.test(S.mgJs) || !/setTimeout\(\(\) => \{ done = true \}/.test(S.mgJs)) e.push('K18 博物君日签卡要 require.async 按需加载日历分包，并带超时兜底')
   if (!/showNatureCalendar === false\) return/.test(S.mgJs)) e.push('K18 博物日历关着时博物君不出日签卡')
   if (!/wx:if="\{\{cal && !hasAsked && !closed\}\}"/.test(S.mgWxml)) e.push('K18 博物君日签卡只在还没问过、开馆时出')
@@ -450,6 +456,8 @@ if (process.argv.includes('--selftest')) {
     ['观察印上日签图', { ...S, cardSrc: S.cardSrc + '\nconst NOTE_KEY = 1' }],
     ['观察上云', { ...S, dayJs: S.dayJs.replace("const NOTE_KEY = 'calendar_notes_2027'", "const NOTE_KEY = 'calendar_notes'") }],
     ['观察不限字数', { ...S, dayWxml: S.dayWxml.replace('maxlength="{{noteMax}}"', 'maxlength="-1"') }],
+    ['保护说明被折', { ...S, dayWxml: S.dayWxml.replace('wx:if="{{specimenFirst}}"', 'wx:if="{{false}}"') }],
+    ['保护说明漏判', { ...S, dayJs: S.dayJs.replace('specimenFirst: /保护|', 'specimenFirst: /') }],
     ['答过还能改', { ...S, dayJs: S.dayJs.replace('if (!quiz || quiz.pick >= 0) return', 'if (!quiz) return') }],
     ['博物君日签卡同步引日历分包', { ...S, mgJs: S.mgJs.replace("require.async('../../content/calendar/utils/calendarData.js')", "require('../../content/calendar/utils/calendarData.js')") }],
     ['日历关了博物君仍出日签卡', { ...S, mgJs: S.mgJs.replace('showNatureCalendar === false) return', 'showNatureCalendar === false) {}') }],

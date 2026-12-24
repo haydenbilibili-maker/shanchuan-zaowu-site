@@ -7,7 +7,7 @@
   </view>
 
   <!-- 统一空状态（2026-12-01 审计 H） -->
-  <empty-state wx:if="{{!notes.length}}" eyebrow="NOTEBOOK" title="还没有收藏的回答" desc="问博物君一个问题，觉得值得留着，就点回答下面的「收藏」。" action="去问博物君" action-kind="primary" bind:action="onGoGuide" />
+  <empty-state wx:if="{{!notes.length}}" mark="horse" eyebrow="NOTEBOOK" title="还没有收藏的回答" desc="问博物君一个问题，觉得值得留着，就点回答下面的「收藏」。" action="去问博物君" action-kind="primary" bind:action="onGoGuide" />
 
   <view class="nt-paper nb-card" wx:for="{{notes}}" wx:key="id">
     <view class="nt-paper-top"><text>NOTE · {{item.when}}</text><text>博物君</text></view>

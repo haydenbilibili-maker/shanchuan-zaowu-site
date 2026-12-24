@@ -76,6 +76,10 @@ Page({
     flip: '',
     sky: null,
     quiz: null,
+    fold: '',
+    notesOpen: false,
+    specimenFirst: false,
+    relatedAll: false,
     note: '',
     noteEditing: false,
     noteDraft: '',
@@ -160,6 +164,8 @@ Page({
       grid: this.data.view === 'month' ? monthGrid(day.month, readMap(NOTE_KEY)) : this.data.grid,
       atlasNote: this.atlasNoteFor(day, isToday),
       related: [],
+      relatedAll: false,
+      specimenFirst: /保护|CITES|违法|不可采集/.test(day.specimen || ''),
       notice: ''
     })
     this._shareImageUrl = ''
@@ -171,9 +177,9 @@ Page({
 
   atlasNoteFor(day, isToday) {
     if (!day.atlasId) return ''
-    if (isToday && this.data.atlasLit) return `今天的日签，已收进山海图鉴第 ${day.atlasId} 页`
-    if (isToday) return `这一种在山海图鉴第 ${day.atlasId} 页`
-    return `这一种在山海图鉴第 ${day.atlasId} 页 · 在当天打开日签可以点亮`
+    if (isToday && this.data.atlasLit) return `已收进山海图鉴第 ${day.atlasId} 页`
+    if (isToday) return `山海图鉴第 ${day.atlasId} 页`
+    return `第 ${day.atlasId} 页 · 当天打开可点亮`
   },
 
   /** 真实的今天 → 让云函数判定：盖日戳（集章册）+ 点亮图鉴；同一天只调一次 */
@@ -343,6 +349,22 @@ Page({
     wx.pageScrollTo({ scrollTop: 0, duration: 260, fail: () => {} })
   },
 
+  /** 今日细读：点哪行开哪行，同时只开一行；再点一次收起。没写过观察的，点开直接进输入 */
+  onFold(e) {
+    const key = e.currentTarget.dataset.key
+    const fold = this.data.fold === key ? '' : key
+    this.setData({ fold, noteEditing: false, noteDraft: '' })
+    if (fold === 'note' && !this.data.note) this.onNoteEdit()
+  },
+
+  onNotesToggle() {
+    this.setData({ notesOpen: !this.data.notesOpen })
+  },
+
+  onRelatedAll() {
+    this.setData({ relatedAll: true })
+  },
+
   onNoteEdit() {
     this.setData({ noteEditing: true, noteDraft: this.data.note })
   },
@@ -352,7 +374,7 @@ Page({
   },
 
   onNoteCancel() {
-    this.setData({ noteEditing: false, noteDraft: '' })
+    this.setData({ noteEditing: false, noteDraft: '', fold: this.data.note ? 'note' : '' })
   },
 
   /** 存：空白即删；只存本机 */

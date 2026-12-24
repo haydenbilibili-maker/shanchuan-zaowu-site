@@ -14,7 +14,7 @@
     </view>
     <view class="cal-head-r">
       <view class="cal-switch" bindtap="onOpenStampBook" hover-class="tap-press" hover-stay-time="80" aria-label="集章册">
-        <text class="cal-switch-tx">集章册</text>
+        <text class="cal-switch-tx">集章册{{stampCount ? ' ' + stampCount : ''}}</text>
       </view>
       <view class="cal-switch" bindtap="onToggleView" hover-class="tap-press" hover-stay-time="80">
         <text class="cal-switch-tx">{{view === 'day' ? '月历' : '日签'}}</text>
@@ -108,34 +108,44 @@
       </view>
       <text class="sheet-essay">{{day.essay}}</text>
 
-      <!-- 古名典籍 · 物候观察 · 标本笔记（发丝线两栏行，同图鉴详页） -->
+      <!-- 物候常显（今天就用得上）；保护物种的「标本」一栏写着不可采集交易，也常显、不折；古名 / 典籍 / 标本 / 习性收进「标本笔记」，展开后翻日仍保持展开 -->
       <view class="notes">
-        <view class="note" wx:if="{{day.alias}}">
-          <text class="note-k">古名</text>
-          <view class="note-v">
-            <text class="note-tx">{{day.alias.text}}</text>
-            <text class="note-src" wx:if="{{day.alias.src}}">{{day.alias.src}}</text>
-          </view>
-        </view>
-        <view class="note" wx:if="{{day.classic}}">
-          <text class="note-k">典籍</text>
-          <view class="note-v">
-            <text class="note-tx note-classic">{{day.classic.text}}</text>
-            <text class="note-src" wx:if="{{day.classic.src}}">—— {{day.classic.src}}</text>
-          </view>
-        </view>
         <view class="note">
           <text class="note-k">物候</text>
           <view class="note-v"><text class="note-tx">{{day.observe}}</text></view>
         </view>
-        <view class="note">
+        <view class="note" wx:if="{{specimenFirst}}">
           <text class="note-k">标本</text>
           <view class="note-v"><text class="note-tx">{{day.specimen}}</text></view>
         </view>
-        <view class="note">
-          <text class="note-k">习性</text>
-          <view class="note-v"><text class="note-tx">{{day.habit}}</text></view>
+        <view class="note-more" bindtap="onNotesToggle" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
+          <text class="note-more-tx">{{notesOpen ? '收起标本笔记' : '标本笔记 · ' + (day.alias ? '古名 · ' : '') + (day.classic ? '典籍 · ' : '') + (specimenFirst ? '' : '标本 · ') + '习性'}}</text>
+          <view class="fold-arrow is-ink {{notesOpen ? 'is-open' : ''}}" aria-hidden="true"></view>
         </view>
+        <block wx:if="{{notesOpen}}">
+          <view class="note" wx:if="{{day.alias}}">
+            <text class="note-k">古名</text>
+            <view class="note-v">
+              <text class="note-tx">{{day.alias.text}}</text>
+              <text class="note-src" wx:if="{{day.alias.src}}">{{day.alias.src}}</text>
+            </view>
+          </view>
+          <view class="note" wx:if="{{day.classic}}">
+            <text class="note-k">典籍</text>
+            <view class="note-v">
+              <text class="note-tx note-classic">{{day.classic.text}}</text>
+              <text class="note-src" wx:if="{{day.classic.src}}">—— {{day.classic.src}}</text>
+            </view>
+          </view>
+          <view class="note" wx:if="{{!specimenFirst}}">
+            <text class="note-k">标本</text>
+            <view class="note-v"><text class="note-tx">{{day.specimen}}</text></view>
+          </view>
+          <view class="note">
+            <text class="note-k">习性</text>
+            <view class="note-v"><text class="note-tx">{{day.habit}}</text></view>
+          </view>
+        </block>
       </view>
 
       <view class="sheet-foot">
@@ -159,87 +169,6 @@
       </view>
     </view>
 
-    <!-- 节气 · 三候：这一节气走到第几天、三候与日期、离下一个节气还有几天 -->
-    <view class="season" wx:if="{{term}}">
-      <view class="season-head">
-        <text class="season-en">THE SEASON</text>
-        <text class="season-t">{{term.term}} · 第 {{term.nth}} 天</text>
-        <text class="season-next" wx:if="{{term.next}}">距{{term.next.name}} {{term.next.inDays}} 天</text>
-      </view>
-      <view class="hou-line">
-        <view class="hou {{item.cur ? 'is-cur' : ''}}" wx:for="{{term.hous}}" wx:key="hi">
-          <view class="hou-dot"></view>
-          <text class="hou-hi">{{item.hi}}</text>
-          <text class="hou-name">{{item.name}}</text>
-          <text class="hou-range">{{item.range}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 问博物君：带着问题打开（只填进输入框，不自动发）；闭馆时不出 -->
-    <view class="ask" wx:if="{{guideOpen && asks.length}}">
-      <view class="ask-head"><text class="season-en">ASK THE CURATOR</text><text class="ask-t">问博物君</text></view>
-      <view class="ask-q" wx:for="{{asks}}" wx:key="*this" data-q="{{item}}" bindtap="onAsk" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
-        <text class="ask-q-tx">{{item}}</text>
-        <text class="ask-q-go">›</text>
-      </view>
-    </view>
-
-    <!-- 今日一题：用这一天自己的数据出题（不走 AI），答过记在本机 -->
-    <view class="quiz" wx:if="{{quiz}}">
-      <view class="ask-head">
-        <text class="season-en">REVISIT</text><text class="ask-t">温故一题</text>
-        <text class="quiz-right" wx:if="{{quiz.right}}">已答对 {{quiz.right}} 题</text>
-      </view>
-      <text class="quiz-from">出自 {{quiz.src.md}}那一页</text>
-      <text class="quiz-q">{{quiz.q}}</text>
-      <view class="quiz-opts">
-        <view class="quiz-o {{quiz.pick >= 0 ? (item.ok ? 'is-right' : (quiz.pick === index ? 'is-wrong' : 'is-dim')) : ''}}" wx:for="{{quiz.options}}" wx:key="t" data-i="{{index}}" bindtap="onQuizPick" hover-class="{{quiz.pick >= 0 ? 'none' : 'tap-press-soft'}}" hover-stay-time="80" aria-role="button" aria-label="{{item.t}}{{quiz.pick >= 0 ? (item.ok ? '，正确答案' : (quiz.pick === index ? '，你选的' : '')) : ''}}">
-          <text class="quiz-o-k">{{['甲', '乙', '丙'][index]}}</text>
-          <text class="quiz-o-t">{{item.t}}</text>
-          <text class="quiz-o-mark" wx:if="{{quiz.pick >= 0 && (item.ok || quiz.pick === index)}}">{{item.ok ? '✓' : '✗'}}</text>
-        </view>
-      </view>
-      <view class="quiz-ex-row" wx:if="{{quiz.pick >= 0}}">
-        <text class="quiz-ex">{{quiz.ok ? '答对了。' : '差一点。'}}{{quiz.explain}}</text>
-        <text class="quiz-go" bindtap="onQuizGo" hover-class="tap-press-soft" hover-stay-time="80" aria-role="link">翻到 {{quiz.src.md}} ›</text>
-      </view>
-    </view>
-
-    <!-- 我的观察：一条私人物候笔记，只存本机（不上云、不进分享图） -->
-    <view class="mn">
-      <view class="ask-head"><text class="season-en">MY OBSERVATION</text><text class="ask-t">我的观察</text><text class="mn-lock">只存在这台手机</text></view>
-      <view class="mn-box" wx:if="{{noteEditing}}">
-        <textarea class="mn-ta" value="{{noteDraft}}" maxlength="{{noteMax}}" auto-height focus placeholder="今天在身边看到的：一朵花、一只鸟、一阵风……" placeholder-class="mn-ph" bindinput="onNoteInput" />
-        <view class="mn-bar">
-          <text class="mn-n">{{noteDraft.length}} / {{noteMax}}</text>
-          <text class="mn-btn" bindtap="onNoteCancel">取消</text>
-          <text class="mn-btn is-main" bindtap="onNoteSave">存下</text>
-        </view>
-      </view>
-      <view class="mn-show" wx:elif="{{note}}" bindtap="onNoteEdit" hover-class="tap-press-soft" hover-stay-time="80">
-        <text class="mn-tx">{{note}}</text>
-        <text class="mn-edit">改 ›</text>
-      </view>
-      <view class="mn-empty" wx:else bindtap="onNoteEdit" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
-        <text class="mn-pen">✎</text>
-        <text class="mn-empty-tx">记一笔今天的物候</text>
-      </view>
-    </view>
-
-    <!-- 图鉴联动 -->
-    <view class="atlas-row" wx:if="{{atlasNote}}" bindtap="onOpenAtlas" hover-class="tap-press-soft" hover-stay-time="80">
-      <view class="signal-light {{atlasLit && isToday ? 'lamp-success' : 'lamp-muted'}}"></view>
-      <text class="atlas-tx">{{atlasNote}}</text>
-      <text class="atlas-go">翻开 ›</text>
-    </view>
-    <!-- 集章册 -->
-    <view class="atlas-row" bindtap="onOpenStampBook" hover-class="tap-press-soft" hover-stay-time="80">
-      <view class="signal-light {{stamped ? 'lamp-success' : 'lamp-muted'}}"></view>
-      <text class="atlas-tx">{{stamped ? '这一天的日戳已在集章册里' : (isToday ? '今天打开日签，就盖一枚日戳' : '日戳只在当天打开日签时盖上')}}{{stampCount ? ' · 已集 ' + stampCount + ' 枚' : ''}}</text>
-      <text class="atlas-go">集章册 ›</text>
-    </view>
-
     <!-- 送出 / 保存 -->
     <view class="actions">
       <button class="btn-primary act-btn" open-type="share" hover-class="tap-press" hover-stay-time="80">送出这一天</button>
@@ -253,10 +182,100 @@
       <text class="notice-link" wx:if="{{needAlbumAuth}}" bindtap="onOpenSetting">去打开相册权限 ›</text>
     </view>
 
+    <!-- 今日细读（2026-12-24 精简）：原来各占一块的节气三候 / 温故一题 / 我的观察 / 问博物君 / 图鉴并成一张卡，
+         一行一件事，默认全收着；同时只开一行。集章册入口只留顶栏那一个 -->
+    <view class="folds">
+      <view class="fold" wx:if="{{term}}">
+        <view class="fold-row" data-key="term" bindtap="onFold" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="节气，{{fold === 'term' ? '收起' : '展开'}}">
+          <text class="fold-k">节气</text>
+          <text class="fold-v">{{term.term}} · 第 {{term.nth}} 天{{term.next ? ' · 距' + term.next.name + ' ' + term.next.inDays + ' 天' : ''}}</text>
+          <view class="fold-arrow {{fold === 'term' ? 'is-open' : ''}}" aria-hidden="true"></view>
+        </view>
+        <view class="fold-body" wx:if="{{fold === 'term'}}">
+          <view class="hou-line">
+            <view class="hou {{item.cur ? 'is-cur' : ''}}" wx:for="{{term.hous}}" wx:key="hi">
+              <view class="hou-dot"></view>
+              <text class="hou-hi">{{item.hi}}</text>
+              <text class="hou-name">{{item.name}}</text>
+              <text class="hou-range">{{item.range}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 温故一题：用日历自己的数据出题（不走 AI），答过记在本机 -->
+      <view class="fold" wx:if="{{quiz}}">
+        <view class="fold-row" data-key="quiz" bindtap="onFold" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="温故，{{fold === 'quiz' ? '收起' : '展开'}}">
+          <text class="fold-k">温故</text>
+          <text class="fold-v">{{quiz.pick >= 0 ? (quiz.ok ? '这题答对了' : '这题答过了') + (quiz.right ? ' · 共答对 ' + quiz.right + ' 题' : '') : quiz.q}}</text>
+          <view class="fold-arrow {{fold === 'quiz' ? 'is-open' : ''}}" aria-hidden="true"></view>
+        </view>
+        <view class="fold-body" wx:if="{{fold === 'quiz'}}">
+          <text class="quiz-from">出自 {{quiz.src.md}}那一页</text>
+          <text class="quiz-q">{{quiz.q}}</text>
+          <view class="quiz-opts">
+            <view class="quiz-o {{quiz.pick >= 0 ? (item.ok ? 'is-right' : (quiz.pick === index ? 'is-wrong' : 'is-dim')) : ''}}" wx:for="{{quiz.options}}" wx:key="t" data-i="{{index}}" bindtap="onQuizPick" hover-class="{{quiz.pick >= 0 ? 'none' : 'tap-press-soft'}}" hover-stay-time="80" aria-role="button" aria-label="{{item.t}}{{quiz.pick >= 0 ? (item.ok ? '，正确答案' : (quiz.pick === index ? '，你选的' : '')) : ''}}">
+              <text class="quiz-o-k">{{['甲', '乙', '丙'][index]}}</text>
+              <text class="quiz-o-t">{{item.t}}</text>
+              <text class="quiz-o-mark" wx:if="{{quiz.pick >= 0 && (item.ok || quiz.pick === index)}}">{{item.ok ? '✓' : '✗'}}</text>
+            </view>
+          </view>
+          <view class="quiz-ex-row" wx:if="{{quiz.pick >= 0}}">
+            <text class="quiz-ex">{{quiz.ok ? '答对了。' : '差一点。'}}{{quiz.explain}}</text>
+            <text class="quiz-go" bindtap="onQuizGo" hover-class="tap-press-soft" hover-stay-time="80" aria-role="link">翻到 {{quiz.src.md}} ›</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 我的观察：一条私人物候笔记，只存本机（不上云、不进分享图） -->
+      <view class="fold">
+        <view class="fold-row" data-key="note" bindtap="onFold" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="观察，{{fold === 'note' ? '收起' : '展开'}}">
+          <text class="fold-k">观察</text>
+          <text class="fold-v">{{note || '记一笔今天在身边看到的'}}</text>
+          <view class="fold-arrow {{fold === 'note' ? 'is-open' : ''}}" aria-hidden="true"></view>
+        </view>
+        <view class="fold-body" wx:if="{{fold === 'note'}}">
+          <view class="mn-box" wx:if="{{noteEditing}}">
+            <textarea class="mn-ta" value="{{noteDraft}}" maxlength="{{noteMax}}" auto-height focus placeholder="今天在身边看到的：一朵花、一只鸟、一阵风……" placeholder-class="mn-ph" bindinput="onNoteInput" />
+            <view class="mn-bar">
+              <text class="mn-n">{{noteDraft.length}} / {{noteMax}}</text>
+              <text class="mn-btn" bindtap="onNoteCancel">取消</text>
+              <text class="mn-btn is-main" bindtap="onNoteSave">存下</text>
+            </view>
+          </view>
+          <view class="mn-show" wx:elif="{{note}}" bindtap="onNoteEdit" hover-class="tap-press-soft" hover-stay-time="80">
+            <text class="mn-tx">{{note}}</text>
+            <text class="mn-edit">改 ›</text>
+          </view>
+          <view class="mn-empty" wx:else bindtap="onNoteEdit" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
+            <text class="mn-pen">✎</text>
+            <text class="mn-empty-tx">记一笔今天的物候</text>
+          </view>
+          <text class="mn-lock">只存在这台手机</text>
+        </view>
+      </view>
+
+      <!-- 问博物君：带着问题打开（只填进输入框，不自动发）；闭馆时不出 -->
+      <view class="fold" wx:if="{{guideOpen && asks.length}}">
+        <view class="fold-row" data-q="{{asks[0]}}" bindtap="onAsk" hover-class="tap-press-soft" hover-stay-time="80" aria-role="link">
+          <text class="fold-k">问问</text>
+          <text class="fold-v">{{asks[0]}}</text>
+          <text class="fold-go">博物君 ›</text>
+        </view>
+      </view>
+
+      <view class="fold" wx:if="{{atlasNote}}">
+        <view class="fold-row" bindtap="onOpenAtlas" hover-class="tap-press-soft" hover-stay-time="80" aria-role="link">
+          <text class="fold-k">图鉴</text>
+          <text class="fold-v">{{atlasNote}}</text>
+          <text class="fold-go">翻开 ›</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 节气礼盒（交节日）：走既有礼赠编排页 -->
     <view class="gift-card" wx:if="{{termGift}}" bindtap="onTermGift" hover-class="tap-press-soft" hover-stay-time="80">
       <view class="gift-l">
-        <text class="sec-en">SOLAR TERM GIFT</text>
         <text class="gift-theme">{{termGift.theme}}</text>
         <text class="gift-note">{{termGift.note}}</text>
         <text class="gift-go">{{termGift.product ? '以这件藏品礼赠 ›' : '去礼赠挑一件 ›'}}</text>
@@ -264,22 +283,22 @@
       <image class="gift-img" wx:if="{{termGift.product && termGift.product.image}}" src="{{termGift.product.image}}" mode="aspectFill" data-list="gift" binderror="onRelImgError" />
     </view>
 
-    <!-- 馆藏里的它：同种在前，同类在后，照实标注 -->
-    <view class="related" wx:if="{{related.length}}">
-      <view class="sec-head">
-        <text class="sec-en">IN THE COLLECTION</text>
-        <text class="sec-cn">馆藏里的它</text>
-      </view>
-      <view class="rel-item" wx:for="{{related}}" wx:key="_id" data-id="{{item._id}}" bindtap="onOpenProduct" hover-class="tap-press-soft" hover-stay-time="80">
-        <image class="rel-img" src="{{item.image}}" mode="aspectFill" lazy-load wx:if="{{item.image}}" data-index="{{index}}" binderror="onRelImgError" />
-        <view class="rel-img rel-img-empty" wx:else></view>
-        <view class="rel-body">
-          <text class="rel-tag {{item.tagKin ? 'is-kin' : ''}}">{{item.tag}}</text>
-          <text class="rel-title">{{item.title}}</text>
-          <text class="rel-latin" wx:if="{{item.latinName}}">{{item.latinName}}</text>
+    <!-- 馆藏里的它：同种在前，同类在后，照实标注。只露一件，其余点开才出；交节日让位给节气礼盒，一屏只推一样东西 -->
+    <view class="related" wx:if="{{related.length && !termGift}}">
+      <text class="related-t">馆藏里的它</text>
+      <block wx:for="{{related}}" wx:key="_id">
+        <view class="rel-item" wx:if="{{index === 0 || relatedAll}}" data-id="{{item._id}}" bindtap="onOpenProduct" hover-class="tap-press-soft" hover-stay-time="80">
+          <image class="rel-img" src="{{item.image}}" mode="aspectFill" lazy-load wx:if="{{item.image}}" data-index="{{index}}" binderror="onRelImgError" />
+          <view class="rel-img rel-img-empty" wx:else></view>
+          <view class="rel-body">
+            <text class="rel-tag {{item.tagKin ? 'is-kin' : ''}}">{{item.tag}}</text>
+            <text class="rel-title">{{item.title}}</text>
+            <text class="rel-latin" wx:if="{{item.latinName}}">{{item.latinName}}</text>
+          </view>
+          <text class="rel-price" wx:if="{{item.price}}">¥{{item.price}}</text>
         </view>
-        <text class="rel-price" wx:if="{{item.price}}">¥{{item.price}}</text>
-      </view>
+      </block>
+      <text class="related-more" wx:if="{{related.length > 1 && !relatedAll}}" bindtap="onRelatedAll" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">还有 {{related.length - 1}} 件相近的 ›</text>
     </view>
   </block>
 
@@ -315,19 +334,18 @@
         </block>
       </view>
     </view>
-    <view class="month-light" wx:if="{{grid.light}}">
-      <text class="month-light-k">本月昼长</text>
-      <text class="month-light-v">{{grid.light.from}} → {{grid.light.to}}</text>
-      <text class="month-light-d">{{grid.light.diff}}</text>
+    <view class="legend" aria-label="图例">
+      <view class="lg"><view class="lg-atlas"></view><text>图鉴日</text></view>
+      <view class="lg"><view class="lg-term"></view><text>交节</text></view>
+      <view class="lg"><view class="lg-new"></view><text>朔</text></view>
+      <view class="lg"><view class="lg-full"></view><text>望</text></view>
+      <text class="lg-light" wx:if="{{grid.light}}">白昼{{grid.light.diff}}</text>
     </view>
-    <text class="month-note">名字下带细线的日子属于山海图鉴，在当天打开日签可以点亮那一页；节气日格子带一道朱线；格子顶边的色带是所在节气（春绿 · 夏青 · 秋金 · 冬灰蓝，深浅交替分段）；右上实点为朔（新月）、空圈为望（满月）。</text>
 
     <!-- 当月藏品 -->
     <view class="related" wx:if="{{monthPick}}">
       <view class="sec-head">
-        <text class="sec-en">THIS MONTH IN THE COLLECTION</text>
         <text class="sec-cn">当月藏品 · {{monthPick.theme}}</text>
-        <text class="sec-note">{{monthPick.note}}</text>
       </view>
       <view class="pick-grid" wx:if="{{monthPicks.length}}">
         <view class="pick" wx:for="{{monthPicks}}" wx:key="_id" data-id="{{item._id}}" bindtap="onOpenProduct" hover-class="tap-press-soft" hover-stay-time="80">

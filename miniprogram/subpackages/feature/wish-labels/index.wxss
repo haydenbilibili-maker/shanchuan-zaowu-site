@@ -15,7 +15,6 @@ page {
 .wl-state { display: flex; flex-direction: column; align-items: center; gap: 16rpx; padding-left: 48rpx; padding-right: 48rpx; }
 .wl-state-title { font-family: var(--font-brand); font-size: var(--fs-34); color: var(--color-text-primary); letter-spacing: .12em; }
 .wl-state-desc { font-size: var(--fs-24); color: var(--color-text-secondary); }
-.wl-sk-title { width: 260rpx; height: 40rpx; }
 
 .wl-page { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
 

@@ -33,6 +33,8 @@
 }
 
 
+.at-horse { margin: -8rpx 0 8rpx; }
+
 .at-overline {
   font-size: var(--fs-18);
   line-height: 26rpx;

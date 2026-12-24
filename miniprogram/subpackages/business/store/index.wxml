@@ -353,8 +353,7 @@
   </view>
 
   <view class="loading-wrap" wx:if="{{loading}}">
-    <view class="loading-pulse"></view>
-    <text class="loading-text">加载门店…</text>
+    <horse-motion state="run" size="{{240}}" label="加载门店…" />
   </view>
 
   <view class="empty-page" wx:if="{{!loading && !store}}">
