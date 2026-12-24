@@ -140,33 +140,7 @@ page {
   box-sizing: border-box;
 }
 
-.loading-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.scanner {
-  width: 60%;
-  height: 2rpx;
-  margin: 0 auto 24rpx;
-  background: linear-gradient(to right, transparent, var(--brass-400), transparent);
-  animation: scan 1.5s infinite;
-}
-
-@keyframes scan {
-  0% { opacity: 0; width: 0; }
-  50% { opacity: 1; width: 60%; }
-  100% { opacity: 0; width: 0; }
-}
-
-.loading-box text {
-  font-size: var(--fs-22);
-  color: var(--brass-400);
-  letter-spacing: 0.08em;
-}
+.loading-box { padding: 0 var(--space-4); }
 
 .cart-scroll {
   /* height 由 inline style top/bottom 决定 */
@@ -971,7 +945,6 @@ page {
 
 /* 减弱动效（契约 C7 §5.3 / VI 规范 v1 §10.3）：系统开启「减少动态效果」时，无限循环动画停在静止态 */
 @media (prefers-reduced-motion: reduce) {
-  .scanner,
   .gold-checkbox.checked {
     animation: none;
   }

@@ -119,12 +119,16 @@ page {
 /* 馆藏与内容：三列宫格（格间发丝线） */
 /* 2026-11-25 团块化微调：宫格不再用贯穿的格线切开，改为卡中小块 —— 每格一块淡底圆角，格间留缝 */
 .svc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14rpx; padding-top: 22rpx; }
-/* 数量自适应（2026-11-26）：4 个就 4 宫格；5–6 个回到 3 列；7 个以上 4 列 */
+/* 数量自适应（2026-11-26）：4 / 5 个排成一行；6 个 3 列两行；7 个以上 4 列 */
 .svc-grid.is-n1, .svc-grid.is-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.svc-grid.is-n3, .svc-grid.is-n5, .svc-grid.is-n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.svc-grid.is-n3, .svc-grid.is-n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .svc-grid.is-n4, .svc-grid.is-n7, .svc-grid.is-n8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.svc-grid.is-n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8rpx; }
+.svc-grid.is-n5 .svc-tile,
 .svc-grid.is-n4 .svc-tile { min-height: 132rpx; gap: 10rpx; padding: 12rpx 6rpx; }
+.svc-grid.is-n5 .m-img,
 .svc-grid.is-n4 .m-img { width: 40rpx; height: 40rpx; }
+.svc-grid.is-n5 .svc-cn,
 .svc-grid.is-n4 .svc-cn { font-size: var(--fs-22); }
 .svc-tile {
   position: relative;
@@ -148,6 +152,7 @@ page {
    三列时角标（≈60rpx）落在图标右侧空白区，不与图标相交；
    四列更窄 → 角标整体缩到 0.88 并贴角，仍然让开图标中线 */
 .svc-corner.is-mono { font-family: var(--font-mono); letter-spacing: .02em; }
+.svc-grid.is-n5 .svc-corner,
 .svc-grid.is-n4 .svc-corner,
 .svc-grid.is-n2 .svc-corner { top: 6rpx; right: 6rpx; padding: 0 6rpx; line-height: 24rpx; transform: scale(0.88); transform-origin: top right; }
 .svc-badge { position: absolute; top: 20rpx; right: 24rpx; }
@@ -1020,5 +1025,9 @@ page {
 /* 2026-11-22 交互巡查：可点区域扩到约 72rpx（视觉不变；透明 ::after 外扩，事件冒泡到本元素） */
 .onboard-banner-close::after { content: ''; position: absolute; top: -16rpx; right: -16rpx; bottom: -16rpx; left: -16rpx; }
 
+/* 五个一排时「收藏与候补」五个字要留边 */
+.svc-grid.is-n5 .svc-cn { font-size: var(--fs-20); }
+
 /* 藏家护照主入口（2026-12-01）：与 panel-box 同一节奏 */
-.journey-slot { margin-top: 30rpx; }
+.journey-slot { position: relative; margin-top: 30rpx; }
+.journey-badge { position: absolute; top: -12rpx; right: 24rpx; background: var(--color-bg-elevated); pointer-events: none; }

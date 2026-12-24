@@ -6,12 +6,13 @@
 .hm-x { display: block; height: 100%; }
 .hm-label { margin-top: 12rpx; font-size: var(--fs-24); letter-spacing: 0.04em; color: var(--color-text-secondary); }
 
+/* 只有加载在循环；静立甩尾两次、点头一次后停回第 1 帧（列次数 = 行次数 × 行数，否则停在半路） */
 .hm--run .hm-y { height: 300%; animation: hm-y 0.72s steps(3) infinite; }
 .hm--run .hm-x { width: 400%; animation: hm-x 0.24s steps(4) infinite; }
-.hm--idle .hm-y { height: 500%; animation: hm-y 3s steps(5) infinite; }
-.hm--idle .hm-x { width: 500%; animation: hm-x 0.6s steps(5) infinite; }
-.hm--nod .hm-y { height: 400%; animation: hm-y 1.6s steps(4) infinite; }
-.hm--nod .hm-x { width: 500%; animation: hm-x 0.4s steps(5) infinite; }
+.hm--idle .hm-y { height: 500%; animation: hm-y 3s steps(5) 2; }
+.hm--idle .hm-x { width: 500%; animation: hm-x 0.6s steps(5) 10; }
+.hm--nod .hm-y { height: 400%; animation: hm-y 1.6s steps(4) 1; }
+.hm--nod .hm-x { width: 500%; animation: hm-x 0.4s steps(5) 4; }
 
 @keyframes hm-x { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 @keyframes hm-y { from { transform: translateY(0); } to { transform: translateY(-100%); } }

@@ -219,6 +219,8 @@ Component({
     },
 
     _reportView() {
+      // 告诉宿主有没有东西可显示（没有时宿主要给别的入口）
+      this.triggerEvent('state', { ready: !!this.data.j })
       if (this._viewReported || !this.data.j) return
       this._viewReported = true
       track('user_journey_view', this.data.mode, this.properties.from)

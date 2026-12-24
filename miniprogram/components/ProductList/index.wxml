@@ -25,7 +25,9 @@
   </view>
 
   <view class="list-footer">
-    <horse-motion wx:if="{{loading}}" state="run" size="{{140}}" label="加载中…" />
+    <!-- 黑马只在首屏出现；翻页只留一行字，不必每次下滑都跑一趟 -->
+    <horse-motion wx:if="{{loading && list.length === 0}}" state="run" size="{{140}}" label="加载中…" />
+    <view class="end-tip" wx:elif="{{loading}}">加载中…</view>
     <view class="end-tip" wx:elif="{{!hasMore && list.length > 0}}">— 已经到底了 —</view>
     <view
       class="load-fallback"

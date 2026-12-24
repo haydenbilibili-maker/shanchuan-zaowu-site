@@ -111,6 +111,8 @@ function emptyWorkbenchBadgeState() {
     supportPendingCount: 0,
     /** 馆藏与内容宫格可见数（自适应列数用） */
     svcCount: 4,
+    journeyReady: false,
+    achvTile: false, // 护照没有数据时，宫格补回「我的成就」
     workflowUnreadCount: 0,
     workbenchDigestUnread: 0,
     workbenchOrderUnread: 0,
@@ -737,7 +739,6 @@ Page(withAppModal({
         // 2026-11-26：宫格按「实际可见格数」自适应（4 个就 4 宫格），这里先算出来
         const svcCount = 2 /* 收藏与候补 / 标本养护始终在 */
           + (flags.showAtlas !== false ? 1 : 0)
-          + (flags.showAchievements !== false ? 1 : 0)
           + (flags.showAiIdentify === true ? 1 : 0)
           + (flags.museumGuideOpen === true ? 1 : 0)
           + (flags.showUserCommunity === true ? 1 : 0)
@@ -2405,13 +2406,6 @@ Page(withAppModal({
     });
   },
 
-  goToFeedback() {
-    wx.navigateTo({
-      url: '/subpackages/extra/user/feedback/index',
-      fail: () => wx.showToast({ title: '无法打开反馈', icon: 'none' })
-    });
-  },
-
   goToLegal(e) {
     const type = (e.currentTarget.dataset.type === 'privacy') ? 'privacy' : 'terms';
     wx.navigateTo({
@@ -2817,6 +2811,14 @@ Page(withAppModal({
   },
 
   // 🟢 跳转到成就页面
+  /** 护照取数结束：有数据 → 由护照进成就页；没有 → 宫格补回入口 */
+  onJourneyState(e) {
+    const journeyReady = !!(e.detail && e.detail.ready);
+    if (journeyReady !== this.data.journeyReady || this.data.achvTile === journeyReady) {
+      this.setData({ journeyReady, achvTile: !journeyReady });
+    }
+  },
+
   goToAchievements() {
     // 需求 23：开关关闭时不放行（UI 已隐藏，此处兜底，避免深链/旧缓存进入）
     if (this.data.showAchievements === false) {

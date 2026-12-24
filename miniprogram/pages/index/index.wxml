@@ -200,12 +200,11 @@
                <view class="orb-inner-light"></view>
                <view class="orb-texture"></view>
                <view class="orb-ring"></view>
-               <view class="orb-particle"></view>
                <view class="orb-highlight"></view>
                <text class="orb-icon">{{item.icon}}</text>
             </view>
             <view class="orb-active-ring" wx:if="{{currentOrbId === item._id}}"></view>
-            <view class="orb-shadow floating-shadow" style="animation-delay: {{index * 0.4}}s;"></view>
+            <view class="orb-shadow"></view>
             <view class="orb-meta">
               <text class="cn">{{item.displayName}}</text>
               <text class="en">{{item.enName}}</text>
