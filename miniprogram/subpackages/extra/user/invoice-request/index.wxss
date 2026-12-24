@@ -259,9 +259,9 @@ page {
 }
 
 .type-pill.active {
-  color: var(--color-bg, #1A1814);
-  background: var(--brass-400, #C4A76C);
-  border-color: var(--brass-400, #C4A76C);
+  color: var(--brass-200);
+  background: rgba(196, 167, 108, 0.14);
+  border-color: rgba(196, 167, 108, 0.75);
   font-weight: 500;
 }
 

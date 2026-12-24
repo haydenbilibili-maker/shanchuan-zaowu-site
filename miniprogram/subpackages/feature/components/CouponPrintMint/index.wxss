@@ -394,9 +394,9 @@
 }
 
 .btn-check {
-  background: linear-gradient(135deg, #A8903C 0%, var(--color-primary) 100%);
+  background: var(--brass-400);
   color: #1A1814;
-  font-weight: 700;
+  font-weight: 500;
   font-size: var(--fs-28);
   padding: 24rpx 72rpx;
   border-radius: var(--radius-md);

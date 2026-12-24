@@ -294,7 +294,7 @@
     <view class="aftercare-plate" wx:if="{{refundPolicyLabel}}">
       <view class="aftercare-head">
         <view class="aftercare-title-col">
-          <text class="aftercare-overline">AFTERCARE · 售后约定</text>
+          <text class="aftercare-overline">售后约定</text>
           <text class="aftercare-title">{{refundPolicyShort || refundPolicyLabel}}</text>
         </view>
         <text class="aftercare-chip">{{refundPolicyLabel}}</text>
@@ -435,7 +435,7 @@
 <!-- 签收入藏卡（2026-10-18，产品负责人点名）：亲手签收成功后出现一次；遮罩取 ui-pop-mask is-center is-deep -->
 <view class="ui-pop-mask is-center is-deep archive-card-mask" wx:if="{{archiveCard.show}}" catchtouchmove="noop" bindtap="closeArchiveCard">
   <view class="archive-card" catchtap="noop">
-    <text class="ac-en">ACCESSION · 入藏</text>
+    <text class="ac-en">ACCESSION</text>
     <text class="ac-title">{{archiveCard.title}}</text>
     <view class="ac-rule"></view>
     <view class="ac-row"><text class="ac-k">入藏日期</text><text class="ac-v mono">{{archiveCard.date}}</text></view>

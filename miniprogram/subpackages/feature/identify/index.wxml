@@ -3,7 +3,7 @@
 <view class="page">
   <view class="head" catchlongpress="onEasterEggLongPress" data-egg-id="lingyu">
     <view class="head-top">
-      <text class="head-eyebrow">AI SPECIMEN LAB · 鉴定台</text>
+      <text class="head-eyebrow">AI SPECIMEN LAB</text>
       <!-- 2026-12-05 VI 再设计：「当前免费」签换成信号灯 + 今日余量（绿 充足 / 琥珀 不足三成 / 红 用完） -->
       <view class="head-status">
         <view class="signal-light {{quotaLamp}}"></view>

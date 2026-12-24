@@ -246,18 +246,18 @@
 .rp-cta.is-primary,
 .rp-act.is-primary {
   height: 92rpx;
-  border-radius: 46rpx;
+  border-radius: var(--radius-md);
   color: #1A1814;
   font-size: var(--fs-30);
-  letter-spacing: 0.12em;
-  background: linear-gradient(155deg, #E6D3A1, var(--color-primary) 55%, #A8903C);
+  letter-spacing: 0.04em;
+  background: var(--brass-400);
   border: none;
   box-shadow: none;
 }
 
 .rp-act.is-share {
   height: 88rpx;
-  border-radius: 44rpx;
+  border-radius: var(--radius-md);
   color: var(--color-text-body);
   border: 1rpx solid rgba(196, 167, 108, 0.36);
   box-shadow: none;

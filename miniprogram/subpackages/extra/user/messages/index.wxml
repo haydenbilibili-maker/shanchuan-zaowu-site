@@ -3,7 +3,7 @@
   <view class="sticky-header">
     <!-- 顾客信箱卷首（2026-10-17「信笺」重构）：眉标 + 未读大数字 +「全部已读」；导航栏已写「山海有信」，这里不再重复大标题 -->
     <view class="letters-head" wx:if="{{!workflowMode && activeQueue === 'customer'}}">
-      <text class="lh-eyebrow">LETTERS · 来信</text>
+      <text class="lh-eyebrow">LETTERS</text>
       <view class="lh-row">
         <view class="lh-count" wx:if="{{unreadCount > 0}}">
           <text class="lh-num">{{unreadCount}}</text>

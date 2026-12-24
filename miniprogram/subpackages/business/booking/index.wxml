@@ -65,7 +65,7 @@
       <!-- A: 参观表单 (仅 Tab 0 显示日期选择) -->
       <block wx:if="{{currentTab == 0}}">
         <view hover-class="tap-press-soft" hover-stay-time="80" class="custom-plan-banner store-banner {{storeLocked ? 'locked' : ''}}" bindtap="toggleStorePicker">
-          <text class="cp-overline">STORE · 预约门店</text>
+          <text class="cp-overline">预约门店</text>
           <text class="cp-title">{{storeName}}</text>
           <text class="cp-sub" wx:if="{{storeLocationLabel}}">{{storeLocationLabel}}</text>
           <text class="cp-switch" wx:if="{{!storeLocked}}">切换门店 ›</text>
@@ -90,7 +90,7 @@
           </view>
         </view>
         <view class="custom-plan-banner" wx:if="{{isCustomBooking && customPlanLines.length}}">
-          <text class="cp-overline">ATELIER · 定制方案</text>
+          <text class="cp-overline">定制方案</text>
           <text class="cp-title">{{customPlanTitle}}</text>
           <view class="cp-line" wx:for="{{customPlanLines}}" wx:key="label">
             <text class="cp-label">{{item.label}}</text>
@@ -99,7 +99,7 @@
           <text class="cp-tip">预约成功后，门店将按此方案为您预留确认时段</text>
         </view>
         <view class="custom-plan-banner pet" wx:if="{{isPetIntakeBooking && petPlanLines.length}}">
-          <text class="cp-overline">PET MEMORIAL · 遗体交接</text>
+          <text class="cp-overline">遗体交接</text>
           <text class="cp-title">{{petPlanTitle}}</text>
           <view class="cp-line" wx:for="{{petPlanLines}}" wx:key="label">
             <text class="cp-label">{{item.label}}</text>
@@ -299,7 +299,7 @@
              <view class="tm-line"></view>
           </view>
           <view class="tm-invite">
-            <text class="tm-label">INVITATION · 邀请函</text>
+            <text class="tm-label">邀请函</text>
             <text class="tm-name">诚邀 {{contactName ? contactName + ' 先生/女士' : '贵宾'}}</text>
             <text class="tm-desc">欢迎预约到店，慢慢看、慢慢选。</text>
           </view>

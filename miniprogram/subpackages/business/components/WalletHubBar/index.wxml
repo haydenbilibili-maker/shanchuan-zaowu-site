@@ -17,7 +17,6 @@
         <view class="whb-cn-wrap">
           <text class="whb-cn">钱包</text>
         </view>
-        <text class="whb-en">WALLET</text>
       </view>
       <view class="whb-ind" wx:if="{{active === 'wallet'}}"></view>
     </view>
@@ -36,7 +35,6 @@
             <text>{{couponCount > 99 ? '99+' : couponCount}}</text>
           </view>
         </view>
-        <text class="whb-en">COUPONS</text>
       </view>
       <view class="whb-ind" wx:if="{{active === 'coupons'}}"></view>
     </view>
@@ -53,7 +51,6 @@
         <view class="whb-cn-wrap">
           <text class="whb-cn">积分</text>
         </view>
-        <text class="whb-en">POINTS</text>
       </view>
       <view class="whb-ind" wx:if="{{active === 'points'}}"></view>
     </view>

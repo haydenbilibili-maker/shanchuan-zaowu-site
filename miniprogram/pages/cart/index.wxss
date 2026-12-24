@@ -100,7 +100,7 @@ page {
   align-items: center;
   flex-shrink: 0;
   gap: 6rpx;
-  height: 56rpx;
+  height: 64rpx;
   padding: 0 26rpx;
   margin-right: 14rpx;
   box-sizing: border-box;
@@ -113,9 +113,9 @@ page {
 }
 
 .filter-chip.active {
-  background: var(--brass-400);
-  border-color: var(--brass-400);
-  color: var(--color-bg);
+  background: rgba(196, 167, 108, 0.14);
+  border-color: rgba(196, 167, 108, 0.75);
+  color: var(--brass-200);
   font-weight: 500;
 }
 
@@ -745,10 +745,10 @@ page {
   box-sizing: border-box;
   background: var(--brass-400);
   color: var(--color-bg);
-  border-radius: var(--r-pill);
+  border-radius: var(--radius-md);
   font-size: var(--fs-28);
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   transition: background var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
 }
 
@@ -847,7 +847,7 @@ page {
 .addon-cta {
   flex-shrink: 0;
   padding: 10rpx 24rpx;
-  border-radius: 999rpx;
+  border-radius: var(--radius-md);
   background: var(--color-primary);
   color: #1A1814;
   font-size: var(--fs-22);

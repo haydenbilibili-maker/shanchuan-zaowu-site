@@ -391,11 +391,11 @@ page {
 
 .section-title {
   display: block;
-  font-size: var(--fs-32);
-  line-height: 44rpx;
+  font-size: 38rpx;
+  line-height: 50rpx;
   font-weight: 500;
-  color: #FFFFFF;
-  letter-spacing: .08em;
+  color: var(--color-text-primary);
+  letter-spacing: .12em;
   margin-bottom: 20rpx;
   font-family: var(--font-brand);
 }

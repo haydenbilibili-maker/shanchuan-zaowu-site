@@ -424,6 +424,8 @@
     "check:gift-stamp-coupon-sheet": "node miniprogram/scripts/check-gift-stamp-coupon-sheet.mjs",
     "check:gift-stamp-coupon-sheet:selftest": "node miniprogram/scripts/check-gift-stamp-coupon-sheet.mjs --selftest",
     "make:horse-sprites": "node miniprogram/scripts/make-horse-sprites.mjs",
+    "check:vi-align": "node miniprogram/scripts/check-vi-align.mjs",
+    "check:vi-align:selftest": "node miniprogram/scripts/check-vi-align.mjs --selftest",
     "check:horse-motion": "node miniprogram/scripts/check-horse-motion.mjs",
     "check:horse-motion:selftest": "node miniprogram/scripts/check-horse-motion.mjs --selftest",
     "check:empty-state": "node miniprogram/scripts/check-empty-state.mjs",

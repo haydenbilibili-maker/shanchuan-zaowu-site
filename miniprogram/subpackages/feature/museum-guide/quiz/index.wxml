@@ -1,7 +1,7 @@
 <!-- 博物君 · 博物小测（2026-11-23）：每天 5 题，题目全部来自山海图鉴的馆藏事实；答一题揭晓一题。 -->
 <view class="nt-page">
   <view class="nt-head">
-    <text class="nt-eyebrow">QUIZ · 博物小测</text>
+    <text class="nt-eyebrow">QUIZ</text>
     <text class="nt-title">博物小测</text>
     <text class="nt-desc">每天 5 道，题目都出自山海图鉴。今天人人同一组，明天换新的。</text>
   </view>

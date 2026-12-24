@@ -38,13 +38,13 @@
     <text class="desc">{{zone.desc}}</text>
 
     <view class="long-desc-block" wx:if="{{zone.longDesc}}">
-      <text class="section-label">策展手记 | CURATOR</text>
+      <text class="section-label">策展手记</text>
       <text class="long-desc {{longDescExpanded ? 'expanded' : ''}}">{{zone.longDesc}}</text>
       <text class="long-desc-toggle" bindtap="toggleLongDesc" hover-class="tap-press" hover-stay-time="80">{{longDescExpanded ? '收起' : '展开阅读'}}</text>
     </view>
 
     <view class="species-block" wx:if="{{zone.featuredSpecies.length}}">
-      <text class="section-label">代表物种 | SPECIMENS</text>
+      <text class="section-label">代表物种</text>
       <view class="species-plate" wx:for="{{zone.featuredSpecies}}" wx:key="nameZh">
         <text class="species-cn">{{item.nameZh}}</text>
         <text class="species-latin">{{item.nameLatin}}</text>
@@ -52,7 +52,7 @@
     </view>
 
     <view class="related-block" wx:if="{{relatedProducts.length}}">
-      <text class="section-label">相关藏品 | COLLECTION</text>
+      <text class="section-label">相关藏品</text>
       <scroll-view scroll-x class="product-scroll" enable-flex show-scrollbar="{{false}}">
         <view hover-class="tap-press-soft" hover-stay-time="80"
           class="product-card"
@@ -85,7 +85,7 @@
     </view>
 
     <view class="related-block" wx:if="{{relatedWikis.length}}">
-      <text class="section-label">关联档案 | ARCHIVE</text>
+      <text class="section-label">关联档案</text>
       <view hover-class="tap-press-soft" hover-stay-time="80"
         class="wiki-row"
         wx:for="{{relatedWikis}}"

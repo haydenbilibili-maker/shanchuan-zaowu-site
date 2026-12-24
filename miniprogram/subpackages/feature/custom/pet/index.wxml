@@ -6,7 +6,7 @@
        眉标 + 一句主标 + 安心承诺（一行）+ 五段进度条；已走过的步骤可点回。 -->
   <view class="sticky-header">
     <view class="pet-head">
-      <text class="pet-eyebrow">PET MEMORIAL · 伴宠定制</text>
+      <text class="pet-eyebrow">PET MEMORIAL</text>
       <text class="pet-title">为已逝的伙伴，留一件可触摸的记忆</text>
       <view class="pet-assure">
         <view class="pet-assure-dot" aria-hidden="true"></view>

@@ -30,3 +30,5 @@ npm run check:empty-state
 npm run check:sensitive-gate
 # 2026-12-24：「马上有」动画 —— 精灵图网格与样式一致 / ≤100KB / 减弱动态可停 / 失败态与支付、售后、伴宠等场合不出马；9 条内存注入
 npm run check:horse-motion
+# 2026-12-24：顾客端对齐 VI —— 主按钮实心黄铜（不写金色渐变）/ 选中态淡底金线（不用整块实心金）/ 同一节点不写中英并列；4 条内存注入 + 5 个不误报
+npm run check:vi-align

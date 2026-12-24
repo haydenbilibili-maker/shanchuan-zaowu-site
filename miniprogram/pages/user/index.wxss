@@ -88,8 +88,8 @@ page {
   /* 对标线上：一道很淡的通栏发丝线（不加渐隐、不加亮） */
   border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);
 }
-.ph-title { grid-area: cn; margin-top: 6rpx; font-size: var(--fs-32); line-height: 1.4; color: var(--color-text-primary); font-family: var(--font-brand); letter-spacing: .12em; }
-.ph-en { grid-area: en; font-size: var(--fs-16); line-height: 26rpx; color: var(--brass-400); font-family: var(--font-mono); letter-spacing: .32em; }
+.ph-title { grid-area: cn; margin-top: 6rpx; font-size: var(--fs-32); line-height: 1.4; color: var(--color-text-primary); font-family: var(--font-brand); letter-spacing: .12em; font-weight: 500; }
+.ph-en { grid-area: en; font-size: var(--fs-18); line-height: 26rpx; color: var(--brass-400); font-family: var(--font-mono); letter-spacing: .32em; }
 .ph-more { grid-area: more; padding-bottom: 6rpx; font-size: var(--fs-22); color: var(--brass-300); letter-spacing: .08em; white-space: nowrap; }
 
 /* 我的数据：四格等宽数字 */

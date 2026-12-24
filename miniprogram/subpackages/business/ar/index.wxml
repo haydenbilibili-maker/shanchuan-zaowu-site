@@ -30,13 +30,13 @@
       <view class="ht-item">{{envData.light}}</view>
     </view>
     <view class="hud-data bottom">
-      <text class="hud-label">系统状态｜SYSTEM STATUS</text>
-      <text class="hud-val">扫描目标中｜SCANNING…</text>
+      <text class="hud-label">系统状态</text>
+      <text class="hud-val">扫描目标中…</text>
     </view>
   </view>
 
   <view class="custom-hud" wx:if="{{isCustomMode}}" style="top: {{statusBarHeight + 10}}px">
-    <text class="custom-overline">ATELIER · 试摆</text>
+    <text class="custom-overline">试摆</text>
     <text class="custom-frame-name">{{frameName}}</text>
     <text class="custom-specimen" wx:if="{{specimenTitle}}">{{specimenTitle}}</text>
   </view>

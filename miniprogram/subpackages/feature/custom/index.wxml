@@ -264,7 +264,7 @@ module.exports.priceDelta = function(item) {
         </view>
         <view class="preview-plate">
           <view class="plate-pin" aria-hidden="true"></view>
-          <text class="plate-eyebrow">PLAN · 方案签</text>
+          <text class="plate-eyebrow">方案签</text>
           <view class="preview-row" wx:for="{{previewLines}}" wx:key="label">
             <text class="preview-label">{{item.label}}</text>
             <text class="preview-value {{item.latin ? 'latin' : ''}}">{{item.value}}</text>

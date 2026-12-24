@@ -89,15 +89,6 @@
   text-align: center;
 }
 
-.whb-en {
-  margin-top: 6rpx;
-  font-family: var(--font-mono);
-  font-size: var(--fs-16);
-  color: rgba(160, 154, 144, 0.8);
-  letter-spacing: 0.24em;
-  line-height: 1.2;
-  text-align: center;
-}
 
 .whb-item.is-on .whb-cn {
   color: var(--mat-paper-tone);
@@ -105,9 +96,6 @@
   font-weight: 600;
 }
 
-.whb-item.is-on .whb-en {
-  color: var(--brass-300);
-}
 
 .whb-badge-pos {
   position: absolute;

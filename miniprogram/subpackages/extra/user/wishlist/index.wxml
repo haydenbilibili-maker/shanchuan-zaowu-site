@@ -2,7 +2,7 @@
     页面滚动；下划线页签带数；每个页签一句说明；发丝线行（缩略图 / 名称 / 学名 / 价格 / 状态 / 移除）。读写与跳转不变。 -->
 <view class="page-wishlist">
   <view class="head">
-    <text class="eyebrow">SAVED · WAITLIST · 清单</text>
+    <text class="eyebrow">SAVED · WAITLIST</text>
     <text class="head-title">收藏与候补</text>
   </view>
 

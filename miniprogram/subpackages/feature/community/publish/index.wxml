@@ -127,7 +127,7 @@
 <!-- 入展展签（2026-10-18）：发布成功后出现，约 1.8s 后照原路去社区；遮罩取 ui-pop-mask is-center is-deep -->
 <view class="ui-pop-mask is-center is-deep exhibit-mask" wx:if="{{exhibitTag.show}}" catchtouchmove="noop">
   <view class="exhibit-tag">
-    <text class="ex-en">EXHIBIT · 入展</text>
+    <text class="ex-en">入展</text>
     <text class="ex-title">{{exhibitTag.title}}</text>
     <view class="ex-rule"></view>
     <view class="ex-row"><text class="ex-k">投展日期</text><text class="ex-v mono">{{exhibitTag.date}}</text></view>

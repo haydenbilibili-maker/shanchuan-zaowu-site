@@ -279,16 +279,18 @@
 .sl-en {
   font-family: var(--font-mono);
   font-size: var(--fs-18);
-  letter-spacing: 0.24em;
-  color: var(--brass-300);
+  letter-spacing: .32em;
+  color: var(--brass-400);
+  line-height: 26rpx;
 }
 
 .sl-cn {
   margin-top: 8rpx;
   font-family: var(--font-brand);
-  font-size: var(--fs-30);
-  letter-spacing: 0.06em;
-  color: var(--mat-paper-tone);
+  font-size: var(--fs-32);
+  letter-spacing: .12em;
+  color: var(--color-text-primary);
+  font-weight: 500;
 }
 
 /* —— 门店 / 定制 / 伴宠方案：发丝线块 —— */

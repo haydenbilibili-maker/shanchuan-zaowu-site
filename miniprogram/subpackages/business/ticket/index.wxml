@@ -9,9 +9,9 @@
     <view class="ticket-wrap" wx:else>
       <view class="ticket-box">
         <view class="ticket-header">
-          <text class="header-eyebrow">MUSEUM PASS · 入馆券</text>
-          <text class="header-main">山海造物</text>
-          <text class="sub">把山海带回家</text>
+          <text class="header-eyebrow">MUSEUM PASS</text>
+          <text class="header-main">入馆券</text>
+          <text class="sub">山海造物 · 把山海带回家</text>
         </view>
 
         <view class="qr-section">
@@ -36,15 +36,15 @@
 
         <view class="info-section">
           <view class="row">
-            <text class="label">项目｜PROJECT</text>
+            <text class="label">项目</text>
             <text class="val val-title">{{booking.title}}</text>
           </view>
           <view class="row">
-            <text class="label">日期｜DATE</text>
+            <text class="label">日期</text>
             <text class="val val-mono">{{booking.date}} {{booking.time}}</text>
           </view>
           <view class="row">
-            <text class="label">人数｜GUEST</text>
+            <text class="label">人数</text>
             <text class="val val-mono">{{booking.people}} 位</text>
           </view>
         </view>

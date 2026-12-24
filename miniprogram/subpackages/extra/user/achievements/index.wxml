@@ -17,7 +17,7 @@
     <!-- 卷首 -->
     <view class="cover">
       <view class="cover-top">
-        <text class="cover-eyebrow">ACHIEVEMENTS · 馆志</text>
+        <text class="cover-eyebrow">ACHIEVEMENTS</text>
         <text class="cover-share" wx:if="{{achievementStats && achievementStats.unlocked}}" bindtap="shareAchievements" hover-class="tap-press" hover-stay-time="80">分享 ›</text>
       </view>
       <text class="cover-title">我的成就</text>
@@ -249,7 +249,7 @@
       <view class="medal is-lit is-big">
         <image class="medal-icon" src="{{unlockedAchievement.icon || '/assets/icons/medal_gold.png'}}" mode="aspectFit"></image>
       </view>
-      <text class="modal-overline">ACHIEVEMENT · 新点亮</text>
+      <text class="modal-overline">新点亮</text>
       <text class="modal-title">{{unlockedAchievement.name}}</text>
       <text class="modal-cond" wx:if="{{unlockedAchievement.rewardPoints > 0}}">+{{unlockedAchievement.rewardPoints}} 积分，已计入累计</text>
       <text class="modal-cond" wx:else>已收入你的馆志</text>

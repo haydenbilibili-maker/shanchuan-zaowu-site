@@ -17,7 +17,6 @@
       data-mode="receipt"
     >
       <text class="seg-cn">门店小票</text>
-      <text class="seg-en">RECEIPT</text>
     </view>
     <view
       class="seg-item {{mode === 'order' ? 'active' : ''}} {{orderBindEnabled ? '' : 'disabled'}}"
@@ -27,7 +26,6 @@
       data-mode="order"
     >
       <text class="seg-cn">外部订单</text>
-      <text class="seg-en">PLATFORM</text>
     </view>
   </view>
 

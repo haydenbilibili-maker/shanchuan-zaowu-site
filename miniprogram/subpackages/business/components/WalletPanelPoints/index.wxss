@@ -52,11 +52,6 @@
 .back-head-left { display: flex; align-items: baseline; gap: 12rpx; }
 .back-en { font-family: var(--font-mono); font-size: var(--fs-20); letter-spacing: .18em; color: var(--color-primary); font-weight: bold; }
 .back-cn { font-size: var(--fs-28); letter-spacing: .06em; color: #F2EFE8; }
-.back-seal {
-  font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: .16em;
-  color: var(--brass-400); border: 1rpx solid rgba(196, 167, 108, .5);
-  padding: 4rpx 12rpx; border-radius: var(--radius-sm); opacity: .85;
-}
 .back-detail { position: relative; z-index: 2; margin-top: 24rpx; display: flex; flex-direction: column; gap: 12rpx; }
 
 /* 我的累计条（常显，不随卡片翻转） */
