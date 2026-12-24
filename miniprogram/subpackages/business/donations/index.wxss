@@ -153,13 +153,7 @@ page { background: var(--color-bg, #1A1814); }
   padding: 0 8rpx 0 24rpx;
   border-left: 4rpx solid var(--brass-400, #C4A76C);
 }
-.dn-rule-main {
-  display: block;
-  font-family: var(--font-brand);
-  font-size: var(--fs-28, 28rpx);
-  line-height: 1.7;
-  color: var(--color-text-primary, #F5F1E8);
-}
+
 .dn-rule-sub {
   display: block;
   margin-top: 8rpx;
@@ -185,61 +179,6 @@ page { background: var(--color-bg, #1A1814); }
 }
 
 /* ③ 流向：三站 + 两段铜线，依次点亮 */
-.dn-flow {
-  display: flex;
-  align-items: flex-start;
-  padding: 28rpx 20rpx;
-  border-radius: 20rpx;
-  background: var(--color-bg-card, #1F1D1A);
-  box-shadow: inset 0 0 0 1rpx rgba(38, 35, 32, 0.9);
-}
-.dn-flow-node {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  opacity: 0.35;
-  transition: opacity var(--dur-slow, 400ms) var(--ease-standard, ease);
-}
-.dn-flow-dot {
-  width: 56rpx;
-  height: 56rpx;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: var(--fs-24, 24rpx);
-  color: var(--brass-200, #E0CFA3);
-  box-shadow: inset 0 0 0 2rpx rgba(196, 167, 108, 0.6);
-}
-.dn-flow-k {
-  margin-top: 14rpx;
-  font-size: var(--fs-24, 24rpx);
-  color: var(--color-text-primary, #F5F1E8);
-  /* 三站等宽，主标一律不折行（真机曾把「山海造物公益基金」挤成两行） */
-  white-space: nowrap;
-}
-.dn-flow-v {
-  margin-top: 6rpx;
-  font-size: var(--fs-20, 20rpx);
-  color: var(--color-text-secondary, #A09A90);
-  white-space: nowrap;
-}
-.dn-flow-link {
-  flex: none;
-  width: 40rpx;
-  height: 2rpx;
-  margin-top: 28rpx;
-  background: rgba(196, 167, 108, 0.6);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--dur-slow, 400ms) var(--ease-standard, ease);
-}
-.dn-flow.is-lit .dn-flow-node { opacity: 1; }
-.dn-flow.is-lit .dn-flow-link { transform: scaleX(1); }
 
 /* ④ 去向：2×2 方印 */
 .dn-dirs {
@@ -351,7 +290,7 @@ page { background: var(--color-bg, #1A1814); }
 .dn-row-state { margin-top: 6rpx; font-size: var(--fs-20, 20rpx); color: var(--color-warning, #D4A056); }
 .dn-row-side { flex: none; margin-left: 20rpx; display: flex; flex-direction: column; align-items: flex-end; }
 .dn-row-pledge { font-family: var(--font-mono); font-size: var(--fs-28, 28rpx); color: var(--brass-200, #E0CFA3); }
-.dn-row-pct { margin-top: 4rpx; font-size: var(--fs-18, 18rpx); letter-spacing: 0.1em; color: var(--color-text-secondary, #A09A90); }
+
 .dn-row.is-off .dn-row-title,
 .dn-row.is-off .dn-row-pledge { color: var(--color-text-muted, #6B6560); }
 .dn-more {

@@ -389,17 +389,9 @@
       <image class="m-img" src="/assets/icons/service.png" mode="aspectFit"></image>
       <text class="m-cn">联系专员</text><text class="m-arr">›</text>
     </view>
-    <view class="menu-row" hover-class="tap-press-soft" hover-stay-time="80" bindtap="handleMenuClick" data-path="feedback">
-      <image class="m-img" src="/assets/icons/message.png" mode="aspectFit"></image>
-      <text class="m-cn">反馈与建议</text><text class="m-arr">›</text>
-    </view>
     <view class="menu-row" hover-class="tap-press-soft" hover-stay-time="80" bindtap="goToStore" wx:if="{{showStore}}">
       <image class="m-img" src="/assets/icons/store.png" mode="aspectFit"></image>
       <text class="m-cn">这有店</text><text class="m-arr">›</text>
-    </view>
-    <view class="menu-row" hover-class="tap-press-soft" hover-stay-time="80" bindtap="handleMenuClick" data-path="group">
-      <image class="m-img" src="/assets/icons/group.png" mode="aspectFit"></image>
-      <text class="m-cn">官方社群</text><text class="m-arr">›</text>
     </view>
     <view class="menu-row" hover-class="tap-press-soft" hover-stay-time="80" bindtap="handleMenuClick" data-path="about">
       <image class="m-img" src="/assets/icons/store.png" mode="aspectFit"></image>
@@ -493,44 +485,6 @@
       </block>
 
     </view>
-  </view>
-
-  <!-- 🟢 官方社群二维码弹窗 -->
-  <view class="ui-pop-mask is-center group-mask" bindtap="closeGroupModal" wx:if="{{showGroupModal}}" catchtouchmove="true">
-    <view class="ui-pop-dialog group-content" catchtap="true">
-      
-      <!-- 顶部标题 -->
-      <view class="ui-pop-head is-center group-header">
-        <text class="ui-pop-kicker">COMMUNITY</text>
-        <text class="ui-pop-title">官方社群</text>
-        <view aria-role="button" aria-label="关闭" class="ui-pop-close" catchtap="closeGroupModal" hover-class="tap-press" hover-stay-time="80">✕</view>
-      </view>
-      
-      <!-- 二维码区域 -->
-      <view class="group-qr-box">
-        <view class="qr-frame">
-          <image 
-            class="group-qr-img" 
-            src="{{communityQrUrl}}" 
-            mode="aspectFit"
-            binderror="onQrError"
-          ></image>
-          <view class="qr-scan-line"></view>
-        </view>
-      </view> 
-
-      <!-- 底部说明 -->
-      <view class="group-footer">
-         <view class="group-tips">
-           <view class="tip-icon"><image src="/assets/icons/phone.png" mode="aspectFit" class="icon-gold"></image></view>
-           <text class="tip-text">扫码添加微信助手</text>
-         </view>
-         <view class="group-desc">
-           <text>添加后，助手将邀您进入官方服务微信群</text>
-         </view>
-      </view>
-
-    </view> 
   </view>
 
   <!-- 🟢 数据统计弹窗 -->

@@ -850,3 +850,6 @@ page {
 }
 /* 成长线节点可点：命中区补足到 84rpx 宽、上下留白 */
 .mt-cell { padding: 6rpx 0; border-radius: var(--r-control, 16rpx); }
+
+/* 五章默认收起，点哪章开哪章（2026-12-24 减法） */
+.toc-cell.is-open .toc-name { color: var(--brass-300); }

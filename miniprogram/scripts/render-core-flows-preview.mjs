@@ -284,7 +284,7 @@ const dnView = dnViewMod.buildView(dnLedgerMod.buildLedger([
 ], { now: Date.parse('2026-11-22T10:00:00+08:00') }), dnCopy.FUND_NAME)
 const dnData = {
   copy: dnCopy, phase: 'ready', hero: dnView.hero, heroAmount: dnView.hero.amount, years: dnView.years, yearTabs: dnView.yearTabs,
-  yearKey: 'all', shownRows: dnView.rows, rowsMore: false, notes: dnView.notes, faqOpen: 0, flowLit: true
+  yearKey: 'all', shownRows: dnView.rows.slice(0, 3), rowsMore: true, notes: dnView.notes, faqOpen: -1, flowLit: true
 }
 // 钱包账单（2026-11-22 降噪）：用真实 buildLedgerTimeline + 云端同形行，出图即线上形态
 const wlLedgerMod = loadCjsModule(join(MP, 'subpackages/business/components/WalletPanelWallet/wallet-ledger.js'))
@@ -556,7 +556,7 @@ const SCENES = [
   {
     name: 'atlas', h: 9600, wxml: 'subpackages/feature/collection/index', data: {
       loading: false, loadError: false, offline: false, cards: atlasCards, filtered: atlasCards, stats: atlasStats,
-      ticks: atlasCards.map((c) => ({ no: c.no, lit: c.unlocked })), categories: atlasCats, filter: 'all', seriesFilter: '', seriesBlurb: '',
+      ticks: atlasCards.map((c) => ({ no: c.no, lit: c.unlocked })), categories: atlasCats, filter: 'all', showAllPlates: false, seriesFilter: '', seriesBlurb: '',
       nextHint: '还差 10 页，其中 3 页藏在馆内印记里。', showAiIdentify: true, filterEmpty: false, catalogEmpty: false,
       recentNotes: [{ id: 'n1', speciesId: '033', title: '鹦鹉螺 · 镜头记下', metaText: '10.16 21:04 · 拍照采集' }, { id: 'n2', speciesId: '031', title: '银杏押花 · 在馆里被找到', metaText: '10.12 15:20 · 主店走廊尽头' }],
       unlockSheet: { show: false }, skelPlates: []

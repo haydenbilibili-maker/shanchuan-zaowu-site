@@ -274,29 +274,12 @@
     </view>
 
     <!-- 标本工坊（进入视口中部后暂停上方商品流分页） -->
-    <view class="section-box atelier-section home-below-feed-anchor">
-      <view class="section-header-row section-header-compact atelier-header-row">
-        <view class="title-group">
-          <text class="t-cn">标本工坊</text>
-          <text class="t-en">NATURE'S ATELIER</text>
-        </view>
-      </view>
-      <view class="atelier-card-pro" bindtap="goToCustom" hover-class="tap-press-soft" hover-stay-time="80">
-        <shan-img ext-class="atelier-hero-img" src="{{atelierHeroImage}}" mode="aspectFill" />
-        <view class="atelier-hero-mask"></view>
-        <view class="atelier-content">
-          <text class="atelier-badge">{{workshopStoreName}}</text>
-          <text class="atelier-tagline">把山海带回家</text>
-          <text class="atelier-desc">装裱定制与伴宠记忆，在同一盏暖光下完成</text>
-          <view class="atelier-paths">
-            <view class="atelier-path-chip" wx:if="{{showSpecimenCustom}}">标本定制</view>
-            <view class="atelier-path-chip soft" wx:if="{{showPetMemorial}}">伴宠记忆</view>
-          </view>
-          <view class="atelier-cta-row">
-            <text class="atelier-cta">进入工坊</text>
-            <text class="atelier-cta-arrow">›</text>
-          </view>
-        </view>
+    <!-- 标本工坊有自己的 tab，首页只留一行入口（2026-12-24 减法） -->
+    <view class="section-box home-below-feed-anchor">
+      <view class="atelier-row" bindtap="goToCustom" hover-class="tap-press-soft" hover-stay-time="80">
+        <view class="atelier-row-img"><shan-img ext-class="atelier-row-pic" src="{{atelierHeroImage}}" mode="aspectFill" /></view>
+        <view class="atelier-row-t"><text class="atelier-row-cn">标本工坊</text><text class="atelier-row-d">标本定制与伴宠记忆</text></view>
+        <text class="atelier-row-go">›</text>
       </view>
     </view>
 
@@ -364,20 +347,6 @@
     </view>
 
     <!-- 标本师招募常驻条（置于名师手作下方）— 博物柜铭牌式 -->
-    <view
-      class="recruit-rail"
-      catchtap="goToFramerRecruit"
-      hover-class="tap-press-soft"
-      hover-stay-time="80"
-      hover-stop-propagation="{{true}}"
-    >
-      <view class="rr-body">
-        <text class="rr-kicker">FRAMER RECRUIT</text>
-        <text class="rr-title">标本师招募</text>
-        <text class="rr-desc">门店渠道 · 小程序上架 · 分成合作</text>
-      </view>
-      <text class="rr-go">了解合作 ›</text>
-    </view>
 
     <!-- 近期活动模块 -->
     <view class="section-box" wx:if="{{showActivities && activities.length > 0}}">

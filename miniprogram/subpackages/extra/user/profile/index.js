@@ -112,6 +112,7 @@ Page({
     sensitiveBlurPref: '',
     sensitiveOptions: DISPLAY_OPTIONS,
     rewardHint: '',
+    showUserCommunity: false, // 「公开 xx」只在社区里用得到，社区没开就不出
     footerPrimaryText: '保存资料',
     /** 需求 21：「下一步」清单（空缺项 / 折叠计数 / 是否已完整） */
     nextSteps: [],
@@ -124,6 +125,10 @@ Page({
     this._savedSnapshot = ''
     this._focusField = String((options && options.focus) || '').trim()
     this.initLayout()
+    try {
+      const c = require('../../../../utils/contentDisplayFlags').getCachedContentDisplayFlags()
+      this.setData({ showUserCommunity: !!(c && c.flags && c.flags.showUserCommunity === true) })
+    } catch (e) { /* 取不到按关闭处理 */ }
     this.loadProfile()
   },
 

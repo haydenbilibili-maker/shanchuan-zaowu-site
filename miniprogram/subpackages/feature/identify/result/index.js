@@ -829,14 +829,6 @@ Page({
     wx.navigateTo({ url: '/subpackages/extra/user/support/index?topic=identify' })
   },
 
-  onViewProducts() {
-    const first = this.data.relatedProducts[0]
-    if (first && first._id) {
-      this.goProductDetail(first._id)
-      return
-    }
-    wx.showToast({ title: '暂无相关藏品', icon: 'none' })
-  },
 
   goProductDetail(id) {
     if (!id) {

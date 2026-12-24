@@ -25,7 +25,6 @@ const MP = resolve(HERE, '..')
 export const MIGRATED = [
   ['pages/cart/index.wxml', 'showCouponModal'],
   ['pages/user/index.wxml', 'showQrModal'],
-  ['pages/user/index.wxml', 'showGroupModal'],
   ['pages/user/index.wxml', 'showStatisticsModal'],
   ['pages/user/index.wxml', 'showLevelUp'],
   ['pages/user/index.wxml', 'showBirthdayCard'],

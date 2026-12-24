@@ -267,11 +267,6 @@ Page({
     })
   },
 
-  goBack() {
-    wx.navigateBack({
-      fail: () => wx.switchTab({ url: '/pages/atelier/index' })
-    })
-  },
   onShareAppMessage() { return pageShareAppMessage("山海造物 · 礼赠", "/subpackages/feature/gift/hub/index") },
   onShareTimeline() { return pageShareTimeline("山海造物 · 礼赠") }
 })

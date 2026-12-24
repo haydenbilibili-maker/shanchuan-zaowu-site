@@ -168,7 +168,6 @@
 
     <view class="cta-block">
       <view class="btn-primary" hover-class="btn-primary-press" hover-stay-time="80" bindtap="goBrowse">去馆藏挑选</view>
-      <view class="btn-secondary" hover-class="btn-secondary-press" hover-stay-time="80" bindtap="goBack">返回工坊</view>
     </view>
     <view class="scroll-pad"></view>
   </scroll-view>

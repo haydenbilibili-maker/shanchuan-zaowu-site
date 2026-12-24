@@ -76,7 +76,7 @@
             </view>
           </view>
           <view class="pf-score-track"><view class="pf-score-fill" style="width: {{profileScore}}%;"></view></view>
-          <text class="pf-score-note">{{rewardHint}}</text>
+          <text class="pf-score-note" wx:if="{{nextStepsDone}}">{{rewardHint}}</text>
         </view>
       </view>
 
@@ -217,7 +217,7 @@
 
         <picker mode="selector" range="{{mbtiRange}}" value="{{pk.at(mbtiOptions, mbti)}}" bindchange="onMbtiPick">
           <view class="pf-row" id="field-mbti" hover-class="tap-press-soft" hover-stay-time="80">
-            <view class="pf-row-l"><text class="pf-row-k">MBTI</text><text class="pf-row-note">16 型人格，用于玩法与推荐语气</text></view>
+            <view class="pf-row-l"><text class="pf-row-k">MBTI</text><text class="pf-row-note">16 型人格，选填</text></view>
             <text class="pf-row-v {{mbti ? 'is-mono' : 'is-empty'}}">{{mbti || '去选择'}} ›</text>
           </view>
         </picker>
@@ -263,7 +263,7 @@
       </view>
 
       <!-- ⑦ 隐私 -->
-      <view class="account-section-card">
+      <view class="account-section-card" wx:if="{{showUserCommunity}}">
         <view class="pf-head"><view class="pf-head-t"><text class="pf-en">PRIVACY</text><text class="pf-cn">隐私设置</text></view></view>
         <view class="pf-row" hover-class="tap-press-soft" hover-stay-time="80" bindtap="togglePrivacy" data-key="showMbti">
           <view class="pf-row-l"><text class="pf-row-k">公开 MBTI</text><text class="pf-row-note">社区与个人主页展示</text></view>

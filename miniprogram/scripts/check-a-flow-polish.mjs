@@ -860,7 +860,8 @@ function checks(s) {
     colorOf(s.identifyWxss, '.ai-privacy-txt') === SEC &&
     // 2026-10-13 弹层规范：详情礼券抽屉空态改用全局 .ui-pop-empty（判据不变：说明字 = secondary）
     // 2026-11-23：「藏品参数」并入「标本档案」，参数标签 .param-k 退场 → 档案格标签 .lbl 接替（判据不变：说明字 = secondary）
-    ['.gift-panel-sub', '.gift-scene-label', '.lbl'].every((x) => colorOf(s.detailWxss, x) === SEC) &&
+    // 2026-12-24：档案格并进浅纸标本签，标签 .tax-row2-k 用纸面墨色（浅纸上不能用深底的 secondary）
+    ['.gift-panel-sub', '.gift-scene-label'].every((x) => colorOf(s.detailWxss, x) === SEC) && colorOf(s.detailWxss, '.tax-row2-k') === 'var(--mat-ink-label)' &&
     /\n\.ui-pop-empty \{[^}]*color: var\(--color-text-secondary\);/.test(s.appWxss))
   // 2026-10-19 产品负责人「继续优化馆藏页顶部筛选器样式」
   // 2026-11-25 产品负责人：恢复线上两行换行版（原「一行横滑」下线），筛选钮固定在右上

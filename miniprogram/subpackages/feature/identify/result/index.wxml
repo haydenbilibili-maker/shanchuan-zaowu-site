@@ -343,20 +343,16 @@
       <view class="tool-grid">
         <!-- 问问博物君（2026-11-23）：识别出物种才出，带着物种名去追问 -->
         <view class="tool" wx:if="{{guideOpen && speciesInfo.species_name_zh && speciesInfo.is_specimen !== false}}" bindtap="onAskGuide" hover-class="tool-press" hover-stay-time="80" aria-role="button">
-          <text class="tool-en">ASK</text>
           <text class="tool-t">问问博物君</text>
         </view>
         <view class="tool" wx:if="{{confidenceLevel !== 'low' && speciesInfo.is_specimen !== false}}" bindtap="onGoShare" hover-class="tool-press" hover-stay-time="80" aria-role="button">
-          <text class="tool-en">SHARE</text>
           <text class="tool-t">分享海报</text>
         </view>
         <view class="tool" wx:if="{{speciesInfo.is_specimen !== false}}" bindtap="onGoGallery" hover-class="tool-press" hover-stay-time="80" aria-role="button">
-          <text class="tool-en">CABINET</text>
           <text class="tool-t">馆藏同类</text>
         </view>
         <!-- 低置信 / 非标本时上面已有「重新拍摄」主按钮，这里不重复 -->
         <view class="tool" wx:if="{{confidenceLevel !== 'low' && speciesInfo.is_specimen !== false}}" bindtap="onRetake" hover-class="tool-press" hover-stay-time="80" aria-role="button">
-          <text class="tool-en">AGAIN</text>
           <text class="tool-t">再拍一张</text>
         </view>
       </view>
@@ -367,12 +363,6 @@
           <text class="meta-dot">·</text>
         </block>
         <text class="meta-link" bindtap="onExpertHelp" hover-class="meta-link-press" hover-stay-time="80">鉴定疑问</text>
-        <block wx:if="{{relatedProducts.length > 0}}">
-          <text class="meta-dot">·</text>
-          <text class="meta-link" bindtap="onViewProducts" hover-class="meta-link-press" hover-stay-time="80">相关藏品</text>
-        </block>
-        <text class="meta-dot">·</text>
-        <text class="meta-link" bindtap="onGoAtlas" hover-class="meta-link-press" hover-stay-time="80">我的图鉴</text>
       </view>
 
       <!-- 藏家成长线（2026-11-30 审计 J）：只给本人看；鉴定是第一站，这里告诉他下一站去哪 -->
