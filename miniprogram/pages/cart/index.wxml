@@ -37,9 +37,12 @@
   </view>
 
   <!-- Loading -->
-  <view class="loading-box scroll-panel" wx:if="{{loading}}" style="top: {{scrollTopPx}}px; height: {{scrollHeightPx}}px;">
-    <view class="scanner"></view>
-    <text>正在整理清单…</text>
+  <view class="loading-box scroll-panel" wx:if="{{loading}}" aria-label="加载中" style="top: {{scrollTopPx}}px; height: {{scrollHeightPx}}px;">
+    <view class="ui-sk-card" wx:for="{{[1,2,3]}}" wx:key="*this" aria-hidden="true">
+      <view class="ui-sk-line wide"></view>
+      <view class="ui-sk-line"></view>
+      <view class="ui-sk-line bar"></view>
+    </view>
   </view>
 
   <block wx:else>

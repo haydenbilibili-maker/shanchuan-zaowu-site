@@ -298,7 +298,9 @@
        两层 —— 称号与已盖几枚（进护照）/ 下一站（去下一站）；新走完一站时最上多一行「新盖一枚」。
        会员卡背面是同一份护照（卡面右侧「藏家护照 · FLIP」签提示翻面）。组件在 feature 分包，异步加载 + 占位撑高。 -->
   <view class="journey-slot stagger-item" style="animation-delay: 0.18s;" wx:if="{{showAchievements && !isLocalLoggedOut && !cardGuest}}">
-    <collector-journey style="display: block; min-height: 196rpx;" mode="compact" from="user" />
+    <collector-journey style="display: block; min-height: 196rpx;" mode="compact" from="user" bind:state="onJourneyState" />
+    <!-- 新点亮的成就数：护照与「我的成就」是同一页，宫格里不再重复一格（护照取不到数据时才回到宫格） -->
+    <view class="badge-outline-brass badge-sm journey-badge {{achievementBadgeWide ? 'badge-wide' : ''}} badge-enter" wx:if="{{achievementBadgeText && journeyReady}}"><text>{{achievementBadgeText}}</text></view>
   </view>
 
   <!-- 3. 馆藏与服务（2026-10-17 重置）：原一张卡里 14 条平铺 + 每行英文副标 → 三组。
@@ -309,7 +311,7 @@
       <text class="ph-title">馆藏与内容</text>
       <text class="ph-en">COLLECTION</text>
     </view>
-    <view class="svc-grid is-n{{svcCount}}">
+    <view class="svc-grid is-n{{svcCount + (showAchievements && (achvTile || isLocalLoggedOut || cardGuest) ? 1 : 0)}}">
       <view class="svc-tile" hover-class="tap-press-soft" hover-stay-time="80" bindtap="handleMenuClick" data-path="collection" wx:if="{{showAtlas}}">
         <image class="m-img" src="/assets/icons/atlas.png" mode="aspectFit"></image>
         <text class="svc-cn">山海图鉴</text>
@@ -320,7 +322,7 @@
         <image class="m-img" src="/assets/icons/heart.png" mode="aspectFit"></image>
         <text class="svc-cn">收藏与候补</text>
       </view>
-      <view class="svc-tile" hover-class="tap-press-soft" hover-stay-time="80" bindtap="goToAchievements" wx:if="{{showAchievements}}">
+      <view class="svc-tile" hover-class="tap-press-soft" hover-stay-time="80" bindtap="goToAchievements" wx:if="{{showAchievements && (achvTile || isLocalLoggedOut || cardGuest)}}">
         <image class="m-img" src="/assets/icons/medal_gold.png" mode="aspectFit"></image>
         <text class="svc-cn">我的成就</text>
         <!-- 描边金：仅「较上次进入后的新点亮」，非已点亮总数 -->
@@ -413,8 +415,6 @@
       <text class="cr-link" hover-class="cr-link-press" hover-stay-time="80" bindtap="goToLegal" data-type="terms">用户协议</text>
       <text class="cr-dot">·</text>
       <text class="cr-link" hover-class="cr-link-press" hover-stay-time="80" bindtap="goToLegal" data-type="privacy">隐私政策</text>
-      <text class="cr-dot">·</text>
-      <text class="cr-link" hover-class="cr-link-press" hover-stay-time="80" bindtap="goToFeedback">反馈建议</text>
     </view>
   </view>
 

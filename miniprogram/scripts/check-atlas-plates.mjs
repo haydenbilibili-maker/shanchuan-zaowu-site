@@ -152,7 +152,7 @@ const INJECTIONS = [
   { name: '物种漏登记版式', file: P.plates, find: "'041': 'quartz', ", replace: '' },
   { name: '未点亮也给图', file: P.plates, find: '  if (!card || !card.unlocked) return \'\'\n', replace: "  if (!card) return ''\n" },
   { name: '标本册回到点亮优先', file: P.page, find: "    cards.sort((a, b) => String(a.no).localeCompare(String(b.no), 'en', { numeric: true }))", replace: "    cards.sort((a, b) => (!!a.unlocked !== !!b.unlocked ? (a.unlocked ? -1 : 1) : String(a.no).localeCompare(String(b.no), 'en', { numeric: true })))" },
-  { name: '空位露出名称', file: P.wxml, find: '<text class="slot-blank-t">未记录</text>', replace: '<text class="slot-blank-t">{{item.nameZh}}</text>' },
+  { name: '空位露出名称', file: P.wxml, find: '<text class="slot-blank-no">{{item.no}}</text>', replace: '<text class="slot-blank-no">{{item.nameZh}}</text>' },
   { name: '详页空位露出图版', file: P.detailWxml, find: '<text class="blank-t">这一页还空着</text>', replace: '<image src="{{card.plate}}"></image><text class="blank-t">这一页还空着</text>' },
   { name: '门类不清卷章', file: P.page, find: "this.setData({ filter: e.currentTarget.dataset.id, seriesFilter: '' }", replace: 'this.setData({ filter: e.currentTarget.dataset.id }' },
   { name: '养护品类漏版式', file: P.plates, find: "MINERALS: 'quartz', GENERAL: 'belljar',", replace: "MINERALS: 'quartz'," },

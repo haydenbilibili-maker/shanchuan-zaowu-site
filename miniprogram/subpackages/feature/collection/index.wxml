@@ -144,7 +144,6 @@
         <!-- 门类剪影（2026-11-22）：同门类统一一种淡线描，只提示门类、不对应具体物种 -->
         <image class="slot-ghost" src="{{item.ghost}}" mode="aspectFit" wx:if="{{item.ghost}}" aria-hidden="true"></image>
         <text class="slot-blank-no">{{item.no}}</text>
-        <text class="slot-blank-t">未记录</text>
         <text class="slot-spot" wx:if="{{item.hasSpot}}">馆内可寻</text>
       </block>
     </view>

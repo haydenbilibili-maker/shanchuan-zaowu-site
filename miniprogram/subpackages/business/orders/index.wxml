@@ -21,9 +21,12 @@
   <view class="archive-cabinet">
     
     <!-- Loading -->
-    <view class="loading-box" wx:if="{{loading}}">
-      <view class="scanner"></view>
-      <text>正在扫描档案…</text>
+    <view class="loading-box" wx:if="{{loading}}" aria-label="加载中">
+      <view class="ui-sk-card" wx:for="{{[1,2,3]}}" wx:key="*this" aria-hidden="true">
+        <view class="ui-sk-line wide"></view>
+        <view class="ui-sk-line"></view>
+        <view class="ui-sk-line bar"></view>
+      </view>
     </view>
 
     <block wx:else>

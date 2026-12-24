@@ -113,7 +113,6 @@ page {
 /* 页头随滚动收起（2026-11-25）：滚动后只留一行标题，把高度还给列表。
    用 max-height / opacity 过渡（不用 display，避免跳变与重排抖动）。 */
 .hero-plate { transition: margin var(--dur-base) var(--ease-standard), padding var(--dur-base) var(--ease-standard); }
-.hero-plate .hero-brand,
 .hero-plate .hero-desc,
 .hero-plate .hero-stats,
 .hero-plate .todo-focus {
@@ -126,7 +125,6 @@ page {
   margin: 10rpx 32rpx 6rpx;
   padding: 16rpx 26rpx;
 }
-.hero-plate.is-compact .hero-brand,
 .hero-plate.is-compact .hero-desc,
 .hero-plate.is-compact .hero-stats,
 .hero-plate.is-compact .todo-focus {
@@ -151,23 +149,6 @@ page {
 .hero-plate .signal-light {
   box-shadow: none;
   flex-shrink: 0;
-}
-.hero-over {
-  font-family: var(--font-mono);
-  font-size: var(--fs-16);
-  color: #8A7530;
-  letter-spacing: 0.24em;
-  line-height: 1.3;
-  min-width: 0;
-}
-.hero-brand {
-  display: block;
-  font-size: var(--fs-20);
-  color: #A8903C;
-  letter-spacing: 0.16em;
-  font-family: var(--font-brand);
-  line-height: 1.3;
-  margin-bottom: 4rpx;
 }
 .hero-title {
   display: block;
