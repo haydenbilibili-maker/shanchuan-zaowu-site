@@ -9,7 +9,8 @@
   "backgroundTextStyle": "light",
   "usingComponents": {
     "app-modal": "/components/AppModal/index",
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "horse-motion": "/components/HorseMotion/index"
   },
   "enablePullDownRefresh": true
 }

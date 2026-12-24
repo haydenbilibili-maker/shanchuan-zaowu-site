@@ -15,8 +15,7 @@
     <text class="wl-state-desc">馆方正在准备，开放后这里会有一面签墙</text>
   </block>
   <block wx:else>
-    <view class="ui-sk-line wl-sk-title"></view>
-    <view class="ui-sk-line wide"></view>
+    <horse-motion state="run" size="{{280}}" label="马上到…" />
   </block>
 </view>
 
@@ -81,6 +80,7 @@
       <view class="wl-ghost-btn" bindtap="loadMine" hover-class="tap-press-soft" hover-stay-time="80">再试一次</view>
     </view>
     <view class="wl-empty" wx:elif="{{!columns[0].length}}">
+      <horse-motion state="idle" size="{{220}}" />
       <text>{{viewMode === 'mine' ? '你还没写过心愿签' : '墙上还空着'}}</text>
       <text class="wl-empty-sub">写下第一张，别在{{exhibit.name || '马上有'}}身边</text>
     </view>
@@ -250,4 +250,7 @@
   bind:fail="onRegisterDialogFail"
 />
 
-<app-toast show="{{toastShow}}" overline="WISH LABEL" title="{{toastTitle}}" duration="{{2400}}" bind:close="onToastClose" />
+<app-toast show="{{toastShow}}" overline="WISH LABEL" title="{{toastTitle}}" mark="{{toastMark}}" duration="{{2400}}" bind:close="onToastClose" />
+
+<!-- 钉上墙成功：「马上有」驮着签跑过一次；不拦点击，跑完即撤 -->
+<horse-motion wx:if="{{delivering}}" state="pass" bind:done="onDelivered" />

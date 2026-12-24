@@ -25,7 +25,6 @@
   text-align: center;
   position: relative;
 }
-.loading-tip,
 .end-tip {
   font-size: var(--fs-24);
   color: var(--color-text-secondary);

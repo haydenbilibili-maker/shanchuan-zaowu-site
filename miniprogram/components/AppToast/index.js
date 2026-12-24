@@ -23,6 +23,8 @@ Component({
     overline: { type: String, value: '' },
     title: { type: String, value: '' },
     desc: { type: String, value: '' },
+    /** 'horse' = 顶上出一匹点头的「马上有」；只给办成了的提示用，失败提示不传 */
+    mark: { type: String, value: '' },
     /** 停留时长（ms）；进出场各 240ms，与 AppModal 的过渡时长一致 */
     duration: { type: Number, value: 2200 }
   },

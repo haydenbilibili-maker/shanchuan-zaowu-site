@@ -1,6 +1,7 @@
 {
   "component": true,
   "usingComponents": {
-    "product-card": "/components/ProductCard/index"
+    "product-card": "/components/ProductCard/index",
+    "horse-motion": "/components/HorseMotion/index"
   }
 }

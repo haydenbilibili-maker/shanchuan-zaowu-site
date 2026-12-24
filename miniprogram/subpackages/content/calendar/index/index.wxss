@@ -509,25 +509,6 @@
 }
 
 /* —— 图鉴联动 —— */
-.atlas-row {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  margin-top: 24rpx;
-  padding: 24rpx;
-  background: var(--color-bg-card);
-  border-radius: var(--r-card);
-}
-.atlas-tx {
-  flex: 1;
-  font-size: var(--fs-24);
-  line-height: 1.6;
-  color: var(--color-text-body);
-}
-.atlas-go {
-  font-size: var(--fs-24);
-  color: var(--color-text-secondary);
-}
 
 /* —— 送出 / 保存 —— */
 .actions {
@@ -560,11 +541,6 @@
   display: flex;
   flex-direction: column;
   margin-bottom: 20rpx;
-}
-.sec-en {
-  font-size: var(--fs-18);
-  letter-spacing: 4rpx;
-  color: var(--color-primary);
 }
 .sec-cn {
   margin-top: 6rpx;
@@ -733,13 +709,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.month-note {
-  display: block;
-  margin-top: 24rpx;
-  font-size: var(--fs-22);
-  line-height: 1.6;
-  color: var(--color-text-secondary);
 }
 
 .offscreen {
@@ -955,17 +924,6 @@
 }
 
 /* 节气 · 三候 */
-.season {
-  margin: 28rpx 0 0;
-  padding: 24rpx 28rpx 26rpx;
-  border-radius: var(--r-card, 16rpx);
-  background: var(--color-bg-card);
-  border: 1rpx solid rgba(196, 167, 108, 0.22);
-}
-.season-head { display: flex; align-items: baseline; gap: 14rpx; }
-.season-en { font-size: 18rpx; letter-spacing: 4rpx; color: var(--brass-400); }
-.season-t { font-family: var(--font-brand); font-size: 30rpx; color: var(--color-text-primary); }
-.season-next { margin-left: auto; font-size: 22rpx; color: var(--brass-300); }
 .hou-line { position: relative; display: flex; margin-top: 24rpx; }
 .hou-line::before {
   content: '';
@@ -986,21 +944,6 @@
 .hou-range { margin-top: 4rpx; font-family: var(--font-mono); font-size: 18rpx; color: var(--brass-400); }
 
 /* 问博物君 */
-.ask { margin-top: 20rpx; }
-.ask-head { display: flex; align-items: baseline; gap: 14rpx; margin-bottom: 12rpx; }
-.ask-t { font-family: var(--font-brand); font-size: 30rpx; color: var(--color-text-primary); }
-.ask-q {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  margin-top: 12rpx;
-  padding: 20rpx 24rpx;
-  border-radius: var(--r-card, 16rpx);
-  background: rgba(127, 169, 122, 0.08);
-  border: 1rpx solid rgba(127, 169, 122, 0.35);
-}
-.ask-q-tx { flex: 1; min-width: 0; font-size: 26rpx; line-height: 1.5; color: var(--color-text-primary); }
-.ask-q-go { flex-shrink: 0; font-size: 28rpx; color: #7fa97a; }
 
 /* ———— 天象（2026-12-07 夜）———— */
 .sky { margin-top: 12rpx; display: flex; flex-direction: column; gap: 4rpx; }
@@ -1032,24 +975,8 @@
 .cell-moon { position: absolute; top: 12rpx; right: 10rpx; width: 12rpx; height: 12rpx; border-radius: 50%; box-sizing: border-box; }
 .cell-moon.is-new { background: #6b5a24; }
 .cell-moon.is-full { border: 2rpx solid #8a6a34; background: #f6efdc; }
-.month-light { display: flex; align-items: baseline; gap: 14rpx; margin: 20rpx 0 4rpx; padding: 16rpx 20rpx; border-radius: 12rpx; background: var(--color-bg-card); }
-.month-light-k { font-size: 22rpx; color: var(--brass-400); }
-.month-light-v { flex: 1; font-family: var(--font-mono); font-size: 24rpx; color: var(--color-text-primary); }
-.month-light-d { font-size: 22rpx; color: var(--brass-300); }
 
 /* ———— 今日一题 / 我的观察（2026-12-07 夜）———— */
-.quiz,
-.mn {
-  margin-top: 24rpx;
-  padding: 24rpx 28rpx;
-  border-radius: var(--r-card, 16rpx);
-  background: var(--color-bg-card);
-  border: 1rpx solid rgba(196, 167, 108, 0.22);
-}
-.quiz .ask-head,
-.mn .ask-head { margin-bottom: 14rpx; }
-.quiz-right,
-.mn-lock { margin-left: auto; font-size: 20rpx; color: var(--brass-400); }
 .quiz-q { display: block; font-family: var(--font-brand); font-size: 30rpx; line-height: 1.6; color: var(--color-text-primary); }
 .quiz-opts { margin-top: 16rpx; display: flex; flex-direction: column; gap: 12rpx; }
 .quiz-o { display: flex; align-items: center; gap: 16rpx; padding: 18rpx 20rpx; border-radius: 12rpx; border: 1rpx solid rgba(196, 167, 108, 0.3); }
@@ -1083,3 +1010,34 @@
 
 /* 月历格：记过观察的日子左上一枚 ✎ */
 .cell-note { position: absolute; top: 10rpx; left: 10rpx; font-size: 22rpx; line-height: 1; color: #e0c48a; }
+
+/* ── 今日细读（2026-12-24 精简）：一张卡、五行小字，点开才见内容 ── */
+.folds { margin-top: 32rpx; padding: 4rpx 28rpx; border-radius: var(--r-card); background: var(--color-bg-card); }
+.fold + .fold { border-top: 1rpx solid rgba(196, 167, 108, 0.16); }
+.fold-row { display: flex; align-items: center; gap: 24rpx; min-height: 92rpx; }
+.fold-k { flex-shrink: 0; width: 64rpx; font-size: var(--fs-24); color: var(--brass-300); }
+.fold-v { flex: 1; min-width: 0; font-size: var(--fs-26); color: var(--color-text-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fold-go { flex-shrink: 0; font-size: var(--fs-24); color: var(--color-text-secondary); }
+.fold-arrow { flex-shrink: 0; width: 14rpx; height: 14rpx; margin: -8rpx 6rpx 0 0; border-right: 2rpx solid var(--color-text-secondary); border-bottom: 2rpx solid var(--color-text-secondary); transform: rotate(45deg); transition: transform var(--dur-base) var(--ease-standard); }
+.fold-arrow.is-open { margin-top: 8rpx; transform: rotate(225deg); }
+.fold-arrow.is-ink { border-color: var(--brass-700); }
+.fold-body { padding: 4rpx 0 28rpx; }
+.fold-body .hou-line { margin-top: 12rpx; }
+.mn-lock { display: block; margin-top: 12rpx; font-size: var(--fs-22); color: var(--color-text-secondary); }
+
+/* 纸面：标本笔记的展开行 */
+.note-more { display: flex; align-items: center; justify-content: space-between; min-height: 76rpx; border-top: 1rpx solid rgba(107, 90, 36, 0.35); }
+.note-more-tx { font-size: var(--fs-24); color: var(--brass-700); }
+
+/* 馆藏：标题一行 + 一件；其余折叠 */
+.related-t { display: block; margin-bottom: 16rpx; font-size: var(--fs-28); color: var(--color-text-primary); }
+.related-more { display: block; padding: 12rpx 0; font-size: var(--fs-24); color: var(--brass-300); text-align: center; }
+
+/* 月历图例：一行代替原来的一段说明 */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx 28rpx; margin-top: 24rpx; font-size: var(--fs-22); color: var(--color-text-secondary); }
+.lg { display: flex; align-items: center; gap: 10rpx; }
+.lg-atlas { width: 24rpx; height: 2rpx; background: var(--brass-400); }
+.lg-term { width: 24rpx; height: 4rpx; background: #b04535; }
+.lg-new, .lg-full { width: 12rpx; height: 12rpx; border-radius: 50%; box-sizing: border-box; border: 2rpx solid var(--brass-300); }
+.lg-new { background: var(--brass-300); }
+.lg-light { margin-left: auto; color: var(--brass-300); }
