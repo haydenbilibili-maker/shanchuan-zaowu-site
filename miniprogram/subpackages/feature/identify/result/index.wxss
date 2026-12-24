@@ -180,9 +180,6 @@
   gap: 8rpx 16rpx;
 }
 
-
-
-
 .act {
   /* 2026-11-25：<button> 默认 inline-flex，没有 width 会被内容撑窄、左对齐 —— 主行动一律满宽 */
   width: 100%;
@@ -485,7 +482,6 @@
   font-weight: 500;
 }
 
-
 .ency-block {
   padding: 32rpx;
   margin-bottom: 24rpx;
@@ -551,7 +547,6 @@
   color: var(--color-primary);
   line-height: 1.4;
 }
-
 
 .ency-row {
   margin-bottom: 24rpx;
@@ -757,7 +752,6 @@
   border-radius: 999rpx;
 }
 
-
 .fade-in {
   animation: fade-in 0.35s ease-out;
 }
@@ -773,7 +767,6 @@
   color: var(--color-text-secondary);
   line-height: 1.6;
 }
-
 
 .product-strip {
   margin-top: 40rpx;
@@ -915,8 +908,6 @@
   font-size: var(--fs-32);
 }
 
-
-
 .again {
   display: none;
 }
@@ -958,10 +949,6 @@
 .fb-btn { margin: 0; padding: 0; }
 .fb-btn::after { border: none; }
 
-
-
-
-
 /* 解锁仪式卡：ui-pop-mask is-center is-deep + ui-pop-dialog（docs/弹层视觉规范_2026-10-13.md）；这里只排卡内藏品信息 */
 .unlock-mask { z-index: 50; }
 .unlock-sheet { text-align: center; }
@@ -989,7 +976,6 @@
   line-height: 1.6;
 }
 
-
 .unlock-later {
   display: block;
   margin-top: 24rpx;
@@ -997,7 +983,6 @@
   color: var(--color-text-muted);
   text-align: center;
 }
-
 
 /* ================= 注册门禁（2026-09-17） ================= */
 /* 未登录/未注册：整页正文灰色模糊 + 挡点击；不提供「先看看」。
@@ -1050,7 +1035,6 @@
   min-height: 88rpx;
   padding: 0 24rpx;
 }
-.tool:only-child .tool-en { display: none; }
 
 .tool + .tool::before {
   content: '';
@@ -1062,7 +1046,7 @@
   background: rgba(196, 167, 108, 0.2);
 }
 .tool-press { background: rgba(196, 167, 108, 0.1); }
-.tool-en { font-size: var(--fs-18); letter-spacing: 0.18em; color: var(--brass-400, #C4A76C); }
+
 .tool-t { font-size: var(--fs-24); color: var(--brass-100, #F1E6CC); white-space: nowrap; }
 .action-dock .action-group-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8rpx 16rpx; }
 

@@ -14,6 +14,8 @@ const copy = {
   DIRECTIONS: baseCopy.DIRECTIONS.map((d) => ({ ...d, icon: DONATION_ICONS[d.key] || '' }))
 }
 const { buildView, pickRows, PAGE_ROWS } = require('./donationView')
+/** 首屏只出 3 笔，其余点「查看更多」 */
+const FIRST_ROWS = 3
 const { isLocalLoggedOut } = require('../../../utils/userSession')
 const { pageShareTimeline } = require('../../../utils/brandShareCard')
 
@@ -43,16 +45,15 @@ Page({
     rows: [],
     shownRows: [],
     rowsMore: false,
-    rowLimit: PAGE_ROWS,
+    rowLimit: FIRST_ROWS,
     notes: [],
-    faqOpen: -1,
-    flowLit: false
+    faqOpen: -1
   },
 
   onLoad() {
     this._rows = []
     if (isLocalLoggedOut()) {
-      this.setData({ phase: 'guest', flowLit: true })
+      this.setData({ phase: 'guest' })
       return
     }
     // 本机快照先画（同账号），云端回来后再以云端为准
@@ -95,24 +96,23 @@ Page({
       if (this._unloaded) return
       console.warn('[donations] 查询失败', e)
       // 已有快照就保留快照，只在完全没数时进 error 态
-      if (this.data.phase !== 'ready') this.setData({ phase: 'error', flowLit: true })
+      if (this.data.phase !== 'ready') this.setData({ phase: 'error' })
     }
   },
 
   applyView(view, { animate }) {
     this._rows = view.rows
-    const pick = pickRows(view.rows, 'all', PAGE_ROWS)
+    const pick = pickRows(view.rows, 'all', FIRST_ROWS)
     this.setData({
       phase: 'ready',
       hero: view.hero,
       years: view.years,
       yearTabs: view.yearTabs,
       yearKey: 'all',
-      rowLimit: PAGE_ROWS,
+      rowLimit: FIRST_ROWS,
       shownRows: pick.shown,
       rowsMore: pick.more,
-      notes: view.notes,
-      flowLit: true
+      notes: view.notes
     })
     if (animate && view.pledgeFen > 0) this.countUp(view.pledgeFen, view.hero.amount)
     else this.setData({ heroAmount: view.hero.amount })
@@ -144,8 +144,8 @@ Page({
   onYearTap(e) {
     const key = String(e.currentTarget.dataset.key || 'all')
     if (key === this.data.yearKey) return
-    const pick = pickRows(this._rows, key, PAGE_ROWS)
-    this.setData({ yearKey: key, rowLimit: PAGE_ROWS, shownRows: pick.shown, rowsMore: pick.more })
+    const pick = pickRows(this._rows, key, FIRST_ROWS)
+    this.setData({ yearKey: key, rowLimit: FIRST_ROWS, shownRows: pick.shown, rowsMore: pick.more })
   },
 
   onMoreRows() {

@@ -536,6 +536,11 @@ Page({
       this.goFramerRecruit();
       return;
     }
+    // 反馈走表单：回执会回到「山海有信」（「我的」页的反馈行已撤，入口归到这里）
+    if (topic === 'feedback') {
+      wx.navigateTo({ url: '/subpackages/extra/user/feedback/index' });
+      return;
+    }
     if (topic === this.data.activeTopic) return;
     // 钱包与券：先选具体子类（储值 / 代金券 / 积分），会话标签里带具体那一类
     if (topic === 'assets') {

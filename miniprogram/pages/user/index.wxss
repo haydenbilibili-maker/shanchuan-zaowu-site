@@ -571,32 +571,10 @@ page {
 
 .qr-tips { text-align: center; margin-top: 24rpx; font-size: var(--fs-20); color: var(--color-text-secondary); }
 
-
 /* ==================== 官方社群：确认框形态（ui-pop-*），牌面内为米白二维码区 + 说明 ==================== */
-.group-mask { z-index: 1001; }
-.group-content {
-  width: 640rpx;
-  max-width: 640rpx;
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.group-header {
-  position: relative;
-  padding: 40rpx 96rpx 28rpx;
-}
 
 /* 二维码区域 */
-.group-qr-box { 
-  padding: 48rpx 40rpx; 
-  display: flex; 
-  justify-content: center; 
-  align-items: center;
-  background: #FAF6ED;
-  position: relative;
-  overflow: hidden;
-}
+
 .qr-frame {
   position: relative;
   width: 480rpx;
@@ -608,44 +586,8 @@ page {
   align-items: center;
   justify-content: center;
 }
-.group-qr-img { 
-  width: 440rpx; 
-  height: 440rpx; 
-  border-radius: var(--radius-sm);
-}
-.qr-scan-line {
-  display: none;
-}
 
 /* 底部说明 */
-.group-footer {
-  padding: 32rpx 40rpx 36rpx;
-  text-align: center;
-}
-.group-tips {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12rpx;
-  gap: 12rpx;
-}
-.tip-icon {
-  width: 32rpx;
-  height: 32rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.tip-text {
-  font-size: var(--fs-28);
-  color: var(--color-text-primary);
-  font-weight: 500;
-}
-.group-desc {
-  font-size: var(--fs-24);
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-}
 
 /* === 数据统计：确认框形态（ui-pop-*）；正文区定高滚动 === */
 .statistics-mask { z-index: 1002; }
@@ -1020,7 +962,6 @@ page {
   line-height: 1.7;
   text-align: left;
 }
-
 
 /* 2026-11-22 交互巡查：可点区域扩到约 72rpx（视觉不变；透明 ::after 外扩，事件冒泡到本元素） */
 .onboard-banner-close::after { content: ''; position: absolute; top: -16rpx; right: -16rpx; bottom: -16rpx; left: -16rpx; }

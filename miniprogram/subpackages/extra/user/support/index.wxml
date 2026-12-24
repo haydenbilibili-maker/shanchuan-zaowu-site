@@ -9,7 +9,7 @@
     <view class="sp-rule"></view>
     <text class="sp-en">SUPPORT DESK</text>
     <text class="sp-cn">联系专员</text>
-    <text class="sp-desc">订单、售后、定制与养护问题，微信专员在 {{config.hours || '服务时间'}} 在线回复；不在线时可先留言。</text>
+    <text class="sp-desc">订单、售后、定制与养护，都可以问。</text>
   </view>
 
   <!-- 会话上下文卡：订单/藏品进线时固定展示，便于用户与专员对齐 -->
@@ -132,22 +132,6 @@
           </view>
         </view>
         <!-- 选完就地开聊（2026-11-26）：不用再滚回顶部；与首屏同一个客服按钮、同一组会话参数 -->
-        <view class="topic-go">
-          <view class="topic-go-copy">
-            <text class="topic-go-k">已选</text>
-            <text class="topic-go-t">{{activeTopicLabel}}{{pickedOrderNo ? ' · ' + (pickedOrderLabel || pickedOrderNo) : ''}}</text>
-          </view>
-          <button
-            class="topic-go-btn"
-            open-type="contact"
-            session-from="{{sessionFrom}}"
-            send-message-title="{{sendMessageTitle}}"
-            send-message-path="{{sendMessagePath}}"
-            send-message-img="{{sendMessageImg}}"
-            show-message-card="{{showMessageCard}}"
-            bindcontact="onContactTap"
-          >开始对话</button>
-        </view>
       </view>
 
       <!-- 直接办理（2026-11-26 产品负责人：发票 / 标本师招募是功能入口，不混在咨询类型里） -->

@@ -354,7 +354,7 @@ async function openPage(order, options) {
   check('★ done 态提示不再可扫', /此自取码已核销，请勿再次出示/.test(wxmlSrc))
   check('恢复亮度：水印态码面变灰', /\.pass-qr-used \.pass-qr \{[\s\S]*?opacity:/.test(wxssSrc))
   check('水印层压住码面（absolute + z-index）', /\.pass-qr-stamp \{[\s\S]*?position: absolute;[\s\S]*?z-index: 2;/.test(wxssSrc))
-  check('页面提示已改为「自动更新」而非只靠下拉', /店员核销后本页自动更新/.test(wxmlSrc))
+  check('页面不再提示要手动下拉（本页自动更新，2026-12-24 起不写提示行）', !/下拉刷新/.test(wxmlSrc.replace(/<!--[\s\S]*?-->/g, '')))
 }
 
 /* ------------------------------------------------------------------ *

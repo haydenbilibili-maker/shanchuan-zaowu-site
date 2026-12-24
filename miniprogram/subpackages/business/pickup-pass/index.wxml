@@ -7,7 +7,6 @@
     <view class="pass-chip pass-chip-{{pass.statusTone}}" wx:if="{{!loading && !statusUnknown}}">{{pass.statusLabel}}</view>
     <text class="pass-headline" wx:if="{{loading}}">正在核对订单…</text>
     <text class="pass-headline" wx:elif="{{statusUnknown}}">状态以专员核实为准</text>
-    <text class="pass-headline" wx:else>{{pass.headline}}</text>
     <text class="pass-orderno" wx:if="{{orderNo}}">订单编号 {{orderNo}}</text>
   </view>
 
@@ -92,9 +91,8 @@
 
   <!-- 提示 -->
   <text class="pass-hint" wx:if="{{statusUnknown}}">状态暂未同步，到店以专员核实为准；此自取码仍可用于核销。</text>
-  <text class="pass-hint" wx:elif="{{pass.statusTone !== 'done'}}">{{pass.hint}}</text>
+  <text class="pass-hint" wx:elif="{{pass.statusTone === 'wait'}}">{{pass.hint}}</text>
   <text class="pass-guard" wx:if="{{pass.statusTone !== 'done'}}">自取码仅限本人到店使用，请勿截图或转发。</text>
-  <text class="pass-refresh" wx:if="{{pass.statusTone !== 'done'}}">店员核销后本页自动更新；也可下拉刷新。</text>
 
   <view class="pass-error" wx:if="{{error}}">
     <text>{{error}}</text>

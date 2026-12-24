@@ -59,7 +59,6 @@ page {
 
 /* 主图轻微暖调；勿对全页 image 套 filter（GPU 开销大） */
 .hero-img,
-.atelier-hero-img,
 .explore-store-img,
 .ec-img,
 .ac-bg,
@@ -722,7 +721,6 @@ page {
 
 /* 图片容器 - 独立区域，不包含文字 */
 
-
 /* 图片渐变遮罩 - 底部轻微渐变，不遮挡主体 */
 
 /* 信息栏 - 独立于图片，位于下方 */
@@ -967,15 +965,6 @@ page {
 /* 走进这有店 — 探索页门店卡片（入口已迁至「我的」，区块默认关闭） */
 
 /* 标本工坊入口 — 探索页专题卡片 */
-.atelier-section {
-  padding-top: 8rpx;
-}
-
-.atelier-header-row {
-  margin-bottom: 28rpx;
-}
-
-
 
 /* ===== 整页错误态（关键内容全部加载失败）===== */
 /* 与 collection-detail 的 .cd-state 保持同一视觉语言 */
@@ -1032,26 +1021,9 @@ page {
 }
 
 /* 首页卡片对齐（2026-10-13）：与「为你推荐」同一展窗语言 —— 6rpx 角、发丝金边、宋体主标、等宽眉标、图底渐隐、› 收尾 */
-.atelier-card-pro, .recruit-rail, .ac-image-wrapper, .ac-info-bar { border: 1rpx solid rgba(196,167,108,.2); box-sizing: border-box; }
-.atelier-card-pro { position: relative; width: 100%; height: 360rpx; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-bg-card); box-shadow: 0 18rpx 36rpx -24rpx rgba(0,0,0,.6); }
-.atelier-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(.62) contrast(1.12) saturate(1.05); }
-.atelier-hero-mask { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(26,24,20,.92) 0%, rgba(26,24,20,.75) 45%, rgba(26,24,20,.3) 100%); }
-.atelier-content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 32rpx 36rpx; box-sizing: border-box; }
-.atelier-badge, .rr-kicker { font-size: var(--fs-18); line-height: 26rpx; font-family: var(--font-mono); letter-spacing: .32em; color: var(--brass-400); }
-.atelier-badge { margin-bottom: 10rpx; letter-spacing: .16em; }
-.atelier-tagline, .rr-title { display: block; font-family: var(--font-brand); font-weight: 500; color: #FAF6ED; letter-spacing: .12em; }
-.atelier-tagline { font-size: 38rpx; line-height: 50rpx; margin-bottom: 8rpx; }
-.atelier-desc, .rr-desc { display: block; font-size: var(--fs-24); line-height: 1.55; color: var(--color-text-secondary); }
-.atelier-desc { margin-bottom: 20rpx; }
-.atelier-paths { display: flex; gap: 12rpx; margin-bottom: 22rpx; }
-.atelier-path-chip { padding: 6rpx 18rpx; font-size: var(--fs-22); color: var(--color-primary); background: rgba(196,167,108,.08); border: 1rpx solid rgba(196,167,108,.45); border-radius: 999rpx; }
-.atelier-cta-row { display: flex; align-items: center; gap: 8rpx; }
-.atelier-cta, .atelier-cta-arrow, .rr-go { font-size: var(--fs-24); color: var(--brass-300); letter-spacing: .12em; }
-.atelier-cta-arrow { font-size: var(--fs-30); line-height: 1; }
-.recruit-rail { position: relative; display: flex; align-items: center; gap: 24rpx; margin: 0 32rpx 64rpx; padding: 28rpx 32rpx; border-radius: var(--radius-sm); background: linear-gradient(160deg, rgba(196,167,108,.08), transparent 52%), var(--color-bg-card); }
-.rr-body { flex: 1; min-width: 0; }
-.rr-title { margin: 6rpx 0 6rpx; font-size: var(--fs-34); line-height: 46rpx; }
-.rr-go { flex-shrink: 0; white-space: nowrap; }
+.ac-image-wrapper,
+.ac-info-bar { border: 1rpx solid rgba(196,167,108,.2); box-sizing: border-box; }
+
 .artist-card-v3 { display: inline-flex; flex-direction: column; width: 280rpx; margin-right: 24rpx; flex-shrink: 0; }
 .ac-image-wrapper { position: relative; width: 100%; height: 320rpx; border-radius: 6rpx 6rpx 0 0; border-bottom: none; overflow: hidden; background: var(--color-bg-card); }
 .ac-bg { width: 100%; height: 100%; object-fit: cover; filter: brightness(.88) saturate(1.02); }
@@ -1210,3 +1182,11 @@ page {
   z-index: 4;
   pointer-events: none;
 }
+
+.atelier-row { display: flex; align-items: center; gap: 24rpx; padding: 20rpx; border-radius: var(--radius-md); background: var(--color-bg-card); }
+.atelier-row-pic { width: 100%; height: 100%; }
+.atelier-row-img { position: relative; width: 112rpx; height: 112rpx; flex-shrink: 0; border-radius: var(--radius-sm); overflow: hidden; }
+.atelier-row-t { flex: 1; min-width: 0; }
+.atelier-row-cn { display: block; font-family: var(--font-brand); font-size: var(--fs-30); color: var(--color-text-body); letter-spacing: 0.08em; }
+.atelier-row-d { display: block; margin-top: 8rpx; font-size: var(--fs-22); color: var(--color-text-secondary); }
+.atelier-row-go { font-size: var(--fs-30); color: var(--brass-300); }

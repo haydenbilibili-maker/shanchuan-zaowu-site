@@ -36,12 +36,10 @@ page {
 @media (prefers-reduced-motion: reduce) {
   .is-entering { opacity: 1; }
   .reveal { animation: none; }
-  .picker-sheet,
   .lbs-sheet,
-  .walking-body,
-  .tips-list,
-  .switcher-chevron,
-  .checkin-dock {
+.walking-body,
+.tips-list,
+.checkin-dock {
     transition: none !important;
   }
 }
@@ -91,18 +89,6 @@ page {
   color: var(--color-text-secondary, #A09A90);
 }
 
-.switcher-chevron {
-  width: 14rpx;
-  height: 14rpx;
-  flex-shrink: 0;
-  border-right: 2rpx solid var(--brass-300);
-  border-bottom: 2rpx solid var(--brass-300);
-  transform: rotate(45deg) translateY(-4rpx);
-  transition: transform var(--dur-base) var(--ease-standard);
-}
-
-.switcher-chevron.open { transform: rotate(225deg) translateY(-2rpx); }
-
 /* 店签：下划线页签（选中 = 金线 + 暖白字） */
 .store-pills {
   width: 100%;
@@ -139,80 +125,8 @@ page {
 
 /* —— 选店面板 —— */
 /* 选门店：自顶部滑下的下拉面板（常驻节点 + open 类，进出都有过渡）；遮罩取 ui-pop-mask */
-.picker-mask { z-index: 210; }
-
-.picker-sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  z-index: 220;
-  background: var(--pop-surface);
-  border-bottom: 1rpx solid var(--pop-hairline);
-  border-radius: 0 0 var(--pop-radius-sheet) var(--pop-radius-sheet);
-  box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.42);
-  padding: 0 var(--pop-pad-x) 16rpx;
-  transform: translateY(-100%);
-  transition: transform var(--dur-base) var(--ease-out-soft);
-}
-
-.picker-sheet.open { transform: translateY(0); }
-
-.picker-head {
-  display: flex;
-  flex-direction: column;
-  padding: 28rpx 0 8rpx;
-}
 
 /* 门店行：发丝分隔，不做方框卡片 */
-.picker-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3, 24rpx);
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid var(--pop-divider);
-}
-.picker-item:last-child { border-bottom: none; }
-
-
-.picker-item.active .picker-name { color: var(--brass-400, #C4A76C); }
-
-.picker-thumb {
-  width: 88rpx;
-  height: 88rpx;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm, 8rpx);
-  border: 1px solid rgba(77, 64, 26, 0.3);
-}
-
-.picker-body { flex: 1; min-width: 0; }
-
-.picker-name {
-  display: block;
-  font-size: var(--fs-30);
-  font-weight: 600;
-  color: var(--color-text-primary, #FFFFFF);
-}
-
-.picker-loc {
-  display: block;
-  margin-top: 6rpx;
-  font-size: var(--fs-24);
-  color: var(--brass-400, #C4A76C);
-}
-
-.picker-role {
-  display: block;
-  margin-top: 4rpx;
-  font-size: var(--fs-22);
-  color: var(--color-text-secondary, #A09A90);
-}
-
-.picker-current {
-  flex-shrink: 0;
-  font-size: var(--fs-22);
-  color: var(--brass-400, #C4A76C);
-}
 
 .main-scroll {
   position: fixed;
@@ -309,14 +223,6 @@ page {
   bottom: 24rpx;
 }
 
-.hero-overline {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: var(--fs-18);
-  letter-spacing: 0.24em;
-  color: var(--brass-300);
-}
-
 .hero-title {
   display: block;
   margin-top: 10rpx;
@@ -354,16 +260,6 @@ page {
 .status-label { font-size: var(--fs-22); }
 .status-label.open { color: var(--brass-300); }
 .status-label.closed { color: var(--color-text-secondary, #A09A90); }
-
-.status-dot {
-  width: 10rpx;
-  height: 10rpx;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.status-dot.open { background: #8B6F47; }
-.status-dot.closed { background: rgba(46, 38, 24, 0.3); }
 
 /* —— 预约：本屏唯一实心金 —— */
 .booking-row { padding: 24rpx 32rpx 48rpx; }
@@ -476,48 +372,12 @@ page {
 
 .store-card-title-wrap { flex: 1; min-width: 0; }
 
-.store-card-eyebrow {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: var(--fs-18);
-  letter-spacing: 0.2em;
-  color: #8B6F47;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.store-card-name {
-  display: block;
-  margin-top: 8rpx;
-  font-family: var(--font-brand);
-  font-size: var(--fs-36);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--mat-ink);
-}
-
 .store-card-floor {
   display: block;
   margin-top: 6rpx;
   font-size: var(--fs-22);
   color: #5A4E3A;
 }
-
-.status-chip {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  flex-shrink: 0;
-  margin-top: 4rpx;
-  padding: 4rpx 12rpx;
-  border: 1rpx solid rgba(46, 38, 24, 0.28);
-  border-radius: var(--r-pill, 999rpx);
-  font-size: var(--fs-20);
-  color: #5A4E3A;
-}
-
-.status-chip.open { color: #8B6F47; border-color: rgba(139, 111, 71, 0.5); }
 
 .plate-intro-wrap { margin-bottom: 12rpx; }
 
@@ -685,11 +545,6 @@ page {
 }
 
 .checkin-inline.done .checkin-inline-label { color: var(--color-text-secondary, #A09A90); }
-
-.checkin-inline-hint {
-  font-size: var(--fs-20);
-  color: var(--color-text-secondary, #A09A90);
-}
 
 .scroll-pad { height: calc(160rpx + var(--tabbar-offset, 0px)); }
 

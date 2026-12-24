@@ -338,14 +338,6 @@ view, text, canvas { box-sizing: border-box; }
   color: var(--brass-300);
 }
 
-.pass-refresh {
-  margin-top: -8rpx;
-  font-size: var(--fs-20);
-  line-height: 1.5;
-  text-align: center;
-  color: rgba(160, 154, 144, 0.85);
-}
-
 /* 已交付 / 失效：凭证收成回执，避免二次扫码 */
 .pass-sealed {
   display: flex;

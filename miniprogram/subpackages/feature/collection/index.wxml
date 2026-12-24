@@ -121,10 +121,10 @@
   </view>
 
   <view class="album" wx:else>
+    <block wx:for="{{filtered}}" wx:key="id">
     <view
+      wx:if="{{showAllPlates || index < 12}}"
       class="slot {{item.unlocked ? 'is-lit' : 'is-blank'}} {{item.rarity === 'legendary' && item.unlocked ? 'is-legend' : ''}}"
-      wx:for="{{filtered}}"
-      wx:key="id"
       bindtap="onOpen"
       data-id="{{item.id}}"
       hover-class="slot-press"
@@ -147,7 +147,9 @@
         <text class="slot-spot" wx:if="{{item.hasSpot}}">馆内可寻</text>
       </block>
     </view>
+    </block>
   </view>
+  <view class="album-more" wx:if="{{!loading && !loadError && !showAllPlates && filtered.length > 12}}" bindtap="onAllPlates" hover-class="tap-press" hover-stay-time="80">展开全部 {{filtered.length}} 页</view>
 
   <!-- 近期足迹：最近三笔，全部去采集日志 -->
   <view class="notes" wx:if="{{recentNotes.length && !loading}}">

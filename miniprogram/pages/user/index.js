@@ -461,7 +461,6 @@ Page(withAppModal({
     toastDesc: '',
     toastDuration: 2200,
     // 微信助手个人名片码（相对长期有效）；替换 assets/qrcode/wechat-assistant-qr.png 即可
-    communityQrUrl: '/assets/qrcode/wechat-assistant-qr.png',
     userInfo: _bootCard.userInfo,
     
     // 统计数据
@@ -525,7 +524,6 @@ Page(withAppModal({
     // 弹窗
     showQrModal: false,
     passCouponHint: '',
-    showGroupModal: false, // 官方社群二维码弹窗
     showStatisticsModal: false, // 数据统计弹窗
     showMyDataModule: false, // 临时隐藏「我的数据」预览面板（业务逻辑保留）
     /** 内容运营开关：山海社区入口；缺配置默认关闭 */
@@ -1870,9 +1868,6 @@ Page(withAppModal({
       case 'about':
         go('/subpackages/business/about/index');
         break;
-      case 'feedback':
-        go('/subpackages/extra/user/feedback/index');
-        break;
       case 'coupons':
         go('/subpackages/business/coupons/index');
         break;
@@ -1886,10 +1881,6 @@ Page(withAppModal({
         go(`/subpackages/feature/gift/my-gifts/index${q}`)
         break
       }
-      case 'group':
-        wx.vibrateShort({ type: 'medium' });
-        this.setData({ showGroupModal: true });
-        break;
       case 'statistics':
         this.showStatistics();
         break;
@@ -2325,15 +2316,8 @@ Page(withAppModal({
     this.closeMemberCode({ keepTabBarHidden: true });
     setTimeout(() => this.showLevelBenefits(), 280);
   },
-  closeGroupModal() { 
-    wx.vibrateShort({ type: 'light' });
-    this.setData({ showGroupModal: false }); 
-  },
   
   // 二维码加载错误处理
-  onQrError(e) {
-    console.error('二维码加载失败', e);
-  },
 
   // 头像：选图 → 云存储 → upsertUserProfile
   async onChangeAvatar() {

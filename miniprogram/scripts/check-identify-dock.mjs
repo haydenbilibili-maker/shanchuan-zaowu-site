@@ -5,9 +5,9 @@
  * 原先两颗描边钮 + 图鉴钮 + 四个文字链 + 两个页脚链（九个出口三种样式）。重排为三层：
  *   ① 主行动：存进 / 已在山海图鉴（逻辑不变）
  *   ② 四格工具：问问博物君 / 分享海报 / 馆藏同类 / 再拍一张（按条件出，最多 4 格）
- *   ③ 一行小字：识别纠错 · 鉴定疑问 · 相关藏品 · 我的图鉴
+ *   ③ 一行小字：识别纠错 · 鉴定疑问（相关藏品 / 我的图鉴与上面的馆藏同类 / 已加入图鉴重复，2026-12-24 撤）
  *
- *   D1 九个出口全部还在、处理函数在 JS 里真实存在（重排不许丢功能）
+ *   D1 八个出口全部还在、处理函数在 JS 里真实存在（重排不许丢功能）
  *   D2 工具带最多 4 格；「再拍一张」在低置信 / 非标本时不出（上面已有「重新拍摄」主按钮，不重复）
  *   D3 问问博物君只在识别出物种时出；馆藏同类非标本不出
  *   D4 旧的页脚链 / 双描边钮不回来；死样式已清
@@ -47,9 +47,9 @@ function runChecks() {
   const dockAt = wxml.indexOf('<view class="action-dock">')
   const dock = dockAt >= 0 ? wxml.slice(dockAt, wxml.indexOf('<view class="ui-pop-mask is-center fb-mask"', dockAt)) : ''
 
-  const HANDLERS = ['onSaveAtlas', 'onGoAtlas', 'onAskGuide', 'onGoShare', 'onGoGallery', 'onRetake', 'openFeedback', 'onExpertHelp', 'onViewProducts']
+  const HANDLERS = ['onSaveAtlas', 'onGoAtlas', 'onAskGuide', 'onGoShare', 'onGoGallery', 'onRetake', 'openFeedback', 'onExpertHelp']
   const missing = HANDLERS.filter((h) => !dock.includes(`bindtap="${h}"`) || !new RegExp(`\\n  (async )?${h}\\(`).test(js))
-  ok(`D1 九个出口全在且处理函数存在（缺：${missing.join('、') || '无'}）`, dock && missing.length === 0)
+  ok(`D1 八个出口全在且处理函数存在（缺：${missing.join('、') || '无'}）`, dock && missing.length === 0)
 
   const grid = (/<view class="tool-grid">([\s\S]*?)\n      <\/view>\n/.exec(dock) || [])[1] || ''
   const tools = grid.match(/<view class="tool"[^>]*>/g) || []
@@ -64,12 +64,12 @@ function runChecks() {
   ok('D3 问问博物君只在识别出物种、且博物君开馆时出', /wx:if="\{\{guideOpen && speciesInfo\.species_name_zh && speciesInfo\.is_specimen !== false\}\}"/.test(ask))
   const cab = tools.find((t) => /bindtap="onGoGallery"/.test(t)) || ''
   ok('D3 馆藏同类：非标本不出', /wx:if="\{\{speciesInfo\.is_specimen !== false\}\}"/.test(cab))
-  ok('D3 识别纠错只在有记录时出、相关藏品只在有藏品时出', /<block wx:if="\{\{recordId\}\}">\s*<text class="meta-link" bindtap="openFeedback"/.test(dock) &&
-    /<block wx:if="\{\{relatedProducts\.length > 0\}\}">[\s\S]*?bindtap="onViewProducts"/.test(dock))
+  ok('D3 识别纠错只在有记录时出；重复出口不回来', /<block wx:if="\{\{recordId\}\}">\s*<text class="meta-link" bindtap="openFeedback"/.test(dock) &&
+    !/>相关藏品<|>我的图鉴</.test(dock))
 
   ok('D4 旧页脚链 / 双描边钮不回来', !/class="foot-links"|class="act-grid"|act ghost compact/.test(wxml))
   ok('D4 死样式已清（foot-link / act-grid / .act.compact）', !/\.foot-link|\.act-grid|\.act\.compact/.test(wxss))
-  ok('D4 工具带样式齐备', ['.tool-grid {', '.tool {', '.tool-press {', '.tool-en {', '.tool-t {'].every((c) => wxss.includes(c)))
+  ok('D4 工具带样式齐备', ['.tool-grid {', '.tool {', '.tool-press {', '.tool-t {'].every((c) => wxss.includes(c)))
   ok('D4 主行动按钮满宽（button 默认 inline-flex，缺 width 会被内容撑窄），单格工具按次按钮横排',
     /\.act \{[^}]*width: 100%;/.test(wxss) && /\.tool:only-child \{[^}]*flex-direction: row;/.test(wxss))
 
@@ -119,7 +119,8 @@ const INJECTIONS = [
   { name: '丢了识别纠错', file: F.wxml, find: '<text class="meta-link" bindtap="openFeedback"', replace: '<text class="meta-link"' },
   { name: 'AI 生成标识被整页删掉', file: F.speciesCardWxml, find: '<text class="disclaimer-ai">AI 生成</text> · ', replace: '' },
   { name: '上传又退回只看网络', file: F.entryJs, find: "        ? '网络有点慢，图片没传上去，请重试'", replace: "        ? '上传失败，请检查网络'" },
-  { name: '处理函数被删', file: F.js, find: '\n  onViewProducts(', replace: '\n  onViewProductsOld(' },
+  { name: '处理函数被删', file: F.js, find: '\n  onGoGallery(', replace: '\n  onGoGalleryOld(' },
+  { name: '重复出口回来', file: F.wxml, find: '>鉴定疑问</text>', replace: '>鉴定疑问</text><text class="meta-link">我的图鉴</text>' },
   { name: '工具带塞第五格', file: F.wxml, find: '<view class="tool-grid">', replace: '<view class="tool-grid">\n        <view class="tool" bindtap="onExpertHelp" hover-class="tool-press" hover-stay-time="80"><text class="tool-t">鉴定疑问</text></view>' },
   { name: '低置信时再拍一张重复出', file: F.wxml, find: `wx:if="{{confidenceLevel !== 'low' && speciesInfo.is_specimen !== false}}" bindtap="onRetake"`, replace: 'bindtap="onRetake"' },
   { name: '没物种也出问问博物君', file: F.wxml, find: 'wx:if="{{guideOpen && speciesInfo.species_name_zh && speciesInfo.is_specimen !== false}}" bindtap="onAskGuide"', replace: 'bindtap="onAskGuide"' },

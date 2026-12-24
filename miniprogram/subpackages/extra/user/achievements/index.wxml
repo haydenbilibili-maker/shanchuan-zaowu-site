@@ -56,11 +56,12 @@
     <!-- 章目录（2026-11-22）：五章一排，各带进度弧；点一章直接滚到该章 —— 页面长，先给一张地图 -->
     <view class="toc" wx:if="{{chapters.length > 1}}">
       <view
-        class="toc-cell {{item.complete ? 'is-done' : ''}}"
+        class="toc-cell {{item.complete ? 'is-done' : ''}} {{openChapter === item.type ? 'is-open' : ''}}"
         wx:for="{{chapters}}"
         wx:key="type"
         bindtap="jumpChapter"
         data-anchor="{{item.anchor}}"
+        data-type="{{item.type}}"
         hover-class="tap-press"
         hover-stay-time="80"
         aria-role="button"
@@ -74,40 +75,8 @@
       </view>
     </view>
 
-    <!-- 下一枚：离点亮最近的三枚 -->
-    <view class="block" wx:if="{{nextUp.length}}">
-      <view class="sec-head">
-        <text class="sec-eyebrow">NEXT</text>
-        <text class="sec-title">下一枚</text>
-      </view>
-      <view
-        class="next"
-        wx:for="{{nextUp}}"
-        wx:key="id"
-        bindtap="viewAchievement"
-        data-id="{{item.id}}"
-        hover-class="tap-press-soft"
-        hover-stay-time="80"
-        aria-role="button"
-        aria-label="{{item.name}}，{{item.remainText}}"
-      >
-        <view class="next-top">
-          <text class="next-name">{{item.name}}</text>
-          <text class="next-reward" wx:if="{{item.rewardPoints > 0}}">+{{item.rewardPoints}} 积分</text>
-          <text class="next-pct">{{item.progressPercent}}%</text>
-        </view>
-        <view class="next-bar"><view class="next-fill" style="width: {{item.progressPercent}}%;"></view></view>
-        <view class="next-foot">
-          <text class="next-remain">{{item.remainText}}</text>
-          <!-- 2026-11-23：「还差」后面直接给一步可走的路；没有落点的只写提示 -->
-          <text class="next-go" wx:if="{{item.route}}" catchtap="goAchieve" data-url="{{item.route.url}}" data-tab="{{item.route.tab}}" hover-class="tap-press" hover-stay-time="80">{{item.route.label}} ›</text>
-          <text class="next-hint" wx:elif="{{item.routeHint}}">{{item.routeHint}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 五章 × 成长线 -->
-    <view class="block chapter {{chapter.complete ? 'is-done' : ''}}" id="{{chapter.anchor}}" wx:for="{{chapters}}" wx:key="type" wx:for-item="chapter">
+    <block wx:for="{{chapters}}" wx:key="type" wx:for-item="chapter">
+    <view class="block chapter {{chapter.complete ? 'is-done' : ''}}" id="{{chapter.anchor}}" wx:if="{{chapters.length < 2 || openChapter === chapter.type}}">
       <view class="sec-head is-row">
         <view class="sec-head-t">
           <text class="sec-eyebrow">{{chapter.no}} · {{chapter.enName}}</text>
@@ -146,7 +115,41 @@
         </view>
       </view>
     </view>
+    </block>
 
+    <!-- 下一枚：离点亮最近的三枚 -->
+    <view class="block" wx:if="{{nextUp.length}}">
+      <view class="sec-head">
+        <text class="sec-eyebrow">NEXT</text>
+        <text class="sec-title">下一枚</text>
+      </view>
+      <view
+        class="next"
+        wx:for="{{nextUp}}"
+        wx:key="id"
+        bindtap="viewAchievement"
+        data-id="{{item.id}}"
+        hover-class="tap-press-soft"
+        hover-stay-time="80"
+        aria-role="button"
+        aria-label="{{item.name}}，{{item.remainText}}"
+      >
+        <view class="next-top">
+          <text class="next-name">{{item.name}}</text>
+          <text class="next-reward" wx:if="{{item.rewardPoints > 0}}">+{{item.rewardPoints}} 积分</text>
+          <text class="next-pct">{{item.progressPercent}}%</text>
+        </view>
+        <view class="next-bar"><view class="next-fill" style="width: {{item.progressPercent}}%;"></view></view>
+        <view class="next-foot">
+          <text class="next-remain">{{item.remainText}}</text>
+          <!-- 2026-11-23：「还差」后面直接给一步可走的路；没有落点的只写提示 -->
+          <text class="next-go" wx:if="{{item.route}}" catchtap="goAchieve" data-url="{{item.route.url}}" data-tab="{{item.route.tab}}" hover-class="tap-press" hover-stay-time="80">{{item.route.label}} ›</text>
+          <text class="next-hint" wx:elif="{{item.routeHint}}">{{item.routeHint}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 五章 × 成长线 -->
     <!-- 山海拾遗：在馆中偶遇的笔记（与积分无关） -->
     <view class="block relics-card">
       <view class="sec-head is-row">

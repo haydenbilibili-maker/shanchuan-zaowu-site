@@ -22,7 +22,6 @@ const { isSinglePageMode, blockIfSinglePage } = require('../../utils/singlePageM
 const { navigateToProductDetail } = require('../../utils/productDetailNav');
 const { todayKey, isActivityExpired } = require('../../utils/activityExpiry');
 const { renderBrandShareImage, shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../utils/brandShareCard');
-const FRAMER_RECRUIT_PATH = '/subpackages/business/framer-recruit/index';
 /** 库为空时的视觉占位（无跳转），不写死业务 banner */
 const EMPTY_BANNER_FALLBACK = {
   id: 'fallback-hero',
@@ -1164,17 +1163,6 @@ Page({
     });
   },
 
-  goToFramerRecruit() {
-    if (blockIfSinglePage()) return;
-    trackBehavior('framer_recruit_entry', 'from', 'home_rail');
-    wx.navigateTo({
-      url: `${FRAMER_RECRUIT_PATH}?from=home`,
-      fail: (err) => {
-        console.error('goToFramerRecruit failed', err);
-        wx.showToast({ title: '无法打开招募说明', icon: 'none' });
-      }
-    });
-  },
 
   // --- 基础数据 ---
   async loadBanners(config = {}) {

@@ -200,6 +200,7 @@ function trackOfAchievement(chapters, id) {
 }
 Page({
   data: {
+    openChapter: '',
     loading: true,
     refreshing: false,
     loadError: false,
@@ -463,9 +464,13 @@ Page({
   /** 点成长线上的节点 / 下一枚的行：按 id 取（dataset 里不再塞整个对象） */
   /** 章目录：滚到该章（内容不在 scroll-view 里，pageScrollTo 可达；见 check:achievement-tracks E） */
   jumpChapter(e) {
-    const anchor = e.currentTarget.dataset.anchor;
+    const { anchor, type } = e.currentTarget.dataset;
     if (!anchor) return;
-    wx.pageScrollTo({ selector: `#${anchor}`, offsetTop: -16, duration: 300 });
+    // 再点一次收起；展开后滚到该章
+    const openChapter = this.data.openChapter === type ? '' : type;
+    this.setData({ openChapter }, () => {
+      if (openChapter) wx.pageScrollTo({ selector: `#${anchor}`, offsetTop: -16, duration: 300 });
+    });
   },
 
   viewAchievement(e) {

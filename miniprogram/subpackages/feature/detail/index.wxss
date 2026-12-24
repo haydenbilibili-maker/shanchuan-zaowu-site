@@ -443,7 +443,6 @@ button.nav-share-btn::after { display: none; border: none; }
   letter-spacing: 0.04em;
 }
 
-
 .title-block { margin-bottom: 24rpx; }
 .tags-row { display: flex; gap: 12rpx; margin-bottom: 16rpx; flex-wrap: wrap; }
 .tag-item {
@@ -743,11 +742,7 @@ button.nav-share-btn::after { display: none; border: none; }
   color: var(--color-primary);
   flex-shrink: 0;
 }
-.coupon-tag.highlight {
-  background: rgba(214, 64, 69, 0.12);
-  border-color: rgba(214, 64, 69, 0.35);
-  color: #E9A23B;
-}
+
 .coupon-strip-action {
   display: flex;
   align-items: center;
@@ -1012,12 +1007,7 @@ button.nav-share-btn::after { display: none; border: none; }
 .st-en { font-size: var(--fs-18); line-height: 26rpx; color: var(--brass-400); font-family: var(--font-mono); letter-spacing: .32em; }
 .st-zh { margin-top: 6rpx; font-size: 38rpx; line-height: 50rpx; font-weight: 500; color: var(--color-text-primary); font-family: var(--font-brand); letter-spacing: .12em; }
 .section-title.inline { margin-bottom: 0; padding-bottom: 0; background: none; }
-.archive-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24rpx; margin-bottom: 60rpx; width: 100%; }
-.archive-item:last-child:nth-child(odd) { grid-column: span 2; }
-.archive-item { background: var(--color-bg-card); padding: 24rpx; border-radius: var(--radius-md); border: 1px solid rgba(38, 35, 32, 0.8); display: flex; flex-direction: column; overflow: hidden; }
-.archive-item.clickable:active,
-.archive-item-press { background: var(--color-bg-elevated); }
-.lbl { font-size: var(--fs-22); color: var(--color-text-secondary); margin-bottom: 12rpx; letter-spacing: 1rpx; }
+
 .val { 
   font-size: var(--fs-26); color: var(--color-text-body); font-weight: 600; 
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; 
@@ -1025,18 +1015,17 @@ button.nav-share-btn::after { display: none; border: none; }
 /* 2026-11-25：装裱尺寸这种长值——允许两行、必要时整卡跨两列，不再显示省略号 */
 .val.is-wrap { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; word-break: break-word; }
 /* 长尺寸卡跨两列时，整张网格切成单列：其它卡片跟着变满宽，不会在右侧留空 */
-.archive-grid.is-stacked { grid-template-columns: 1fr; }
-.archive-grid.is-stacked .archive-item.is-wide { grid-column: auto; }
+
 .val.gold { color: var(--color-primary); }
 .val.is-placeholder {
   color: var(--color-text-secondary);
   font-weight: 500;
 }
-.val-row { display: flex; justify-content: space-between; align-items: center; }
+
 .arrow { font-size: var(--fs-24); color: var(--color-text-secondary); }
 
 /* 科学分类 */
-.taxonomy-card { background: var(--color-bg-card); border-radius: var(--radius-md); padding: 30rpx; margin-bottom: 60rpx; border: 1px solid rgba(38, 35, 32, 0.8); width: 100%; }
+
 .tax-row { display: flex; justify-content: space-between; padding: 16rpx 0; border-bottom: 1px dashed rgba(38, 35, 32, 0.7); width: 100%; }
 .tax-row:last-child { border-bottom: none; }
 .k { font-size: var(--fs-24); color: var(--color-text-secondary); flex-shrink: 0; margin-right: 20rpx; } 
@@ -1048,7 +1037,7 @@ button.nav-share-btn::after { display: none; border: none; }
   overflow: hidden; 
   text-overflow: ellipsis; 
 }
-.tax-row.highlight .v { color: var(--color-primary); font-weight: bold; }
+
 .taxonomy-empty {
   background: var(--color-bg-card);
   border-radius: var(--radius-md);
@@ -1941,17 +1930,12 @@ button.nav-share-btn::after { display: none; border: none; }
   overflow: hidden;
 }
 .tax-card::before { content: ''; position: absolute; left: 14rpx; right: 14rpx; top: 14rpx; bottom: 14rpx; border: 1rpx solid var(--mat-paper-frame); border-radius: var(--r-thumb-sm, 8rpx); pointer-events: none; }
-.tax-card-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: .12em; color: var(--mat-ink-label); }
-.tax-card-name { display: block; margin-top: 22rpx; font-family: var(--font-brand); font-size: 44rpx; letter-spacing: .1em; color: var(--mat-ink); }
-.tax-card-latin { display: block; margin-top: 6rpx; font-family: var(--font-latin); font-style: italic; font-size: var(--fs-28); color: var(--mat-ink-soft); }
-.tax-card-rule { height: 1rpx; margin: 24rpx 0 8rpx; background: var(--mat-paper-rule); }
+
 .tax-grid { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .tax-cell { width: 48%; display: flex; align-items: baseline; gap: 14rpx; padding: 16rpx 0; border-bottom: 1rpx dashed var(--mat-paper-rule); }
 .tax-rank { flex-shrink: 0; width: 38rpx; height: 38rpx; line-height: 38rpx; text-align: center; border-radius: 50%; font-family: var(--font-brand); font-size: var(--fs-20); color: var(--mat-ink-label); box-shadow: inset 0 0 0 1rpx rgba(138, 111, 69, 0.5); }
 .tax-name { flex: 1; min-width: 0; font-family: var(--font-brand); font-size: var(--fs-26); color: var(--mat-ink); }
-.tax-card-foot { display: flex; align-items: baseline; gap: 18rpx; margin-top: 22rpx; padding-right: 110rpx; }
-.tax-foot-k { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: .14em; color: var(--mat-ink-label); }
-.tax-foot-v { font-family: var(--font-latin); font-style: italic; font-size: var(--fs-30, 30rpx); color: var(--mat-ink); }
+
 .tax-seal { position: absolute; right: 30rpx; bottom: 30rpx; padding: 8rpx 10rpx; border-radius: var(--r-thumb-sm, 8rpx); background: var(--mat-seal); color: var(--mat-seal-ink); font-family: var(--font-brand); font-size: var(--fs-22); letter-spacing: .1em; transform: rotate(-6deg); opacity: .9; }
 
 /* 养护说明（2026-11-23）：与标本档案同一种深卡（不再左侧金条 + 图标自成一格） */
@@ -1970,3 +1954,8 @@ button.nav-share-btn::after { display: none; border: none; }
   pointer-events: none;
 }
 
+.tax-rows { padding: 8rpx 0 0; }
+.tax-row2 { display: flex; align-items: baseline; gap: 24rpx; padding: 14rpx 0; }
+.tax-row2-k { flex-shrink: 0; width: 120rpx; font-size: var(--fs-22); color: var(--mat-ink-label); }
+.tax-row2-v { flex: 1; min-width: 0; font-size: var(--fs-26); color: var(--mat-ink); }
+.tax-row2-v.is-latin { font-family: var(--font-latin); font-style: italic; }

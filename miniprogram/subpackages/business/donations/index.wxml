@@ -58,26 +58,7 @@
 
   <!-- ② 规则一句话 -->
   <view class="dn-rule">
-    <text class="dn-rule-main">{{copy.RULE}}</text>
     <text class="dn-rule-sub">{{copy.NO_EXTRA}}</text>
-  </view>
-
-  <!-- ③ 1% 如何流动：三站依次点亮 -->
-  <view class="dn-sec">
-    <view class="dn-sec-head">
-      <text class="dn-overline">HOW IT FLOWS</text>
-      <text class="dn-sec-title">1% 如何流动</text>
-    </view>
-    <view class="dn-flow {{flowLit ? 'is-lit' : ''}}">
-      <block wx:for="{{copy.FLOW}}" wx:key="key">
-        <view class="dn-flow-node" style="transition-delay: {{index * 160}}ms;">
-          <view class="dn-flow-dot"><text>{{index + 1}}</text></view>
-          <text class="dn-flow-k">{{item.k}}</text>
-          <text class="dn-flow-v">{{item.v}}</text>
-        </view>
-        <view class="dn-flow-link" wx:if="{{index < copy.FLOW.length - 1}}" style="transition-delay: {{index * 160 + 80}}ms;"></view>
-      </block>
-    </view>
   </view>
 
   <!-- ④ 去向：四枚方印 -->
@@ -147,11 +128,10 @@
         </view>
         <view class="dn-row-side">
           <text class="dn-row-pledge">¥{{item.pledge}}</text>
-          <text class="dn-row-pct">1%</text>
         </view>
       </view>
     </view>
-    <view class="dn-more" wx:if="{{rowsMore}}" bindtap="onMoreRows" hover-class="dn-tab-press" hover-stay-time="80">再看 20 笔</view>
+    <view class="dn-more" wx:if="{{rowsMore}}" bindtap="onMoreRows" hover-class="dn-tab-press" hover-stay-time="80">查看更多</view>
     <text class="dn-note" wx:for="{{notes}}" wx:key="*this">{{item}}</text>
   </view>
 

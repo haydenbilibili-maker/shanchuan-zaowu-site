@@ -57,6 +57,7 @@ Page({
     offline: false,
     cards: [],
     filtered: [],
+    showAllPlates: false,
     stats: { total: 0, unlocked: 0, percent: 0, series: [] },
     ticks: [],
     nextHint: '',
@@ -246,6 +247,10 @@ Page({
   goNotes() {
     trackBehavior('atlas_log_view', 'atlas', 'journal', { tab: 'notes' })
     wx.navigateTo({ url: '/subpackages/feature/collection/log/index?tab=notes' })
+  },
+
+  onAllPlates() {
+    this.setData({ showAllPlates: true })
   },
 
   /** 只看已翻开：与门类 / 卷章叠加；详页翻页也随之只在已翻开的页之间翻（rememberOrder 用的是 filtered） */

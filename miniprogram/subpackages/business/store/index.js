@@ -33,7 +33,6 @@ Page(withAppModal({
     loading: true,
     stores: [],
     store: null,
-    storePickerOpen: false,
     showCoverPlaceholder: true,
     storeActivities: [],
     hasActivities: false,
@@ -175,7 +174,7 @@ Page(withAppModal({
           this.setData({ scrollTop: Math.ceil(rect.height) })
         } else {
           const multi = this.data.stores && this.data.stores.length > 1
-          this.setData({ scrollTop: multi ? 112 : 72 })
+          this.setData({ scrollTop: multi ? 44 : 72 })
         }
       })
     })
@@ -289,7 +288,6 @@ Page(withAppModal({
       store,
       featuresLine: features.join(' · '),
       showCoverPlaceholder: !store.coverImage,
-      storePickerOpen: false,
       introExpanded: false,
       tipsExpanded: false,
       walkingGuideOpen: false,
@@ -527,33 +525,8 @@ Page(withAppModal({
     }
   },
 
-  toggleStorePicker() {
-    const opening = !this.data.storePickerOpen
-    this.setData({ storePickerOpen: opening })
-    if (opening && !this._lbsPrompted) {
-      this._lbsPrompted = true
-      wx.getLocation({
-        type: 'gcj02',
-        success: (res) => this.applyLbsFromCoords(res),
-        fail: () => {}
-      })
-    }
-  },
 
-  closeStorePicker() {
-    this.setData({ storePickerOpen: false })
-  },
 
-  selectStore(e) {
-    const storeId = e.currentTarget.dataset.id
-    if (!storeId || storeId === this.data.store.storeId) {
-      this.closeStorePicker()
-      return
-    }
-    wx.vibrateShort({ type: 'light' })
-    trackBehavior('store_switch', 'store', storeId, { from: this.data.store.storeId })
-    this.applyStore(storeId)
-  },
 
   quickSelectStore(e) {
     const storeId = e.currentTarget.dataset.id

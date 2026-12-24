@@ -231,7 +231,6 @@ page {
   color: var(--color-primary);
 }
 
-
 .scene-guide {
   display: block;
   font-size: var(--fs-24);
@@ -579,23 +578,6 @@ page {
 
 .btn-primary-press {
   background: #A8903C;
-}
-
-.btn-secondary {
-  height: 88rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  color: var(--color-primary);
-  font-size: var(--fs-28);
-  border: 1rpx solid rgba(196, 167, 108, 0.45);
-  border-radius: var(--radius-md);
-}
-
-.btn-secondary-press {
-  opacity: 0.85;
-  background: rgba(196, 167, 108, 0.06);
 }
 
 .scroll-pad {

@@ -6,13 +6,12 @@
 
   <!-- 顶栏：当前店 + 双店切换 -->
   <view class="sticky-top">
-    <view class="store-switcher" bindtap="toggleStorePicker" hover-class="tap-press-soft" hover-stay-time="80">
+    <view class="store-switcher" wx:if="{{stores.length < 2}}">
       <view class="switcher-main">
         <text class="switcher-label">STORE · 当前门店</text>
         <text class="switcher-name">{{store.name || '这有店'}}</text>
         <text class="switcher-sub" wx:if="{{store}}">{{store.locationLabel}} · {{store.roleLabel}}</text>
       </view>
-      <view class="switcher-chevron {{storePickerOpen ? 'open' : ''}}"></view>
     </view>
     <scroll-view scroll-x class="store-pills" wx:if="{{stores.length > 1 && store}}" enable-flex enhanced show-scrollbar="{{false}}">
       <view
@@ -30,31 +29,6 @@
     </scroll-view>
   </view>
 
-  <view class="ui-pop-mask picker-mask" wx:if="{{storePickerOpen}}" bindtap="closeStorePicker" catchtouchmove="true"></view>
-  <view class="picker-sheet {{storePickerOpen ? 'open' : ''}}">
-    <view class="picker-head">
-      <text class="ui-pop-kicker">STORES</text>
-      <text class="ui-pop-title">选择门店</text>
-    </view>
-    <view
-      class="picker-item {{item.storeId === store.storeId ? 'active' : ''}}"
-      wx:for="{{stores}}"
-      wx:key="storeId"
-      bindtap="selectStore"
-      data-id="{{item.storeId}}"
-      hover-class="tap-press-soft"
-      hover-stay-time="80"
-    >
-      <shan-img wx:if="{{item.coverImage}}" ext-class="picker-thumb" src="{{item.coverImage}}" mode="aspectFill" mark="{{false}}" />
-      <view class="picker-body">
-        <text class="picker-name">{{item.name}}</text>
-        <text class="picker-loc">{{item.locationLabel}}</text>
-        <text class="picker-role">{{item.roleLabel}}</text>
-      </view>
-      <text class="picker-current" wx:if="{{item.storeId === store.storeId}}">当前</text>
-    </view>
-  </view>
-
   <scroll-view scroll-y class="main-scroll" style="top: {{scrollTop}}px;" wx:if="{{!loading && store}}">
     <!-- Hero：一张图 + 店名 + 一句说明 -->
     <view class="hero {{enterReady ? 'reveal reveal-0' : 'is-entering'}}" bindtap="previewHero" hover-class="tap-press-soft" hover-stay-time="80">
@@ -65,7 +39,6 @@
         <text>{{closedReasonLabel || '今日店休'}}</text>
       </view>
       <view class="hero-text">
-        <text class="hero-overline">{{store.nameEn}}</text>
         <text class="hero-title">{{store.name}}</text>
         <text class="hero-tagline" wx:if="{{store.heroTagline}}">{{store.heroTagline}}</text>
         <view class="hero-meta">
@@ -94,8 +67,7 @@
 
     <!-- 门店名片：事实区；签到位置保持第一轮 -->
     <view class="section visit-section {{enterReady ? 'reveal reveal-2' : 'is-entering'}}">
-      <view class="mu-head"><view class="mu-head-t"><text class="mu-en">STORE PROFILE</text><text class="mu-cn">门店名片</text>
-        <text class="mu-sub">地址、营业与联系方式</text></view></view>
+      <view class="mu-head"><view class="mu-head-t"><text class="mu-en">STORE PROFILE</text><text class="mu-cn">门店名片</text></view></view>
 
       <view class="info-map-wrap" bindtap="openMap" hover-class="info-map-press" hover-stay-time="80">
         <map
@@ -116,15 +88,9 @@
         <view class="card-pin" aria-hidden="true"></view>
         <view class="store-card-head">
           <view class="store-card-title-wrap">
-            <text class="store-card-eyebrow">{{store.nameEn}}</text>
-            <text class="store-card-name">{{store.name}}</text>
             <text class="store-card-floor" wx:if="{{store.floor || store.mallName}}">
               {{store.mallName}}{{store.mallName && store.floor ? ' · ' : ''}}{{store.floor}}
             </text>
-          </view>
-          <view class="status-chip {{bookingClosedToday ? 'closed' : store.openStatus.statusClass}}">
-            <text class="status-dot {{bookingClosedToday ? 'closed' : store.openStatus.statusClass}}"></text>
-            <text>{{bookingClosedToday ? (closedReasonLabel || '今日店休') : store.openStatus.label}}</text>
           </view>
         </view>
 
@@ -140,13 +106,6 @@
               <text class="fact-val">{{store.address}}</text>
             </view>
             <text class="fact-action">复制</text>
-          </view>
-
-          <view class="fact-row">
-            <view class="fact-main">
-              <text class="fact-label">营业</text>
-              <text class="fact-val">{{store.hoursText}}</text>
-            </view>
           </view>
 
           <view class="fact-row" bindtap="callStore" hover-class="fact-row-press" hover-stay-time="80">
@@ -190,7 +149,6 @@
         hover-stay-time="80"
       >
         <text class="checkin-inline-label">{{checkedInToday ? '今日已到店' : (checkInLoading ? '签到中…' : '我已到店')}}</text>
-        <text class="checkin-inline-hint" wx:if="{{!checkedInToday && stores.length > 1}}">当前：{{store.name}}</text>
       </view>
     </view>
 
