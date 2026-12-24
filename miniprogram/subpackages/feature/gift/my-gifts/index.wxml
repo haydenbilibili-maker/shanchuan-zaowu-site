@@ -102,11 +102,9 @@
   <view class="hero-plate {{heroCompact ? 'is-compact' : ''}}">
     <view class="hero-content">
       <view class="hero-over-row">
-        <text class="hero-over">NATURE'S CREATIONS · LEDGER</text>
+        <text class="hero-title">我的礼赠</text>
         <view class="signal-light {{headSignalClass}}"></view>
       </view>
-      <text class="hero-brand">山海造物</text>
-      <text class="hero-title">我的礼赠</text>
       <text class="hero-desc">{{heroSummary}}</text>
       <view class="hero-stats">
         <view class="hero-stat">

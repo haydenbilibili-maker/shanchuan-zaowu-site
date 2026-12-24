@@ -371,13 +371,6 @@ page {
   letter-spacing: 0.04em;
 }
 
-.slot-blank-t {
-  position: relative;
-  margin-top: 10rpx;
-  font-size: var(--fs-20);
-  color: var(--color-text-secondary);
-}
-
 .slot-spot {
   position: absolute;
   bottom: 16rpx;

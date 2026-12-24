@@ -3,10 +3,6 @@
   <scroll-view scroll-y class="scroll" enhanced show-scrollbar="{{false}}">
     <view class="hero-plate">
       <view class="hero-content">
-        <view class="hero-over-row">
-          <text class="overline">NATURE'S CREATIONS · GIFT</text>
-        </view>
-        <text class="hero-brand">山海造物</text>
         <text class="title">礼赠</text>
         <text class="desc">先选人生节点，柜中会按场景备妥藏品；也可直接去馆藏慢慢挑。</text>
       </view>

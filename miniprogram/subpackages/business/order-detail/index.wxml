@@ -15,11 +15,11 @@
     
     <view class="folder-header">
       <view class="fh-left">
-        <text class="fh-label"><text class="en-label">ARCHIVE NO.</text> 订单编号</text>
+        <text class="fh-label">订单编号</text>
         <text class="fh-val copy" bindtap="copyOrderNo" hover-class="tap-press" hover-stay-time="80">{{order.serialNo}} ❐</text>
       </view>
       <view class="fh-right">
-        <text class="fh-label"><text class="en-label">DATE</text> 日期</text>
+        <text class="fh-label">日期</text>
         <text class="fh-val">{{order.archiveDate}}</text>
       </view>
     </view>
@@ -32,7 +32,7 @@
       <view class="air-mail-border"></view>
 
       <view class="sl-header">
-        <text><text class="en-label">PRIORITY MAIL</text> 优先派送</text>
+        <text>优先派送</text>
         <view class="sl-carrier">
           <text>{{order.logistics.carrier || '顺丰速运'}}</text>
           <view class="sl-icon"><image src="/subpackages/business/assets/icons/plane.png" mode="aspectFit" class="icon-gold"></image></view>
@@ -41,7 +41,7 @@
 
       <view class="sl-content">
         <view class="sl-waybill-block">
-          <text class="sl-lbl"><text class="en-label">WAYBILL NO.</text> 运单号</text>
+          <text class="sl-lbl">运单号</text>
           <view class="sl-waybill-row" wx:if="{{hasTracking}}">
             <view class="sl-waybill-main" bindtap="copyTracking" hover-class="tap-press" hover-stay-time="80">
               <text class="sl-val code">{{order.logistics.trackingNumber || '待发货'}}</text>
@@ -59,7 +59,7 @@
         </view>
 
         <view class="sl-row">
-           <text class="sl-lbl"><text class="en-label">TO:</text> 收件人</text>
+           <text class="sl-lbl">收件人</text>
            <view class="sl-user-box">
              <text class="sl-user">{{order.address.name || '—'}}</text>
              <text class="sl-phone">{{order.address.phone || ''}}</text>
@@ -71,7 +71,7 @@
       <!-- 标本旅程（2026-10-18，产品负责人点名）：入册 → 启程 → 在途 → 抵达；抵达站盖红色「已签收」（2026-11-30 由「已达」改，
            并取代面单右上角的「已签收」圆戳，一单只盖一枚），亲手签收那一刻才播落印 -->
       <view class="sj" wx:if="{{journey.length}}">
-        <text class="sj-head"><text class="en-label">SPECIMEN JOURNEY</text> 标本旅程</text>
+        <text class="sj-head">标本旅程</text>
         <view class="sj-step is-{{item.state}} {{item.key === 'arrive' && item.state === 'done' ? 'has-stamp' : ''}}" wx:for="{{journey}}" wx:key="key">
           <view class="sj-rail"><view class="sj-dot"></view></view>
           <view class="sj-main">
@@ -105,10 +105,10 @@
     >
       <view class="air-mail-border"></view>
       <view class="sl-header">
-        <text><text class="en-label">STORE PICKUP</text> 门店自取</text>
+        <text>门店自取</text>
       </view>
       <view class="sl-content">
-        <text class="sl-lbl"><text class="en-label">VENUE</text> 领取门店</text>
+        <text class="sl-lbl">领取门店</text>
         <text class="sl-user">{{pickupStoreName || orderPickupStoreName || '山川造物'}}</text>
         <text class="sl-addr" wx:if="{{pickupStoreInfo.floor || pickupStoreInfo.hours}}">{{pickupStoreInfo.floor}}{{pickupStoreInfo.floor && pickupStoreInfo.hours ? ' · ' : ''}}{{pickupStoreInfo.hours ? '营业 ' + pickupStoreInfo.hours : ''}}</text>
         <text class="sl-addr" wx:if="{{pickupStoreInfo.address}}">{{pickupStoreInfo.address}}</text>
@@ -175,7 +175,7 @@
               <text class="m-latin" wx:if="{{item.sealed}}">{{giftRevealHint}}</text>
               <text class="m-latin" wx:else>{{item.latin}}</text>
               <view class="m-meta">
-                <text class="m-qty"><text class="en-label">QTY:</text> 数量 {{item.count || 1}}</text>
+                <text class="m-qty">数量 {{item.count || 1}}</text>
                 <text class="m-price" wx:if="{{showOrderPrice}}">¥ {{item.price}}</text>
                 <text class="m-price muted" wx:else>心意已隐去</text>
               </view>
