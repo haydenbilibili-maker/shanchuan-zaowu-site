@@ -3,7 +3,7 @@
  *
  * 2026-10-17 按新视觉规范重绘（产品负责人点名）：三种证书统一成**纸质标本签**一种纸 ——
  * 浅纸渐变（标本签纸）+ 墨色 + 内发丝框 + 顶上一枚铜别针；
- * 眉标（等宽英文）+ 主标（宋体）+ 藏品实拍（标本框）+ 发丝线两栏行 + 方寸篆印（全张唯一一处实色）。
+ * 眉标（等宽英文）+ 主标（宋体）+ 藏品实拍（标本框）+ 发丝线两栏行 + 晶洞方印（全张唯一一处实色）。
  * 与礼笺、心愿签、藏家档案是同一种纸；旧版的深底金框 / 朱砂双框 / 英文花体已退场。
  *
  * drawHolderCert      非礼赠收藏证书：持有人 / 藏家等级 / 签发日；铜印
@@ -162,7 +162,7 @@ function drawNote(ctx, w, top, note) {
   return y
 }
 
-/** 页脚：编号（左）+ 签发方（中）+ 方寸篆印（右下，全张唯一实色） */
+/** 页脚：编号（左）+ 签发方（中）+ 晶洞方印（右下，全张唯一实色） */
 function drawFoot(ctx, w, h, serial, signLabel, sealColor) {
   const y = h - 30
   ctx.letterSpacing = '0px'
@@ -173,7 +173,7 @@ function drawFoot(ctx, w, h, serial, signLabel, sealColor) {
   ctx.textAlign = 'center'; ctx.fillStyle = INK_MUTE; ctx.font = '8px sans-serif'; ctx.letterSpacing = '2px'
   ctx.fillText(signLabel, w / 2, y - 10)
   ctx.letterSpacing = '0px'
-  drawBrandSeal(ctx, w - 52, h - 62, 34, { color: sealColor, ground: PAPER_BOTTOM, rotate: -6 })
+  drawBrandSeal(ctx, w - 52, h - 62, 34, { color: sealColor, ground: PAPER_BOTTOM })
 }
 
 /** 按设计稿 300 × 480 等比缩放并居中（任何画布宽高比都不挤压） */

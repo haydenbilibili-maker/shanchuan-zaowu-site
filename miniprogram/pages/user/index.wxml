@@ -400,7 +400,7 @@
   </view>
 
   <view class="copyright">
-    <image class="cr-mark" src="/assets/brand/seal-standard.png" mode="aspectFit"></image>
+    <image class="cr-mark" src="/assets/brand/geode-m.png" mode="aspectFit"></image>
     <text class="cr-line">把山海带回家</text>
     <text class="cr-line en">NATURE'S CREATIONS</text>
     <view class="cr-legal">

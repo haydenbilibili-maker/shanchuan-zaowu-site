@@ -241,7 +241,7 @@ async function runChecks() {
   {
     const { ctx, ops } = makeRecorderCtx()
     await draw.drawHolderCert(ctx, golden.fixture.w, golden.fixture.h, golden.fixture.data, makeStubCanvas(), async (s) => s)
-    ok(JSON.stringify(ops) === JSON.stringify(golden.ops), 'D 非礼赠收藏证书绘制与金样不一致（金样 2026-10-17 随新视觉重绘重录；改版式须同步重录并说明）')
+    ok(JSON.stringify(ops) === JSON.stringify(golden.ops), 'D 非礼赠收藏证书绘制与金样不一致（金样 2026-10-17 随新视觉重绘重录，2026-12-24 因印章换晶洞重录（只动印章段）；改版式须同步重录并说明）')
   }
   async function renderPage(order, viewer) {
     const { db } = makeDb({ orders: [order], users: [{ _openid: viewer, nickName: viewer === RECV ? '林间小满' : '山海收藏家', level: 2 }] })

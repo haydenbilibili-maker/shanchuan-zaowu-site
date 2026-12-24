@@ -141,9 +141,8 @@ view, text, image, button { box-sizing: border-box; }
   justify-content: center;
   border: 3rpx solid rgba(168, 53, 42, 0.8);
   border-radius: 6rpx;
-  transform: rotate(-10deg);
 }
-.cp-seal text { font-family: var(--font-brand); font-size: var(--fs-18); font-weight: 700; color: rgba(168, 53, 42, 0.85); }
+.cp-seal-mark { width: 44rpx; height: 34rpx; }
 .mint-txt { margin-top: 8rpx; font-family: var(--font-mono); font-size: var(--fs-24); color: var(--color-primary); letter-spacing: 4rpx; opacity: 0.85; }
 /* 同款细进度条（预约出票 mint-progress）：时长不定 → 往复扫 */
 .cp-progress { width: 300rpx; height: 4rpx; margin-top: 24rpx; background: rgba(196, 167, 108, 0.16); border-radius: 2rpx; overflow: hidden; }

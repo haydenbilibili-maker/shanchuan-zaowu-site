@@ -21,7 +21,7 @@
   <view class="nav-fixed-wrapper" wx:if="{{!isSinglePage}}" style="top: {{navTop}}px;">
     <view class="nav-bar">
       <view class="brand-part" catchlongpress="onEasterEggLongPress" data-egg-id="zhulong">
-        <image class="brand-mark" src="/assets/brand/seal-outline.png" mode="aspectFit"></image>
+        <image class="brand-mark" src="/assets/brand/geode-s.png" mode="aspectFit"></image>
         <text class="brand-cn">山海造物</text>
       </view>
       <!-- 搜索：首屏是小胶囊（使用率低，退为次要入口），下滑后展开成完整搜索框 -->
@@ -38,7 +38,7 @@
   <!-- 整页错误态：关键内容全部加载失败时替换内容区（区分「加载失败」与「内容为空」） -->
   <view class="page-error" wx:if="{{pageError}}">
     <view class="page-error-mark">
-      <text class="page-error-glyph">山海</text>
+      <image class="page-error-glyph" src="/assets/brand/geode-s.png" mode="aspectFit" aria-hidden="true"></image>
     </view>
     <text class="page-error-title">内容暂时无法抵达</text>
     <text class="page-error-desc">{{pageErrorMsg}}</text>
@@ -55,11 +55,18 @@
     enable-back-to-top
     refresher-enabled="{{!isSinglePage}}"
     refresher-threshold="64"
-    refresher-default-style="white"
+    refresher-default-style="none"
     refresher-background="#1A1814"
     refresher-triggered="{{homeRefreshing}}"
+    bindrefresherpulling="onHomeRefresherPulling"
     bindrefresherrefresh="onHomeRefresherRefresh"
+    bindrefresherrestore="onHomeRefresherEnd"
+    bindrefresherabort="onHomeRefresherEnd"
   >
+    <!-- 下拉刷新：「马上有」跑起来；只在拉动时挂载，收起即撤，不在屏外空转 -->
+    <view slot="refresher" class="home-refresher">
+      <horse-motion wx:if="{{homePulling || homeRefreshing}}" state="run" size="{{130}}" />
+    </view>
     
     <!-- 问候即标题（2026-12-01 方案 B）：页面唯一主角 -->
     <!-- 节日皮肤（2026-12-07）：默认皮肤时组件不渲染任何节点。
@@ -395,7 +402,7 @@
     <view class="footer-slogan">
       <view class="f-line"></view>
       <view class="f-text-wrap">
-        <image class="f-mark" src="/assets/brand/seal-standard.png" mode="aspectFit"></image>
+        <image class="f-mark" src="/assets/brand/geode-m.png" mode="aspectFit"></image>
         <text class="f-tagline">把山海带回家</text>
         <text class="f-text">NATURE'S CREATIONS · EST. 2026</text>
         <text class="f-single-page-note" wx:if="{{isSinglePage}}">朋友圈预览 · 可下滑浏览内容</text>

@@ -2,7 +2,7 @@
  * 博物日历 · 日签画布（2026-12-06）
  *
  * 两种画幅，都画在页面里一块离屏 2d canvas 上：
- * 落款统一用方寸篆印（2026-12-07）。
+ * 落款统一用晶洞方印（2026-12-07）。
  *   share  5:4（500×400）：转发卡片封面。只有日期、节气与物种，不含任何用户信息（同 utils/brandShareCard 口径）。
  *   poster 600×1100：「保存日签」到相册的整页日签：刻版线描、短文、古名典籍与物候（2.0）；
  *          页脚右下印小程序码（assets/mp-code.jpg，2026-12-07），长按识别 / 扫一扫进小程序翻看全年。
@@ -98,9 +98,9 @@ function outlineSeal(ctx, x, y, text, size) {
   return w
 }
 
-/** 品牌落款：方寸篆印（VIS 3.0 方案 B）实心朱砂钤印，与 utils/brandSeal.js 同一份几何 */
+/** 品牌落款：晶洞方印（VIS 4.2）实心朱砂钤印，与 utils/brandSeal.js 同一份几何 */
 function brandStamp(ctx, cx, cy, size) {
-  drawBrandSeal(ctx, cx, cy, size, { color: SEAL, ground: PAPER, rotate: -6 })
+  drawBrandSeal(ctx, cx, cy, size, { color: SEAL, ground: PAPER })
 }
 
 function paintShare(ctx, day, w, h, opt = {}) {
@@ -249,7 +249,7 @@ function paintPoster(ctx, day, w, h, opt = {}) {
   })
 
   if (opt.stamped) drawPostmark(ctx, w - m - 70, 444, 58, day, { rotate: -10, alpha: 0.82, wavesLeft: true })
-  // 页脚：左 落款 + 识别提示；右 方寸篆印 + 小程序码（码没加载出来就只留篆印，不留空框）
+  // 页脚：左 落款 + 识别提示；右 晶洞方印 + 小程序码（码没加载出来就只留方印，不留空框）
   const fy = h - FOOT
   hairline(ctx, m, fy, w - m, fy)
   ctx.fillStyle = BRASS

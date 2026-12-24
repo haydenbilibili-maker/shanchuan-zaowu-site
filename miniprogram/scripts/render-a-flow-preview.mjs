@@ -436,7 +436,8 @@ async function shoot(scene) {
   const missing = new Set()
   // ⚠️ 2026-10-17：替换裸 page 选择器不能写 \bpage —— `.page {` 的 page 前也是词边界，会把页面根类 .page 改成 .body（页面内边距整个丢失）；与 render-core-flows-preview 同一修法
   const page = PAGES[scene.page]
-  let wxml = unwrapGate(read(join(MP, page.wxml)).replace(/<wxs[^>]*\/>/g, '').replace(/<wxs\b[^>]*>[\s\S]*?<\/wxs>/g, ''))
+  // 下拉刷新的 slot 在微信里不占正文高度，出图时去掉
+  let wxml = unwrapGate(read(join(MP, page.wxml)).replace(/<view slot="refresher"[\s\S]*?<\/view>/, '').replace(/<wxs[^>]*\/>/g, '').replace(/<wxs\b[^>]*>[\s\S]*?<\/wxs>/g, ''))
   if (scene.fragment) {
     const [from, to] = scene.fragment
     wxml = `<view style="padding: 32rpx;"><view class="detail-content">${wxml.slice(wxml.indexOf(from), wxml.indexOf(to))}</view></view>`.replace(/\bmode="/g, 'aria-mode="')

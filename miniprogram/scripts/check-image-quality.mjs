@@ -3,7 +3,7 @@
  * check:image-quality —— 全站图片质感（2026-11-23 起多轮；产品负责人「图片是小程序非常重要的要素……
  * 全局图片展示 / 样式 / 交互 / 清晰度」）
  *
- *   I1 <shan-img> 组件本身：加载中有底与淡方印、加载完淡入且有减弱动效分支、失败不出破图并通知 imageUrl 回落、
+ *   I1 <shan-img> 组件本身：加载中有底与淡晶洞、加载完淡入且有减弱动效分支、失败不出破图并通知 imageUrl 回落、
  *      换图回到加载中、只给定框模式用
  *   I2 棘轮：每个文件里「远程图用裸 <image> 且没有 binderror」的处数只许变少（基线 image-quality-baseline.json）
  *      —— 新写的远程图要么用 <shan-img>，要么自己接 binderror；迁移后忘了降基线也红（基线须 = 实数）
@@ -87,7 +87,7 @@ function checkComponent(read) {
   const banned = (outer.match(/\b(position|display|overflow|background|width|height|top|left|right|bottom|inset|margin|padding|border-radius|z-index)\s*:/g) || [])
   if (banned.length) fails.push(`I5 外层 .si 声明了布局属性（${banned.join(' ')}）—— 会与页面 ext-class 冲突（首页标本工坊头图掉回文档流就是这样），挪到内层 .si-in`)
   if (!/<view class="si ext-class[^"]*">\s*<view class="si-in">/.test(wxml)) fails.push('I5 缺内层 .si-in（底色 / 裁切 / 定位须在组件自己控制的内层）')
-  if (!/<text class="si-mark" wx:if="\{\{mark && !loaded\}\}"/.test(wxml)) fails.push('I1 加载中 / 失败没有淡方印')
+  if (!/<image class="si-mark" wx:if="\{\{mark && !loaded\}\}"/.test(wxml)) fails.push('I1 加载中 / 失败没有淡晶洞')
   if (!/\.si-img \{[\s\S]*?opacity: 0;[\s\S]*?transition: opacity/.test(wxss) || !/\.si\.is-loaded \.si-img \{ opacity: 1; \}/.test(wxss)) fails.push('I1 加载完不淡入')
   if (!/@media \(prefers-reduced-motion: reduce\) \{\s*\.si-img \{ transition: none; \}/.test(wxss)) fails.push('I1 淡入没有减弱动效分支')
   if (!/wx:if="\{\{src && !failed\}\}"/.test(wxml) || !/binderror="onError"/.test(wxml) || !/bindload="onLoad"/.test(wxml)) fails.push('I1 失败时没收起破图 / 没接 load·error')

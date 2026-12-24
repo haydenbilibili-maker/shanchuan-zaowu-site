@@ -358,7 +358,7 @@ module.exports.saveLabel = saveLabel;
           <view class="tax-row2" wx:if="{{archiveDisplay.framingShow}}"><text class="tax-row2-k">装裱方式</text><text class="tax-row2-v">{{archiveDisplay.framingMethod}}</text></view>
           <view class="tax-row2" wx:if="{{!archiveDisplay.framerEmpty}}" bindtap="goToFramer" data-id="{{archiveDisplay.framerId}}" hover-class="tap-press" hover-stay-time="80"><text class="tax-row2-k">标本师</text><text class="tax-row2-v">{{archiveDisplay.framerName}} ›</text></view>
         </view>
-        <view class="tax-seal" aria-hidden="true"><text>山海</text></view>
+        <image class="tax-seal" src="/assets/brand/geode-cinnabar.png" mode="aspectFit" aria-hidden="true"></image>
       </view>
       </block>
     </view>

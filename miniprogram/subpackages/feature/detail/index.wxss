@@ -1936,7 +1936,7 @@ button.nav-share-btn::after { display: none; border: none; }
 .tax-rank { flex-shrink: 0; width: 38rpx; height: 38rpx; line-height: 38rpx; text-align: center; border-radius: 50%; font-family: var(--font-brand); font-size: var(--fs-20); color: var(--mat-ink-label); box-shadow: inset 0 0 0 1rpx rgba(138, 111, 69, 0.5); }
 .tax-name { flex: 1; min-width: 0; font-family: var(--font-brand); font-size: var(--fs-26); color: var(--mat-ink); }
 
-.tax-seal { position: absolute; right: 30rpx; bottom: 30rpx; padding: 8rpx 10rpx; border-radius: var(--r-thumb-sm, 8rpx); background: var(--mat-seal); color: var(--mat-seal-ink); font-family: var(--font-brand); font-size: var(--fs-22); letter-spacing: .1em; transform: rotate(-6deg); opacity: .9; }
+.tax-seal { position: absolute; right: 32rpx; bottom: 32rpx; width: 60rpx; height: 46rpx; }
 
 /* 养护说明（2026-11-23）：与标本档案同一种深卡（不再左侧金条 + 图标自成一格） */
 .care-card { width: 100%; margin-bottom: 48rpx; padding: 26rpx 28rpx; box-sizing: border-box; display: flex; align-items: center; gap: 20rpx; background: var(--color-bg-card); border-radius: var(--radius-md); border: 1px solid rgba(38, 35, 32, 0.8); }
