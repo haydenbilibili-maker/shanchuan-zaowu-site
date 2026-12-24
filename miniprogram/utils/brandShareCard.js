@@ -214,6 +214,7 @@ function pageShareTimeline(title) {
 module.exports = {
   renderBrandShareImage,
   shareImagePayload,
+  toLocalPath,
   paintBrandShareCard,
   tabShareAppMessage,
   tabShareTimeline,

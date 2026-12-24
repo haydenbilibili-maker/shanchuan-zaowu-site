@@ -28,7 +28,7 @@ const HUB_SECTIONS = [
     short: '工作室',
     keys: [
       'studioDashboard', 'supplierWorkbench', 'purchaseOps', 'shipmentOps', 'shipmentSku', 'inventoryOps', 'rawInventoryOps',
-      'studioBills', 'propertyCost', 'feishuSync', 'framers', 'framerRecruit', 'artisanCommission',
+      'studioBills', 'propertyCost', 'feishuSync', 'framers', 'framerRecruit', 'artisanCommission', 'handPlates',
       'stores', 'verify', 'staffConsole', 'staffDirectory', 'staffPermissions', 'shareholderConfig', 'payslipAdmin', 'myPayslip'
     ]
   },
@@ -109,11 +109,12 @@ const HUB_KITS = [
     ]
   },
   {
-    id: 'framerKit', label: '标本师', sub: '名单·申请·提成', desc: '标本师名单、入驻和提成', icon: ICON + 'user.png', sec: 'studio',
+    id: 'framerKit', label: '标本师', sub: '名单·手绘·提成', desc: '标本师名单、手绘审核和提成', icon: ICON + 'user.png', sec: 'studio',
     children: [
       { id: 'framers', label: '标本师', desc: '标本师名单、作品和状态', alias: ['标本师管理', '名册', '作品'], icon: ICON + 'user.png', keys: ['framers'], tap: 'switchTab', idx: 5, tabTitle: '标本师管理' },
       { id: 'framerRecruit', label: '合作申请', desc: '想入驻的标本师，审核申请', alias: ['入驻', '申请', '标本师', '标本师合作'], icon: ICON + 'refund.png', keys: ['framerRecruit'], tap: 'switchTab', idx: 14, tabTitle: '标本师合作', badge: 'framerRecruitApps' },
-      { id: 'artisanCommission', label: '标本师提成', desc: '标本师提成比例和账目', alias: ['提成', '分成', '标本师'], icon: ICON + 'discount.png', keys: ['artisanCommission'], tap: 'goArtisanCommission' }
+      { id: 'artisanCommission', label: '标本师提成', desc: '标本师提成比例和账目', alias: ['提成', '分成', '标本师'], icon: ICON + 'discount.png', keys: ['artisanCommission'], tap: 'goArtisanCommission' },
+      { id: 'handPlates', label: '手绘图版', desc: '派手绘、审核、排进博物日历', alias: ['手绘', '图版', '博物日历', '终审'], icon: ICON + 'calendar_gold.png', keys: ['handPlates'], tap: 'goHandPlatesGuarded' }
     ]
   },
   {
@@ -223,7 +224,7 @@ const FAV_ID_ALIASES = {
   welcomeGift: 'giftPackKit', birthdayGift: 'giftPackKit',
   supplier: 'goodsKit', purchase: 'goodsKit', inventory: 'goodsKit', skuMaintain: 'goodsKit',
   studioBills: 'costKit', property: 'costKit',
-  framers: 'framerKit', framerRecruit: 'framerKit', artisanCommission: 'framerKit',
+  framers: 'framerKit', framerRecruit: 'framerKit', artisanCommission: 'framerKit', handPlates: 'framerKit',
   staffDirectory: 'staffKit', staffPermissions: 'staffKit',
   payslipAdmin: 'payKit', myPayslip: 'payKit',
   walletConfig: 'giftPackKit', shipment: 'goodsKit', feishu: 'goodsKit',

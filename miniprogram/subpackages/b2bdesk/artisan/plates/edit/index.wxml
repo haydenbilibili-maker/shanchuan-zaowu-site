@@ -1,0 +1,99 @@
+<view class="pe-page" wx:if="{{ready}}">
+  <view class="pe-head">
+    <view class="pe-head-l">
+      <text class="pe-name">{{nameZh}}</text>
+      <text class="pe-meta">{{day}} · {{no}}</text>
+    </view>
+    <text class="pe-back" wx:if="{{step !== 'pick' && step !== 'done'}}" bindtap="onBack" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">‹ 上一步</text>
+  </view>
+
+  <!-- ① 选图 -->
+  <block wx:if="{{step === 'pick'}}">
+    <view class="pe-card">
+      <text class="pe-t">拍之前</text>
+      <text class="pe-li">画已干透、放平，还没有装标本</text>
+      <text class="pe-li">靠窗的散射光最好，不开闪光灯，不留手影</text>
+      <text class="pe-li">纸放在比它深的桌面上，四个角都拍进去</text>
+    </view>
+    <view class="workbench-btn-primary pe-btn {{working ? 'is-disabled' : ''}}" data-how="camera" bindtap="onPick" hover-class="tap-press" hover-stay-time="80">{{working || '拍照'}}</view>
+    <view class="workbench-btn-outline pe-btn" data-how="album" bindtap="onPick" hover-class="tap-press" hover-stay-time="80">从相册选原图</view>
+    <view class="workbench-btn-outline pe-btn" data-how="chat" bindtap="onPick" hover-class="tap-press" hover-stay-time="80">从微信聊天选扫描件</view>
+    <text class="pe-hint">打算印刷或做周边的，请用扫描件，扫描仪分辨率选 600。导出成普通图片，不超过 40 兆。</text>
+  </block>
+
+  <!-- ② 对四角 -->
+  <block wx:if="{{step === 'corners'}}">
+    <text class="pe-guide">{{found ? '已找到纸的四个角，不准就拖一下' : '把四个圆点拖到纸的四个角'}}</text>
+    <view class="pe-stage" style="height: {{stageH}}px">
+      <image class="pe-stage-img" src="{{srcPath}}" mode="scaleToFill" binderror="onImgError" />
+      <view class="pe-dot" wx:for="{{corners}}" wx:key="index" style="left: {{item.x * 100}}%; top: {{item.y * 100}}%"
+        data-i="{{index}}" catchtouchstart="onCornerStart" catchtouchmove="onCornerMove" catchtouchend="onCornerEnd" aria-label="第 {{index + 1}} 个角"><view class="pe-dot-in"></view></view>
+    </view>
+    <view class="pe-pair">
+      <view class="workbench-btn-outline" bindtap="onTurn" hover-class="tap-press" hover-stay-time="80">转 90°</view>
+      <view class="workbench-btn-primary {{working ? 'is-disabled' : ''}}" bindtap="onCornersDone" hover-class="tap-press" hover-stay-time="80">{{working || '拉平'}}</view>
+    </view>
+  </block>
+
+  <!-- ③ 框画面 -->
+  <block wx:if="{{step === 'crop'}}">
+    <text class="pe-guide">框住手绘的部分，这块会放上日签</text>
+    <view class="pe-stage is-flat" style="height: {{flatH}}px">
+      <image class="pe-stage-img" src="{{flatPath}}" mode="scaleToFill" binderror="onImgError" />
+      <view class="pe-box" wx:if="{{box}}" style="left: {{box.left}}px; top: {{box.top}}px; width: {{box.size}}px; height: {{box.size}}px" catchtouchstart="onBoxStart" catchtouchmove="onBoxMove"></view>
+    </view>
+    <view class="pe-slide"><text class="pe-slide-k">大小</text><slider class="pe-slider" min="15" max="130" value="{{zoom}}" activeColor="#C4A76C" backgroundColor="#4A443A" block-size="22" bindchanging="onZoom" bindchange="onZoom" aria-label="取景大小" /></view>
+    <view class="workbench-btn-primary pe-btn {{working ? 'is-disabled' : ''}}" bindtap="onCropDone" hover-class="tap-press" hover-stay-time="80">{{working || '去掉纸底'}}</view>
+  </block>
+
+  <!-- ④ 去底微调 -->
+  <block wx:if="{{step === 'tone'}}">
+    <text class="pe-guide">{{tool === 'patch' ? '还有没去掉的白纸？点一下那一块' : tool === 'erase' ? '涂过的地方会被擦掉' : '花瓣、翅膀被擦掉了？涂一下找回来'}}</text>
+    <view class="pe-tone">
+      <canvas type="2d" id="toneCanvas" class="pe-canvas" disable-scroll="{{true}}" bindtouchstart="onBrushStart" bindtouchmove="onBrushMove" bindtouchend="onBrushEnd"></canvas>
+      <view class="pe-cover" wx:if="{{working}}">{{working}}</view>
+    </view>
+    <view class="pe-tools">
+      <view class="pe-tool {{tool === 'patch' ? 'is-on' : ''}}" data-tool="patch" bindtap="onTool" hover-class="tap-press" hover-stay-time="80">去白块</view>
+      <view class="pe-tool {{tool === 'erase' ? 'is-on' : ''}}" data-tool="erase" bindtap="onTool" hover-class="tap-press" hover-stay-time="80">擦掉</view>
+      <view class="pe-tool {{tool === 'keep' ? 'is-on' : ''}}" data-tool="keep" bindtap="onTool" hover-class="tap-press" hover-stay-time="80">找回</view>
+      <view class="pe-tool" bindtap="onUndo" hover-class="tap-press" hover-stay-time="80">撤回</view>
+    </view>
+    <view class="pe-slide"><text class="pe-slide-k">去底</text><slider class="pe-slider" min="0" max="100" value="{{cut}}" data-k="cut" activeColor="#C4A76C" backgroundColor="#4A443A" block-size="22" bindchange="onTone" aria-label="去底强弱" /></view>
+    <view class="pe-slide"><text class="pe-slide-k">明暗</text><slider class="pe-slider" min="-50" max="50" value="{{light}}" data-k="light" activeColor="#C4A76C" backgroundColor="#4A443A" block-size="22" bindchange="onTone" aria-label="明暗" /></view>
+    <view class="pe-slide"><text class="pe-slide-k">冷暖</text><slider class="pe-slider" min="-50" max="50" value="{{warm}}" data-k="warm" activeColor="#C4A76C" backgroundColor="#4A443A" block-size="22" bindchange="onTone" aria-label="冷暖" /></view>
+    <text class="pe-hint">和原画并排看，颜色以原画为准。</text>
+    <view class="workbench-btn-primary pe-btn {{working ? 'is-disabled' : ''}}" bindtap="onToneDone" hover-class="tap-press" hover-stay-time="80">看日签效果</view>
+  </block>
+
+  <!-- ⑤ 日签预览 + 资料 -->
+  <block wx:if="{{step === 'send'}}">
+    <view class="pe-sheet">
+      <view class="pe-sheet-l">
+        <text class="pe-sheet-m">{{monthText}}</text>
+        <text class="pe-sheet-d">{{dayNum}}</text>
+        <text class="pe-sheet-n">{{nameZh}}</text>
+      </view>
+      <view class="pe-sheet-r">
+        <image class="pe-sheet-img" src="{{previewPath}}" mode="aspectFit" binderror="onImgError" />
+        <text class="pe-sheet-by">手绘 · {{artist}}</text>
+      </view>
+    </view>
+    <view class="workbench-field"><text class="workbench-field-label">画材</text><input class="workbench-input" value="{{medium}}" data-k="medium" bindinput="onInput" maxlength="40" placeholder="如：铅笔、水彩" placeholder-class="workbench-ph" /></view>
+    <view class="workbench-field"><text class="workbench-field-label">画的尺寸</text><input class="workbench-input" value="{{sizeText}}" data-k="sizeText" bindinput="onInput" maxlength="40" placeholder="如：21 × 29.7 厘米" placeholder-class="workbench-ph" /></view>
+    <view class="workbench-field"><text class="workbench-field-label">参考来源</text><input class="workbench-input" value="{{source}}" data-k="source" bindinput="onInput" maxlength="80" placeholder="馆藏标本、自己拍的照片…" placeholder-class="workbench-ph" /></view>
+    <view class="workbench-field"><text class="workbench-field-label">一句手记（选填，30 字以内）</text><input class="workbench-input" value="{{memo}}" data-k="memo" bindinput="onInput" maxlength="30" placeholder="画的时候最难的一处" placeholder-class="workbench-ph" /></view>
+    <view class="workbench-btn-primary pe-btn {{submitting ? 'is-disabled' : ''}}" bindtap="onSubmit" hover-class="tap-press" hover-stay-time="80">{{submitting ? progress : '提交终审'}}</view>
+    <text class="pe-hint">终审通过之前，先别装标本。</text>
+  </block>
+
+  <view class="pe-done" wx:if="{{step === 'done'}}">
+    <text class="pe-done-t">已提交终审</text>
+    <text class="pe-done-d">通过后，列表里会显示「可以装裱」。在那之前，先别装标本。</text>
+    <view class="workbench-btn-primary pe-btn" bindtap="onDone" hover-class="tap-press" hover-stay-time="80">知道了</view>
+  </view>
+
+  <canvas type="2d" id="workCanvas" class="pe-off"></canvas>
+</view>
+
+<app-toast show="{{toast.show}}" title="{{toast.title}}" bind:close="onToastClose" />

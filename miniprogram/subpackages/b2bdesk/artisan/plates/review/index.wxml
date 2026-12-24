@@ -1,0 +1,124 @@
+<view class="hp-page" wx:if="{{ready}}">
+  <view class="hr-head">
+    <view class="hr-head-l">
+      <text class="hp-en">HAND PLATES</text>
+      <text class="hp-cn">手绘图版审核</text>
+    </view>
+    <view class="workbench-btn-primary hr-new" bindtap="onAssignOpen" hover-class="tap-press" hover-stay-time="80">派单</view>
+  </view>
+
+  <view class="hr-tabs">
+    <view class="hr-tab {{tab === item.key ? 'is-on' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab" hover-class="tap-press" hover-stay-time="80">{{item.label}}{{counts[item.key] ? ' ' + counts[item.key] : ''}}</view>
+  </view>
+
+  <view class="workbench-state loading" wx:if="{{loading}}">加载中…</view>
+  <view class="workbench-state" wx:elif="{{failed}}">
+    <text>没有加载出来</text>
+    <view class="workbench-btn-outline hp-retry" bindtap="refresh" hover-class="tap-press" hover-stay-time="80">再试一次</view>
+  </view>
+  <view class="workbench-state" wx:elif="{{!list.length}}">{{tab === 'todo' ? '没有等你处理的' : tab === 'doing' ? '没有进行中的手绘' : '还没有手绘上线'}}</view>
+
+  <view class="hp-card" wx:for="{{list}}" wx:key="no">
+    <view class="hp-row">
+      <text class="hp-name">{{item.nameZh}}</text>
+      <text class="hp-status">{{item.statusText}}</text>
+    </view>
+    <text class="hp-meta">{{item.day}} · {{item.artist}} · {{item.no}}</text>
+    <view class="hp-reject" wx:if="{{item.guarded}}">这种提示受保护，上架前请再核对标本来源</view>
+
+    <!-- 草图核对 -->
+    <image class="hr-wide" wx:if="{{item.status === 'sketchReview' && item.sketch}}" src="{{item.sketch.url}}" mode="aspectFit" data-url="{{item.sketch.url}}" data-no="{{item.no}}" bindtap="onPreview" binderror="onImgError" />
+    <text class="hp-tip" wx:if="{{item.status === 'sketchReview'}}">看物种特征：翅脉、花瓣、足的数目和比例；雌雄、季节型是否和当天一致。</text>
+
+    <!-- 终审：原图与处理后并排 -->
+    <view class="hr-two" wx:if="{{item.plate && item.original}}">
+      <view class="hr-pic"><image src="{{item.original.url}}" mode="aspectFit" lazy-load data-url="{{item.original.url}}" data-no="{{item.no}}" bindtap="onPreview" binderror="onImgError" /><text>原图</text></view>
+      <view class="hr-pic is-paper"><image src="{{item.plate.url}}" mode="aspectFit" lazy-load data-url="{{item.plate.url}}" data-no="{{item.no}}" bindtap="onPreview" binderror="onImgError" /><text>日签用图</text></view>
+      <view class="hr-pic" wx:if="{{item.work}}"><image src="{{item.work.url}}" mode="aspectFit" lazy-load data-url="{{item.work.url}}" data-no="{{item.no}}" bindtap="onPreview" binderror="onImgError" /><text>成品照</text></view>
+    </view>
+    <text class="hp-meta" wx:if="{{item.originalText}}">{{item.originalText}}</text>
+    <text class="hp-meta" wx:if="{{item.medium}}">{{item.medium}} · {{item.sizeText}} · 参考 {{item.source}}</text>
+    <text class="hp-brief" wx:if="{{item.memo}}">「{{item.memo}}」</text>
+    <text class="hp-tip" wx:if="{{item.status === 'plateReview'}}">和原画并排看颜色，看边缘有没有残留。通过后标本师才装标本。</text>
+    <text class="hp-tip" wx:if="{{item.wait}}">{{item.wait}}</text>
+
+    <view class="hr-link" wx:if="{{item.status === 'mount' || item.status === 'finished' || item.status === 'live'}}" data-no="{{item.no}}" data-name="{{item.nameZh}}" bindtap="onLinkOpen" hover-class="tap-press-soft" hover-stay-time="80">
+      <text>{{item.productId ? '已关联商品' : '还没有关联商品'}}</text><text class="hr-link-go">{{item.productId ? '更换 ›' : '去关联 ›'}}</text>
+    </view>
+
+    <view class="hr-acts" wx:if="{{item.status === 'sketchReview' || item.status === 'plateReview'}}">
+      <view class="workbench-btn-outline" data-no="{{item.no}}" data-kind="{{item.status}}" bindtap="onAskReason" hover-class="tap-press" hover-stay-time="80">退回</view>
+      <view class="workbench-btn-primary {{busy ? 'is-disabled' : ''}}" data-no="{{item.no}}" data-kind="{{item.status}}" bindtap="onPass" hover-class="tap-press" hover-stay-time="80">通过</view>
+    </view>
+    <view class="hr-acts" wx:elif="{{item.status === 'finished'}}">
+      <view class="workbench-btn-primary {{busy ? 'is-disabled' : ''}}" data-no="{{item.no}}" bindtap="onPublish" hover-class="tap-press" hover-stay-time="80">排进 {{item.day}}</view>
+    </view>
+    <view class="hr-acts" wx:elif="{{item.status === 'live'}}">
+      <view class="workbench-btn-outline {{busy ? 'is-disabled' : ''}}" data-no="{{item.no}}" bindtap="onUnpublish" hover-class="tap-press" hover-stay-time="80">从日历下线</view>
+    </view>
+    <text class="hr-void" wx:if="{{item.status !== 'live'}}" data-no="{{item.no}}" data-kind="discard" bindtap="onAskReason" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">作废这件</text>
+  </view>
+</view>
+
+<!-- 写原因 -->
+<view class="ui-pop-mask" wx:if="{{reason.open}}" bindtap="onReasonClose">
+  <view class="ui-pop-sheet hr-pop" catchtap="noop">
+    <view class="ui-pop-grip"></view>
+    <text class="hr-pop-t">{{reason.title}}</text>
+    <textarea fixed="{{true}}" class="workbench-textarea" placeholder="写清哪里要改，标本师会看到" placeholder-class="workbench-ph" maxlength="120" bindinput="onReasonInput" adjust-position="{{true}}" />
+    <view class="hr-acts">
+      <view class="workbench-btn-outline" bindtap="onReasonClose" hover-class="tap-press" hover-stay-time="80">取消</view>
+      <view class="workbench-btn-primary {{busy ? 'is-disabled' : ''}}" bindtap="onReasonOk" hover-class="tap-press" hover-stay-time="80">{{reason.title}}</view>
+    </view>
+  </view>
+</view>
+
+<!-- 派单 -->
+<view class="ui-pop-mask" wx:if="{{assign.open}}" bindtap="onAssignClose">
+  <view class="ui-pop-sheet hr-pop" catchtap="noop">
+    <view class="ui-pop-grip"></view>
+    <text class="hr-pop-t">派一件手绘</text>
+    <view class="workbench-field">
+      <text class="workbench-field-label">放在日历的哪一天</text>
+      <picker mode="date" value="{{assign.date}}" start="2027-01-01" end="2027-12-31" bindchange="onDate">
+        <view class="workbench-picker"><text class="workbench-picker-text">{{assign.day}}{{assign.species ? ' · ' + assign.species.nameZh : ''}}</text><text class="workbench-picker-chevron">›</text></view>
+      </picker>
+    </view>
+    <view class="hr-check" wx:if="{{assign.species.guarded}}" bindtap="onSource" hover-class="tap-press-soft" hover-stay-time="80" aria-role="checkbox" aria-checked="{{assign.sourceChecked}}">
+      <view class="hr-check-box {{assign.sourceChecked ? 'is-on' : ''}}">{{assign.sourceChecked ? '✓' : ''}}</view>
+      <text>这种提示受保护。我已核对标本来源，确认可以做</text>
+    </view>
+    <view class="workbench-field">
+      <text class="workbench-field-label">标本师</text>
+      <picker mode="selector" range="{{assign.artists}}" range-key="label" value="{{assign.artistIndex}}" bindchange="onArtist">
+        <view class="workbench-picker"><text class="workbench-picker-text">{{assign.artistIndex >= 0 ? assign.artists[assign.artistIndex].label : '请选择'}}</text><text class="workbench-picker-chevron">›</text></view>
+      </picker>
+    </view>
+    <view class="workbench-field">
+      <text class="workbench-field-label">要求与参考（选填）</text>
+      <textarea fixed="{{true}}" class="workbench-textarea" placeholder="姿态、参考标本、产品尺寸…" placeholder-class="workbench-ph" maxlength="200" bindinput="onBrief" />
+    </view>
+    <view class="workbench-btn-primary {{busy ? 'is-disabled' : ''}}" bindtap="onAssignOk" hover-class="tap-press" hover-stay-time="80">派单</view>
+  </view>
+</view>
+
+<!-- 关联商品 -->
+<view class="ui-pop-mask" wx:if="{{link.open}}" bindtap="onLinkClose">
+  <view class="ui-pop-sheet hr-pop" catchtap="noop">
+    <view class="ui-pop-grip"></view>
+    <text class="hr-pop-t">这件原作对应的商品</text>
+    <view class="hr-search">
+      <input class="workbench-input" value="{{link.keyword}}" bindinput="onLinkInput" bindconfirm="onLinkSearch" confirm-type="search" maxlength="30" placeholder="搜商品名" placeholder-class="workbench-ph" />
+      <view class="workbench-btn-outline" bindtap="onLinkSearch" hover-class="tap-press" hover-stay-time="80">搜索</view>
+    </view>
+    <scroll-view scroll-y class="hr-products">
+      <view class="hr-product" wx:for="{{link.products}}" wx:key="id" data-id="{{item.id}}" bindtap="onLinkPick" hover-class="tap-press-soft" hover-stay-time="80">
+        <text class="hr-product-t">{{item.title}}</text><text class="hr-product-s">{{item.on ? '在架' : '未上架'}} · 库存 {{item.stock}}</text>
+      </view>
+      <view class="hp-tip" wx:if="{{link.searched && !link.products.length}}">没有找到，换个名字试试</view>
+    </scroll-view>
+    <text class="hr-void" bindtap="onLinkPick" data-id="" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">不关联商品</text>
+  </view>
+</view>
+
+<app-toast show="{{toast.show}}" title="{{toast.title}}" bind:close="onToastClose" />

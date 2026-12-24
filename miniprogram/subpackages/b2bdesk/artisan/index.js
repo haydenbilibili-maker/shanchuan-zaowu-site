@@ -38,6 +38,7 @@ Page({
     canPayslip: false,
     canAttendance: false,
     canConcept: false,
+    canPlates: false,
     // 需求 14：伴宠工单入口。可见性只看能力；实际列表由服务端按 openid 反查决定
     canPetOrders: false,
     petOrderTodo: 0,
@@ -295,6 +296,7 @@ Page({
           roleHasStored(role, 'super_admin') ||
           roleHasStored(role, 'specimen_artisan') ||
           hasPermission(role, 'manageProducts'),
+        canPlates: artisanRole,
         canPetOrders:
           artisanRole ||
           hasPermission(role, 'manageArtisanWorks') ||
@@ -336,6 +338,10 @@ Page({
     }
     wx.vibrateShort({ type: 'light' })
     goArtisanProductCreate()
+  },
+
+  goPlates() {
+    wx.navigateTo({ url: '/subpackages/b2bdesk/artisan/plates/index' })
   },
 
   goWorks(e) {

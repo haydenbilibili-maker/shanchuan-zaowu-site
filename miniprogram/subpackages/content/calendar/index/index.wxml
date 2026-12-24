@@ -56,7 +56,10 @@
                 <text class="fstamp-brand">山海造物 2027</text>
                 <text class="fstamp-val">{{fest.value}}</text>
               </view>
-              <image class="fstamp-img" src="{{fest.plate}}" mode="aspectFit" wx:if="{{fest.plate}}" binderror="onPlateError" />
+              <view class="art is-stamp" bindtap="onOpenHand">
+                <image class="art-line {{handReady ? 'is-out' : ''}}" src="{{fest.plate}}" mode="aspectFit" wx:if="{{fest.plate}}" binderror="onPlateError" />
+                <image class="art-hand {{handReady ? 'is-ready' : ''}}" src="{{hand.url}}" mode="aspectFit" wx:if="{{hand}}" bindload="onHandLoad" binderror="onHandError" aria-label="{{day.nameZh}}手绘，点开看原作" />
+              </view>
               <text class="fstamp-title">{{fest.title}}</text>
               <text class="fstamp-line">{{fest.line}}</text>
             </view>
@@ -64,8 +67,12 @@
           <block wx:else>
             <!-- 图版号放在图上方：日戳盖在图的右下，不再压住编号 -->
             <text class="plate-no">PLATE No.{{day.no}}</text>
-            <image class="plate" src="{{plate}}" mode="aspectFit" wx:if="{{plate}}" aria-label="{{day.nameZh}}刻版线描" binderror="onPlateError" />
+            <view class="art" bindtap="onOpenHand">
+              <image class="art-line {{handReady ? 'is-out' : ''}}" src="{{plate}}" mode="aspectFit" wx:if="{{plate}}" aria-label="{{day.nameZh}}刻版线描" binderror="onPlateError" />
+              <image class="art-hand {{handReady ? 'is-ready' : ''}}" src="{{hand.url}}" mode="aspectFit" wx:if="{{hand}}" bindload="onHandLoad" binderror="onHandError" aria-label="{{day.nameZh}}手绘，点开看原作" />
+            </view>
           </block>
+          <text class="art-by" wx:if="{{hand && handReady}}" bindtap="onOpenHand">手绘 · {{hand.artist}}</text>
         </view>
         <!-- 日戳：当天打开才盖（服务端判日期），进集章册 -->
         <view class="pm {{stampFresh ? 'is-fresh' : ''}} {{fest ? 'on-stamp' : ''}}" wx:if="{{postmark}}" aria-label="日戳 {{postmark.date}}">
@@ -331,6 +338,7 @@
           <view class="cell-moon is-{{item.moon}}" wx:if="{{item.moon}}" aria-label="{{item.moon === 'full' ? '望（满月）' : '朔（新月）'}}"></view>
           <text class="cell-n {{item.atlas ? 'is-atlas' : ''}}">{{item.name}}</text>
           <text class="cell-m" wx:if="{{item.mark}}">{{item.mark}}</text>
+          <view class="cell-hand" wx:if="{{handDays[item.mmdd]}}" aria-label="这天有手绘"></view>
         </block>
       </view>
     </view>
@@ -339,6 +347,7 @@
       <view class="lg"><view class="lg-term"></view><text>交节</text></view>
       <view class="lg"><view class="lg-new"></view><text>朔</text></view>
       <view class="lg"><view class="lg-full"></view><text>望</text></view>
+      <view class="lg" wx:if="{{hasHand}}"><view class="lg-hand"></view><text>手绘</text></view>
       <text class="lg-light" wx:if="{{grid.light}}">白昼{{grid.light.diff}}</text>
     </view>
 
@@ -380,6 +389,26 @@
         <view class="btn-ghost ps-btn" bindtap="onSheetShare" hover-class="tap-press" hover-stay-time="80">发给朋友</view>
         <view class="btn-primary ps-btn {{sheet.saved ? 'is-done' : ''}}" bindtap="onSheetSave" hover-class="tap-press" hover-stay-time="80">{{sheet.saved ? '✓ 已存进相册' : (sheet.busy ? '正在保存…' : '存到相册')}}</view>
       </view>
+    </view>
+  </view>
+
+  <!-- 看原作（2026-12-25）：装裱后的成品照 + 标本师手记；不写价格，不写买家 -->
+  <view class="ui-pop-mask is-deep" wx:if="{{handOpen && hand}}" bindtap="onCloseHand" catchtouchmove="noop">
+    <view class="ui-pop-sheet hv" catchtap="noop" aria-role="dialog" aria-label="手绘原作">
+      <view class="ui-pop-grip" aria-hidden="true"></view>
+      <view class="ps-head">
+        <text class="ps-title">{{day.nameZh}} · 手绘原作</text>
+        <text class="ps-close" bindtap="onCloseHand" aria-role="button" aria-label="关闭">×</text>
+      </view>
+      <image class="hv-img" src="{{hand.big}}" mode="aspectFit" bindtap="onZoomHand" binderror="onHandBigError" aria-label="点开放大看笔触" />
+      <text class="hv-memo" wx:if="{{hand.memo}}">「{{hand.memo}}」</text>
+      <view class="hv-row" bindtap="onOpenArtist" hover-class="tap-press-soft" hover-stay-time="80">
+        <text class="hv-artist">{{hand.artist}}</text>
+        <text class="hv-go">看这位标本师 ›</text>
+      </view>
+      <text class="hv-meta">{{hand.medium}}{{hand.sizeText ? ' · ' + hand.sizeText : ''}} · {{hand.no}}</text>
+      <view class="btn-primary hv-btn" wx:if="{{hand.state === 'sale'}}" data-id="{{hand.productId}}" bindtap="onOpenProduct" hover-class="tap-press" hover-stay-time="80">原作在售，去看看</view>
+      <text class="hv-meta" wx:elif="{{hand.state === 'gone'}}">原作已被收藏</text>
     </view>
   </view>
 

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "拍手绘",
+  "navigationBarBackgroundColor": "#1A1814",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1A1814",
+  "disableScroll": false,
+  "usingComponents": { "app-toast": "/components/AppToast/index" }
+}
