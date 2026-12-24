@@ -3,7 +3,21 @@
 > 独立专项工作区，对应《品牌专项_包装与Logo定稿_工作流_v1.md》
 > 当前状态：**Logo 候选稿（含 B×C 融合稿）已出 → 后台「品牌 VIS」模块已上线（组织治理 → 品牌 VIS，模块 53）**
 >
-> VIS 模块内置：Logo 五版规范 / 色彩系统 / 字体规范 / 使用规则 / 落地清单；品牌资产文件位于 `admin/public/brand/`（五件套 SVG）。
+> **2026-12-24 起，模块 53 改为双品牌 VI 系统**（山海造物 VIS 4.2「晶洞」+ 方寸自然 VI 2.0「四格成蝶」），取代「方案 D 山印章」。
+> 内容：开关板（开播 / 中场 / 下播 / 片头 / 片尾，可改字导出 PNG、SVG）、标志下载、色彩与字体、共用规则、上线检查。
+> `admin/public/brand/vis-logo-D-*.svg` 是方案 D 旧稿，ERP 已不再引用，仅留档。
+
+## 双品牌 VI 的代码位置
+
+| 文件 | 职责 |
+|------|------|
+| `admin/src/brandVi/brands.js` | 两个品牌的同构数据（色彩、字体、标志、规则）+ 共用规则；**唯一数据源** |
+| `admin/src/brandVi/logoPaths.js` | 标志矢量路径，全部转轮廓 |
+| `admin/src/brandVi/slates.js` | 开关板版式，1080 × 1920 |
+| `admin/src/brandVi/exporter.js` | 浏览器内导出，不写云端 |
+| `admin/src/components/BrandVIS.vue` | 界面，只读上面四个文件 |
+
+加第三个品牌：`brands.js` 加一条同构数据，`logoPaths.js` 加路径，`slates.js` 加文案默认值与一套版式。
 
 ## 目录
 
