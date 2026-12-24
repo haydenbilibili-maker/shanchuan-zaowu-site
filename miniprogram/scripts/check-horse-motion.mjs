@@ -35,7 +35,7 @@ function walk(d, out = []) {
 }
 const SRC = { wxss: '', js: '', wxml: '', empty: '', list: '', png: {}, users: {} }
 const rd = (p) => readFileSync(join(MP, p), 'utf8')
-SRC.wxss = rd(C + 'index.wxss'); SRC.js = rd(C + 'index.js'); SRC.wxml = rd(C + 'index.wxml'); SRC.empty = rd('components/EmptyState/index.wxml'); SRC.list = rd('components/ProductList/index.wxml')
+SRC.homeCss = rd('pages/index/index.wxss'); SRC.wxss = rd(C + 'index.wxss'); SRC.js = rd(C + 'index.js'); SRC.wxml = rd(C + 'index.wxml'); SRC.empty = rd('components/EmptyState/index.wxml'); SRC.list = rd('components/ProductList/index.wxml')
 for (const k of Object.keys(SHEETS)) { const f = join(MP, C, 'assets', k + '.png'); const b = readFileSync(f); SRC.png[k] = { w: b.readUInt32BE(16), h: b.readUInt32BE(20), bytes: statSync(f).size } }
 for (const dir of ['pages', 'subpackages', 'components', 'custom-tab-bar']) for (const f of walk(join(MP, dir))) {
   const t = readFileSync(f, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
@@ -68,6 +68,7 @@ function check(s) {
     if ((JSON.parse(json).usingComponents || {})['horse-motion'] !== '/components/HorseMotion/index') e.push(`H5 ${p}.json 未声明 horse-motion`)
     if (BANNED.test(p)) e.push(`H6 ${p} 是禁用场合`)
   }
+  if (!/\.home-refresher \{[^}]*width: 100vw;[^}]*justify-content: center/.test(s.homeCss)) e.push('H9 首页下拉区要写整屏宽并居中（不写宽度，真机上马贴在左边）')
   return e
 }
 
@@ -76,6 +77,7 @@ if (process.argv.includes('--selftest')) {
   if (base.length) { console.error('✗ 自检前提不成立：\n  - ' + base.join('\n  - ')); process.exit(1) }
   const rep = (k, a, b) => { if (!SRC[k].includes(a)) throw new Error('注入锚点失效：' + a); return { ...SRC, [k]: SRC[k].replace(a, b) } }
   const cases = [
+    ['H9', '下拉区没写宽度', rep('homeCss', 'width: 100vw; ', '')],
     ['H1', '图换了没改样式', { ...SRC, png: { ...SRC.png, run: { ...SRC.png.run, w: 1200 } } }],
     ['H1', 'steps 写错', rep('wxss', 'hm-x 0.24s steps(4)', 'hm-x 0.24s steps(5)')],
     ['H1', '时长对不上', rep('wxss', 'hm-x 0.6s steps(5)', 'hm-x 0.5s steps(5)')],

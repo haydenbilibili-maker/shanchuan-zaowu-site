@@ -1184,4 +1184,5 @@ page {
 .atelier-row-d { display: block; margin-top: 8rpx; font-size: var(--fs-22); color: var(--color-text-secondary); }
 .atelier-row-go { font-size: var(--fs-30); color: var(--brass-300); }
 
-.home-refresher { height: 128rpx; display: flex; align-items: flex-end; justify-content: center; }
+/* 宽度写死整屏：微信把 slot 外层收成内容宽，不写宽度时居中失效、马贴在左边（真机 2026-12-25） */
+.home-refresher { width: 100vw; height: 128rpx; display: flex; align-items: flex-end; justify-content: center; }
