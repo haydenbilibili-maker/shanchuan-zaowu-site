@@ -154,7 +154,7 @@ export const MODULES = [
   { id: '33', name: '公司治理', group: 'GOVERNANCE', subgroup: '治理与合规', icon: 'OfficeBuilding', keywords: 'governance gszl board' },
   { id: '28', name: '合规专栏', group: 'GOVERNANCE', subgroup: '治理与合规', icon: 'Lock', keywords: 'compliance hgzl regulation' },
   // 组织治理 — 品牌视觉
-  { id: '53', name: '品牌 VIS', group: 'GOVERNANCE', subgroup: '品牌视觉', icon: 'Brush', keywords: 'brand vis logo ppvis 品牌 视觉识别 规范 色彩 字体 包装 VI' },
+  { id: '53', name: '品牌 VIS', group: 'GOVERNANCE', subgroup: '品牌视觉', icon: 'Brush', keywords: 'brand vis logo ppvis 品牌 视觉识别 规范 色彩 字体 包装 VI 山海造物 方寸自然 开关板 开播 下播 片头 片尾' },
 
   // 战略与知识
   { id: '12', name: 'AI 智能中心', group: 'INTELLIGENCE', subgroup: null, icon: 'MagicStick', keywords: 'ai aiznzx assistant llm' },
