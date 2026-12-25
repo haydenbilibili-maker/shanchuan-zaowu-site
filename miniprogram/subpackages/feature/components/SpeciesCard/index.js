@@ -134,6 +134,12 @@ Component({
       if (this._typing) this._finishTyping()
     },
 
+    /** 头图是裁过的：点开看整张 */
+    onZoom() {
+      const url = this.data.displayImage
+      if (url) wx.previewImage({ urls: [url], current: url })
+    },
+
     toggleExpand() {
       this.setData({ expanded: !this.data.expanded })
     }

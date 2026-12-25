@@ -22,8 +22,6 @@ page { background: #1A1814; color: #fff; }
 .title { display: block; font-size: var(--fs-34); font-weight: 600; }
 .sub { display: block; font-size: var(--fs-20); color: var(--color-primary); letter-spacing: 0.1em; margin-top: 4rpx; }
 
-.loading-wrap { padding: 120rpx 0; text-align: center; color: var(--color-text-secondary); }
-
 .order-card {
   padding: 28rpx; margin-bottom: 20rpx;
   background: #1F1D1A; border: 1px solid rgba(38, 35, 32, 0.8);

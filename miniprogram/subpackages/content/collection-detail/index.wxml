@@ -12,7 +12,7 @@
 
 <!-- 加载中 -->
 <view class="cd-state" wx:if="{{isLoading && !loadError}}">
-  <text class="cd-state-sub">正在加载…</text>
+  <horse-motion state="run" size="{{200}}" label="正在取…" />
 </view>
 
 <block wx:if="{{!loadError && !isLoading}}">

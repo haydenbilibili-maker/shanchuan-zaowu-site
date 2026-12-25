@@ -76,7 +76,7 @@
                 <text class="mg-goods-k">馆里有这件</text>
                 <scroll-view class="mg-strip" scroll-x enhanced show-scrollbar="{{false}}">
                   <view class="mg-strip-row">
-                    <view class="mg-good" wx:for="{{item.goods}}" wx:for-item="g" wx:key="id" data-id="{{g.id}}" bindtap="onTapGoods" hover-class="tap-press-soft" hover-stay-time="80">
+                    <view class="mg-good" wx:for="{{item.goods}}" wx:for-item="g" wx:key="id" data-id="{{g.id}}" data-title="{{g.title}}" data-image="{{g.image}}" bindtap="onTapGoods" hover-class="tap-press-soft" hover-stay-time="80">
                       <shan-img ext-class="mg-good-img" src="{{g.image}}" mode="aspectFill" mark="{{false}}" />
                       <view class="mg-good-body">
                         <text class="mg-good-t">{{g.title}}</text>

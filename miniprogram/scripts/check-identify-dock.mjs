@@ -97,8 +97,8 @@ function runChecks() {
   /* D7 等待卡里显示刚拍 / 刚选的照片（2026-11-23 产品负责人截图） */
   const ewRaw = read(F.entryWxml)
   ok('D7 鉴定中：扫描框里显示本次照片（进入鉴定的同一次 setData 记下本地临时图），扫描线压在照片上',
-    /this\.setData\(\{\n      busy: true,\n      scanPhoto: localPath,/.test(ej) &&
-    /<view class="scan \{\{scanPhoto \? 'has-photo' : ''\}\}" aria-hidden="true">[\s\S]*?<shan-img ext-class="scan-photo" wx:if="\{\{scanPhoto\}\}" src="\{\{scanPhoto\}\}"[\s\S]*?<view class="scan-line"><\/view>/.test(ewRaw) &&
+    /this\.setData\(\{\n      busy: true,\n(?:      \w+: [^\n]+\n){0,4}      scanPhoto: localPath,/.test(ej) &&
+    /<view class="scan \{\{scanPhoto \? 'has-photo' : ''\}\}[^"]*" aria-hidden="true">[\s\S]*?<shan-img ext-class="scan-photo" wx:if="\{\{scanPhoto\}\}" src="\{\{scanPhoto\}\}"[\s\S]*?<view class="scan-line"><\/view>/.test(ewRaw) &&
     !/scanPhoto[^\n]*(uploadFile|callFunction)/.test(ej), fails)
   /* D9 顶部 AI 说明条已按产品要求去掉，但「AI 生成」标识必须仍在页面上（审核：深度合成需显著说明） */
   const cardWxml = read(F.speciesCardWxml)

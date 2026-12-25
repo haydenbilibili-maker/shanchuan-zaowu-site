@@ -1,5 +1,5 @@
 <view class="species-card">
-  <view class="card-image-wrap">
+  <view class="card-image-wrap" bindtap="onZoom" aria-role="button" aria-label="点开看原图">
     <shan-img ext-class="card-image" src="{{displayImage}}" mode="aspectFill" />
     <view class="card-image-veil"></view>
     <view class="card-image-badge" wx:if="{{rootCategoryTag}}">

@@ -37,6 +37,8 @@
   animation: sk-shimmer 1.2s ease-in-out infinite;
 }
 
+.load-skel-img.is-photo { display: block; width: 100%; height: 480rpx; animation: none; background: #1a1814; }
+
 .load-skel-plate {
   padding: 32rpx;
 }

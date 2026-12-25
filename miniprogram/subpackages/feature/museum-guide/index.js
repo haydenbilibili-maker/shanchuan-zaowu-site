@@ -9,6 +9,7 @@ const { GUIDE_AVATAR } = require('../../../utils/guideAvatar')
 const N = require('./naturalist')
 const { openAppModal } = require('../../../utils/appModal')
 const { thumbUrl } = require('../../../utils/imageUrl')
+const { seedProductPreview } = require('../../../utils/productDetailCache')
 
 const app = getApp()
 
@@ -297,7 +298,8 @@ Page({
   },
 
   onTapGoods(e) {
-    const id = e.currentTarget.dataset.id
+    const { id, title, image } = e.currentTarget.dataset
+    if (id) seedProductPreview({ _id: id, title, cover: image })
     if (id) wx.navigateTo({ url: `/subpackages/feature/detail/index?id=${encodeURIComponent(id)}` })
   },
 

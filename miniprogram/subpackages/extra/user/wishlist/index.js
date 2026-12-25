@@ -32,7 +32,15 @@ Page({
   },
 
   switchTab(e) {
-    const tab = e.currentTarget.dataset.tab;
+    this.pickTab(e.currentTarget.dataset.tab);
+  },
+
+  /** 列表上左右滑（utils/swipeTabs.wxs） */
+  onSwipeTab(e) {
+    this.pickTab(e.delta > 0 ? 'wishlist' : 'favorite');
+  },
+
+  pickTab(tab) {
     if (!tab || tab === this.data.tab) return;
     this.setData({ tab });
     this.applyTabList();

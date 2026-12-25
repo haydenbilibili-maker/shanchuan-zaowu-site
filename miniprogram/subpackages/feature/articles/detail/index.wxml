@@ -15,7 +15,7 @@
   
   <!-- 1. 沉浸式 Header / 多图笔记 -->
   <view class="hero-area" wx:if="{{!article.images || article.images.length <= 1}}">
-    <image class="hero-img" src="{{article.coverImage || fallbackCover}}" mode="aspectFill" lazy-load binderror="onCoverError"></image>
+    <image class="hero-img" bindtap="onZoomImage" aria-role="button" aria-label="点开看大图" data-src="{{article.coverImage}}" src="{{article.coverImage || fallbackCover}}" mode="aspectFill" lazy-load binderror="onCoverError"></image>
     <view class="hero-overlay"></view>
     
     <view class="hero-text">
@@ -39,7 +39,7 @@
   <view class="note-gallery" wx:if="{{article.images && article.images.length > 1}}">
     <swiper class="gallery-swiper" indicator-dots indicator-color="rgba(255,255,255,0.3)" indicator-active-color="#C4A76C">
       <swiper-item wx:for="{{article.images}}" wx:key="*this">
-        <image class="gallery-img" src="{{item}}" mode="aspectFill" binderror="onCoverError"></image>
+        <image class="gallery-img" bindtap="onZoomImage" aria-role="button" aria-label="点开看大图" data-src="{{item}}" src="{{item}}" mode="aspectFill" binderror="onCoverError"></image>
       </swiper-item>
     </swiper>
     <view class="gallery-head">

@@ -1,4 +1,5 @@
 <!-- 博物日历 · 集章册：一月一页宣纸，日戳 / 节气印 / 纪念邮票；当天打开日签才盖，不能补盖 -->
+<wxs src="../../../../utils/swipeTabs.wxs" module="swipeTabs" />
 <view class="page">
   <view class="head">
     <text class="eyebrow">STAMP BOOK · 2027</text>
@@ -69,14 +70,14 @@
     </block>
   </view>
 
-  <scroll-view class="tabs" scroll-x enable-flex>
-    <view class="tab {{item.m === month ? 'is-on' : ''}}" wx:for="{{months}}" wx:key="m" data-m="{{item.m}}" bindtap="onPickMonth" hover-class="tap-press" hover-stay-time="80">
+  <scroll-view class="tabs" scroll-x enable-flex scroll-into-view="{{'sm-' + (month > 2 ? month - 2 : 1)}}" scroll-with-animation>
+    <view id="sm-{{item.m}}" class="tab {{item.m === month ? 'is-on' : ''}}" wx:for="{{months}}" wx:key="m" data-m="{{item.m}}" bindtap="onPickMonth" hover-class="tap-press" hover-stay-time="80">
       <text class="tab-cn">{{item.cn}}</text>
       <text class="tab-n">{{item.full ? '月满' : item.count + '/' + item.total}}</text>
     </view>
   </scroll-view>
 
-  <view class="sheet" wx:if="{{page}}">
+  <view class="sheet" wx:if="{{page}}" data-swipe="onSwipeMonth" data-prev="{{month > 1}}" data-next="{{month < 12}}" bindtouchstart="{{swipeTabs.start}}" bindtouchmove="{{swipeTabs.move}}" bindtouchend="{{swipeTabs.end}}" bindtouchcancel="{{swipeTabs.cancel}}">
     <view class="sheet-top">
       <text class="sheet-cn">{{page.cn}}</text>
       <text class="sheet-en">{{page.en}} · 2027</text>

@@ -1,5 +1,6 @@
+<wxs src="../../../../utils/sheetDrag.wxs" module="sheetDrag" />
 <view class="ui-pop-mask pa-mask" wx:if="{{show}}" bindtap="onClose" catchtouchmove="noop">
-  <view class="ui-pop-sheet pa-panel" catchtap="noop">
+  <view class="ui-pop-sheet pa-panel" catchtap="noop" data-close="onClose" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
     <view class="ui-pop-grip pa-grip"></view>
     <text class="ui-pop-kicker">{{by === 'staff' ? 'ADDRESS BY STAFF' : 'MY ADDRESS'}}</text>
     <text class="ui-pop-title">{{by === 'staff' ? '代填收货地址' : (selfTreat ? '填写我的收货地址' : '我来填写收货地址')}}</text>

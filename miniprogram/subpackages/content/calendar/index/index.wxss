@@ -2,6 +2,7 @@
  * 夜墨展厅 + 宣纸日签（VI §2 纸品仪式面）：纸面写字用墨 #2C2C2C 与 --brass-700；金只走发丝线与 L1（大日期旁不用亮金）。
  * 品类色只做 6px 色点（VI §3.4）。 */
 .page {
+  overflow-x: clip;
   min-height: 100vh;
   background: var(--color-bg);
   padding: 24rpx 32rpx 80rpx;
@@ -883,6 +884,16 @@
 .pad-3::after { bottom: -18rpx; box-shadow: 0 2rpx 0 #cfc1a0, 0 8rpx 16rpx rgba(0, 0, 0, 0.35); }
 .pad .sheet { position: relative; z-index: 1; }
 
+/* 跟手翻页露出来的底页：与日签同位同字，纸色略沉，翻完无缝接上 */
+.sheet-under { position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding: 40rpx 44rpx 36rpx; box-sizing: border-box; border-radius: var(--r-object); background: #f3ecdb; overflow: hidden; z-index: 1; opacity: 0; }
+.sheet-under.show-next,
+.sheet-under.show-prev { opacity: 1; }
+.under-side { display: none; }
+.sheet-under.show-next .is-next,
+.sheet-under.show-prev .is-prev { display: block; }
+.under-name { display: block; margin-top: 28rpx; font-family: var(--font-brand); font-size: var(--fs-40); color: #5a554c; }
+.pad .sheet { will-change: transform; }
+
 /* 撕线孔：顶边一排半圆小孔（像从撕页本上撕下来的一页）；纸面一层极淡的纸纹 */
 .sheet {
   background-image: radial-gradient(rgba(107, 90, 36, 0.035) 1rpx, transparent 1.5rpx), radial-gradient(rgba(107, 90, 36, 0.025) 1rpx, transparent 1.5rpx);
@@ -1057,3 +1068,10 @@
 .hv-go { font-size: var(--fs-24); color: var(--brass-300); }
 .hv-meta { display: block; font-size: var(--fs-24); line-height: 1.8; color: var(--color-text-secondary); }
 .hv-btn { margin-top: 24rpx; }
+
+/* 月历换月：新的一月从滑来的方向进场 */
+.grid.is-in-next { animation: grid-next 260ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.grid.is-in-prev { animation: grid-prev 260ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes grid-next { from { transform: translate3d(48rpx, 0, 0); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes grid-prev { from { transform: translate3d(-48rpx, 0, 0); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .grid.is-in-next, .grid.is-in-prev { animation: none; } }

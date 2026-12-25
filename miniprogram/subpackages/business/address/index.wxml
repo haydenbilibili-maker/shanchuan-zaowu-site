@@ -1,3 +1,4 @@
+<wxs src="../../../utils/sheetDrag.wxs" module="sheetDrag" />
 <view class="page">
   <view class="loading" wx:if="{{loading}}">加载地址…</view>
 
@@ -36,7 +37,7 @@
 
   <!-- 手动填写地址 -->
   <view class="ui-pop-mask" wx:if="{{showManualForm}}" bindtap="closeManualForm" catchtouchmove="true">
-    <view class="ui-pop-sheet" catchtap="true">
+    <view class="ui-pop-sheet" catchtap="true" data-close="closeManualForm" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
         <text class="ui-pop-kicker">ADDRESS</text>

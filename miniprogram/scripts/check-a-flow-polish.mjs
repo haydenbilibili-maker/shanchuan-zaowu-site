@@ -287,7 +287,7 @@ function checks(s) {
   // 2026-10-17 鉴定台重构：取景框整框可点即拍（且等待中不重复触发）；最近鉴定缩略图读不到退回占位格；本屏只有一颗实心金
   add('R11-1 鉴定台取景框可点即拍、有按压态，等待中不重复触发',
     /class="frame [^"]*"\s+bindtap="onFrameTap"\s+hover-class="frame-press"/.test(s.identifyWxml) &&
-      /onFrameTap\(\) \{\s*if \(this\.data\.busy\) return\s*this\.onTakePhoto\(\)/.test(s.identifyJs))
+      /onFrameTap\(\) \{\s*(?:\/\/[^\n]*\n\s*)?if \(this\.data\.busy\) \{\s*this\.setData\(\{ watching: true \}\)\s*return\s*\}\s*this\.onTakePhoto\(\)/.test(s.identifyJs))
   add('R11-2 最近鉴定缩略图有 binderror 并按下标退回占位格',
     /class="recent-thumb" src="\{\{item\.thumb\}\}"[^>]*binderror="onRecentThumbError"/.test(s.identifyWxml) &&
       /wx:else class="recent-thumb is-empty"/.test(s.identifyWxml) &&
@@ -573,7 +573,7 @@ function checks(s) {
         tw.end.latinShown === 'Morpho helena' && !tw.end.latinTyping && tw.end.confReady &&
         !tw.again.latinTyping && tw.again.latinShown === 'Morpho helena' &&
         tw.plain.latinShown === 'Papilio maackii' && !tw.plain.latinTyping && tw.plain.confReady && !tw.plain.inkIn &&
-        /url \+= '&fresh=1'/.test(s.identifyJs) && /if \(options\.fresh === '1'\) this\.setData\(\{ typewriter: true \}\)/.test(s.identifyResultJs) &&
+        /url \+= '&fresh=1'/.test(s.identifyJs) && /if \(options\.fresh === '1'\) \{[^}]*\} catch \(e\) \{[^}]*\}\s*this\.setData\(\{ typewriter: true, localPhoto \}\)\s*\}/.test(s.identifyResultJs) &&
         /style="width: \{\{confReady \? confPct : 0\}\}%;"/.test(s.spcWxml) && /<view class="specimen-plate" bindtap="skipTyping">/.test(s.spcWxml))
     add('R38-2 自取码：只有亲眼看着柜台核销（announceClaimed）才落印，历史已核销静态；水印锚点不动',
       /announceClaimed\(\) \{\s*\/\/[^\n]*\n\s*this\.setData\(\{ claimLive: true \}\);/.test(s.pickupJs) &&
@@ -1297,7 +1297,7 @@ if (process.argv.includes('--selftest')) {
     ['等待对方打开也盖已收', 'rcvJs', (t) => t.replace('const RECEIPT_PHASES = { waiting_address: true,', 'const RECEIPT_PHASES = { waiting_open: true, waiting_address: true,')],
     ['打字机不再等敲完才填置信度', 'spcJs', (t) => t.replace("this.setData({ latinShown: '', latinTyping: true, confReady: false, inkIn: true })", "this.setData({ latinShown: '', latinTyping: true, confReady: true, inkIn: true })")],
     ['打字机对同一学名重打', 'spcJs', (t) => t.replace(" || this._typedFor === latin) {", ") {")],
-    ['从最近记录进也打字', 'identifyJs', (t) => t.replace("      url += '&fresh=1'\n", '')],
+    ['从最近记录进也打字', 'identifyResultJs', (t) => t.replace("if (options.fresh === '1') {", 'if (true) {')],
     ['历史已核销也落印', 'pickupJs', (t) => t.replace("      const closedNow = pass.statusTone === 'closed';", "      const closedNow = pass.statusTone === 'closed';\n      if (claimedNow) this.setData({ claimLive: true });")],
     ['短文一打开就盖读毕', 'artJs', (t) => t.replace(' || this.data.readDone || !this._scrolled) return', ' || this.data.readDone) return')],
     ['定制页标题行又让胶囊', 'customWxml', (t) => t.replace('<view class="nav-row">', '<view class="nav-row" style="padding-right: {{navPaddingRight}}px;">')],
@@ -1333,7 +1333,7 @@ if (process.argv.includes('--selftest')) {
     ['投资观测台区间回到实心金', 'investorWxss', (t) => t.replace('.range-tab.on {\n  background: rgba(196, 167, 108, 0.08);', '.range-tab.on {\n  background: var(--brass-400, #C4A76C);')],
     ['预约分区头回到中英并列', 'bookingWxml', (t) => t.replace('<view class="section-label"><text class="sl-en">DATE</text><text class="sl-cn">选择日期</text></view>', '<view class="section-label">选择日期 | SELECT DATE</view>')],
     ['预览库回到 indexOf 找标签', 'previewLib', (t) => t.replace('const lt = nextTagStart(src, i)', "const lt = src.indexOf('<', i)")],
-    ['取景框去掉忙时保护', 'identifyJs', (t) => t.replace('    if (this.data.busy) return\n    this.onTakePhoto()', '    this.onTakePhoto()')],
+    ['取景框去掉忙时保护', 'identifyJs', (t) => t.replace('      this.setData({ watching: true })\n      return\n', '      this.setData({ watching: true })\n')],
     ['最近鉴定缩略图去掉 binderror', 'identifyWxml', (t) => t.replace(' binderror="onRecentThumbError"', '')],
     ['鉴定台多一颗实心金', 'identifyWxss', (t) => t.replace('.album-link {\n', '.album-link {\n  background: var(--brass-400);\n')],
     ['框外又加回拍照按钮', 'identifyWxml', (t) => t.replace('<view class="actions">\n', '<view class="actions">\n    <button class="btn primary" bindtap="onTakePhoto" disabled="{{busy}}">拍照鉴定</button>\n')],

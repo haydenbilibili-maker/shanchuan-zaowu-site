@@ -1,3 +1,4 @@
+<wxs src="../../../utils/sheetDrag.wxs" module="sheetDrag" />
 <!--subpackages/feature/detail/index.wxml-->
 <wxs module="tool">
 var calcVip = function(price, rate) {
@@ -112,6 +113,8 @@ module.exports.saveLabel = saveLabel;
         </swiper-item>
       </swiper>
     </sensitive-blur-gate>
+    <!-- 从列表带过来的那张：盖在轮播上，等清晰图加载完再淡出 —— 进详情图片不断档。敏感图一律不带 -->
+    <image class="hero-carry {{heroCarryGone ? 'is-gone' : ''}}" wx:if="{{heroCarry && !sensitiveBlurEnabled && !sensitiveVeiled}}" src="{{heroCarry}}" mode="aspectFill" aria-hidden="true" bindload="onHeroCarryLoad" binderror="dropHeroCarry" />
     <!-- 头图叠层（2026-10-12 产品负责人点名「头图到下方信息过渡突兀、图片展示单一」）：
          顶部淡影托住导航钮 / 左上馆藏署名水印 / 右上孤品·镇店方印（正文不再另放铜牌）/ 左下合法带证 / 右下张数；
          底部三段渐隐接正文卡（卡顶边线同时淡出，见 wxss）。敏感图罩层打开时叠层全部不出，不压罩层文案。 -->
@@ -742,7 +745,7 @@ module.exports.saveLabel = saveLabel;
 
   <!-- SKU 规格选择 -->
   <view class="ui-pop-mask" wx:if="{{showSkuSheet}}" bindtap="closeSkuSheet" catchtouchmove="true">
-    <view class="ui-pop-sheet sku-panel" catchtap="true">
+    <view class="ui-pop-sheet sku-panel" catchtap="true" data-close="closeSkuSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="sku-head">
         <view aria-role="button" aria-label="查看规格大图" class="sku-img-wrap" catchtap="previewSkuImage" hover-class="tap-press-soft" hover-stay-time="80">
@@ -812,7 +815,7 @@ module.exports.saveLabel = saveLabel;
 
   <!-- 礼券抽屉（docs/弹层视觉规范_2026-10-13.md）：「领取」为发丝金描边，实心金只留给「立即购买」 -->
   <view class="ui-pop-mask" wx:if="{{showCouponSheet}}" bindtap="closeCouponSheet" catchtouchmove="true">
-    <view class="ui-pop-sheet coupon-panel" catchtap="true">
+    <view class="ui-pop-sheet coupon-panel" catchtap="true" data-close="closeCouponSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
         <text class="ui-pop-kicker">COUPONS</text>
@@ -878,7 +881,7 @@ module.exports.saveLabel = saveLabel;
   </view>
 
   <view class="ui-pop-mask" wx:if="{{showRefundSheet}}" bindtap="closeRefundSheet" catchtouchmove="true">
-    <view class="ui-pop-sheet" catchtap="true">
+    <view class="ui-pop-sheet" catchtap="true" data-close="closeRefundSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
         <text class="ui-pop-kicker">REFUND POLICY</text>

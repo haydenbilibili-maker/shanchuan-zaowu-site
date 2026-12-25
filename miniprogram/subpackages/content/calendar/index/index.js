@@ -42,6 +42,7 @@ function writeMap(key, map) {
   try { wx.setStorageSync(key, map) } catch (e) { /* 存不下就只在本次显示 */ }
 }
 const { shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../../../utils/brandShareCard')
+const { seedProductPreview } = require('../../../../utils/productDetailCache')
 
 /** 触感：light 翻页 / heavy 盖戳；不支持的机型静默 */
 function buzz(type) {
@@ -81,6 +82,11 @@ Page({
     newBadge: '',
     sheet: { open: false, path: '', saved: false, busy: false, err: '' },
     flip: '',
+    /** 每换好一天 +1：告诉视图层把推出去的日签归位 */
+    turnKey: 0,
+    /** 底下露出来的前 / 后一天（只有跟手翻页时看得见） */
+    near: { prev: null, next: null },
+    gridMove: '',
     sky: null,
     quiz: null,
     fold: '',
@@ -207,6 +213,7 @@ Page({
       pad: left > 240 ? 3 : left > 120 ? 2 : left > 0 ? 1 : 0,
       asks: asksFor(day),
       day,
+      near: { prev: this.nearDay(day.index - 1), next: this.nearDay(day.index + 1) },
       plate,
       hand: handOf(this._hands, day.mmdd),
       handReady: false,
@@ -230,6 +237,13 @@ Page({
     if (day.jieqi) this.loadTermGift(day)
     this.prepareShareImage(day)
     wx.setNavigationBarTitle({ title: `博物日历 · ${day.month}月${day.day}日` })
+  },
+
+  /** 前 / 后一天露头要的几个字；到头返回 null */
+  nearDay(i) {
+    if (i < 0 || i > 364) return null
+    const d = dayView(dateOfIndex(i))
+    return { day: d.day, no: d.no, monthCn: d.monthCn, monthEn: d.monthEn, weekday: d.weekday, nameZh: d.nameZh, plate: festStampView(d, 'x') ? '' : plateUri(d.mmdd) }
   },
 
   atlasNoteFor(day, isToday) {
@@ -359,7 +373,8 @@ Page({
     if (i < 0 || i > 364) return
     const seq = (this._flipSeq = (this._flipSeq || 0) + 1)
     buzz('light')
-    this.setData({ flip: delta > 0 ? 'out-next' : 'out-prev' })
+    // turnKey 一并 +1：清掉跟手拖动留在日签上的行内样式，否则掀页动画不播
+    this.setData({ flip: delta > 0 ? 'out-next' : 'out-prev', turnKey: this.data.turnKey + 1 })
     clearTimeout(this._flipT1)
     clearTimeout(this._flipT2)
     this._flipT1 = setTimeout(() => {
@@ -464,20 +479,39 @@ Page({
     this.showDate(clampDate(this._today))
   },
 
-  onTouchStart(e) {
-    const t = e.touches && e.touches[0]
-    this._touchX = t ? t.clientX : null
-    this._touchY = t ? t.clientY : null
+  /** 跟手翻页推过了线（pageTurn.wxs）：等旧页滑出去再换成新的一天，不再播掀页动画 */
+  onPageTurned(e) {
+    const delta = e && e.delta === -1 ? -1 : 1
+    const i = indexOfDate(this.data.day.date) + delta
+    if (i < 0 || i > 364) {
+      this.setData({ turnKey: this.data.turnKey + 1 })
+      return
+    }
+    const seq = (this._flipSeq = (this._flipSeq || 0) + 1)
+    buzz('light')
+    clearTimeout(this._flipT1)
+    clearTimeout(this._flipT2)
+    this._flipT1 = setTimeout(() => {
+      // 滑出途中又点了按钮翻页：以后来的为准，但日签一定要归位
+      if (seq === this._flipSeq) this.showDate(dateOfIndex(i))
+      this.setData({ flip: '', turnKey: this.data.turnKey + 1 })
+    }, 190)
   },
 
-  onTouchEnd(e) {
+  onMonthTouchStart(e) {
+    const t = e.touches && e.touches[0]
+    this._mt = t && t.clientX > 24 ? { x: t.clientX, y: t.clientY } : null
+  },
+
+  /** 月历左右滑换月 */
+  onMonthTouchEnd(e) {
     const t = e.changedTouches && e.changedTouches[0]
-    if (!t || this._touchX === null || this._touchX === undefined) return
-    const dx = t.clientX - this._touchX
-    const dy = t.clientY - this._touchY
-    this._touchX = null
-    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 1.5) return
-    this.step(dx < 0 ? 1 : -1)
+    const s = this._mt
+    this._mt = null
+    if (!t || !s) return
+    const dx = t.clientX - s.x
+    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(t.clientY - s.y) * 1.5) return
+    this.goMonth(dx < 0 ? 1 : -1)
   },
 
   onToggleView() {
@@ -487,9 +521,16 @@ Page({
   },
 
   onMonthStep(e) {
-    const delta = Number(e.currentTarget.dataset.delta) || 0
-    const m = Math.max(1, Math.min(12, this.data.grid.month + delta))
-    this.setData({ grid: monthGrid(m, readMap(NOTE_KEY)) })
+    this.goMonth(Number(e.currentTarget.dataset.delta) || 0)
+  },
+
+  goMonth(delta) {
+    const m = this.data.grid.month + delta
+    if (!delta || m < 1 || m > 12) return
+    buzz('light')
+    this.setData({ grid: monthGrid(m, readMap(NOTE_KEY)), gridMove: '' }, () => {
+      this.setData({ gridMove: delta > 0 ? 'in-next' : 'in-prev' })
+    })
     this.loadMonthPicks(m)
   },
 
@@ -529,6 +570,8 @@ Page({
   onOpenProduct(e) {
     const id = e.currentTarget.dataset.id
     if (!id) return
+    const hit = [...this.data.related, ...this.data.monthPicks].find((p) => p && p._id === id)
+    if (hit) seedProductPreview({ _id: id, title: hit.title, latinName: hit.latinName, cover: hit.image })
     wx.navigateTo({ url: `/subpackages/feature/detail/index?id=${id}` })
   },
 

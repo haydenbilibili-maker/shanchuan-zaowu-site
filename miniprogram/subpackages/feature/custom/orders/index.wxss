@@ -33,8 +33,6 @@ page { background: #1A1814; color: #fff; }
 
 .intro-text { font-size: var(--fs-26); color: #A09A90; line-height: 1.6; }
 
-.loading-wrap { padding: 80rpx 0; text-align: center; color: var(--color-text-secondary); }
-
 .section { margin-bottom: 40rpx; }
 
 .section-label {

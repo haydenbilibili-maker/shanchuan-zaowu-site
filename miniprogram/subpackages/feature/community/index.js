@@ -69,9 +69,17 @@ Page({
   },
 
   switchTab(e) {
-    const index = parseInt(e.currentTarget.dataset.index, 10)
-    if (index === this.data.currentTab) return
+    this.pickTab(parseInt(e.currentTarget.dataset.index, 10))
+  },
+
+  /** 内容区左右滑（utils/swipeTabs.wxs） */
+  onSwipeTab(e) {
+    this.pickTab(this.data.currentTab + e.delta)
+  },
+
+  pickTab(index) {
     const tab = this.data.tabs[index]
+    if (!tab || index === this.data.currentTab) return
     trackBehavior('community_tab_switch', 'community', tab.value, { tab: tab.value })
     this.setData({ currentTab: index })
     this.loadTabContent(index)

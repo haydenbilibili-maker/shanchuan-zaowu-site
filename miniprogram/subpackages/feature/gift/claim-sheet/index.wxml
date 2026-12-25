@@ -1,5 +1,6 @@
+<wxs src="../../../../utils/sheetDrag.wxs" module="sheetDrag" />
 <view class="ui-pop-mask cs-mask" wx:if="{{show}}" bindtap="onClose" catchtouchmove="noop">
-  <view class="ui-pop-sheet cs-panel" catchtap="noop">
+  <view class="ui-pop-sheet cs-panel" catchtap="noop" data-close="onClose" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
     <view class="ui-pop-grip cs-grip"></view>
     <text class="ui-pop-kicker">CLAIM BY LETTER</text>
     <text class="ui-pop-title">凭礼笺领取</text>

@@ -1,3 +1,4 @@
+<wxs src="../../../utils/sheetDrag.wxs" module="sheetDrag" />
 <view class="page">
   <wxs src="../../../utils/latinDisplay.wxs" module="latin" />
 
@@ -572,7 +573,7 @@
 
 <!-- 优惠券弹窗 -->
 <view class="ui-pop-mask" wx:if="{{showCouponModal}}" bindtap="closeCouponModal" catchtouchmove="true">
-  <view class="ui-pop-sheet" catchtap="true">
+  <view class="ui-pop-sheet" catchtap="true" data-close="closeCouponModal" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
     <view class="ui-pop-grip"></view>
     <view class="ui-pop-head">
       <text class="ui-pop-kicker">COUPONS</text>

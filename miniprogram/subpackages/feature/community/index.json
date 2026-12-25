@@ -7,6 +7,7 @@
   "navigationBarTextStyle": "white",
   "usingComponents": {
     "easter-egg-note": "/components/EasterEggNote/index",
-    "shan-img": "/components/ShanImage/index"
+    "shan-img": "/components/ShanImage/index",
+    "horse-motion": "/components/HorseMotion/index"
   }
 }

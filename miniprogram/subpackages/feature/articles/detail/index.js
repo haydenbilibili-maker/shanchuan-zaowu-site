@@ -359,6 +359,14 @@ Page({
     })
   },
 
+  /** 封面 / 多图点开看整张；兜底封面不开 */
+  onZoomImage(e) {
+    const src = e.currentTarget.dataset.src
+    if (!src || src === this.data.fallbackCover) return
+    const list = (this.data.article.images || []).filter(Boolean)
+    wx.previewImage({ current: src, urls: list.indexOf(src) >= 0 ? list : [src] })
+  },
+
   onCoverError() {
     if (this.data.article.coverImage !== FALLBACK_COVER) {
       this.setData({ 'article.coverImage': FALLBACK_COVER })

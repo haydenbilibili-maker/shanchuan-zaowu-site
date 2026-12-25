@@ -68,7 +68,8 @@ function buildPreviewFromListItem(item) {
     size: item.size,
     framerName: item.framerName,
     framerId: item.framerId,
-    _cacheMeta: { partial: true, seededAt: Date.now() }
+    // 列表上正显示着的那张（已在手机缓存里），详情头图就绪前先顶上
+    _cacheMeta: { partial: true, seededAt: Date.now(), cover: item.httpImage || item.thumb || item.displayImage || item.image || item.cover || images[0] || '' }
   }
 }
 

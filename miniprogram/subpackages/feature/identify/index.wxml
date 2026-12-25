@@ -43,7 +43,7 @@
     hover-class="frame-press"
     hover-stay-time="80"
     aria-role="button"
-    aria-label="拍照鉴定"
+    aria-label="{{busy ? '正在鉴定，点开看进度' : '拍照鉴定'}}"
   >
     <view class="frame-corner is-tl" aria-hidden="true"></view>
     <view class="frame-corner is-tr" aria-hidden="true"></view>
@@ -55,25 +55,34 @@
       <view class="signal-light {{busy ? 'lamp-warn' : 'lamp-success'}} frame-ready-lamp"></view>
       <text>{{busy ? 'ANALYZING' : 'READY'}}</text>
     </view>
-    <image class="frame-ico" src="/assets/icons/camera.png" mode="aspectFit"></image>
-    <text class="frame-t">把标本放进框里</text>
-    <text class="frame-s">正对 · 柔光 · 主体占满</text>
+    <text class="frame-t">{{busy ? '这张正在鉴定' : '把标本放进框里'}}</text>
+    <text class="frame-s">{{busy ? '已 ' + elapsedText : '正对 · 柔光 · 主体占满'}}</text>
     <!-- 2026-11-23 产品负责人截图「上面已有明显的拍照入口，下方拍照 button 整体重复」：
          取景框就是唯一的拍照入口，原框下独立的「拍照鉴定」按钮并进框底，成为框的一部分（整框都可点，这枚胶囊只是标识）。
          原按钮是 <button>，还被微信内置 184px 宽压窄，一并去掉。 -->
     <view class="frame-cta" aria-hidden="true">
-      <image class="frame-cta-ico" src="/assets/icons/camera.png" mode="aspectFit"></image>
-      <text>{{busy ? '鉴定中…' : '拍照鉴定'}}</text>
+      <image class="frame-cta-ico" wx:if="{{!busy}}" src="/assets/icons/camera.png" mode="aspectFit"></image>
+      <text>{{busy ? '回去看看' : '拍照鉴定'}}</text>
     </view>
   </view>
 
   <view class="actions">
-    <view class="album-link" bindtap="onChooseAlbum" hover-class="tap-press" hover-stay-time="80" aria-role="button"><image class="album-ico" src="/assets/icons/camera.png" mode="aspectFit"></image><text>从相册选一张</text></view>
+    <view class="album-link" wx:if="{{!busy}}" bindtap="onChooseAlbum" hover-class="tap-press" hover-stay-time="80" aria-role="button"><image class="album-ico" src="/subpackages/feature/assets/icons/album.png" mode="aspectFit"></image><text>从相册选一张</text></view>
     <!-- 原独立「三步」区块收成一行小字（2026-11-23）：等待卡上仍有入镜 → 归档 → 解读三步 -->
     <text class="act-meta">入镜 → 归档 → 解读 · 约 15–60 秒给出物种与手记</text>
   </view>
 
-  <view class="recent" wx:if="{{recentList.length && !busy}}">
+  <!-- 不守着等的那一张：好了（或没成）在这里说一声，点开就是 -->
+  <view class="done-note {{doneNote.ok ? '' : 'is-fail'}}" wx:if="{{doneNote}}" bindtap="onDoneNote" hover-class="tap-press" hover-stay-time="80" aria-role="button">
+    <image class="done-pic" wx:if="{{doneNote.photo}}" src="{{doneNote.photo}}" mode="aspectFill" binderror="onDonePicError" />
+    <view class="done-body">
+      <text class="done-t">{{doneNote.title}}</text>
+      <text class="done-d">{{doneNote.desc}}</text>
+    </view>
+    <text class="done-go">{{doneNote.ok ? '看结果 ›' : '知道了'}}</text>
+  </view>
+
+  <view class="recent" wx:if="{{recentList.length && !watching}}">
     <view class="recent-head">
       <view class="sec-head-t">
         <text class="sec-eyebrow">RECENT</text>
@@ -115,10 +124,10 @@
     </view>
   </view>
 
-  <view class="ui-pop-mask is-center loading-mask" wx:if="{{busy}}" catchtouchmove="true">
+  <view class="ui-pop-mask is-center is-deep loading-mask" wx:if="{{busy && watching}}" catchtouchmove="true">
     <!-- 步骤与进度放进加载卡：放在遮罩下面时被压暗，等待 15–60 秒只看得到一个转圈 -->
     <view class="loading-core">
-      <view class="scan {{scanPhoto ? 'has-photo' : ''}}" aria-hidden="true">
+      <view class="scan {{scanPhoto ? 'has-photo' : ''}} {{scanDone ? 'is-done' : ''}}" aria-hidden="true">
         <!-- 2026-11-23 产品负责人截图：等待时扫描框里放刚拍 / 刚选的那张照片，扫描线从照片上扫过 -->
         <shan-img ext-class="scan-photo" wx:if="{{scanPhoto}}" src="{{scanPhoto}}" mode="aspectFill" mark="{{false}}" />
         <view class="scan-veil" wx:if="{{scanPhoto}}"></view>
@@ -126,9 +135,13 @@
         <view class="scan-corner is-tr"></view>
         <view class="scan-corner is-bl"></view>
         <view class="scan-corner is-br"></view>
+        <view class="scan-grid" wx:if="{{scanPhoto}}"></view>
         <view class="scan-line"></view>
       </view>
-      <text class="loading-txt">{{loadingText}}</text>
+      <view class="load-row">
+        <text class="loading-txt">{{loadingText}}</text>
+        <text class="load-clock" wx:if="{{!scanDone}}" aria-label="已用 {{elapsedText}}">{{clock}}</text>
+      </view>
       <view class="steps">
         <view class="step {{loadingStep >= 1 ? 'done' : ''}}">入镜</view>
         <view class="step-line {{loadingStep >= 2 ? 'done' : ''}}"></view>
@@ -139,6 +152,12 @@
       <view class="progress-bar" wx:if="{{uploadProgress > 0 && uploadProgress < 100}}">
         <view class="progress-fill" style="width: {{uploadProgress}}%;"></view>
       </view>
+      <!-- 等的时候有事做：按所选门类给一条对着实物就能看的提示 -->
+      <view class="look" wx:if="{{lookTip && !scanDone}}">
+        <text class="look-k">对着实物看看</text>
+        <text class="look-v" wx:for="{{[lookTip]}}" wx:key="*this">{{item}}</text>
+      </view>
+      <view class="load-leave" wx:if="{{!scanDone}}" bindtap="onLeaveWait" hover-class="tap-press" hover-stay-time="80" aria-role="button">不等了，好了告诉我</view>
     </view>
   </view>
 

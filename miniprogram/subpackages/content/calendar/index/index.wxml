@@ -1,3 +1,5 @@
+<wxs src="../../../../utils/sheetDrag.wxs" module="sheetDrag" />
+<wxs src="../utils/pageTurn.wxs" module="pageTurn" />
 <!-- 山海造物 · 2027 博物日历：夜墨展厅里放一张宣纸日签（VI §2 纸品仪式面）；左右滑动翻日，月历可跳转。
      2.0：刻版线描 / 日戳 / 节气印 / 纪念邮票 / 古名典籍 · 物候 · 标本笔记 / 馆藏同种 → 同类 / 节气礼盒 / 当月藏品 / 集章册 -->
 <view class="page">
@@ -26,7 +28,51 @@
   <block wx:if="{{view === 'day' && day}}">
     <!-- 纸本：日签下面叠着还没撕的页（越往年底越薄）；翻日时旧页像撕页历一样掀走 -->
     <view class="pad pad-{{pad}}">
-    <view class="sheet {{flip ? 'is-' + flip : ''}}" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <!-- 底下那一页：只在手指横推时露出来，版位与日签一致，翻完看不出换页 -->
+    <view class="sheet-under" aria-hidden="true">
+      <view class="under-side is-next" wx:if="{{near.next}}">
+        <view class="sheet-top">
+          <text class="sheet-month">2027 · {{near.next.monthCn}}</text>
+          <text class="sheet-month-en">{{near.next.monthEn}}</text>
+          <text class="sheet-no">No.{{near.next.no}} / 365</text>
+        </view>
+        <view class="hero"><view class="hero-l">
+          <text class="sheet-day">{{near.next.day}}</text>
+          <text class="sheet-sub">{{near.next.weekday}}</text>
+          <text class="under-name">{{near.next.nameZh}}</text>
+        </view>
+        <view class="hero-r" wx:if="{{near.next.plate}}">
+          <text class="plate-no">PLATE No.{{near.next.no}}</text>
+          <view class="art"><image class="art-line" src="{{near.next.plate}}" mode="aspectFit" binderror="onPlateError" /></view>
+        </view></view>
+      </view>
+      <view class="under-side is-prev" wx:if="{{near.prev}}">
+        <view class="sheet-top">
+          <text class="sheet-month">2027 · {{near.prev.monthCn}}</text>
+          <text class="sheet-month-en">{{near.prev.monthEn}}</text>
+          <text class="sheet-no">No.{{near.prev.no}} / 365</text>
+        </view>
+        <view class="hero"><view class="hero-l">
+          <text class="sheet-day">{{near.prev.day}}</text>
+          <text class="sheet-sub">{{near.prev.weekday}}</text>
+          <text class="under-name">{{near.prev.nameZh}}</text>
+        </view>
+        <view class="hero-r" wx:if="{{near.prev.plate}}">
+          <text class="plate-no">PLATE No.{{near.prev.no}}</text>
+          <view class="art"><image class="art-line" src="{{near.prev.plate}}" mode="aspectFit" binderror="onPlateError" /></view>
+        </view></view>
+      </view>
+    </view>
+    <view
+      class="sheet {{flip ? 'is-' + flip : ''}}"
+      data-index="{{day.index}}"
+      turnkey="{{turnKey}}"
+      change:turnkey="{{pageTurn.settle}}"
+      bindtouchstart="{{pageTurn.start}}"
+      bindtouchmove="{{pageTurn.move}}"
+      bindtouchend="{{pageTurn.end}}"
+      bindtouchcancel="{{pageTurn.cancel}}"
+    >
       <view class="sheet-top">
         <text class="sheet-month">2027 · {{day.monthCn}}</text>
         <text class="sheet-month-en">{{day.monthEn}}</text>
@@ -310,7 +356,7 @@
   </block>
 
   <!-- 月历 -->
-  <view class="month" wx:if="{{view === 'month' && grid}}">
+  <view class="month" wx:if="{{view === 'month' && grid}}" bindtouchstart="onMonthTouchStart" bindtouchend="onMonthTouchEnd">
     <view class="month-head">
       <view class="month-step {{grid.month === 1 ? 'is-off' : ''}}" data-delta="-1" bindtap="onMonthStep" hover-class="tap-press" hover-stay-time="80"><text>‹</text></view>
       <view class="month-title">
@@ -322,7 +368,7 @@
     <view class="week">
       <text class="week-d" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</text>
     </view>
-    <view class="grid">
+    <view class="grid {{gridMove ? 'is-' + gridMove : ''}}">
       <view
         wx:for="{{grid.cells}}"
         wx:key="key"
@@ -370,7 +416,7 @@
 
   <!-- 保存日签：整页预览 + 存到相册 / 发给朋友；存好后在图上钤「已存进相册」（2026-12-07 第二版） -->
   <view class="ui-pop-mask is-deep" wx:if="{{sheet.open}}" bindtap="onSheetClose" catchtouchmove="noop">
-    <view class="ui-pop-sheet ps" catchtap="noop" aria-role="dialog" aria-label="日签图片">
+    <view class="ui-pop-sheet ps" catchtap="noop" data-close="onSheetClose" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}" aria-role="dialog" aria-label="日签图片">
       <view class="ui-pop-grip" aria-hidden="true"></view>
       <view class="ps-head">
         <text class="ps-title">日签图片</text>
@@ -394,7 +440,7 @@
 
   <!-- 看原作（2026-12-25）：装裱后的成品照 + 标本师手记；不写价格，不写买家 -->
   <view class="ui-pop-mask is-deep" wx:if="{{handOpen && hand}}" bindtap="onCloseHand" catchtouchmove="noop">
-    <view class="ui-pop-sheet hv" catchtap="noop" aria-role="dialog" aria-label="手绘原作">
+    <view class="ui-pop-sheet hv" catchtap="noop" data-close="onCloseHand" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}" aria-role="dialog" aria-label="手绘原作">
       <view class="ui-pop-grip" aria-hidden="true"></view>
       <view class="ps-head">
         <text class="ps-title">{{day.nameZh}} · 手绘原作</text>

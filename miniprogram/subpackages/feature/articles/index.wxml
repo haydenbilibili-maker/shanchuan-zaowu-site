@@ -88,7 +88,8 @@
     </block>
 
     <view class="state-box" wx:if="{{loading}}">
-      <text class="state-desc">加载中…</text>
+      <horse-motion wx:if="{{!articles.length}}" state="run" size="{{200}}" label="正在取…" />
+      <text class="state-desc" wx:else>加载中…</text>
     </view>
     <view class="state-box" wx:if="{{!hasMore && articles.length > 0}}">
       <text class="state-desc">— 已浏览全部 —</text>

@@ -16,7 +16,8 @@
 
   <view class="loading-wrap" wx:elif="{{loading}}">
     <view class="load-skel-card">
-      <view class="load-skel-img"></view>
+      <image class="load-skel-img is-photo" wx:if="{{localPhoto}}" src="{{localPhoto}}" mode="aspectFill" binderror="onLocalPhotoError" />
+      <view class="load-skel-img" wx:else></view>
       <view class="load-skel-plate">
         <view class="sk-line sk-overline"></view>
         <view class="sk-line sk-title"></view>
