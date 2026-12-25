@@ -84,7 +84,9 @@ const _ = {
   gte: (v) => ({ $op: 'gte', v }),
   exists: (v) => ({ $op: 'exists', v }),
   remove: () => ({ $op: 'remove' }),
-  or: (list) => ({ $or: list })
+  neq: (v) => ({ $op: 'neq', v }),
+  // 数组写法 = 整条 where 的或；多参写法 = 单个字段的或
+  or: (...args) => (Array.isArray(args[0]) ? { $or: args[0] } : { $op: 'or', v: args })
 }
 function setPath(doc, path, v) {
   const ks = path.split('.')
@@ -98,14 +100,16 @@ function pick(doc, path) {
 }
 function match(doc, where) {
   if (where && where.$or) return where.$or.some((w) => match(doc, w))
-  return Object.entries(where || {}).every(([k, c]) => {
-    const val = pick(doc, k)
-    if (c && c.$op === 'in') return c.v.includes(val)
-    if (c && c.$op === 'lte') return val != null && toMs(val) <= toMs(c.v)
-    if (c && c.$op === 'gte') return val != null && toMs(val) >= toMs(c.v)
-    if (c && c.$op === 'exists') return (val !== undefined) === c.v
-    return val === c
-  })
+  return Object.entries(where || {}).every(([k, c]) => matchValue(pick(doc, k), c))
+}
+function matchValue(val, c) {
+  if (c && c.$op === 'or') return c.v.some((x) => matchValue(val, x))
+  if (c && c.$op === 'neq') return val !== c.v
+  if (c && c.$op === 'in') return c.v.includes(val)
+  if (c && c.$op === 'lte') return val != null && toMs(val) <= toMs(c.v)
+  if (c && c.$op === 'gte') return val != null && toMs(val) >= toMs(c.v)
+  if (c && c.$op === 'exists') return (val !== undefined) === c.v
+  return val === c
 }
 function makeDb(seed = {}) {
   const store = {}
