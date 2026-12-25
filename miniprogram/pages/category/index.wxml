@@ -143,7 +143,7 @@
         >
           <swiper-item wx:for="{{contentItems}}" wx:key="_id" class="archive-swiper-item">
             <view class="archive-card" hover-class="archive-card-active" hover-stay-time="80" bindtap="goToWikiDetail" data-id="{{item._id}}">
-              <image class="archive-thumb" src="{{item.coverImage || fallbackImg}}" mode="aspectFill" lazy-load binderror="onFeedImageError" data-kind="content" data-id="{{item._id}}"></image>
+              <shan-img ext-class="archive-thumb" src="{{item.coverImage || fallbackImg}}" mode="aspectFill" bind:error="onFeedImageError" data-kind="content" data-id="{{item._id}}" />
               <view class="archive-body">
                 <view class="tag-type">{{item.typeLabel}}</view>
                 <text class="archive-title">{{item.title}}</text>
@@ -186,15 +186,14 @@
                 product-id="{{item._id}}"
                 size="card"
               >
-                <image
-                  class="product-cover-img"
+                <shan-img
+                  ext-class="product-cover-img {{item.soldOut ? 'cover-gray' : ''}}"
                   src="{{item.displayImage || fallbackImg}}"
                   mode="aspectFill"
-                  lazy-load
-                  binderror="onFeedImageError"
+                  bind:error="onFeedImageError"
                   data-kind="product"
                   data-id="{{item._id}}"
-                ></image>
+                />
               </sensitive-blur-gate>
               <view class="soldout-veil" wx:if="{{item.soldOut}}"></view>
               <!-- 售罄（2026-12-01 与订单邮戳同一套） -->

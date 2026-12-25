@@ -7,7 +7,8 @@
   "usingComponents": {
     "easter-egg-note": "/components/EasterEggNote/index",
     "sensitive-blur-gate": "/components/SensitiveBlurGate/index",
-    "app-modal": "/components/AppModal/index"
+    "app-modal": "/components/AppModal/index",
+    "shan-img": "/components/ShanImage/index"
   },
   "backgroundColorTop": "#1A1814",
   "backgroundColorBottom": "#1A1814",
