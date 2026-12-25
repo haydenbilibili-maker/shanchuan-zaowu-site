@@ -10,8 +10,8 @@
     <text class="load-error-title">方案加载失败</text>
     <text class="load-error-desc">链接无效或已失效</text>
     <view class="load-error-actions">
-      <button class="btn-primary" bindtap="retryLoad">重新加载</button>
-      <button class="btn-ghost" bindtap="goCustom">去工坊看看</button>
+      <button class="btn-primary" bindtap="retryLoad" hover-class="tap-press" hover-stay-time="80">重新加载</button>
+      <button class="btn-ghost" bindtap="goCustom" hover-class="tap-press" hover-stay-time="80">去工坊看看</button>
     </view>
   </view>
 
@@ -39,8 +39,8 @@
     </view>
 
     <view class="footer safe-area">
-      <button class="btn-primary" bindtap="goCustom" disabled="{{!draftId}}" wx:if="{{showSpecimenCustom}}">我也要定制</button>
-      <button class="btn-ghost" bindtap="goCustom" wx:else>返回工坊</button>
+      <button class="btn-primary" bindtap="goCustom" hover-class="tap-press" hover-stay-time="80" disabled="{{!draftId}}" wx:if="{{showSpecimenCustom}}">我也要定制</button>
+      <button class="btn-ghost" bindtap="goCustom" hover-class="tap-press" hover-stay-time="80" wx:else>返回工坊</button>
       <button class="btn-ghost" open-type="share" disabled="{{!shareToken}}">转发给 TA</button>
     </view>
   </block>

@@ -11,9 +11,9 @@
   <view class="empty-wrap" wx:elif="{{loadError || !order}}">
     <text class="empty-title">{{missingId ? '工单信息缺失' : '工单暂不可用'}}</text>
     <text class="empty-desc">{{missingId ? '链接可能已失效，请从工单列表进入' : '加载失败，请稍后重试'}}</text>
-    <button class="btn-primary" wx:if="{{orderId}}" bindtap="retryLoad">重新加载</button>
-    <button class="btn-ghost" bindtap="goMyOrders">查看全部工单</button>
-    <button class="btn-ghost" bindtap="goHub">返回工坊</button>
+    <button class="btn-primary" wx:if="{{orderId}}" bindtap="retryLoad" hover-class="tap-press" hover-stay-time="80">重新加载</button>
+    <button class="btn-ghost" bindtap="goMyOrders" hover-class="tap-press" hover-stay-time="80">查看全部工单</button>
+    <button class="btn-ghost" bindtap="goHub" hover-class="tap-press" hover-stay-time="80">返回工坊</button>
   </view>
 
   <block wx:elif="{{order}}">
@@ -38,7 +38,7 @@
       <button
         class="btn-primary"
         wx:if="{{canConfirmQuote}}"
-        bindtap="confirmQuote"
+        bindtap="confirmQuote" hover-class="tap-press" hover-stay-time="80"
         loading="{{confirming}}"
         disabled="{{confirming}}"
       >确认报价</button>
@@ -71,10 +71,10 @@
     </view>
 
     <view class="actions">
-      <button class="btn-primary" wx:if="{{canBookIntake}}" bindtap="goBookIntake">预约到店交接</button>
-      <button class="btn-ghost" bindtap="goSupport">联系专员</button>
-      <button class="btn-ghost" bindtap="goMyOrders">全部工单</button>
-      <button class="btn-ghost" bindtap="goHub">返回工坊</button>
+      <button class="btn-primary" wx:if="{{canBookIntake}}" bindtap="goBookIntake" hover-class="tap-press" hover-stay-time="80">预约到店交接</button>
+      <button class="btn-ghost" bindtap="goSupport" hover-class="tap-press" hover-stay-time="80">联系专员</button>
+      <button class="btn-ghost" bindtap="goMyOrders" hover-class="tap-press" hover-stay-time="80">全部工单</button>
+      <button class="btn-ghost" bindtap="goHub" hover-class="tap-press" hover-stay-time="80">返回工坊</button>
     </view>
   </block>
 </view>

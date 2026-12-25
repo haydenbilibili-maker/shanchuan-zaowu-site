@@ -173,8 +173,8 @@ module.exports.priceDelta = function(item) {
           </view>
         </view>
         <view class="ar-preview-row">
-          <button class="btn-ar" bindtap="goARPreview" data-static="0">AR 试摆装裱</button>
-          <button class="btn-ar ghost" bindtap="goARPreview" data-static="1">静态预览</button>
+          <button class="btn-ar" bindtap="goARPreview" hover-class="tap-press" hover-stay-time="80" data-static="0">AR 试摆装裱</button>
+          <button class="btn-ar ghost" bindtap="goARPreview" hover-class="tap-press" hover-stay-time="80" data-static="1">静态预览</button>
         </view>
         <view class="option-section" wx:if="{{framers.length}}">
           <text class="option-label">指定标本师（可选）</text>
@@ -287,8 +287,8 @@ module.exports.priceDelta = function(item) {
           <text class="estimate-tip refund">定制藏品按确认方案制作，下单后不接受退款</text>
         </view>
         <view class="ar-preview-row step5-ar">
-          <button class="btn-ar" bindtap="goARPreview" data-static="0">AR 试摆装裱效果</button>
-          <button class="btn-ar ghost" bindtap="goARPreview" data-static="1">静态墙面试摆</button>
+          <button class="btn-ar" bindtap="goARPreview" hover-class="tap-press" hover-stay-time="80" data-static="0">AR 试摆装裱效果</button>
+          <button class="btn-ar ghost" bindtap="goARPreview" hover-class="tap-press" hover-stay-time="80" data-static="1">静态墙面试摆</button>
         </view>
         <view class="escalation-section">
           <text class="section-label">需要更多帮助？</text>
@@ -315,7 +315,7 @@ module.exports.priceDelta = function(item) {
           </view>
         </view>
         <view class="share-row">
-          <button class="btn-share" bindtap="sharePlan">分享方案（不含价格）</button>
+          <button class="btn-share" bindtap="sharePlan" hover-class="tap-press" hover-stay-time="80">分享方案（不含价格）</button>
         </view>
       </view>
     </block>
@@ -338,9 +338,9 @@ module.exports.priceDelta = function(item) {
       </view>
     </view>
     <view class="footer-actions">
-      <button class="btn-ghost" bindtap="goPrev" wx:if="{{currentStep > 1}}">上一步</button>
-      <button class="btn-primary" bindtap="goNext" wx:if="{{currentStep < 5}}">下一步</button>
-      <button class="btn-primary" bindtap="submitCustomOrder" wx:if="{{currentStep === 5}}">立即定制购买</button>
+      <button class="btn-ghost" bindtap="goPrev" hover-class="tap-press" hover-stay-time="80" wx:if="{{currentStep > 1}}">上一步</button>
+      <button class="btn-primary" bindtap="goNext" hover-class="tap-press" hover-stay-time="80" wx:if="{{currentStep < 5}}">下一步</button>
+      <button class="btn-primary" bindtap="submitCustomOrder" hover-class="tap-press" hover-stay-time="80" wx:if="{{currentStep === 5}}">立即定制购买</button>
     </view>
   </view>
 </view>
