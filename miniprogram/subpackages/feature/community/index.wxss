@@ -465,6 +465,8 @@ page {
 }
 
 /* ── 空状态 ── */
+.horse-load { padding: 96rpx 0; display: flex; justify-content: center; }
+
 .state-box {
   text-align: center;
   padding: 96rpx 40rpx;

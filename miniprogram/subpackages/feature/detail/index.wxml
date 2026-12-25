@@ -113,6 +113,8 @@ module.exports.saveLabel = saveLabel;
         </swiper-item>
       </swiper>
     </sensitive-blur-gate>
+    <!-- 从列表带过来的那张：盖在轮播上，等清晰图加载完再淡出 —— 进详情图片不断档。敏感图一律不带 -->
+    <image class="hero-carry {{heroCarryGone ? 'is-gone' : ''}}" wx:if="{{heroCarry && !sensitiveBlurEnabled && !sensitiveVeiled}}" src="{{heroCarry}}" mode="aspectFill" aria-hidden="true" bindload="onHeroCarryLoad" binderror="dropHeroCarry" />
     <!-- 头图叠层（2026-10-12 产品负责人点名「头图到下方信息过渡突兀、图片展示单一」）：
          顶部淡影托住导航钮 / 左上馆藏署名水印 / 右上孤品·镇店方印（正文不再另放铜牌）/ 左下合法带证 / 右下张数；
          底部三段渐隐接正文卡（卡顶边线同时淡出，见 wxss）。敏感图罩层打开时叠层全部不出，不压罩层文案。 -->

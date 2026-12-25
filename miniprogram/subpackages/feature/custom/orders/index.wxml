@@ -13,7 +13,9 @@
     <text class="intro-text">保存的方案草稿与已提交的标本定制订单，均可在此查看与继续。</text>
   </view>
 
-  <view class="loading-wrap" wx:if="{{loading}}"><text>加载中…</text></view>
+  <view wx:if="{{loading}}" aria-label="加载中">
+    <view class="ui-sk-card" wx:for="{{[1,2,3]}}" wx:key="*this" aria-hidden="true"><view class="ui-sk-line wide"></view><view class="ui-sk-line"></view><view class="ui-sk-line bar"></view></view>
+  </view>
 
   <block wx:else>
     <view class="section" wx:if="{{drafts.length}}">

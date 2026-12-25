@@ -323,11 +323,12 @@ function makePage(data) {
   }
   const bigBody = sliceMethod(pageSrc, '  buildImageView() {')
   const degradeBody = sliceMethod(pageSrc, '  onImageDegrade() {')
+  const carryBody = sliceMethod(pageSrc, '  dropHeroCarry() {')
   // eslint-disable-next-line no-new-func
   const factory = new Function(
     'require',
     'skuImageList',
-    `return { ${bigBody}, ${degradeBody} }`
+    `return { ${bigBody}, ${degradeBody}, ${carryBody} }`
   )
   const methods = factory(
     (id) => {
@@ -343,6 +344,7 @@ function makePage(data) {
     }
   )
   page.buildImageView = methods.buildImageView.bind(page)
+  page.dropHeroCarry = methods.dropHeroCarry.bind(page)
   page.onImageDegrade = methods.onImageDegrade.bind(page)
   return page
 }

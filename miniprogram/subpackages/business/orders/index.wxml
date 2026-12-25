@@ -1,11 +1,13 @@
 <!--pages/orders/index.wxml-->
+<wxs src="../../../utils/swipeTabs.wxs" module="swipeTabs" />
 <view class="container">
   
   <!-- 顶部 Tab -->
   <view class="tab-container">
-    <scroll-view scroll-x="true" class="tab-scroll" enable-flex="true" show-scrollbar="{{false}}">
+    <scroll-view scroll-x="true" class="tab-scroll" enable-flex="true" scroll-into-view="{{'ot-' + (curTab > 0 ? curTab - 1 : 0)}}" scroll-with-animation show-scrollbar="{{false}}">
       <block wx:for="{{tabs}}" wx:key="key">
         <view 
+          id="ot-{{index}}"
           class="tab-pill {{curTab === index ? 'active' : ''}}" 
           bindtap="switchTab" 
           data-index="{{index}}"
@@ -18,7 +20,7 @@
   </view>
 
   <!-- 列表区域 -->
-  <view class="archive-cabinet">
+  <view class="archive-cabinet" data-swipe="onSwipeTab" data-prev="{{curTab > 0}}" data-next="{{curTab < tabs.length - 1}}" bindtouchstart="{{swipeTabs.start}}" bindtouchmove="{{swipeTabs.move}}" bindtouchend="{{swipeTabs.end}}" bindtouchcancel="{{swipeTabs.cancel}}">
     
     <!-- Loading -->
     <view class="loading-box" wx:if="{{loading}}" aria-label="加载中">

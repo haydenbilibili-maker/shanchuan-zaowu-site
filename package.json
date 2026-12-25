@@ -483,6 +483,8 @@
     "check:cf-client-collection": "node miniprogram/scripts/check-cf-client-collection.mjs",
     "check:cf-client-collection:selftest": "node miniprogram/scripts/check-cf-client-collection.mjs --selftest",
     "check:giant-files": "node miniprogram/scripts/check-giant-files.mjs",
+    "check:swipe-carry": "node miniprogram/scripts/check-swipe-carry.mjs",
+    "check:swipe-carry:selftest": "node miniprogram/scripts/check-swipe-carry.mjs --selftest",
     "check:touch-motion": "node miniprogram/scripts/check-touch-motion.mjs",
     "check:touch-motion:selftest": "node miniprogram/scripts/check-touch-motion.mjs --selftest",
     "check:hand-plates": "node miniprogram/scripts/check-hand-plates.mjs",

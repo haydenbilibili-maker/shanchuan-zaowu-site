@@ -12,6 +12,7 @@ const {
 } = require('../../utils/atlas')
 const { plateOf, ghostOf } = require('../../utils/atlasPlates')
 const { GUIDE_AVATAR } = require('../../../../utils/guideAvatar')
+const { seedProductPreview } = require('../../../../utils/productDetailCache')
 
 const RARE_MARK = { rare: '稀有', legendary: '传奇' }
 
@@ -128,6 +129,12 @@ Page({
   },
 
   /** 翻到邻页：redirectTo 替换当前页，翻多少页返回键都只回图鉴一次 */
+  /** 图版上左右滑 = 点翻页条（utils/swipeTabs.wxs） */
+  onSwipePage(e) {
+    const to = e.delta > 0 ? this.data.pagerNext : this.data.pagerPrev
+    if (to && to.id) this.onTurnPage({ currentTarget: { dataset: { id: to.id } } })
+  },
+
   onTurnPage(e) {
     const id = e.currentTarget.dataset.id
     if (!id) return
@@ -280,6 +287,8 @@ Page({
   goProduct(e) {
     const id = e.currentTarget.dataset.id
     if (!id) return
+    const hit = (this.data.relatedProducts || []).find((p) => p._id === id)
+    if (hit) seedProductPreview({ _id: id, title: hit.title, latinName: hit.latinName, cover: hit.image })
     trackBehavior('atlas_to_product', 'product', id, { speciesId: this.speciesId })
     wx.navigateTo({
       url: `/subpackages/feature/detail/index?id=${id}&from=atlas&speciesId=${this.speciesId}`,

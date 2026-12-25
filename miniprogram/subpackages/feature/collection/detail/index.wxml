@@ -1,4 +1,5 @@
 <wxs src="../../../../utils/latinDisplay.wxs" module="latin" />
+<wxs src="../../../../utils/swipeTabs.wxs" module="swipeTabs" />
 <view class="page {{locked && !loading && !loadError ? 'has-dock' : ''}} {{!locked && !loading && !loadError ? 'has-share' : ''}}">
   <view class="loading" wx:if="{{loading}}">
     <view class="skel-plate"></view>
@@ -25,7 +26,7 @@
 
     <!-- 图版（2026-10-17 重设计）：点亮 = 一整张浅纸标本签（铜别针 + 内发丝框 + 刻版线描 + 名称 / 学名 / 编号）；
          未点亮 = 虚线空位，只露编号（不剧透形态）。 -->
-    <view class="plate {{locked ? 'is-blank' : 'is-lit'}} {{card.rarity === 'legendary' && !locked ? 'is-legend' : ''}}">
+    <view class="plate {{locked ? 'is-blank' : 'is-lit'}} {{card.rarity === 'legendary' && !locked ? 'is-legend' : ''}}" data-swipe="onSwipePage" data-prev="{{pagerPrev}}" data-next="{{pagerNext}}" bindtouchstart="{{swipeTabs.start}}" bindtouchmove="{{swipeTabs.move}}" bindtouchend="{{swipeTabs.end}}" bindtouchcancel="{{swipeTabs.cancel}}">
       <block wx:if="{{!locked}}">
         <view class="plate-pin" aria-hidden="true"></view>
         <view class="plate-top">

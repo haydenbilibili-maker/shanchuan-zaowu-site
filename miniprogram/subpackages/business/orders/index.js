@@ -141,16 +141,19 @@ Page(withAppModal({
   },
 
   switchTab(e) {
-    const index = e.currentTarget.dataset.index;
-    if (index === this.data.curTab) return;
-    
+    this.pickTab(e.currentTarget.dataset.index);
+  },
+
+  /** 列表上左右滑（utils/swipeTabs.wxs） */
+  onSwipeTab(e) {
+    this.pickTab(this.data.curTab + e.delta);
+  },
+
+  pickTab(index) {
+    if (index === this.data.curTab || !this.data.tabs[index]) return;
     wx.vibrateShort({ type: 'light' });
-    
     this.setData({ curTab: index, orders: [], loading: true, ownedPages: 1, ownedHasMore: false });
-    
-    setTimeout(() => {
-      this.loadOrders();
-    }, 300);
+    this.loadOrders();
   },
 
   // 2. 列表：买家 openid ∪ 礼赠受礼人 giftMeta.receiverOpenid
@@ -161,8 +164,11 @@ Page(withAppModal({
   },
 
   async loadOrders() {
+    // 连着切标签时，先发出、后回来的旧结果不能盖住当前标签
+    const seq = (this._ordersSeq = (this._ordersSeq || 0) + 1);
     try {
       const openid = await ensureOpenId(app);
+      if (seq !== this._ordersSeq) return;
       if (!openid) {
         this.setData({ orders: [], loading: false, loadError: false });
         return;
@@ -216,6 +222,7 @@ Page(withAppModal({
         })
       ]);
 
+      if (seq !== this._ordersSeq) return;
       const ownedRowsRaw = ownedPack.rows;
       this.setData({ ownedHasMore: ownedPack.hasMore });
       let receivedRows = ((receivedPack && receivedPack.result) || {}).list || [];
@@ -266,6 +273,7 @@ Page(withAppModal({
 
     } catch (err) {
       console.error(err);
+      if (seq !== this._ordersSeq) return;
       this.setData({ loading: false, loadError: true, orders: [] });
       wx.showToast({ title: '订单加载失败', icon: 'none' });
     } finally {

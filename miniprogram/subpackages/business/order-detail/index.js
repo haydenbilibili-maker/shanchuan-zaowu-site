@@ -6,6 +6,7 @@ const { withAppModal } = require('../../../utils/appModal');
 // —— 真机 `<image src="cloud://…">` 是空白（本仓 utils/imageUrl.js 头注记录过这个坑，
 //    包装图片流也因此把「渲染态不许有 cloud:// 残留」写成了判据）。
 const { cloudIdToHttps } = require('../../../utils/imageUrl');
+const { seedProductPreview } = require('../../../utils/productDetailCache')
 const { formatDiscount } = require('../../../utils/profileHelper');
 
 // 物流查询插件：仅 business 分包 plugins.logisticsPlugin（provider wx9ad912bf20548d92；同 provider 不可多分包/根级重复声明）
@@ -1142,6 +1143,9 @@ Page(withAppModal({
     // 送达后揭晓：占位卡上已写明「送达后揭晓」，点了不跳详情（不另弹原生提示，守弹窗棘轮）
     if (this.data.giftSealed || id === 'sealed') return;
     if (id) {
+      const hit = ((this.data.order && this.data.order.products) || []).find((p) => p && (p.id || p.productId || p._id) === id);
+      // 只带图和名字：订单里的价格是成交价，不能当现价先亮出来
+      if (hit && !hit.sealed) seedProductPreview({ _id: id, title: hit.title, latinName: hit.latin, cover: hit.image });
       wx.navigateTo({
         url: `/subpackages/feature/detail/index?id=${id}`,
         fail: () => wx.showToast({ title: '无法打开藏品', icon: 'none' })

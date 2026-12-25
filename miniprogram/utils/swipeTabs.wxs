@@ -1,0 +1,93 @@
+/**
+ * 左右滑切换标签 / 月份 / 上下一页（2026-12-25）。跑在视图层，逻辑层只在真要切换时收到一次通知。
+ * 用法（挂在标签下面的内容区上）：
+ *   <wxs src=".../utils/swipeTabs.wxs" module="swipeTabs" />
+ *   <view data-swipe="方法名" data-prev="{{前面还有吗}}" data-next="{{后面还有吗}}"
+ *     bindtouchstart="{{swipeTabs.start}}" bindtouchmove="{{swipeTabs.move}}" bindtouchend="{{swipeTabs.end}}" bindtouchcancel="{{swipeTabs.cancel}}">
+ *   方法收到 { delta: 1 | -1 }。
+ * 约定：
+ *   - 竖滑一律交给页面滚动；从屏幕左边缘起手让给系统返回
+ *   - 到头了只给阻尼，松手弹回，不通知
+ *   - 收尾一定把 transform 清空：内容区里若有 position:fixed 的子元素，残留的 transform 会让它跟着跑
+ *   - 内容区里自带横滑的部分（scroll-view / swiper）要自己 catchtouchstart 挡住，别让两层一起动
+ */
+var EDGE = 24
+var COMMIT = 56
+
+function put(ins, x, o, ms) {
+  ins.setStyle({ animation: 'none', transition: ms ? 'transform ' + ms + 'ms cubic-bezier(0.2, 0.8, 0.3, 1), opacity ' + ms + 'ms ease-out' : 'none', transform: 'translate3d(' + x + 'px,0,0)', opacity: o })
+}
+
+/** 归位动画走完再清样式；中途又起手（s.run 变了）就不清 */
+function rest(ins, s, ms) {
+  put(ins, 0, 1, ms)
+  s.run = (s.run || 0) + 1
+  var mine = s.run
+  var t0 = getDate().getTime()
+  var step = function () {
+    if (s.run !== mine) return
+    if (getDate().getTime() - t0 < ms + 40) return ins.requestAnimationFrame(step)
+    ins.setStyle({ animation: 'none', transition: '', transform: '', opacity: '' })
+  }
+  ins.requestAnimationFrame(step)
+}
+
+function start(e, owner) {
+  var s = e.instance.getState()
+  s.on = false
+  if (e.touches.length > 1) return
+  var t = e.touches[0]
+  if (t.clientX < EDGE) return
+  s.on = true
+  s.dir = ''
+  s.x = t.clientX
+  s.y = t.clientY
+  s.dx = 0
+  s.at = getDate().getTime()
+}
+
+function move(e, owner) {
+  var ins = e.instance
+  var s = ins.getState()
+  if (!s.on) return true
+  var dx = e.touches[0].clientX - s.x
+  var dy = e.touches[0].clientY - s.y
+  if (!s.dir) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return true
+    if (Math.abs(dx) < Math.abs(dy) * 1.5) { s.on = false; return true }
+    s.dir = 'x'
+    s.run = (s.run || 0) + 1
+  }
+  var d = e.currentTarget.dataset
+  s.dx = dx
+  s.can = dx < 0 ? !!d.next : !!d.prev
+  put(ins, dx * (s.can ? 0.42 : 0.12), s.can ? Math.max(0.45, 1 - Math.abs(dx) / 420) : 1, 0)
+  return false
+}
+
+function end(e, owner) {
+  var ins = e.instance
+  var s = ins.getState()
+  if (!s.on || !s.dir) { s.on = false; return }
+  s.on = false
+  var ms = Math.max(1, getDate().getTime() - s.at)
+  var far = Math.abs(s.dx) > COMMIT || (Math.abs(s.dx) > 28 && Math.abs(s.dx) / ms > 0.5)
+  if (!s.can || !far) return rest(ins, s, 220)
+  var delta = s.dx < 0 ? 1 : -1
+  owner.callMethod(e.currentTarget.dataset.swipe, { delta: delta })
+  // 新内容从另一侧滑进来
+  put(ins, delta * 36, 0, 0)
+  s.run = (s.run || 0) + 1
+  var mine = s.run
+  ins.requestAnimationFrame(function () {
+    if (s.run === mine) rest(ins, s, 240)
+  })
+}
+
+function cancel(e, owner) {
+  var s = e.instance.getState()
+  if (s.on && s.dir) rest(e.instance, s, 220)
+  s.on = false
+}
+
+module.exports = { start: start, move: move, end: end, cancel: cancel }

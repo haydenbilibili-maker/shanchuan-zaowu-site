@@ -127,8 +127,16 @@ Page({
   },
 
   onPickMonth(e) {
-    const m = Number(e.currentTarget.dataset.m)
-    if (!m) return
+    this.pickMonth(Number(e.currentTarget.dataset.m))
+  },
+
+  /** 在这一页上左右滑换月（utils/swipeTabs.wxs） */
+  onSwipeMonth(e) {
+    this.pickMonth(this.data.month + e.delta)
+  },
+
+  pickMonth(m) {
+    if (!m || m < 1 || m > 12 || m === this.data.month) return
     this.setData({ month: m, page: this.buildPage(m), notice: '' })
   },
 

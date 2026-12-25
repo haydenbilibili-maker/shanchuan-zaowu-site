@@ -5,6 +5,7 @@
 const W = require('../workshopKit')
 const { ATLAS_SPECIES } = require('../../config/atlasCatalog')
 const { thumbUrl } = require('../../../../utils/imageUrl')
+const { seedProductPreview } = require('../../../../utils/productDetailCache')
 const { pageShareTimeline } = require('../../../../utils/brandShareCard')
 
 const GUIDE = '/subpackages/feature/museum-guide/index'
@@ -246,6 +247,8 @@ Page({
 
   onProductTap(e) {
     const id = e && e.detail && e.detail.id
+    const hit = (this.data.products || []).find((p) => p._id === id)
+    if (hit) seedProductPreview(hit)
     if (id) wx.navigateTo({ url: `/subpackages/feature/detail/index?id=${encodeURIComponent(id)}` })
   },
 

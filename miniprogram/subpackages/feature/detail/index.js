@@ -8,7 +8,8 @@ const {
   isPartialPayload,
   needsCriticalRefresh,
   invalidateProductDetail,
-  DETAIL_TTL
+  DETAIL_TTL,
+  seedProductPreview
 } = require('../../../utils/productDetailCache');
 const { sanitizeLatinName } = require('../../../utils/latinDisplay');
 const { withAppModal } = require('../../../utils/appModal');
@@ -482,6 +483,8 @@ Page(withAppModal({
     activeDetailSlide: 0,
     specSwiperH: 0,
     heroSwiperH: 0,
+    heroCarry: '',
+    heroCarryGone: false,
     heroFit: 'aspectFill',
     descriptionParagraphs: [],
     detailTagStyle: DETAIL_TAG_STYLE,
@@ -739,6 +742,8 @@ Page(withAppModal({
     const peeked = peekProductDetail(id);
     const cached = peeked && peeked.data;
     if (cached) {
+      const cover = isPartialPayload(cached) ? (cached._cacheMeta.cover || '') : '';
+      this.setData({ heroCarry: cover, heroCarryGone: false });
       Promise.resolve(this.applyProductPayload(cached, {
         fromCache: true,
         partial: isPartialPayload(cached),
@@ -1041,7 +1046,11 @@ Page(withAppModal({
       showAnimalEthics: isAnimalSpecimenProduct(data, resolveCareCategory)
     };
 
+    // 首位是视频：没有图片加载事件，带过来的那张就此让位，不挡视频
+    if (heroSlides.length && heroSlides[0].kind !== 'image') patch.heroCarryGone = true;
     this.setData(patch);
+    // 预填阶段就用最终尺寸的图：否则先下一张原图、完整档案到了再换一次地址，头图闪两下
+    if (partial) this.buildImageView();
     this._productReady = !partial || commerceReady;
     this._commerceFetchedAt = info.fromCache ? (this._commerceFetchedAt || 0) : Date.now();
     this._commerceFromNetwork = !info.fromCache && !partial;
@@ -1477,10 +1486,12 @@ Page(withAppModal({
   },
 
   onSwiperChange(e) {
+    this.dropHeroCarry();
     this.setData({ imageIndex: e.detail.current || 0 }, () => this.syncHeroHeight());
   },
 
   onHeroMediaChange(e) {
+    this.dropHeroCarry();
     this.pauseHeroVideos();
     this.setData({ imageIndex: e.detail.current || 0 }, () => this.syncHeroHeight());
   },
@@ -1934,13 +1945,26 @@ Page(withAppModal({
     const src = e.currentTarget.dataset.src;
     if (!width || !height || !src) return;
     (this._heroRatio || (this._heroRatio = {}))[src] = height / width;
-    if (src === this.heroSlideSrc()) this.syncHeroHeight();
+    if (src === this.heroSlideSrc()) {
+      this.syncHeroHeight();
+      this.dropHeroCarry();
+    }
+  },
+
+  /** 带过来的那张先到：直接按它的比例定好头图高度，清晰图到了不再跳一下 */
+  onHeroCarryLoad(e) {
+    const { width, height } = e.detail || {};
+    if (width && height && !this.data.heroSwiperH) this.syncHeroHeight(height / width);
+  },
+
+  dropHeroCarry() {
+    if (this.data.heroCarry && !this.data.heroCarryGone) this.setData({ heroCarryGone: true });
   },
 
   /** 横图、方图铺成正方形；竖图保持半屏。高度跟当前这张走，样式负责过渡。 */
-  syncHeroHeight() {
+  syncHeroHeight(hint) {
     const src = this.heroSlideSrc();
-    const ratio = src && this._heroRatio && this._heroRatio[src];
+    const ratio = typeof hint === 'number' ? hint : (src && this._heroRatio && this._heroRatio[src]);
     if (!ratio) return;
     const win = getWindowInfo();
     const w = win.windowWidth || 375;
@@ -2715,6 +2739,7 @@ Page(withAppModal({
    * 这样「能力其实不可用」的最坏情况只表现为一次多余的失败请求，不会整页破图。
    */
   onImageDegrade() {
+    this.dropHeroCarry();
     try {
       require('../../../utils/imageUrl').onImageError();
     } catch (e) { /* 工具缺失不影响降级 */ }
@@ -2868,6 +2893,8 @@ Page(withAppModal({
       wx.showToast({ title: '藏品不存在', icon: 'none' });
       return;
     }
+    const hit = (this.data.recommends || []).find((p) => p && p._id === id);
+    if (hit) seedProductPreview(hit);
     const url = `/subpackages/feature/detail/index?id=${encodeURIComponent(String(id))}`;
     // 推荐位就在详情页内，navigateTo 会不断叠加同一路由（微信最多 10 层，叠满后点击失效）
     // 这里按当前栈顶路由决定：同路由用 redirectTo，其它情况先看层级再决定

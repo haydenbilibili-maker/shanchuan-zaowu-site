@@ -41,7 +41,7 @@ view, text, image, scroll-view { box-sizing: border-box; }
 }
 
 /* === 2. 列表区域 === */
-.archive-cabinet { padding: 30rpx; width: 100%; }
+.archive-cabinet { padding: 30rpx; width: 100%; min-height: 70vh; }
 
 /* 卡片 */
 .order-card {

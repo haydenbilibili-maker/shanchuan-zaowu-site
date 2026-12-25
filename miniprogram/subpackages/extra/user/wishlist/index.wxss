@@ -10,6 +10,9 @@ page {
   background: #1A1814;
 }
 
+/* 左右滑的手势区：列表再短也铺满下半屏，空白处也能滑 */
+.pane { min-height: 70vh; }
+
 .eyebrow {
   display: block;
   font-family: var(--font-mono);

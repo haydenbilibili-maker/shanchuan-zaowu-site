@@ -42,6 +42,7 @@ function writeMap(key, map) {
   try { wx.setStorageSync(key, map) } catch (e) { /* 存不下就只在本次显示 */ }
 }
 const { shareImagePayload, BRAND_FALLBACK_IMAGE } = require('../../../../utils/brandShareCard')
+const { seedProductPreview } = require('../../../../utils/productDetailCache')
 
 /** 触感：light 翻页 / heavy 盖戳；不支持的机型静默 */
 function buzz(type) {
@@ -569,6 +570,8 @@ Page({
   onOpenProduct(e) {
     const id = e.currentTarget.dataset.id
     if (!id) return
+    const hit = [...this.data.related, ...this.data.monthPicks].find((p) => p && p._id === id)
+    if (hit) seedProductPreview({ _id: id, title: hit.title, latinName: hit.latinName, cover: hit.image })
     wx.navigateTo({ url: `/subpackages/feature/detail/index?id=${id}` })
   },
 

@@ -4,6 +4,7 @@ const { inferCollectionCategory } = require('../../utils/speciesCategory')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { normalizeProfile, needsProfileEnrich } = require('../../utils/speciesProfile')
 const { callAtlas, emptyUnlockSheet } = require('../../utils/atlas')
+const { seedProductPreview } = require('../../../../utils/productDetailCache')
 const db = wx.cloud.database()
 
 /**
@@ -858,6 +859,8 @@ Page({
 
   onProductTap(e) {
     const id = e.currentTarget.dataset.id
+    const hit = (this.data.relatedProducts || []).find((p) => p && p._id === id)
+    if (hit) seedProductPreview({ _id: id, title: hit.title, latinName: hit.latinName, cover: hit.cover })
     this.goProductDetail(id)
   },
 

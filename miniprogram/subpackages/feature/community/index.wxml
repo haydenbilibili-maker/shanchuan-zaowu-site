@@ -1,4 +1,5 @@
 <!--subpackages/feature/community/index.wxml-->
+<wxs src="../../../utils/swipeTabs.wxs" module="swipeTabs" />
 <wxs src="../../../utils/latinDisplay.wxs" module="latin" />
 <view class="page-community">
   <view class="page-header" style=" padding-right: {{navPaddingRight}}px;">
@@ -25,7 +26,7 @@
     </block>
   </view>
 
-  <view class="main-body">
+  <view class="main-body" data-swipe="onSwipeTab" data-prev="{{currentTab > 0}}" data-next="{{currentTab < tabs.length - 1}}" bindtouchstart="{{swipeTabs.start}}" bindtouchmove="{{swipeTabs.move}}" bindtouchend="{{swipeTabs.end}}" bindtouchcancel="{{swipeTabs.cancel}}">
     <!-- 笔记 · 双流瀑布（小红书式） -->
     <view class="content-panel" wx:if="{{currentTab === 0}}">
       <view class="waterfall" wx:if="{{leftCol.length || rightCol.length}}">
@@ -72,9 +73,7 @@
         <text class="state-title">还没有笔记</text>
         <text class="state-desc">点击底部按钮，发布你的第一条标本故事</text>
       </view>
-      <view class="state-box loading" wx:if="{{loadingArticles}}">
-        <text class="state-desc">加载中…</text>
-      </view>
+      <view class="horse-load" wx:if="{{loadingArticles && !leftCol.length && !rightCol.length}}"><horse-motion state="run" size="{{200}}" label="正在取…" /></view>
     </view>
 
     <!-- 影像 · 双流 -->
@@ -123,9 +122,7 @@
         <text class="state-title">暂无影像</text>
         <text class="state-desc">发布视频笔记，分享制作过程与藏品细节</text>
       </view>
-      <view class="state-box loading" wx:if="{{loadingVideos}}">
-        <text class="state-desc">加载中…</text>
-      </view>
+      <view class="horse-load" wx:if="{{loadingVideos && !videoLeftCol.length && !videoRightCol.length}}"><horse-motion state="run" size="{{200}}" label="正在取…" /></view>
     </view>
 
     <!-- 专题 -->
@@ -146,9 +143,7 @@
           <text class="state-title">暂无专题</text>
           <text class="state-desc">品牌策展内容筹备中</text>
         </view>
-        <view class="state-box loading" wx:if="{{loadingExhibitions}}">
-          <text class="state-desc">加载中…</text>
-        </view>
+        <view class="horse-load" wx:if="{{loadingExhibitions && !exhibitions.length}}"><horse-motion state="run" size="{{200}}" label="正在取…" /></view>
       </view>
     </view>
 

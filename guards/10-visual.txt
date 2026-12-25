@@ -35,3 +35,6 @@ npm run check:vi-align
 
 # 2026-12-25：跟手交互 —— 弹层顶端下拉收起、日历跟手翻页、鉴定「不等了」；真跑 WXS 与页面 JS，18 个内存注入
 npm run check:touch-motion
+
+# 2026-12-25：左右滑换标签、进详情图片不断档；真跑 WXS、订单页与详情页方法，11 个内存注入
+npm run check:swipe-carry
