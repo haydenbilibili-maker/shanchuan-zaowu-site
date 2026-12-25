@@ -244,6 +244,8 @@
     "check:detail-visual-tiers:selftest": "node miniprogram/scripts/check-detail-visual-tiers.mjs --selftest",
     "check:wxss-syntax": "node miniprogram/scripts/check-wxss-syntax.mjs",
     "check:wxss-syntax:selftest": "node miniprogram/scripts/check-wxss-syntax.mjs --selftest",
+    "check:wxs-syntax": "node miniprogram/scripts/check-wxs-syntax.mjs",
+    "check:wxs-syntax:selftest": "node miniprogram/scripts/check-wxs-syntax.mjs --selftest",
     "check:copy-terms": "node miniprogram/scripts/check-copy-terms.mjs",
     "check:copy-terms:selftest": "node miniprogram/scripts/check-copy-terms.mjs --selftest",
     "check:dialog-ratchet": "node miniprogram/scripts/check-dialog-ratchet.mjs",

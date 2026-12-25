@@ -61,7 +61,10 @@ function back(ins, s, owner) {
 function end(e, owner) {
   var ins = e.instance
   var s = ins.getState()
-  if (!s.on || !s.dir) { s.on = false; return }
+  if (!s.on || !s.dir) {
+    s.on = false
+    return
+  }
   s.on = false
   var ms = Math.max(1, getDate().getTime() - s.at)
   var far = Math.abs(s.dx) > W / 3 || (Math.abs(s.dx) > 36 && Math.abs(s.dx) / ms > 0.45)

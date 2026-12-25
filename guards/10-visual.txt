@@ -7,6 +7,8 @@ npm run check:modal-text
 npm run check:toast-style
 npm run check:detail-visual-tiers
 npm run check:wxss-syntax
+# 2026-12-25：WXS 语法体检 —— 真机 swipeTabs.wxs:71 Unexpected token }（单行 return }）整包编译失败；ES6 / 单行 return } / wxs 引用
+npm run check:wxs-syntax
 npm run check:copy-terms
 npm run check:dialog-ratchet
 npm run check:modal-style
