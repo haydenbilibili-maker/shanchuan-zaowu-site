@@ -107,8 +107,9 @@ async function loadUserSpecimensClient(app, options = {}) {
         return new Date(tb || 0).getTime() - new Date(ta || 0).getTime()
       })
     } catch (e) {
+      // 两条路都没取到：抛给页面显示「加载失败 + 重试」，不当成「还没有藏品」
       console.warn('loadUserSpecimens client failed', e)
-      return []
+      throw e
     }
   }
 

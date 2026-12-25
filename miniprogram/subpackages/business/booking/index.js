@@ -1,6 +1,7 @@
 // pages/booking/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { leaveLater } = require('../../../utils/util');
 const { buildPreviewSummary, buildDraftTitle } = require('../utils/customHelper');
 const { buildSummaryLines } = require('../utils/petMemorialHelper');
 const { findStore, getPreferredStoreId, getWorkshopStore, enrichStore } = require('../../../utils/storeHelper');
@@ -178,7 +179,7 @@ Page(withAppModal({
     if (options.from === 'custom') {
       if (!options.draftId) {
         wx.showToast({ title: '定制方案缺失', icon: 'none' })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/atelier/index' }) })
         }, 1200)
       } else {
@@ -190,7 +191,7 @@ Page(withAppModal({
     if (options.from === 'pet') {
       if (!options.orderId) {
         wx.showToast({ title: '工单信息缺失', icon: 'none' })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/atelier/index' }) })
         }, 1200)
       } else {
@@ -520,7 +521,7 @@ Page(withAppModal({
 
         if (this.data.isPetIntakeBooking && this.data.petMemorialOrderId) {
           wx.showToast({ title: '交接预约成功', icon: 'success' });
-          setTimeout(() => {
+          leaveLater(this, () => {
             wx.redirectTo({
               url: `/subpackages/feature/custom/pet/status/index?id=${this.data.petMemorialOrderId}`
             });
@@ -714,11 +715,13 @@ Page(withAppModal({
         else history.push(item);
       });
 
-      this.setData({ upcomingBookings: upcoming, historyBookings: history });
+      this.setData({ upcomingBookings: upcoming, historyBookings: history, bookingsError: false });
     } catch (err) {
       console.error('加载预约历史失败', err);
-      this.setData({ upcomingBookings: [], historyBookings: [] });
-      wx.showToast({ title: '预约记录加载失败', icon: 'none' });
+      // 没取到 ≠ 没有预约：旧记录留着，一条都没有时给重试
+      const had = this.data.upcomingBookings.length + this.data.historyBookings.length > 0;
+      this.setData({ bookingsError: !had });
+      if (had) wx.showToast({ title: '预约记录刷新失败', icon: 'none' });
     } finally {
       this.setData({ loadingBookings: false });
     }

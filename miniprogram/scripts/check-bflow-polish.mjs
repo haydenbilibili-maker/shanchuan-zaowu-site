@@ -562,6 +562,7 @@ function loadBuildViewReview(js) {
             BRAND_FALLBACK_IMAGE: '/assets/brand/share-fallback.jpg'
           }
         }
+        if (String(id).endsWith('utils/util')) return { leaveLater() {} }
         throw new Error('unexpected require ' + id)
       }
     )

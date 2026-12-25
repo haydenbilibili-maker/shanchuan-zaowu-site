@@ -72,6 +72,7 @@ function buildViewReview(selected) {
   }
 }
 
+const { leaveLater } = require('../../../utils/util')
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 Page({
@@ -469,7 +470,7 @@ Page({
           icon: shown ? 'success' : 'none',
           duration: 2000
         })
-        setTimeout(() => {
+        leaveLater(this, () => {
           if (this.data.orderId) this.goOrderDetail()
           else wx.navigateBack()
         }, 1600)

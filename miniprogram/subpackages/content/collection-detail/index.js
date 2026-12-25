@@ -1,6 +1,7 @@
 // subpackages/feature/collection-detail/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { leaveLater } = require('../../../utils/util');
 const { navigateToProductDetail } = require('../../../utils/productDetailNav');
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
@@ -61,7 +62,7 @@ Page({
     } else {
       this.setData({ isLoading: false });
       wx.showToast({ title: '内容不存在', icon: 'none' });
-      setTimeout(() => wx.navigateBack(), 1500);
+      leaveLater(this, () => wx.navigateBack(), 1500);
     }
   },
 

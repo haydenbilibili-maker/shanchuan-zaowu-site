@@ -55,7 +55,7 @@
       <view class="gift-sum-img-wrap">
         <shan-img ext-class="gift-sum-img" wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" />
         <view class="gift-sum-img goods-img-ph" wx:else>
-          <image class="goods-img-ph-icon" src="/assets/icons/box.png" mode="aspectFit"></image>
+          <image class="goods-img-ph-icon icon-gold" src="/assets/icons/box.png" mode="aspectFit"></image>
         </view>
       </view>
       <view class="gift-sum-main">
@@ -326,7 +326,7 @@
       <view class="goods-img-wrap">
         <shan-img ext-class="goods-img" wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" />
         <view class="goods-img goods-img-ph" wx:else>
-          <image class="goods-img-ph-icon" src="/assets/icons/box.png" mode="aspectFit"></image>
+          <image class="goods-img-ph-icon icon-gold" src="/assets/icons/box.png" mode="aspectFit"></image>
         </view>
         <protected-badge product="{{item}}" size="xs" corner="bl" />
       </view>

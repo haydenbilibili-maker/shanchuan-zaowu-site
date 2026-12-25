@@ -65,7 +65,7 @@
                     <view class="sealed-knot"></view>
                   </view>
                   <view wx:else class="prod-img prod-img-ph">
-                    <image class="prod-img-ph-icon" src="/assets/icons/box.png" mode="aspectFit"></image>
+                    <image class="prod-img-ph-icon icon-gold" src="/assets/icons/box.png" mode="aspectFit"></image>
                   </view>
                   <view class="prod-more" wx:if="{{item.products.length > 1}}">共 {{item.products.length}} 件</view>
                 </view>

@@ -232,7 +232,8 @@
               </view>
             </view>
           </block>
-          <empty-state wx:if="{{upcomingBookings.length === 0 && !loadingBookings}}" size="inline" eyebrow="UPCOMING" title="暂无待参加行程" />
+          <empty-state wx:if="{{bookingsError && !loadingBookings}}" size="inline" tone="error" title="预约记录没有取回来" desc="请检查网络后重试，已有的预约不受影响" action="重新加载" bind:action="loadBookingHistory" />
+          <empty-state wx:elif="{{upcomingBookings.length === 0 && !loadingBookings}}" size="inline" eyebrow="UPCOMING" title="暂无待参加行程" />
         </view>
         
         <!-- 历史记录列表 -->
@@ -252,7 +253,8 @@
               </view>
             </view>
           </block>
-          <empty-state wx:if="{{historyBookings.length === 0 && !loadingBookings}}" size="inline" eyebrow="HISTORY" title="暂无历史记录" />
+          <empty-state wx:if="{{bookingsError && !loadingBookings}}" size="inline" tone="error" title="预约记录没有取回来" desc="请检查网络后重试，已有的预约不受影响" action="重新加载" bind:action="loadBookingHistory" />
+          <empty-state wx:elif="{{historyBookings.length === 0 && !loadingBookings}}" size="inline" eyebrow="HISTORY" title="暂无历史记录" />
         </view>
       </block>
 

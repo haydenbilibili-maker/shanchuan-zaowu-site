@@ -75,6 +75,8 @@ Page({
     stats: { total: 0, bookmarked: 0 },
     recordsEmpty: false,
     logsEmpty: false,
+    recordsError: false,
+    logsError: false,
     showAiIdentify: false
   },
 
@@ -124,7 +126,8 @@ Page({
   },
 
   async loadAll() {
-    this.setData({ loading: true })
+    // 只有第一次（或上次没取到）才整页等待；返回与下拉时旧内容留着
+    this.setData({ loading: !this.data.records.length && !this.data.logs.length })
     await Promise.all([this.loadRecords(), this.loadLogs()])
     this.setData({ loading: false })
     trackBehavior('atlas_log_view', 'atlas', 'journal', {
@@ -143,9 +146,12 @@ Page({
           name: 'identifySpecimen',
           data: { action: 'list_recent', limit: 50 }
         })
-        rows = (fn.result && fn.result.data) || []
+        if (!fn.result || !fn.result.success) throw new Error('list_recent failed')
+        rows = fn.result.data || []
       } catch (err) {
-        rows = []
+        // 没取到 ≠ 没有记录：给重试，旧记录留着
+        this.setData({ recordsError: !this.data.records.length })
+        return
       }
     }
 
@@ -179,6 +185,7 @@ Page({
 
     this.setData({
       records,
+      recordsError: false,
       stats: {
         total: records.length,
         bookmarked: records.filter((r) => r.bookmarked).length
@@ -190,6 +197,7 @@ Page({
   async loadLogs() {
     try {
       const res = await callAtlas('logs')
+      if (!res || !res.success) throw new Error('logs failed')
       const rows = ((res.data && res.data.logs) || []).map((row) => {
         const wild = !!pick(row, 'wild')
         const speciesName = pick(row, 'speciesName')
@@ -204,9 +212,9 @@ Page({
           recordId: pick(row, 'recordId')
         }
       })
-      this.setData({ logs: rows, logsEmpty: !rows.length })
+      this.setData({ logs: rows, logsEmpty: !rows.length, logsError: false })
     } catch (e) {
-      this.setData({ logs: [], logsEmpty: true })
+      this.setData({ logsError: !this.data.logs.length })
     }
   },
 

@@ -28,6 +28,7 @@ Page({
     loading: true,
     drafts: [],
     orders: [],
+    loadError: false,
     showSpecimenCustom: false
   },
 
@@ -59,7 +60,9 @@ Page({
   },
 
   async loadAll() {
-    this.setData({ loading: true })
+    // 返回时旧列表留着，不再闪一次骨架
+    const had = this.data.drafts.length + this.data.orders.length > 0
+    this.setData({ loading: !had, loadError: false })
     try {
       const openid = await ensureOpenId(app)
       const orderQuery = openid
@@ -77,7 +80,8 @@ Page({
         orderQuery
       ])
 
-      const draftList = (draftRes.result && draftRes.result.list) || []
+      if (!draftRes.result || !draftRes.result.success) throw new Error((draftRes.result && draftRes.result.msg) || 'draft list failed')
+      const draftList = draftRes.result.list || []
       const orders = orderRes.map((item) => {
         const meta = item.customMeta || {}
         const specimen = meta.specimen || {}
@@ -101,8 +105,8 @@ Page({
       })
     } catch (e) {
       console.error('loadAll', e)
-      this.setData({ loading: false, drafts: [], orders: [] })
-      wx.showToast({ title: '订单加载失败', icon: 'none' })
+      if (had) wx.showToast({ title: '订单刷新失败，稍后再试', icon: 'none' })
+      this.setData({ loading: false, loadError: !had })
     }
   },
 

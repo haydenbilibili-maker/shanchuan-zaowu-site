@@ -1238,7 +1238,9 @@ const SCENES = [
         { id: 'i3', name: '退款率', value: '1.8%', tone: 'flat', status: 'ok', lampClass: 'blink', statusLabel: '正常' },
         { id: 'i4', name: '新客', value: '214', tone: 'down', status: 'warn', lampClass: 'warn', statusLabel: '需关注', reason: '环比 -16%' }] },
       headline: { grandFmt: '312,800', gmvPaidFmt: '206,400', offlineFmt: '106,400', netOnlineFmt: '201,300', refundFmt: '5,100', paidOrders: 644, aovFmt: '486', newUsers: 214 },
-      ledgerByStore: [{ storeId: 's1', name: '山川造物 · 主店', pct: 68, barStyle: 'width:68%', valFmt: '¥212,700' }, { storeId: 's2', name: '星宸标本 · 工坊', pct: 32, barStyle: 'width:32%', valFmt: '¥100,100' }] } }
+      ledgerByStore: [{ storeId: 's1', name: '山川造物 · 主店', pct: 68, barStyle: 'width:68%', valFmt: '¥212,700' }, { storeId: 's2', name: '星宸标本 · 工坊', pct: 32, barStyle: 'width:32%', valFmt: '¥100,100' }] } },
+  // 没取到的样子（2026-12-26）：失败提示 + 重试，不说成「还没有」
+  { name: 'care-hub-failed', h: 1700, wxml: 'subpackages/feature/care/index', base: 'care-hub', data: { recentSpecimens: [], specimenTotal: 0, specimensError: true } }
 ]
 
 // <post-mark>（2026-12-01 邮戳体系统一）：预览里按组件**真源**画 —— 组件 js 的 observer 算 src / shape，组件 wxml 出结构，组件 wxss 并进页面样式

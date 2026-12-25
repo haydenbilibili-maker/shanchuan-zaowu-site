@@ -1,4 +1,5 @@
 // subpackages/extra/user/feedback/index.js
+const { leaveLater } = require('../../../../utils/util')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { getPageNavInsets } = require('../../utils/pageNav')
 const { measureFixedScroll } = require('../../../../utils/scrollArea')
@@ -131,7 +132,7 @@ Page({
           }
         })
         try { wx.vibrateShort({ type: 'light' }) } catch (e) { /* 低版本基础库无 type 参数 */ }
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.redirectTo({
             url: '/subpackages/extra/user/messages/index?category=system',
             fail: () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) })

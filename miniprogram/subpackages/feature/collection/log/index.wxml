@@ -41,8 +41,10 @@
       </view>
     </scroll-view>
 
+    <empty-state wx:if="{{recordsError}}" tone="error" title="鉴定记录没有取回来" desc="请检查网络后重试，已有的记录不会丢" action="重新加载" bind:action="loadAll" />
+
     <empty-state
-      wx:if="{{recordsEmpty}}"
+      wx:elif="{{recordsEmpty}}"
       mark="horse"
       eyebrow="IDENTIFICATIONS"
       title="{{stats.total ? '这一类还没有鉴定' : '还没有鉴定记录'}}"
@@ -81,8 +83,10 @@
   </block>
 
   <block wx:else>
+    <empty-state wx:if="{{logsError}}" tone="error" title="采集笔记没有取回来" desc="请检查网络后重试，已有的记录不会丢" action="重新加载" bind:action="loadAll" />
+
     <empty-state
-      wx:if="{{logsEmpty}}"
+      wx:elif="{{logsEmpty}}"
       mark="horse"
       eyebrow="FIELD LOG"
       title="还没有一笔采集"

@@ -57,6 +57,13 @@
       </view>
     </view>
 
+    <!-- 没取到：给重试，不说成「还没有」 -->
+    <view class="block empty care-enter care-enter-d3" wx:elif="{{specimensError}}">
+      <text class="empty-title">藏品没有取回来</text>
+      <text class="empty-desc">请检查网络后重试；下面的品类手册可以照常查看。</text>
+      <view class="empty-cta" bindtap="refreshSpecimens" hover-class="care-press" hover-stay-time="80">重新加载 ›</view>
+    </view>
+
     <!-- 空态 -->
     <view class="block empty care-enter care-enter-d3" wx:elif="{{!loading}}">
       <text class="empty-title">还没有已签收的藏品</text>

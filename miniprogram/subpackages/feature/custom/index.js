@@ -1,4 +1,5 @@
 // subpackages/feature/custom/index.js
+const { leaveLater } = require('../../../utils/util')
 const { pagedGet } = require('../utils/pagedGet')
 const imageUrl = require('../../../utils/imageUrl')
 const db = wx.cloud.database()
@@ -106,7 +107,7 @@ Page({
     if (!flags.showSpecimenCustom) {
       this.setData({ loading: false, entryBlocked: true })
       toastSpecimenCustomClosed()
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => wx.switchTab({ url: '/pages/atelier/index' })
         })
@@ -308,12 +309,13 @@ Page({
         images: (Array.isArray(p.images) ? p.images : []).map((u) => imageUrl.thumbUrl(u))
       } : p))
       this.setData({
+        productsError: false,
         products: withCover,
         filteredProducts: this.applyProductFilter(withCover, this.data.searchKeyword)
       })
     } catch (e) {
       console.error('loadProducts', e)
-      this.setData({ products: [], filteredProducts: [] })
+      this.setData({ products: [], filteredProducts: [], productsError: true })
     }
   },
 

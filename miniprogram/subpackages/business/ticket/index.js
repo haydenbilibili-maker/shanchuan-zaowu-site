@@ -1,5 +1,6 @@
 // pages/ticket/index.js
 const db = wx.cloud.database();
+const { leaveLater } = require('../../../utils/util');
 const { drawMemberQr } = require('../utils/qrCanvas');
 const { withAppModal } = require('../../../utils/appModal');
 const { postmarkDate } = require('../order-detail/postmark');
@@ -161,7 +162,7 @@ Page(withAppModal({
       const result = (res && res.result) || {};
       if (result.success) {
         wx.showToast({ title: result.msg || '已取消', icon: 'success' });
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack();
         }, 1500);
       } else {

@@ -19,7 +19,7 @@ const { BRAND_WEBSITE } = require('../utils/brand')
 const { withAppModal } = require('../../../utils/appModal')
 const { findNearestStore, formatDistance } = require('../../../utils/storeGeo')
 const { todayKey, isActivityExpired } = require('../../../utils/activityExpiry')
-const { getFirstImage, formatPrice } = require('../../../utils/util')
+const { getFirstImage, formatPrice, leaveLater } = require('../../../utils/util')
 const { getAuthorizedLocation } = require('../../../utils/locationAuth')
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
@@ -78,7 +78,7 @@ Page(withAppModal({
       if (cached && cached.flags && cached.flags.showStore === false) {
         this.setData({ entryBlocked: true, loading: false })
         toastStoreClosed()
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: '/pages/user/index' })
           })
@@ -89,7 +89,7 @@ Page(withAppModal({
       if (!flags.showStore) {
         this.setData({ entryBlocked: true, loading: false })
         toastStoreClosed()
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: '/pages/user/index' })
           })

@@ -11,6 +11,7 @@ const {
   SERVICE_NOTICE_PLATES,
   DEFAULT_CRAFTS
 } = require('../../utils/petMemorialDefaults')
+const { leaveLater } = require('../../../../utils/util')
 const { buildOrderPayload, buildSummaryLines } = require('../../utils/petMemorialHelper')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { getCustomNavLayout } = require('../../utils/customNav')
@@ -108,7 +109,7 @@ Page({
       if (!flags.showPetMemorial) {
         toastPetMemorialClosed()
         this.setData({ flagChecking: false, loading: false })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: '/pages/atelier/index' })
           })

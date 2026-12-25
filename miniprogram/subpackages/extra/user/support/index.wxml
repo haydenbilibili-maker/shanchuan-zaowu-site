@@ -358,6 +358,7 @@
       </view>
       <scroll-view scroll-y class="order-picker-body">
         <view class="order-picker-tip" wx:if="{{orderPickerLoading}}">正在读取订单…</view>
+        <view class="order-picker-tip" wx:elif="{{orderPickerError}}" catchtap="openOrderPicker" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">订单没有取回来，<text class="order-picker-act">点这里重试</text>，也可以直接开始对话。</view>
         <view class="order-picker-tip" wx:elif="{{!orderOptions.length}}">还没有可选的订单，可直接开始对话说明情况。</view>
         <view class="order-picker-tip" wx:elif="{{!orderShown.length}}">没有找到「{{orderQuery}}」相关的订单</view>
         <view

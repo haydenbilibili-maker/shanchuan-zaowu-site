@@ -1,3 +1,4 @@
+const { leaveLater } = require('../../../utils/util')
 const { renderBrandShareImage, shareImagePayload } = require('../../../utils/brandShareCard')
 const { trackBehavior } = require('../../../utils/trackBehavior')
 const {
@@ -151,13 +152,16 @@ Page({
   },
 
   async loadCatalog() {
-    this.setData({ loading: true, loadError: false })
+    // 从物种页翻回来时册子留在原处：不闪骨架，也不丢滚动位置
+    const had = this._online && this.data.cards.length > 0
+    this.setData({ loading: !this.data.cards.length, loadError: false })
     try {
       const res = await callAtlas('catalog')
       if (!res.success || !res.data) {
         throw new Error(res.msg || '图鉴装订中')
       }
       this.applyPack(res.data, { offline: false })
+      this._online = true
       if (this._pendingSpot) {
         const code = this._pendingSpot
         this._pendingSpot = ''
@@ -165,7 +169,8 @@ Page({
       }
     } catch (e) {
       console.error(e)
-      this.applyPack(localCatalogPack(), { offline: true, loadError: false })
+      // 已经翻开过线上的册子就留着它：换成本地底册会把点亮过的都显示成没点亮
+      if (!had) this.applyPack(localCatalogPack(), { offline: true, loadError: false })
       if (this._pendingSpot) {
         wx.showToast({ title: '点亮需要连上云端', icon: 'none' })
         this._pendingSpot = ''
@@ -325,7 +330,7 @@ Page({
           icon: 'none',
           duration: 1800
         })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateTo({
             url: `/subpackages/feature/collection/detail/index?id=${res.species.id}`
           })

@@ -1022,6 +1022,7 @@ Page({
       currentOrbId: id,
       orbExpanded: true, 
       orbProducts: [], 
+      orbError: false,
       orbLoading: true
     });
     this.loadOrbData(id);
@@ -1133,6 +1134,7 @@ Page({
       });
       this.setData({
         orbProducts: merged,
+        orbError: false,
         orbLoading: false,
         orbLoadingMore: false,
         orbHasMore: this._orbHasMore
@@ -1140,11 +1142,18 @@ Page({
     } catch(e) {
       console.error(e);
       if (gen !== (this._orbGen || 0)) return;
-      this.setData({ orbLoading: false, orbLoadingMore: false, orbProducts: isAppend ? this.data.orbProducts : [] });
-      if (!isAppend) wx.showToast({ title: '藏品加载失败', icon: 'none' });
+      this.setData({ orbLoading: false, orbLoadingMore: false, orbError: !isAppend, orbProducts: isAppend ? this.data.orbProducts : [] });
     } finally {
       if (gen === (this._orbGen || 0)) this._orbLoading = false;
     }
+  },
+
+  /** 展开的品类没取到藏品时，点提示重来一次 */
+  retryOrbData() {
+    const id = this._orbCategoryId || this.data.currentOrbId;
+    if (!id || this.data.orbLoading) return;
+    this.setData({ orbLoading: true, orbError: false });
+    this.loadOrbData(id);
   },
 
   loadMoreOrbData() {

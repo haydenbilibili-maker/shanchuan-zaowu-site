@@ -321,7 +321,7 @@ check('★ 购物车推荐封面失败有回落，且占位**看得见**（不�
     return !!m && Number(m[1]) >= 0.7
   })())
 check('★ 购物车缩略图有缺图占位分支（此前 onCartThumbError 清空 src 后模板没有 wx:else → 空白）',
-  /class="thumb-ph"/.test(cartWxml) && /class="thumb-ph-icon"/.test(cartWxml))
+  /class="thumb-ph"/.test(cartWxml) && /class="thumb-ph-icon icon-gold"/.test(cartWxml))
 check('★ 购物车占位文案用可读的次要色（不是深面上 2.7~3.1 的 muted）',
   /\.rec-img-ph-text\s*\{[^}]*var\(--color-text-secondary\)/.test(cartWxss))
 
@@ -375,7 +375,7 @@ function selftest() {
     {
       name: '购物车缩略图占位分支被删（清空 src 后直接空白）',
       file: CART_WXML,
-      from: '                    <view class="thumb-ph" wx:else>\n                      <image class="thumb-ph-icon" src="/assets/icons/box.png" mode="aspectFit"></image>\n                    </view>',
+      from: '                    <view class="thumb-ph" wx:else>\n                      <image class="thumb-ph-icon icon-gold" src="/assets/icons/box.png" mode="aspectFit"></image>\n                    </view>',
       to: ''
     },
     {

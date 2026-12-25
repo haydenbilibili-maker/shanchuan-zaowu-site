@@ -6,6 +6,9 @@
  *  L2 影像：加载途中换分类不留空白页；一页里没有所选类型时接着往后翻，直到凑够或到底
  *  L3 收藏：超过 20 件全部取到；读取失败不说成「还没有收藏」；移除一件就地收走，不整页重读
  *  L4 小程序端直读数据库不写 limit(>20)（客户端单次最多回 20 条，写大也没用）；要更多走分包 utils/pagedGet（两份副本逐字一致）。存量登记只减不增
+ *  L5 伴宠工单 / 定制订单 / 采集日志 / 养护藏品 / 图鉴：首次失败给重试；看过内容后再失败，旧内容留着；返回刷新不闪骨架
+ *     预约记录 / 客服选单 / 首页品类 / 定制选品：失败分支排在空状态之前
+ *  L6 提示后延时离开走 utils/util 的 leaveLater（到点时顾客已离开就不再退一步）；存量登记只减不增
  * --selftest：内存注入，不写盘
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -16,7 +19,42 @@ const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const rd = (p) => readFileSync(join(MP, p), 'utf8')
 const SRC = {
   paged: rd('subpackages/extra/utils/pagedGet.js'), pagedF: rd('subpackages/feature/utils/pagedGet.js'), articles: rd('subpackages/feature/articles/index.js'),
-  videos: rd('subpackages/content/videos/index.js'), wish: rd('subpackages/extra/user/wishlist/index.js'), limits: {}
+  videos: rd('subpackages/content/videos/index.js'), wish: rd('subpackages/extra/user/wishlist/index.js'), limits: {},
+  pets: rd('subpackages/feature/custom/pet/list/index.js'), orders: rd('subpackages/feature/custom/orders/index.js'), log: rd('subpackages/feature/collection/log/index.js'),
+  care: rd('subpackages/feature/care/my/index.js'), careUtil: rd('subpackages/feature/utils/careSpecimens.js'), atlas: rd('subpackages/feature/collection/index.js'), util: rd('utils/util.js'),
+  views: Object.fromEntries(['subpackages/business/booking', 'subpackages/extra/user/support', 'pages/index', 'subpackages/feature/custom', 'subpackages/feature/custom/pet/list', 'subpackages/feature/custom/orders', 'subpackages/feature/collection/log', 'subpackages/feature/care'].map((d) => [d, rd(d + '/index.wxml')]))
+}
+/** 每页 [失败标记, 空状态标记]：失败分支必须写在空状态前面，且能点着重试 */
+const FAIL_FIRST = {
+  'subpackages/business/booking': [['bookingsError', 'upcomingBookings.length === 0'], ['bookingsError', 'historyBookings.length === 0']],
+  'subpackages/extra/user/support': [['orderPickerError', '!orderOptions.length']],
+  'pages/index': [['orbError', 'orbProducts.length === 0']],
+  'subpackages/feature/custom': [['productsError', 'products.length === 0']],
+  'subpackages/feature/custom/pet/list': [['loadError', '暂无伴宠工单']],
+  'subpackages/feature/custom/orders': [['loadError', '还没有定制记录']],
+  'subpackages/feature/collection/log': [['recordsError', 'recordsEmpty'], ['logsError', 'logsEmpty']],
+  'subpackages/feature/care': [['specimensError', '还没有已签收的藏品']]
+}
+/** 仍直接用 setTimeout 离开的页：交易 / 礼赠 / 资料属稳定期，等产品负责人点名再换。只减不增 */
+const LEAVE_BASELINE = {
+  'app.js': 1,
+  'subpackages/ai/utils/staffGate.js': 1,
+  'subpackages/business/aftersale-apply/index.js': 2,
+  'subpackages/business/certificate/index.js': 1,
+  'subpackages/business/components/WalletPanelWallet/index.js': 3,
+  'subpackages/business/confirm-order/index.js': 1,
+  'subpackages/business/rewards/index.js': 1,
+  'subpackages/extra/live/studio/index.js': 1,
+  'subpackages/extra/shipment-edit/index.js': 1,
+  'subpackages/extra/utils/staffAuth.js': 6,
+  'subpackages/feature/gift/address/index.js': 1,
+  'subpackages/feature/gift/compose/index.js': 2,
+  'subpackages/feature/gift/hub/index.js': 2,
+  'subpackages/feature/gift/my-gifts/index.js': 2,
+  'subpackages/feature/gift/receive/index.js': 2,
+  'subpackages/feature/gift/success/index.js': 1,
+  'utils/managerAuth.js': 2,
+  'utils/orderScope.js': 1
 }
 /** 存量：购物车 / 礼券兜底 / 积分商城 / 开票属稳定期，等产品负责人点名再改；其余为员工端。只减不增 */
 const LIMIT_BASELINE = {
@@ -36,6 +74,12 @@ const STAFF = /^subpackages\/(?:manager|b2bdesk|extra\/staff)\//
 
 const nap = () => new Promise((r) => setTimeout(r, 0))
 const settle = async () => { for (let i = 0; i < 12; i++) await nap() }
+const ANY = { trackBehavior() {}, leaveLater() {} }
+function loadCare(S, wx) {
+  const m = { exports: {} }
+  new Function('module', 'wx', 'require', 'console', S.careUtil)(m, wx, () => ({ ensureOpenId: async () => 'me', getUserOpenId: async () => 'me' }), { warn() {} })
+  return m.exports
+}
 function loadPaged(S) { const m = { exports: {} }; new Function('module', S.paged)(m); return m.exports }
 
 /** 起一个页面；cloud(data) 处理云函数，rows(name, where) 给出集合全量，query 走真实的「单次最多 20 条」 */
@@ -50,13 +94,18 @@ function page(S, key, { cloud, rows, fail = () => false }) {
     return api
   }
   const wx = {
-    cloud: { database: () => ({ command: { exists: () => 1, in: (x) => x }, collection: coll }), callFunction: ({ name, data }) => cloud(name, data) },
+    cloud: { database: () => ({ command: { exists: () => 1, neq: () => 1, in: (x) => x }, collection: coll }), callFunction: ({ name, data }) => cloud(name, data) },
     showToast: (o) => log.toast.push(o.title), showLoading() {}, hideLoading() {}, stopPullDownRefresh() {}, getStorageSync: () => ''
   }
   const req = (p) => {
     if (/pagedGet/.test(p)) return loadPaged(S)
-    if (/cartHelper/.test(p)) return { ensureOpenId: async () => 'me' }
-    return { getWindowInfo: () => ({}), cdnPath: (x) => x, navigateToProductDetail() {}, pageShareAppMessage() {}, pageShareTimeline() {} }
+    if (/cartHelper|orderScope/.test(p)) return { ensureOpenId: async () => 'me' }
+    if (/careSpecimens/.test(p)) return loadCare(S, wx)
+    if (/utils\/atlas'?$/.test(p)) return { callAtlas: (action, d) => cloud('manageAtlas', { action, ...d }).then((r) => r.result), formatLogTime: String, methodLabel: String, withMarks: (c) => c, enrichCardSpots: (c) => c, localCatalogPack: () => ({ cards: [{ no: '1' }, { no: '2' }], stats: {} }), formatRecentLogs: () => [], emptyUnlockSheet: () => ({}), parseEnterSpot: () => '', ...ANY }
+    if (/petMemorialHelper/.test(p)) return { mapOrderListItem: (x) => x }
+    if (/speciesCategory/.test(p)) return { inferCollectionCategory: () => '', ATLAS_TAB_LIST: [] }
+    if (/atlasPlates|atlasPager/.test(p)) return { plateOf: () => '', ghostOf: () => '', rememberOrder() {}, rememberAll() {} }
+    return { ...ANY, getWindowInfo: () => ({}), cdnPath: (x) => x, navigateToProductDetail() {}, pageShareAppMessage() {}, pageShareTimeline() {} }
   }
   let def
   new Function('Page', 'wx', 'require', 'getApp', 'console', S[key])((d) => { def = d }, wx, req, () => ({ globalData: {} }), { error() {}, warn() {}, log() {} })
@@ -133,6 +182,64 @@ async function checkWish(S, need) {
   need(r.pg.data.failed === 'error' && !r.pg.data.loading, 'L3 读取失败被说成「还没有收藏」')
 }
 
+/** 首次失败 → 给重试；成功一次后再失败 → 旧内容留着、不整页变骨架 */
+async function checkKeep(S, need) {
+  const many = (o) => Array.from({ length: 3 }, (_, i) => ({ _id: `x${i}`, ...o }))
+  const T = [
+    ['pets', '伴宠工单', 'loadOrders', (d) => d.orders.length, (d) => d.loadError, () => ({ success: true, list: many({}) })],
+    ['orders', '定制订单', 'loadAll', (d) => d.drafts.length, (d) => d.loadError, () => ({ success: true, list: many({}) })],
+    ['log', '采集日志', 'loadAll', (d) => d.records.length * d.logs.length, (d) => d.recordsError && d.logsError, (n) => (n === 'manageAtlas' ? { success: true, data: { logs: many({}) } } : { success: true, data: many({}) })],
+    ['care', '我的藏品', 'loadList', (d) => d.specimens.length, (d) => d.loadError, () => ({ success: true, data: many({}) })],
+    ['atlas', '图鉴', 'loadCatalog', (d) => d.cards.filter((c) => c.unlocked).length, null, () => ({ success: true, data: { cards: many({ unlocked: true, no: '1' }), stats: {} } })]
+  ]
+  for (const [key, name, fn, count, failed, ok] of T) {
+    for (const how of ['net', 'refused']) {
+      let down = true
+      const { pg } = page(S, key, {
+        rows: () => (down ? [] : many({})), fail: () => down,
+        cloud: async (n) => { if (!down) return { result: ok(n) }; if (how === 'net') throw new Error('net'); return { result: { success: false, msg: 'x', list: [], data: [] } } }
+      })
+      await pg[fn](); await settle()
+      if (failed) need(failed(pg.data) && !pg.data.loading, `L5 ${name}：没取到却没有给重试（${how}）`)
+      down = false; await pg[fn](); await settle()
+      need(count(pg.data) >= 3 && !(failed && failed(pg.data)), `L5 ${name}：重试成功后内容没出来`)
+      const n = count(pg.data)
+      let flashed = false
+      const set = pg.setData
+      pg.setData = function (o, cb) { if (o.loading === true) flashed = true; return set.call(this, o, cb) }
+      down = true; await pg[fn](); await settle()
+      need(count(pg.data) === n && !(failed && failed(pg.data)), `L5 ${name}：刷新失败把已有内容弄丢了（${how}）`)
+      need(!flashed, `L5 ${name}：已有内容时刷新仍整页闪骨架`)
+    }
+  }
+  for (const [d, pairs] of Object.entries(FAIL_FIRST)) {
+    for (const [err, empty] of pairs) {
+      const a = S.views[d].search(new RegExp(`wx:(?:el)?if="\\{\\{${err}\\b`))
+      const near = S.views[d].indexOf(empty, a < 0 ? 0 : a)
+      const tag = S.views[d].slice(a, near)
+      need(a >= 0 && near > a && /(?:bind:action|bindtap|catchtap)="/.test(tag), `L5 ${d}：${err} 没有排在空状态之前，或不能点着重试`)
+    }
+  }
+}
+
+const LEAVE_RE = /setTimeout\((?:async )?\(\) => (?:\{\s*)?wx\.(?:navigateBack|redirectTo|navigateTo)\(/g
+async function checkLeave(S, need) {
+  let went = 0
+  let stack = [{ route: 'home' }, { route: 'form' }]
+  const m = { exports: {} }
+  new Function('module', 'exports', 'require', 'getCurrentPages', 'wx', S.util)(m, m.exports, () => ({}), () => stack, {})
+  const me = { route: 'form' }
+  const run = async () => { went = 0; m.exports.leaveLater(me, () => { went += 1 }, 0); await nap(); await nap() }
+  await run(); need(went === 1, 'L6 还在当前页时没有离开')
+  stack = [{ route: 'home' }]; await run(); need(went === 0, 'L6 顾客已经自己返回，仍多退了一页')
+  for (const [f, src] of Object.entries(S.limits)) {
+    const n = (src.match(LEAVE_RE) || []).length
+    const base = LEAVE_BASELINE[f] || 0
+    need(n <= base, `L6 ${f} 有 ${n} 处直接用 setTimeout 离开（登记 ${base}），改用 utils/util 的 leaveLater`)
+    need(n >= base, `L6 ${f} 已少于登记的 ${base} 处，请把登记改成 ${n}`)
+  }
+}
+
 function limitsOf(src) {
   return [...src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').matchAll(/\.limit\((\d+)\)\s*\.get\(\)/g)].filter((m) => +m[1] > 20).length
 }
@@ -140,7 +247,7 @@ function limitsOf(src) {
 async function check(S) {
   const e = []
   const need = (ok, m) => { if (!ok) e.push(m) }
-  for (const f of [checkArticles, checkVideos, checkWish]) { try { await f(S, need) } catch (x) { e.push(`${f.name} 中断：${x.message}`) } }
+  for (const f of [checkArticles, checkVideos, checkWish, checkKeep, checkLeave]) { try { await f(S, need) } catch (x) { e.push(`${f.name} 中断：${x.message}`) } }
   need(S.paged === S.pagedF, 'L4 两份 pagedGet 不一致')
   for (const [f, src] of Object.entries(S.limits)) {
     const n = limitsOf(src)
@@ -164,6 +271,17 @@ if (process.argv.includes('--selftest')) {
     ['收藏失败说成空', rep('wish', "failed: 'error'", "failed: ''")],
     ['移除后整页重读', rep('wish', 'this.dropItem(type, id);', 'this.loadLists();')],
     ['副本漂移', { ...SRC, pagedF: SRC.pagedF + ' ' }],
+    ['伴宠失败说成空', rep('pets', 'loadError: !this.data.orders.length', 'orders: []')],
+    ['伴宠把拒绝当空列表', rep('pets', 'if (!res.result || !res.result.success) throw', 'if (false) throw')],
+    ['定制刷新失败清空', rep('orders', 'loadError: !had })', 'loadError: true, drafts: [] })')],
+    ['日志失败说成空', rep('log', 'this.setData({ logsError: !this.data.logs.length })', 'this.setData({ logs: [], logsEmpty: true })')],
+    ['日志返回闪骨架', rep('log', 'loading: !this.data.records.length && !this.data.logs.length', 'loading: true')],
+    ['藏品吞掉失败', rep('careUtil', 'throw e', 'return []')],
+    ['图鉴断网盖成未点亮', rep('atlas', 'if (!had) this.applyPack', 'this.applyPack')],
+    ['图鉴返回闪骨架', rep('atlas', 'loading: !this.data.cards.length', 'loading: true')],
+    ['预约失败分支没了', { ...SRC, views: { ...SRC.views, 'subpackages/business/booking': SRC.views['subpackages/business/booking'].replaceAll('bookingsError', 'nope') } }],
+    ['离开后仍多退一页', rep('util', 'top.route !== page.route) return', 'false) return')],
+    ['新写 setTimeout 返回', { ...SRC, limits: { ...SRC.limits, 'subpackages/x.js': 'setTimeout(() => wx.navigateBack(), 9)' } }],
     ['新写 limit(100)', { ...SRC, limits: { ...SRC.limits, 'pages/x.js': "db.collection('a').limit(100).get()" } }]
   ]
   let miss = (await check(SRC)).length ? 1 : 0
@@ -174,5 +292,5 @@ if (process.argv.includes('--selftest')) {
 }
 const errs = await check(SRC)
 errs.forEach((x) => console.error('✗ ' + x))
-console.log(errs.length ? `列表可靠性：${errs.length} 处不符` : '✓ 列表可靠性：换分类不错乱、失败可重试、超过 20 条取得全')
+console.log(errs.length ? `列表可靠性：${errs.length} 处不符` : '✓ 列表可靠性：换分类不错乱、失败可重试、超过 20 条取得全、失败不说成空、离开后不多退')
 process.exit(errs.length ? 1 : 0)
