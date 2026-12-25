@@ -26,7 +26,7 @@ const SHANHAI = {
     { key: 'paper', name: '宣纸', hex: '#FAFAF5', cmyk: '2 1 4 0', share: 45, use: '主底色、反白' },
     { key: 'primary', name: '黄铜', hex: '#C4A76C', cmyk: '22 32 65 5', share: 12, use: '烫金、深底上的标志' },
     { key: 'primaryDeep', name: '黄铜 700', hex: '#6B5A24', cmyk: '45 50 95 40', share: 0, use: '浅底上的强调字' },
-    { key: 'warm', name: '暖宣纸', hex: '#F4EEDF', cmyk: '4 5 13 0', share: 5, use: 'IP 的底色与白线' },
+    { key: 'warm', name: '暖宣纸', hex: '#F4EEDF', cmyk: '4 5 13 0', share: 5, use: '黑马的底色与白线' },
     { key: 'signal', name: '朱砂', hex: '#9E3B2E', cmyk: '25 88 85 20', share: 3, use: '钤印、封签；一个画面最多一处' }
   ],
   textPairs: [['ink', 'paper'], ['paper', 'ink'], ['primary', 'ink'], ['primaryDeep', 'paper'], ['paper', 'signal']],
@@ -54,7 +54,7 @@ const SHANHAI = {
     ['安全区', '四周至少留出三分之一个石头高，区内不放其他元素。'],
     ['空腔', '空腔永远露出底色，不填色、不叠图。'],
     ['一物一版', '一件物料只用一个颜色版本；照片上只用正稿或反白。'],
-    ['两个朋友', '鳌小山管亲子、研学、周边；马上有管迎宾、社媒、活动。IP 不替代主标。']
+    ['吉祥物', '统一用黑马「马上有」，展示、交互、包装都只用它。鳌小山保留概念，现有形象暂不启用。吉祥物不替代主标。']
   ],
   forbids: ['旋转', '拉伸压扁', '把空腔填上颜色', '改成描边', '换成规定外的颜色', '底色对比不足'],
   voice: { do: '开馆、换展、闭馆、馆藏编号', dont: '秒杀、清仓、最后一波' }
