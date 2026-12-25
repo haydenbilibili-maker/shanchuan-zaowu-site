@@ -1,7 +1,7 @@
 <!-- 博物君 · 博物笔记（2026-11-23）：问答里收藏的回答，存本机。 -->
 <view class="nt-page">
   <view class="nt-head">
-    <text class="nt-eyebrow">NOTEBOOK · 博物笔记</text>
+    <text class="nt-eyebrow">NOTEBOOK</text>
     <text class="nt-title">博物笔记</text>
     <text class="nt-desc">在问答里点「收藏」的回答都在这里，只存在这台手机上。</text>
   </view>

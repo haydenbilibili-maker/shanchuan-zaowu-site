@@ -8,7 +8,7 @@
   <view class="sticky-top">
     <view class="store-switcher" wx:if="{{stores.length < 2}}">
       <view class="switcher-main">
-        <text class="switcher-label">STORE · 当前门店</text>
+        <text class="switcher-label">当前门店</text>
         <text class="switcher-name">{{store.name || '这有店'}}</text>
         <text class="switcher-sub" wx:if="{{store}}">{{store.locationLabel}} · {{store.roleLabel}}</text>
       </view>

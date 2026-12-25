@@ -1,7 +1,7 @@
 <!-- 博物君 · 标本工坊（2026-11-23）：制作体验 / 陈列体验 / 标本灵感 → 馆里的同类藏品 → 详情页购买 -->
 <view class="nt-page">
   <view class="nt-head">
-    <text class="nt-eyebrow">WORKSHOP · 标本工坊</text>
+    <text class="nt-eyebrow">WORKSHOP</text>
     <text class="nt-title">标本工坊</text>
     <text class="nt-desc">亲手做一只、为空间挑一件、抽一张灵感 —— 每条路的尽头，都是馆里真的有的藏品。</text>
   </view>

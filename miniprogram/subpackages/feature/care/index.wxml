@@ -13,7 +13,7 @@
   <view class="care-content {{pageReady ? 'ready' : ''}}" wx:else>
     <!-- 卷首 -->
     <view class="head care-enter care-enter-d1" catchlongpress="onEasterEggLongPress" data-egg-id="kuafu">
-      <text class="eyebrow">SPECIMEN CARE · 养护手册</text>
+      <text class="eyebrow">SPECIMEN CARE</text>
       <text class="head-title">把山海安放好</text>
       <text class="head-sub">按品类查看养护要点；签收的藏品，在这里找到它自己的那一页。</text>
     </view>

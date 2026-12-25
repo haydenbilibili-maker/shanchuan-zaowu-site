@@ -83,16 +83,6 @@
 .seg-item.active .seg-cn {
   color: var(--color-text-primary, #FFFFFF);
 }
-.seg-en {
-  display: block;
-  margin-top: 6rpx;
-  font-size: var(--fs-16);
-  letter-spacing: 0.12em;
-  color: var(--color-text-secondary);
-}
-.seg-item.active .seg-en {
-  color: var(--brass-400, #C4A76C);
-}
 
 /* —— Panel —— */
 .panel {

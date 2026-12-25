@@ -75,7 +75,7 @@
     <view class="fun-fact" wx:if="{{aiContent.fun_fact}}">
       <view class="ff-rule"></view>
       <view class="ff-body">
-        <text class="ff-label">CURIOSITY · 冷知识</text>
+        <text class="ff-label">冷知识</text>
         <text class="ff-text">{{aiContent.fun_fact}}</text>
       </view>
     </view>

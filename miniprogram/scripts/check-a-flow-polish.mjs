@@ -854,7 +854,8 @@ function checks(s) {
   const colorOf = (css, sel) => ((new RegExp(`\\n\\${sel} \\{[^}]*?[;\\s{]color: ([^;]+);`).exec(css)) || [])[1]
   const SEC = 'var(--color-text-secondary)'
   add('R4-3 工坊 / 馆藏 / 鉴定 / 详情的说明字改用 secondary',
-    ['.intro-overline', '.tile-overline', '.section-overline', '.order-tile-desc'].every((x) => colorOf(s.atelierWxss, x) === SEC) &&
+    // 2026-12-24 对齐 VI §5.3：分区眉题用黄铜；磁贴级英文已撤
+    ['.intro-overline', '.order-tile-desc'].every((x) => colorOf(s.atelierWxss, x) === SEC) && colorOf(s.atelierWxss, '.section-overline') === 'var(--brass-400)' &&
     // 第 10 轮：馆藏区头改全站 .mu-head，「左滑更多 · N 篇 / N 件」由 app.wxss .mu-act-muted 承载（判据不变：说明字 = secondary）
     colorOf(s.appWxss, '.mu-act-muted') === SEC && colorOf(s.appWxss, '.mu-sub') === SEC &&
     colorOf(s.identifyWxss, '.ai-privacy-txt') === SEC &&

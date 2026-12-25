@@ -42,7 +42,7 @@
   </view>
 
   <!-- 露角（2026-11-23）：大家最想要的三张（还没人点「我也想要」时退回最新三张）；墙在下面按最新排，不再重复 -->
-  <text class="wl-peek-k" wx:if="{{peek.length}}">{{peekMode === 'echo' ? 'MOST WANTED · 大家最想要' : 'JUST PINNED · 刚钉上的'}}</text>
+  <text class="wl-peek-k" wx:if="{{peek.length}}">{{peekMode === 'echo' ? '大家最想要' : '刚钉上的'}}</text>
   <scroll-view class="wl-peek" scroll-x enhanced show-scrollbar="{{false}}" wx:if="{{peek.length}}">
     <view class="wl-peek-row">
       <view class="wl-mini" wx:for="{{peek}}" wx:key="_id" data-id="{{item._id}}" bindtap="openLabel" hover-class="tap-press-soft" hover-stay-time="80">

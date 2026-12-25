@@ -355,9 +355,10 @@ page {
 }
 
 .chip.on {
-  color: #1A1814;
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  color: var(--brass-200);
+  background: rgba(196, 167, 108, 0.14);
+  border-color: rgba(196, 167, 108, 0.75);
+  font-weight: 500;
 }
 
 

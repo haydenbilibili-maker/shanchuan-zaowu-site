@@ -656,7 +656,7 @@ const INJECTIONS = [
   ['B9 默认卡重新显示设为默认', F.addrWxml, (s) => s.replace('<view class="act-btn" wx:if="{{!item.isDefault}}" catchtap="setDefault"', '<view class="act-btn" catchtap="setDefault"')],
   ['B10 礼赠填址去掉进行中文案', F.giftAddrWxml, (s) => s.replace("{{submitting ? '正在记下…' : '确认收件去处'}}", '确认收件去处')],
   ['B11 票据去掉加载分支', F.ticketWxml, (s) => s.replace('<text class="qr-tip muted" wx:elif="{{!booking._id}}">正在取出票据…</text>', '')],
-  ['B11 票据标签回到纯英文', F.ticketWxml, (s) => s.replace('<text class="label">项目｜PROJECT</text>', '<text class="label">PROJECT</text>')],
+  ['B11 票据标签回到纯英文', F.ticketWxml, (s) => s.replace('<text class="label">项目</text>', '<text class="label">PROJECT</text>')],
   ['B4 票据失败拼回 errMsg', F.ticketJs, (s) => s.replace("wx.showToast({ title: '票据没取到，请检查网络后重试', icon: 'none' });", "wx.showToast({ title: err.errMsg || '票据不存在', icon: 'none' });")],
   ['B12 底栏按钮丢 hover-class', F.odWxml, (s) => s.replace('<view class="btn-text cancel" hover-class="tap-press-soft" hover-stay-time="80"', '<view class="btn-text cancel"')],
   ['B12 app.wxss 丢 tap-press-soft', F.appWxss, (s) => s.replace('.tap-press-soft {', '.tap-press-softx {')],

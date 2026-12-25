@@ -30,13 +30,13 @@ view, text, image, scroll-view { box-sizing: border-box; }
 .tab-pill {
   display: inline-flex; align-items: center; justify-content: center;
   flex-shrink: 0;
-  padding: 10rpx 30rpx; margin-right: 20rpx;
+  padding: 14rpx 30rpx; margin-right: 20rpx;
   background: #1F1D1A; border: 1px solid #262320; border-radius: 40rpx;
   color: #A09A90; font-size: var(--fs-24); transition: opacity var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 
 .tab-pill.active {
-  background: var(--color-primary); color: #1A1814; border-color: var(--color-primary); font-weight: bold;
+  background: rgba(196, 167, 108, 0.14); color: var(--brass-200); border-color: rgba(196, 167, 108, 0.75); font-weight: 500;
   box-shadow: none;
 }
 

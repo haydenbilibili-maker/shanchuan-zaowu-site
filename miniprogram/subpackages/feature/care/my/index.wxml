@@ -8,7 +8,7 @@
 
     <view class="care-content {{pageReady ? 'ready' : ''}}" wx:else>
       <view class="intro care-enter care-enter-d1">
-        <text class="intro-overline">MY SPECIMENS · 我的藏品</text>
+        <text class="intro-overline">MY SPECIMENS</text>
         <text class="intro-title">每一件，都有它自己的那一页</text>
         <text class="intro-text">已签收的藏品，点开查看对应的养护指南</text>
       </view>

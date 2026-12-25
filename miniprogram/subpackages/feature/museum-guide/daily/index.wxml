@@ -1,7 +1,7 @@
 <!-- 博物君 · 今日一物（2026-11-23）：一张文字标本签 + 往日一物。不出图版。 -->
 <view class="nt-page">
   <view class="nt-head">
-    <text class="nt-eyebrow">TODAY · 今日一物{{card ? ' · ' + card.dayText : ''}}</text>
+    <text class="nt-eyebrow">TODAY{{card ? ' · ' + card.dayText : ''}}</text>
     <text class="nt-title">今日一物</text>
     <text class="nt-desc">博物君每天从山海图鉴里取出一件，讲给你听。明天会换一件。</text>
   </view>

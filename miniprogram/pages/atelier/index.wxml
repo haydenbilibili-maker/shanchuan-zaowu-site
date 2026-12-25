@@ -36,10 +36,6 @@
         bindtap="onFeatureTap"
         data-key="{{item.key}}"
       >
-        <view class="tile-head">
-          <!-- 2026-09-17：不再展示 01–04 序号（功能可开关，跳号会被误读为 bug） -->
-          <text class="tile-overline">{{item.overline}}</text>
-        </view>
         <text class="tile-title">{{item.title}}</text>
         <text class="tile-desc">{{item.desc}}</text>
         <text class="tile-arrow">→</text>

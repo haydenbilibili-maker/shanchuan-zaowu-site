@@ -273,7 +273,7 @@
 
   <!-- 普通订单：交付方式（快递 / 门店自取）；门店自取关闭时整卡隐藏 -->
   <view class="card fulfillment-card" wx:if="{{!isGiftOrder && storePickupEnabled}}">
-    <text class="section-label">DELIVERY · 交付方式</text>
+    <text class="section-label">交付方式</text>
     <view class="fulfill-row">
       <view
         class="fulfill-opt {{!storePickup ? 'active' : ''}}"
@@ -516,7 +516,7 @@
   <view class="aftercare-plate" wx:if="{{refundPolicyLabel}}">
     <view class="aftercare-head">
       <view class="aftercare-title-col">
-        <text class="aftercare-overline">AFTERCARE · 售后约定</text>
+        <text class="aftercare-overline">售后约定</text>
         <text class="aftercare-title">{{refundPolicyShort || refundPolicyLabel}}</text>
       </view>
       <text class="aftercare-chip">{{refundPolicyLabel}}</text>

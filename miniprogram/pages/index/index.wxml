@@ -371,7 +371,7 @@
                 <view class="tm-mask"></view>
                 <view class="tm-content">
                    <view class="tm-top">
-                     <text class="tm-type">EVENT</text>
+                     <text class="tm-type">活动</text>
                      <view class="tm-status {{item.status === 'open' ? 'active' : ''}}">{{item.status === 'open' ? '报名中' : '已结束'}}</view>
                    </view>
                    <view class="tm-mid">

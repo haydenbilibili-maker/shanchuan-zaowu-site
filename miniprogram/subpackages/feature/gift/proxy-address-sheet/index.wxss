@@ -33,7 +33,7 @@
 .pa-paste-foot{margin-top:12rpx;display:flex;align-items:center;justify-content:flex-end;gap:16rpx}
 .pa-paste-tip{flex:1;font-size:var(--fs-22);line-height:1.6;color:#B8AD98}
 .pa-paste-tip.is-partial{color:#E8927C}
-.pa-paste-btn{flex:none;height:56rpx;line-height:56rpx;padding:0 32rpx;border-radius:28rpx;background:var(--color-primary);color:#1A1814;font-size:var(--fs-26);font-weight:500}
+.pa-paste-btn{flex:none;height:56rpx;line-height:56rpx;padding:0 32rpx;border-radius:var(--radius-md);background:var(--color-primary);color:#1A1814;font-size:var(--fs-26);font-weight:500}
 
 /* 弹层规范（docs/弹层视觉规范_2026-10-13.md）：遮罩 / 牌面 / 抓手 / 眉标 / 主标 / 按钮取 ui-pop-*；抓手在内边距里，抵掉上边距 */
 .pa-grip { margin-bottom: 28rpx; }

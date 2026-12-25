@@ -3,7 +3,7 @@
 <view class="page">
   <!-- 卷首：大数字 + 每页一格的刻度 + 一句下一步 -->
   <view class="cover">
-    <text class="cover-eyebrow">ATLAS · VOL. I · 卷一</text>
+    <text class="cover-eyebrow">ATLAS · VOL. I</text>
     <text class="cover-title">山海图鉴</text>
     <view class="cover-count" wx:if="{{!loading}}">
       <text class="cover-num">{{stats.unlocked}}</text>

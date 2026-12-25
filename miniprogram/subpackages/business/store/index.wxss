@@ -273,8 +273,8 @@ page {
   background: var(--brass-400);
   color: #1A1814;
   font-size: var(--fs-30);
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .booking-btn-press { background: var(--brass-500, #A8903C); }

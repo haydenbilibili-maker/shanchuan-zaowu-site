@@ -3,7 +3,7 @@
     与证书本身（certDraw 纸质标本签）同一种纸。页面滚动；赠出过才出现「全部 / 收藏 / 赠出」筛选。 -->
 <view class="container">
   <view class="header-text">
-    <text class="page-overline">CERTIFICATES · 荣誉档案</text>
+    <text class="page-overline">CERTIFICATES</text>
     <text class="h1">我的证书</text>
     <text class="h2" wx:if="{{loading}}">正在检索档案…</text>
     <text class="h2" wx:else>共收藏 {{holderCount}} 件珍品<block wx:if="{{givenCount > 0}}"> · 赠出 {{givenCount}} 件</block></text>

@@ -168,7 +168,7 @@ view, text, image, slider { box-sizing: border-box; }
   border-radius: 40rpx; font-weight: bold; font-size: var(--fs-26);
 }
 .btn.retry { background: #222; color: #8A8A8A; border: 1px solid #444; }
-.btn.save { background: linear-gradient(135deg, #A8903C, var(--color-primary)); color: #1A1814; box-shadow: none; }
+.btn.save { background: var(--brass-400); color: #1A1814; box-shadow: none; }
 
 /* === 定制试摆模式 === */
 .container.custom-mode .scan-overlay { display: none; }
