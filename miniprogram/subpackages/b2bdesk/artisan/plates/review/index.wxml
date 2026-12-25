@@ -16,14 +16,14 @@
     <text>没有加载出来</text>
     <view class="workbench-btn-outline hp-retry" bindtap="refresh" hover-class="tap-press" hover-stay-time="80">再试一次</view>
   </view>
-  <view class="workbench-state" wx:elif="{{!list.length}}">{{tab === 'todo' ? '没有等你处理的' : tab === 'doing' ? '没有进行中的手绘' : '还没有手绘上线'}}</view>
+  <view class="workbench-state" wx:elif="{{!list.length}}">{{tab === 'todo' ? '没有等你处理的' : tab === 'doing' ? '没有进行中的手绘' : tab === 'live' ? '还没有手绘上线' : '图库里没有待排的手绘'}}</view>
 
   <view class="hp-card" wx:for="{{list}}" wx:key="no">
     <view class="hp-row">
       <text class="hp-name">{{item.nameZh}}</text>
       <text class="hp-status">{{item.statusText}}</text>
     </view>
-    <text class="hp-meta">{{item.day}} · {{item.artist}} · {{item.no}}</text>
+    <text class="hp-meta">{{item.day ? item.day + ' · ' : ''}}{{item.artist}}{{item.self ? ' · 自己上传' : ''}} · {{item.no}}</text>
     <view class="hp-reject" wx:if="{{item.guarded}}">这种提示受保护，上架前请再核对标本来源</view>
 
     <!-- 草图核对 -->
@@ -39,10 +39,15 @@
     <text class="hp-meta" wx:if="{{item.originalText}}">{{item.originalText}}</text>
     <text class="hp-meta" wx:if="{{item.medium}}">{{item.medium}} · {{item.sizeText}} · 参考 {{item.source}}</text>
     <text class="hp-brief" wx:if="{{item.memo}}">「{{item.memo}}」</text>
-    <text class="hp-tip" wx:if="{{item.status === 'plateReview'}}">和原画并排看颜色，看边缘有没有残留。通过后标本师才装标本。</text>
+    <text class="hp-tip" wx:if="{{item.status === 'plateReview'}}">{{item.self ? '自己上传的没有核对过草图，请连物种特征一起看。' : ''}}和原画并排看颜色，看边缘有没有残留。通过后标本师才装标本。</text>
+    <text class="hp-tip hr-goes" wx:if="{{item.goes}}">{{item.goes}}</text>
+    <view class="hr-check hr-check-in" wx:if="{{item.self && item.guarded && item.status === 'plateReview'}}" data-no="{{item.no}}" bindtap="onChecked" hover-class="tap-press-soft" hover-stay-time="80" aria-role="checkbox" aria-checked="{{checked[item.no]}}">
+      <view class="hr-check-box {{checked[item.no] ? 'is-on' : ''}}">{{checked[item.no] ? '✓' : ''}}</view>
+      <text>我已核对标本来源，确认可以用</text>
+    </view>
     <text class="hp-tip" wx:if="{{item.wait}}">{{item.wait}}</text>
 
-    <view class="hr-link" wx:if="{{item.status === 'mount' || item.status === 'finished' || item.status === 'live'}}" data-no="{{item.no}}" data-name="{{item.nameZh}}" bindtap="onLinkOpen" hover-class="tap-press-soft" hover-stay-time="80">
+    <view class="hr-link" wx:if="{{item.status === 'mount' || item.status === 'finished' || item.status === 'live' || item.status === 'library'}}" data-no="{{item.no}}" data-name="{{item.nameZh}}" bindtap="onLinkOpen" hover-class="tap-press-soft" hover-stay-time="80">
       <text>{{item.productId ? '已关联商品' : '还没有关联商品'}}</text><text class="hr-link-go">{{item.productId ? '更换 ›' : '去关联 ›'}}</text>
     </view>
 
@@ -53,10 +58,34 @@
     <view class="hr-acts" wx:elif="{{item.status === 'finished'}}">
       <view class="workbench-btn-primary {{busy ? 'is-disabled' : ''}}" data-no="{{item.no}}" bindtap="onPublish" hover-class="tap-press" hover-stay-time="80">排进 {{item.day}}</view>
     </view>
+    <view class="hr-acts" wx:elif="{{item.status === 'library'}}">
+      <view class="workbench-btn-primary {{busy ? 'is-disabled' : ''}}" data-no="{{item.no}}" bindtap="onPlaceOpen" hover-class="tap-press" hover-stay-time="80">排进日历</view>
+    </view>
     <view class="hr-acts" wx:elif="{{item.status === 'live'}}">
       <view class="workbench-btn-outline {{busy ? 'is-disabled' : ''}}" data-no="{{item.no}}" bindtap="onUnpublish" hover-class="tap-press" hover-stay-time="80">从日历下线</view>
     </view>
     <text class="hr-void" wx:if="{{item.status !== 'live'}}" data-no="{{item.no}}" data-kind="discard" bindtap="onAskReason" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">作废这件</text>
+  </view>
+  <view class="workbench-btn-outline hr-more" wx:if="{{more && !loading}}" bindtap="onMore" hover-class="tap-press" hover-stay-time="80">{{paging ? '正在取…' : '再看一些'}}</view>
+</view>
+
+<!-- 图库里的排进哪一天 -->
+<view class="ui-pop-mask" wx:if="{{place.open}}" bindtap="onPlaceClose">
+  <view class="ui-pop-sheet hr-pop" catchtap="noop">
+    <view class="ui-pop-grip"></view>
+    <text class="hr-pop-t">把「{{place.name}}」排进日历</text>
+    <view class="workbench-field">
+      <text class="workbench-field-label">哪一天</text>
+      <picker mode="date" value="{{place.date}}" start="2027-01-01" end="2027-12-31" bindchange="onPlaceDate">
+        <view class="workbench-picker"><text class="workbench-picker-text">{{place.day}}{{place.species ? ' · ' + place.species.nameZh : ''}}</text><text class="workbench-picker-chevron">›</text></view>
+      </picker>
+    </view>
+    <text class="hp-tip hr-pop-tip" wx:if="{{place.species && place.species.nameZh !== place.name}}">这一天的日签写的是「{{place.species.nameZh}}」，请确认画的就是它。</text>
+    <view class="hr-check" wx:if="{{place.species.guarded}}" bindtap="onPlaceSource" hover-class="tap-press-soft" hover-stay-time="80" aria-role="checkbox" aria-checked="{{place.sourceChecked}}">
+      <view class="hr-check-box {{place.sourceChecked ? 'is-on' : ''}}">{{place.sourceChecked ? '✓' : ''}}</view>
+      <text>这种提示受保护。我已核对标本来源，确认可以用</text>
+    </view>
+    <view class="workbench-btn-primary {{busy ? 'is-disabled' : ''}}" bindtap="onPlaceOk" hover-class="tap-press" hover-stay-time="80">排进这一天</view>
   </view>
 </view>
 
@@ -84,6 +113,7 @@
         <view class="workbench-picker"><text class="workbench-picker-text">{{assign.day}}{{assign.species ? ' · ' + assign.species.nameZh : ''}}</text><text class="workbench-picker-chevron">›</text></view>
       </picker>
     </view>
+    <text class="hp-tip hr-pop-tip" wx:if="{{assign.have}}">这一天已有：{{assign.have}}</text>
     <view class="hr-check" wx:if="{{assign.species.guarded}}" bindtap="onSource" hover-class="tap-press-soft" hover-stay-time="80" aria-role="checkbox" aria-checked="{{assign.sourceChecked}}">
       <view class="hr-check-box {{assign.sourceChecked ? 'is-on' : ''}}">{{assign.sourceChecked ? '✓' : ''}}</view>
       <text>这种提示受保护。我已核对标本来源，确认可以做</text>

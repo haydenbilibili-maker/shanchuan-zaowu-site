@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "手绘图库",
+  "navigationBarBackgroundColor": "#1A1814",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1A1814",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 200,
+  "usingComponents": { "app-toast": "/components/AppToast/index" }
+}

@@ -1,0 +1,31 @@
+<view class="hp-page" wx:if="{{ready}}">
+  <view class="hp-head">
+    <text class="hp-en">PLATE LIBRARY</text>
+    <text class="hp-cn">手绘图库</text>
+    <text class="hp-sub">终审通过的手绘都在这里。</text>
+  </view>
+
+  <input class="workbench-input" value="{{keyword}}" bindinput="onKeyword" bindconfirm="onSearch" confirm-type="search" maxlength="20" placeholder="搜名字" placeholder-class="workbench-ph" />
+  <view class="hl-tabs">
+    <view class="hl-tab {{kind === item.key ? 'is-on' : ''}}" wx:for="{{kinds}}" wx:key="key" data-key="{{item.key}}" bindtap="onKind" hover-class="tap-press" hover-stay-time="80">{{item.label}}</view>
+  </view>
+
+  <view class="workbench-state loading" wx:if="{{loading}}">加载中…</view>
+  <view class="workbench-state" wx:elif="{{failed}}">
+    <text>没有加载出来</text>
+    <view class="workbench-btn-outline hp-retry" bindtap="refresh" hover-class="tap-press" hover-stay-time="80">再试一次</view>
+  </view>
+  <view class="workbench-state" wx:elif="{{!list.length}}">{{asked ? '没有找到，换个名字试试' : '还没有手绘'}}</view>
+
+  <view class="hl-grid">
+    <view class="hl-cell" wx:for="{{list}}" wx:key="no" data-i="{{index}}" bindtap="onOpen" hover-class="tap-press" hover-stay-time="80">
+      <view class="hl-pic"><image wx:if="{{item.plate.url && !item.bad}}" src="{{item.plate.url}}" mode="aspectFit" lazy-load data-i="{{index}}" binderror="onImgError" /></view>
+      <text class="hl-name">{{item.nameZh}}</text>
+      <text class="hl-meta">{{item.artist}}</text>
+      <text class="hl-meta {{item.live ? 'is-live' : ''}}">{{item.live ? '日历 ' + item.day : '图库'}}</text>
+    </view>
+  </view>
+  <text class="hl-end" wx:if="{{paging}}">正在取…</text>
+</view>
+
+<app-toast show="{{toast.show}}" title="{{toast.title}}" bind:close="onToastClose" />

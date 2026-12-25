@@ -301,6 +301,7 @@
         "artisan/plates/index",
         "artisan/plates/edit/index",
         "artisan/plates/review/index",
+        "artisan/plates/library/index",
         "investor/index",
         "shareholder/index"
       ]

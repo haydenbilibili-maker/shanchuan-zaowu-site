@@ -14,11 +14,15 @@
 
 ## 状态
 
-`sketch` 待交草图 → `sketchReview` 草图待核对 → `paint` 待拍手绘 → `plateReview` 待终审 → `mount` 可以装裱 → `finished` 待排期 → `live` 已上线；`void` 已作废。
+`sketch` 待交草图 → `sketchReview` 草图待核对 → `paint` 待拍手绘 → `plateReview` 待终审 → `mount` 可以装裱 → `finished` 待排期 → `live` 已上线；`library` 已入图库（自主上传的，通过了但没排上日历）；`void` 已作废。
+
+自主上传从 `paint` 开始，终审通过直接到 `live` 或 `library`。
 
 ## 字段
 
-- `mmdd` / `nameZh` / `nameLatin` / `guarded`：日历上的一天与物种；`guarded` = 提示受保护，派单时须确认已核对标本来源
+- `mmdd` / `nameZh` / `nameLatin` / `guarded`：日历上的一天与物种（自主上传没对上日历时 `mmdd` 为空）；`guarded` = 提示受保护，派单时须确认已核对标本来源
+- `origin`：`assign` 派单 | `self` 标本师自主上传（2026-12-25 以前的没有这个字段，按派单算）
+- `sourceChecked`：自主上传的受保护物种，终审时已核对来源
 - `framerId` / `artistOpenid` / `artistName`：执笔标本师
 - `brief` 派单要求；`reject` 最近一次退回原因
 - `sketch` / `original` / `plate` / `work`：`{ fileID, bytes, width, height, type, alpha }`（草图 / 原图 / 日签用图 / 装裱后成品照）

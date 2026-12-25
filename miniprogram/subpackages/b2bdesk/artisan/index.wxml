@@ -158,7 +158,7 @@
         </view>
         <view class="module-card-body">
           <text class="module-title">手绘图版</text>
-          <text class="module-desc">拍手绘、去纸底，通过后放上博物日历</text>
+          <text class="module-desc">交派给你的手绘，也可以自己上传</text>
         </view>
         <text class="module-chevron">›</text>
       </view>

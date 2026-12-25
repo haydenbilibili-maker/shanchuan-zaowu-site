@@ -24,3 +24,16 @@ page { background: var(--color-bg); color: var(--color-text-body); }
 .hp-reject { margin-top: 20rpx; padding: 16rpx 20rpx; border-radius: 8rpx; background: rgba(200, 84, 68, 0.12); font-size: var(--fs-24); line-height: 1.6; color: #e09a8c; }
 .hp-tip { display: block; margin-top: 20rpx; font-size: var(--fs-24); line-height: 1.6; color: var(--color-text-secondary); }
 .hp-act { margin-top: 20rpx; }
+
+/* 自主上传 */
+.hp-top { display: flex; gap: 16rpx; margin-top: 28rpx; }
+.hp-top > view { flex: 1; min-width: 0; }
+.hp-drop { display: block; padding: 24rpx 0 0; text-align: center; font-size: var(--fs-24); color: var(--color-text-secondary); }
+.hp-pop { padding-left: 32rpx; padding-right: 32rpx; padding-bottom: calc(36rpx + env(safe-area-inset-bottom)); }
+.hp-pop-t { display: block; margin: 28rpx 0; font-family: var(--font-brand); font-size: var(--fs-34); font-weight: 600; color: var(--mat-paper-tone); }
+.hp-picks { display: flex; flex-wrap: wrap; gap: 12rpx; margin: -8rpx 0 24rpx; }
+.hp-pick { padding: 18rpx 24rpx; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.4); font-size: var(--fs-26); color: var(--brass-200); }
+.hp-match { margin: 0 0 28rpx; padding: 20rpx 24rpx; border-radius: 8rpx; background: rgba(196, 167, 108, 0.12); }
+.hp-match.is-none { padding: 0; background: none; }
+.hp-match-t { display: block; font-size: var(--fs-28); color: var(--brass-200); }
+.hp-match-d { display: block; font-size: var(--fs-24); line-height: 1.6; color: var(--color-text-secondary); }

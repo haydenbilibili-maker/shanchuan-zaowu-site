@@ -31,3 +31,8 @@
 .hr-product-s { display: block; margin-top: 6rpx; font-size: var(--fs-24); color: var(--color-text-secondary); }
 .hr-pop { padding-left: 32rpx; padding-right: 32rpx; padding-bottom: calc(36rpx + env(safe-area-inset-bottom)); }
 .hr-pop > .hr-pop-t { margin-top: 28rpx; }
+
+.hr-goes { color: var(--brass-200); }
+.hr-check.hr-check-in { margin: 20rpx 0 0; }
+.hr-pop-tip { margin: -8rpx 0 28rpx; }
+.hr-more { margin: 8rpx 0 24rpx; }

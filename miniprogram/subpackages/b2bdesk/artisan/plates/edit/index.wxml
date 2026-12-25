@@ -2,7 +2,7 @@
   <view class="pe-head">
     <view class="pe-head-l">
       <text class="pe-name">{{nameZh}}</text>
-      <text class="pe-meta">{{day}} · {{no}}</text>
+      <text class="pe-meta">{{day ? day + ' · ' : ''}}{{no}}</text>
     </view>
     <text class="pe-back" wx:if="{{step !== 'pick' && step !== 'done'}}" bindtap="onBack" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">‹ 上一步</text>
   </view>
@@ -70,8 +70,8 @@
   <block wx:if="{{step === 'send'}}">
     <view class="pe-sheet">
       <view class="pe-sheet-l">
-        <text class="pe-sheet-m">{{monthText}}</text>
-        <text class="pe-sheet-d">{{dayNum}}</text>
+        <text class="pe-sheet-m">{{day ? monthText : '手绘图库'}}</text>
+        <text class="pe-sheet-d" wx:if="{{day}}">{{dayNum}}</text>
         <text class="pe-sheet-n">{{nameZh}}</text>
       </view>
       <view class="pe-sheet-r">
@@ -89,7 +89,7 @@
 
   <view class="pe-done" wx:if="{{step === 'done'}}">
     <text class="pe-done-t">已提交终审</text>
-    <text class="pe-done-d">通过后，列表里会显示「可以装裱」。在那之前，先别装标本。</text>
+    <text class="pe-done-d">{{self ? (day ? '通过后收进图库；' + day + '还空着的话，会自动排进博物日历。' : '通过后收进手绘图库。') : '通过后，列表里会显示「可以装裱」。'}}在那之前，先别装标本。</text>
     <view class="workbench-btn-primary pe-btn" bindtap="onDone" hover-class="tap-press" hover-stay-time="80">知道了</view>
   </view>
 

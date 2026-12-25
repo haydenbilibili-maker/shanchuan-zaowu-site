@@ -9,6 +9,8 @@
  *  H5 顾客端只读：没到日子（北京时间）不给图；不带 openid、原图、买家、价格；在售与否跟商品库存走
  *  H6 图片处理：斜拍也能还原比例（误差 < 1.5%）、纸底去净、围住的白花瓣保留、擦掉 / 找回生效
  *  H7 接线：物种表与日历一致、集合三处同步、规则全拒、入口仅超管、原图不压缩、日历先线描后手绘且失败回线描
+ *  H8 自主上传：没有档案不能传；跳过草图、仍要超管终审；对上日历且那天空着 → 直接上线，否则进图库；受保护物种终审时核对；
+ *     图库可由超管排期、下线回图库；自己只能撤自己起的、还没交的；图库不给原图与参考来源；同名才算对上
  * --selftest：逐条内存注入，全部应被抓到（不写盘）
  */
 import { existsSync, readFileSync } from 'node:fs'
@@ -27,6 +29,7 @@ const FILES = {
   edit: MP + 'subpackages/b2bdesk/artisan/plates/edit/index.js',
   review: MP + 'subpackages/b2bdesk/artisan/plates/review/index.js',
   list: MP + 'subpackages/b2bdesk/artisan/plates/index.js',
+  lib: MP + 'subpackages/b2bdesk/artisan/plates/library/index.js',
   roles: MP + 'utils/workspaceRoles.js',
   hub: MP + 'subpackages/manager/manager/hubNav.js',
   cfg: MP + 'subpackages/manager/manager/managerPageConfig.js',
@@ -56,20 +59,23 @@ function memDb(tables) {
     const c = w[k]
     if (c && c.__op === 'neq') return row[k] !== c.v
     if (c && c.__op === 'in') return c.v.includes(row[k])
+    if (c && c.__op === 're') return new RegExp(c.v.regexp, c.v.options).test(row[k])
     return row[k] === c
   })
   const copy = (x) => JSON.parse(JSON.stringify(x))
   return {
+    RegExp: (v) => op('re', v),
     command: { neq: (v) => op('neq', v), in: (v) => op('in', v) },
     collection(name) {
       const T = (tables[name] = tables[name] || [])
-      const query = (w, sort, lim) => ({
-        orderBy: (k, d) => query(w, [k, d], lim),
-        limit: (n) => query(w, sort, n),
+      const query = (w, sort, lim, from = 0) => ({
+        orderBy: (k, d) => query(w, [k, d], lim, from),
+        limit: (n) => query(w, sort, n, from),
+        skip: (n) => query(w, sort, lim, n),
         get: async () => {
           let r = T.filter((x) => hit(x, w))
           if (sort) r = r.slice().sort((a, b) => (a[sort[0]] < b[sort[0]] ? -1 : a[sort[0]] > b[sort[0]] ? 1 : 0) * (sort[1] === 'desc' ? -1 : 1))
-          return { data: copy(r.slice(0, lim || 100)) }
+          return { data: copy(r.slice(from, from + (lim || 100))) }
         },
         update: async ({ data }) => {
           const r = T.filter((x) => hit(x, w))
@@ -204,6 +210,105 @@ async function checkCore(S, e) {
   need(!c.days.length && !c.plates.length, 'H5 下线后不应再出现')
 }
 
+async function checkSelf(S, e) {
+  const need = (cond, msg) => { if (!cond) e.push(msg) }
+  const species = run(S.species)
+  const core = run(S.core, (p) => (p === './calendarSpecies' ? species : {}))
+  const T = { framers: [{ _id: 'f1', name: '林', staffOpenid: 'art1' }, { _id: 'f3', name: '周', staffOpenid: 'art3' }], products: [] }
+  const files = {}
+  let clock = Date.parse('2027-01-01T00:00:00Z')
+  const P = core.createPlates({ db: memDb(T), download: async (id) => { if (!files[id]) throw new Error('404'); return files[id] }, now: () => (clock += 1000) })
+  const art = { openid: 'art1', name: '林' }
+  const adm = { openid: 'adm', name: '超管' }
+  const row = (no) => T.hand_plates.find((r) => r._id === no)
+  const bad = async (label, fn, code) => {
+    const before = JSON.stringify(T)
+    try { await fn(); e.push(`${label}：应被拒绝`) } catch (x) {
+      if (code && x.code !== code) e.push(`${label}：拒绝原因不对（${x.code} ${x.message}）`)
+      if (!/[\u4e00-\u9fa5]/.test(x.message)) e.push(`${label}：提示不是中文大白话（${x.message}）`)
+    }
+    if (JSON.stringify(T) !== before) e.push(`${label}：被拒绝仍写了库`)
+  }
+  const send = async (who, no) => {
+    const big = jpg(3000, 4000, 50)
+    const o = `cloud://e.b/hand-plates/${no}/original_a.jpg`
+    const p = `cloud://e.b/hand-plates/${no}/plate_a.png`
+    files[o] = big
+    files[p] = png(1200, 1200, true)
+    await P.submitPlate(who, { no, originalID: o, originalBytes: big.length, plateID: p, medium: '水彩', sizeText: 'A4', source: '私人参考照' })
+  }
+  const make = async (nameZh, who = art, nameLatin) => { const r = await P.createSelf(who, { nameZh, nameLatin }); await send(who, r.no); return r.no }
+
+  await bad('H8 没有标本师档案也能传', () => P.createSelf({ openid: 'x' }, { nameZh: '梅' }))
+  await bad('H8 没写画的是什么', () => P.createSelf(art, { nameZh: ' ' }))
+  const zh = (n) => (core.matchSpecies(n) || {}).mmdd
+  need(zh('迎春花') === '0204' && zh(' 迎春花 标本') === '0204' && !zh('迎春') && !zh('不存在的花'), 'H8 名字完全对得上才算同一种')
+  need((core.matchSpecies('梅花', 'Prunus mume') || {}).mmdd === '0107', 'H8 学名对得上也算')
+  const m = await P.match({ keyword: '蝶' })
+  need(m.species.length === 6 && !m.exact && m.species.every((s) => /蝶/.test(s.nameZh)), 'H8 只打了一个字不该自动对上，应给几个备选')
+
+  // 对得上、那天空着 → 终审通过直接上线
+  const a = await P.createSelf(art, { nameZh: '迎春花' })
+  need(a.mmdd === '0204' && row(a.no).status === 'paint' && row(a.no).origin === 'self' && row(a.no).artistName === '林', 'H8 自主上传应直接到「待拍手绘」并带上日历那天')
+  await bad('H8 没交就终审', () => P.reviewPlate(adm, { no: a.no, pass: true }), 'BAD_STATUS')
+  await send(art, a.no)
+  need(!(await P.calendar()).days.length, 'H8 没过终审不能出现在日历')
+  await bad('H8 自己终审自己上传的', () => P.reviewPlate(art, { no: a.no, pass: true }), 'SELF_REVIEW')
+  let out = await P.reviewPlate(adm, { no: a.no, pass: true })
+  need(out.status === 'live' && out.mmdd === '0204' && (await P.calendar()).days.join() === '0204', 'H8 对得上且那天空着，通过后应自动进日历')
+  need((await P.match({ keyword: '迎春花' })).exact.taken === true, 'H8 应提示这一天已有别的手绘')
+
+  // 同一天第二张 → 图库；不顶掉已上线的
+  const b = await make('迎春花')
+  out = await P.reviewPlate(adm, { no: b, pass: true })
+  need(out.status === 'library' && row(a.no).status === 'live' && row(b).status === 'library', 'H8 那天已有手绘，应进图库而不是顶掉')
+  await bad('H8 从图库排到已占用的一天', () => P.publish(adm, { no: b }))
+  // 对不上 → 图库 → 超管指定一天；下线回图库
+  const c = await make('我画的小花')
+  await P.reviewPlate(adm, { no: c, pass: true })
+  need(row(c).status === 'library' && row(c).mmdd === '', 'H8 对不上日历，应进图库')
+  await bad('H8 没选日子就排', () => P.publish(adm, { no: c }))
+  await bad('H8 排到受保护的一天没核对', () => P.publish(adm, { no: c, mmdd: '0104' }), 'GUARDED')
+  await P.publish(adm, { no: c, mmdd: '0107' })
+  need(row(c).status === 'live' && row(c).nameZh === '梅' && row(c).mmdd === '0107', 'H8 图库排期后应跟日历同名同日')
+  await P.unpublish(adm, { no: c })
+  need(row(c).status === 'library', 'H8 自主上传的下线后应回图库')
+  // 受保护
+  const g = await make('鹦鹉螺')
+  await bad('H8 受保护的没核对来源就通过', () => P.reviewPlate(adm, { no: g, pass: true }), 'GUARDED')
+  await P.reviewPlate(adm, { no: g, pass: true, sourceChecked: true })
+  need(row(g).status === 'live', 'H8 核对过来源应能通过')
+  // 退回、撤掉
+  const d = await make('山茶')
+  await P.reviewPlate(adm, { no: d, pass: false, reason: '边缘没去净' })
+  need(row(d).status === 'paint', 'H8 退回应回到待拍')
+  await bad('H8 撤别人的', () => P.withdraw({ openid: 'art3' }, { no: d }), 'FORBIDDEN')
+  await bad('H8 撤已经上线的', () => P.withdraw(art, { no: a.no }), 'BAD_STATUS')
+  await P.withdraw(art, { no: d })
+  need(row(d).status === 'void', 'H8 自己起的、没交的应能撤')
+  const job = await P.assign(adm, { mmdd: '0306', framerId: 'f1' })
+  Object.assign(row(job.no), { status: 'paint' })
+  await bad('H8 撤掉派单', () => P.withdraw(art, { no: job.no }))
+  // 图库
+  const ids = async (ev) => (await P.library(ev)).rows.map((r) => r._id).sort().join()
+  need((await ids({})) === [a.no, b, c, g].sort().join(), 'H8 图库应是终审通过的全部，不含在途与作废')
+  need((await ids({ kind: 'live' })) === [a.no, g].sort().join() && (await ids({ kind: 'free' })) === [b, c].sort().join(), 'H8 图库筛选不对')
+  need((await ids({ keyword: '鹦鹉' })) === g && (await ids({ keyword: '.*' })) === '', 'H8 图库搜索不对')
+  for (let i = 0; i < 31; i++) T.hand_plates.push({ ...row(b), _id: `SH-P-9${String(i).padStart(3, '0')}`, updatedAt: i })
+  const p1 = await P.library({})
+  const p2 = await P.library({ skip: p1.rows.length })
+  need(p1.more && !p2.more && new Set([...p1.rows, ...p2.rows].map((r) => r._id)).size === 35, 'H8 图库翻页有漏或重复')
+  T.hand_plates = T.hand_plates.filter((r) => !/SH-P-9/.test(r._id))
+  for (let i = 0; i < 10; i++) await P.createSelf({ openid: 'art3', name: '周' }, { nameZh: '草' + i })
+  await bad('H8 没拍完的越攒越多', () => P.createSelf({ openid: 'art3', name: '周' }, { nameZh: '草' }))
+  // 接口层
+  const lib = (/async function library\(ev\) \{[\s\S]*?\n\}/.exec(S.index) || [''])[0]
+  need(lib && !/original|sketch|source|reject|brief/.test(lib), 'H8 给所有标本师看的图库不能带原图、参考来源、退回原因')
+  const list = (S.index.match(/const ARTIST = \[([^\]]*)\]/) || ['', ''])[1]
+  need(['match', 'createSelf', 'withdraw', 'library'].every((x) => list.includes(`'${x}'`)) && /const ADMIN = \[[^\]]*'stock'/.test(S.index), 'H8 自主上传是标本师动作、图库排期是超管动作')
+  need(/guardArtisanWorkspace\(\)/.test(S.lib) && /plates\/library\/index"/.test(S.app), 'H8 图库页缺门禁或没登记')
+}
+
 function checkProcess(S, e) {
   const need = (cond, msg) => { if (!cond) e.push(msg) }
   const P = run(S.proc)
@@ -283,7 +388,7 @@ function checkWiring(S, e) {
   need(/guardArtisanWorkspace\(\)/.test(S.edit) && /guardArtisanWorkspace\(\)/.test(S.list), 'H7 标本师页必须先判身份')
   need(/sizeType: \['original'\]/.test(S.api) && !/compressImage|'compressed'/.test(S.api + S.edit), 'H3 原图不得压缩')
   need(/originalBytes: this\._original\.bytes/.test(S.edit), 'H3 提交要带原图字节数给服务端核对')
-  ;[S.edit, S.review, S.list, S.api].forEach((c) => need(!/wx\.show(Toast|Modal|Loading)\(/.test(c), 'H7 新页面不用系统弹框'))
+  ;[S.edit, S.review, S.list, S.lib, S.api].forEach((c) => need(!/wx\.show(Toast|Modal|Loading)\(/.test(c), 'H7 新页面不用系统弹框'))
   need(/art-line[^>]*wx:if="\{\{plate\}\}"/.test(S.calWxml) && /onHandError\(\) \{\s*this\.setData\(\{ hand: null, handReady: false/.test(S.calJs), 'H7 日历应先出线描、手绘失败回线描')
   need(/if \(hand\) \{\s*ctx\.drawImage\(hand/.test(S.card) && /handImg: local \? await loadImage/.test(S.card), 'H7 分享卡 / 海报：有手绘用手绘，没下载到用线描')
   need(/module\.exports = \{[^}]*toLocalPath/.test(S.shareCard), 'H7 下载函数要导出，否则分享卡画不出手绘')
@@ -293,6 +398,7 @@ function checkWiring(S, e) {
 async function check(S) {
   const e = []
   try { await checkCore(S, e) } catch (x) { e.push('规则真跑中断：' + x.message) }
+  try { await checkSelf(S, e) } catch (x) { e.push('H8 自主上传真跑中断：' + x.message) }
   try { checkProcess(S, e) } catch (x) { e.push('图片处理中断：' + x.message) }
   try { checkWiring(S, e) } catch (x) { e.push('接线核对中断：' + x.message) }
   return e
@@ -307,10 +413,10 @@ if (process.argv.includes('--selftest')) {
     ['不核对原图字节数', rep('core', 'if (Number(ev.originalBytes) !== original.bytes) throw', 'if (false) throw')],
     ['小图也收', rep('core', 'const MIN_EDGE = 1600', 'const MIN_EDGE = 100')],
     ['不查目录', rep('core', "|| path.indexOf(`hand-plates/${no}/`) !== 0", '')],
-    ['终审前能交成品照', rep('core', "move(row, ['mount', 'finished'], { status: 'finished'", "move(row, ['plateReview', 'mount', 'finished'], { status: 'finished'")],
+    ['终审前能交成品照', rep('core', "move(row, ['mount', 'finished', 'library'], {", "move(row, ['plateReview', 'mount', 'finished', 'library'], {")],
     ['退回不要原因', rep('core', 'if (r.length < 2) throw', 'if (false) throw')],
     ['受保护不拦', rep('core', 'if (sp.guarded && ev.sourceChecked !== true) throw', 'if (false) throw')],
-    ['同一天两张', rep('core', 'if (same.data && same.data.length && same.data[0]._id !== row._id) {', 'if (false) {')],
+    ['同一天两张', rep('core', 'if (used && used !== row._id) throw', 'if (false) throw')],
     ['没到日子就给图', rep('core', 'r.plate && dateOf(r.mmdd) <= today', 'r.plate')],
     ['按 UTC 判日期', rep('core', '+ 8 * 3600 * 1000', '')],
     ['顾客端带出 openid', rep('core', 'no: r._id, mmdd: r.mmdd, artist: r.artistName, framerId', 'no: r._id, artistOpenid: r.artistOpenid, mmdd: r.mmdd, artist: r.artistName, framerId')],
@@ -326,6 +432,14 @@ if (process.argv.includes('--selftest')) {
     ['原图被压缩', rep('api', "sizeType: ['original']", "sizeType: ['compressed']")],
     ['物种表过期', rep('species', '迎春花', '迎春')],
     ['下载函数没导出', rep('shareCard', '  toLocalPath,\n', '')],
+    ['自主上传不用终审', rep('core', "brief: '', status: 'paint', reject: '', rev: 0,", "brief: '', status: 'library', reject: '', rev: 0,")],
+    ['对上了也不进日历', rep('core', "const day = row.mmdd && !(await liveOn(row.mmdd)) ? row.mmdd : ''", "const day = ''")],
+    ['同一天顶上去', rep('core', '!(await liveOn(row.mmdd))', 'true')],
+    ['名字像就算对上', rep('core', 'zh && nameKey(s[0]) === zh', 'zh && nameKey(s[0]).indexOf(zh) !== -1')],
+    ['自主上传不核对受保护', rep('core', 'if (row.guarded && ev.sourceChecked !== true) throw', 'if (false) throw')],
+    ['能撤派单', rep('core', "if (row.origin !== 'self') throw", 'if (false) throw')],
+    ['图库混进没过审的', rep('core', "const APPROVED = ['mount'", "const APPROVED = ['paint', 'mount'")],
+    ['图库带出原图', rep('index', 'plate: r.plate, work: r.work })) }', 'plate: r.plate, original: r.original, work: r.work })) }')],
     ['手绘失败留空白', rep('calJs', 'this.setData({ hand: null, handReady: false, handOpen: false })', '')]
   ]
   let miss = 0
