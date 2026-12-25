@@ -1,6 +1,7 @@
 /**
  * 购物车 Tab 与列表刷新辅助
  */
+const { pagedGet } = require('./pagedGet')
 const { ensureOpenId } = require('./orderScope')
 
 /**
@@ -78,8 +79,8 @@ async function fetchCartCount(app) {
   if (!openid) return null
   try {
     const db = wx.cloud.database()
-    const res = await db.collection('collections').where({ _openid: openid }).limit(100).get()
-    const list = (res.data || []).filter((item) => {
+    const rows = await pagedGet(() => db.collection('collections').where({ _openid: openid }).orderBy('_id', 'asc'), 100)
+    const list = rows.filter((item) => {
       if (!item || item.type === 'wishlist' || item.type === 'favorite') return false
       return !item.type || item.type === 'product' || item.type === 'activity' || item.type === 'course'
     })

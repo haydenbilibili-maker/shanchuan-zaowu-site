@@ -3,7 +3,8 @@
  * 统一的数据获取接口，供AI功能使用
  * 优化：订单数据优先从财务报表获取，确保数据一致性
  */
-import { getCollectionData, countCollection, COLLECTIONS } from '../cloud'
+// 这里必须用会抛错的读取：getCollectionData / countCollection 把失败吞成 [] / 0，degradedSources 就永远是空的
+import { fetchCollectionLimit, cdnCount, COLLECTIONS } from '../cloud'
 import { fetchFinancialData } from './financialData'
 import { excludeExchangeOrders } from './orderFilters'
 import { safeWarn } from './safeStorage.js'
@@ -34,13 +35,13 @@ export async function fetchStoreData(showMessage = false, options = {}) {
       'productCount', 'orderCount', 'userCount'
     ]
     const results = await Promise.allSettled([
-      getCollectionData(COLLECTIONS.PRODUCTS, { limit: 1000 }),
-      getCollectionData(COLLECTIONS.ORDERS, { limit: 500 }),
-      getCollectionData(COLLECTIONS.USERS, { limit: 1000 }),
-      getCollectionData(COLLECTIONS.ACTIVITIES, { limit: 100 }),
-      countCollection(COLLECTIONS.PRODUCTS),
-      countCollection(COLLECTIONS.ORDERS),
-      countCollection(COLLECTIONS.USERS)
+      fetchCollectionLimit(COLLECTIONS.PRODUCTS, { limit: 1000 }),
+      fetchCollectionLimit(COLLECTIONS.ORDERS, { limit: 500, orderBy: [{ field: 'createTime', direction: 'desc' }] }),
+      fetchCollectionLimit(COLLECTIONS.USERS, { limit: 1000 }),
+      fetchCollectionLimit(COLLECTIONS.ACTIVITIES, { limit: 100 }),
+      cdnCount(COLLECTIONS.PRODUCTS),
+      cdnCount(COLLECTIONS.ORDERS),
+      cdnCount(COLLECTIONS.USERS)
     ])
     const degradedSources = results
       .map((r, i) => (r.status === 'rejected' ? SOURCE_LABELS[i] : null))

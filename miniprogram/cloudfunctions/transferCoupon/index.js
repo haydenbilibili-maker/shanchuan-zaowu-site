@@ -16,6 +16,7 @@ exports.main = async (event, context) => {
     targetOpenid   // 接收者openid
   } = event
 
+  if (!openid) return { success: false, msg: '请先登录' }
   if (!userCouponId || !targetOpenid) {
     return {
       success: false,
@@ -82,13 +83,21 @@ exports.main = async (event, context) => {
     }
 
     // 6. 更新优惠券所有者
-    await db.collection('user_coupons').doc(userCouponId).update({
+    // 条件更新：检查之后若已被下单锁定 / 核销 / 转走，不能再转
+    const moved = await db.collection('user_coupons').where({
+      _id: userCouponId,
+      _openid: openid,
+      status: userCoupon.status
+    }).update({
       data: {
         _openid: targetOpenid,
         transferTime: db.serverDate(),
         transferFrom: openid
       }
     })
+    if (!moved || !moved.stats || moved.stats.updated !== 1) {
+      return { success: false, msg: '优惠券状态已变化，请刷新后重试' }
+    }
 
     // 7. 记录转赠行为
     await db.collection('user_behaviors').add({

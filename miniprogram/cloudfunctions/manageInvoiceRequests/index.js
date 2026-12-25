@@ -298,7 +298,8 @@ async function markIssued(event, actor) {
   if (!loaded.ok) return fail(loaded.msg, { item: loaded.item })
 
   const data = loaded.data
-  const fromApproval = !!(event && event._fromApproval)
+  // 「审批已通过」只认审批中心的云函数互调；小程序直调自带该字段不算数，否则可绕过上级审批
+  const fromApproval = !!(event && event._fromApproval) && isNonClientSource()
   const ws = actorWorkspaceRole(actor)
   const approverRole = fromApproval ? null : resolveApproverRole(ACTION.INVOICE_ISSUE, ws)
 

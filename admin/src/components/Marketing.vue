@@ -521,8 +521,8 @@ const refreshData = async () => {
   loading.value = true
   previewItem.value = {}
   const colName = getCollectionName()
-  if (!colName) {
-    // 未映射的 tab：宁可空着，也不去读一个「碰巧」的集合
+  if (!colName || missingCollection.value) {
+    // 未映射的 tab：宁可空着，也不去读一个「碰巧」的集合；线上未建的集合页顶已有提示，不再去读
     listData.value = []
     loading.value = false
     return

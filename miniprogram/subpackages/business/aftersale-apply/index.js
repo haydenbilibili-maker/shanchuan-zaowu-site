@@ -1,5 +1,6 @@
 const app = getApp();
 const db = wx.cloud.database();
+const { leaveLater } = require('../../../utils/util')
 const { ensureOpenId, isOrderOwnedBy, denyOrderAccess } = require('../../../utils/orderScope');
 const { openAppModal } = require('../../../utils/appModal')
 const { pageShareAppMessage } = require('../../../utils/brandShareCard')
@@ -39,7 +40,7 @@ Page({
     const orderId = String((options && (options.id || options.orderId)) || '').trim();
     if (!orderId) {
       wx.showToast({ title: '缺少订单', icon: 'none' });
-      setTimeout(() => wx.navigateBack({ fail: () => {} }), 400);
+      leaveLater(this, () => wx.navigateBack({ fail: () => {} }), 400);
       return;
     }
     this.setData({ orderId });
@@ -54,7 +55,7 @@ Page({
       const order = res.data;
       const openid = (app.globalData && app.globalData.openid) || '';
       if (!order || !isOrderOwnedBy(order, openid)) {
-        denyOrderAccess();
+        denyOrderAccess(this);
         return;
       }
       const check = canUserRequestRefund(order);
@@ -246,7 +247,7 @@ Page({
         return;
       }
       wx.showToast({ title: result.msg || '已提交', icon: 'success' });
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => {
             wx.redirectTo({

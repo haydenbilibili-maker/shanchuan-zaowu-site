@@ -3,6 +3,9 @@ const {
   getCachedContentDisplayFlags,
   toastStoredValueClosed
 } = require('../../../../utils/contentDisplayFlags')
+const { leaveLater } = require('../../../../utils/util')
+/** 组件没有 route，按宿主页判断顾客是否还在（只有钱包页用它） */
+const HOST = { route: 'subpackages/business/wallet-hub/index' }
 const { isLocalLoggedOut, resumeLocalSession, ensureSession } = require('../../../../utils/userSession')
 const walletCopy = require('./walletCopy')
 const { LEDGER_ICONS } = require('./ledger-icons')
@@ -317,7 +320,7 @@ const _pageCfg = {
       if (!flags.showStoredValue) {
         toastStoredValueClosed()
         this.setData({ allowed: false, checking: false })
-        setTimeout(() => {
+        leaveLater(HOST, () => {
           wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) })
         }, 400)
         return
@@ -336,7 +339,7 @@ const _pageCfg = {
     } catch (e) {
       toastStoredValueClosed()
       this.setData({ allowed: false, checking: false })
-      setTimeout(() => {
+      leaveLater(HOST, () => {
         wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) })
       }, 400)
     }
@@ -539,7 +542,7 @@ const _pageCfg = {
       if (accountResult.code === 'STORED_VALUE_DISABLED' || accountResult.enabled === false) {
         toastStoredValueClosed()
         this.setData({ allowed: false, loading: false })
-        setTimeout(() => {
+        leaveLater(HOST, () => {
           wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) })
         }, 400)
         return

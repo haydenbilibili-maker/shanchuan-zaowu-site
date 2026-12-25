@@ -2,6 +2,7 @@
 const app = getApp();
 const db = wx.cloud.database();
 const _ = db.command;
+const { pagedGet } = require('../../../../utils/pagedGet')
 const { trackBehavior } = require('../../../../utils/trackBehavior');
 const { getPageNavInsets } = require('../../utils/pageNav');
 const { ensureOpenId } = require('../../../../utils/orderScope');
@@ -40,6 +41,7 @@ Page({
     headerHeight: 88,
 
     ordersLoading: true,
+    ordersError: false,
     orders: [],
     showOrderSheet: false,
 
@@ -82,7 +84,7 @@ Page({
   },
 
   async loadInvoicableOrders() {
-    this.setData({ ordersLoading: true });
+    this.setData({ ordersLoading: true, ordersError: false });
     try {
       const openid = await ensureOpenId(app);
       if (!openid) {
@@ -91,17 +93,15 @@ Page({
         return;
       }
 
-      const res = await db
+      const rows = await pagedGet(() => db
         .collection('orders')
         .where({
           _openid: openid,
           status: _.in(GMV_STATUSES)
         })
-        .orderBy('createTime', 'desc')
-        .limit(50)
-        .get();
+        .orderBy('createTime', 'desc'), 100);
 
-      const orders = (res.data || []).map((item) => ({
+      const orders = rows.map((item) => ({
         ...item,
         productSummary: buildProductSummary(item.products),
         createTimeStr: formatOrderTime(item.createTime || item.paidTime),
@@ -113,7 +113,7 @@ Page({
       this.applyPrefill(orders);
     } catch (e) {
       console.error('loadInvoicableOrders failed:', e);
-      this.setData({ orders: [], ordersLoading: false });
+      this.setData({ orders: [], ordersLoading: false, ordersError: true });
       this.applyPrefillFromOptions();
       wx.showToast({ title: '订单加载失败', icon: 'none' });
     }

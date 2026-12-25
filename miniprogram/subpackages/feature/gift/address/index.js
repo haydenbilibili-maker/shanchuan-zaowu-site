@@ -1,3 +1,4 @@
+const { leaveLater } = require('../../../../utils/util')
 const { openAppModal } = require('../../../../utils/appModal')
 const {
   fetchContentDisplayFlags,
@@ -37,7 +38,7 @@ Page({
       const { flags } = await fetchContentDisplayFlags()
       if (!flags.showGift) {
         toastGiftClosed()
-        setTimeout(() => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) }), 400)
+        leaveLater(this, () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) }), 400)
         return
       }
       this.setData({ ready: true })

@@ -2,6 +2,7 @@
 const app = getApp();
 const db = wx.cloud.database();
 const _ = db.command;
+const { pagedGet } = require('../../utils/pagedGet')
 const { buildCouponSheet } = require('./couponSheetView');
 const { formatPrice, getFirstImage } = require('../../utils/util');
 const { navigateToProductDetail } = require('../../utils/productDetailNav');
@@ -312,10 +313,8 @@ Page(withAppModal({
   // 🟢 加载收藏夹列表
   async loadFolders() {
     try {
-      const res = await db.collection('collection_folders')
-        .orderBy('createTime', 'desc')
-        .get();
-      this.setData({ folders: res.data });
+      const folders = await pagedGet(() => db.collection('collection_folders').orderBy('createTime', 'desc'), 100);
+      this.setData({ folders });
     } catch (err) {
       console.error('加载收藏夹失败:', err);
     }
@@ -549,12 +548,11 @@ Page(withAppModal({
 
     let raw = [];
     try {
-      const res = await db.collection('collections').where(baseWhere).orderBy('createTime', 'desc').limit(100).get();
-      raw = res.data || [];
+      raw = await pagedGet(() => db.collection('collections').where(baseWhere).orderBy('createTime', 'desc'), 100);
     } catch (orderErr) {
       console.warn('cart client orderBy fallback', orderErr);
-      const res = await db.collection('collections').where(baseWhere).limit(100).get();
-      raw = (res.data || []).sort((a, b) => {
+      const rows = await pagedGet(() => db.collection('collections').where(baseWhere).orderBy('_id', 'asc'), 100);
+      raw = rows.sort((a, b) => {
         const ta = a.createTime ? new Date(a.createTime).getTime() : 0;
         const tb = b.createTime ? new Date(b.createTime).getTime() : 0;
         return tb - ta;

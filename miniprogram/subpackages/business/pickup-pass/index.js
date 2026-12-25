@@ -189,7 +189,7 @@ Page({
     try {
       const openid = await ensureOpenId(app);
       if (!openid) {
-        denyOrderAccess();
+        denyOrderAccess(this);
         return;
       }
       const res = await db.collection('orders').doc(orderId).get();
@@ -199,7 +199,7 @@ Page({
         return;
       }
       if (!canAccessOrder(order, openid)) {
-        denyOrderAccess();
+        denyOrderAccess(this);
         return;
       }
 

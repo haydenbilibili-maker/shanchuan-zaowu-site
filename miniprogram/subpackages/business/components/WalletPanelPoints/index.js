@@ -7,6 +7,7 @@ const {
   POINT_TYPE_TEXT,
   EXCHANGE_CONFIRM_HINT
 } = require('../../utils/storePoints');
+const { pagedGet } = require('../../../../utils/pagedGet')
 const { ensureOpenId } = require('../../../../utils/orderScope');
 const { fetchUserSession } = require('../../../../utils/userSession');
 const { drawMemberQr } = require('../../utils/qrCanvas');
@@ -301,8 +302,8 @@ const _pageCfg = {
     try {
       // 不用 where+orderBy 复合查询（缺 isOffShelf+cost 索引会整表失败）。
       // isOffShelf !== true：兼容缺字段的旧文档 / Admin 新建后尚未回填的文档。
-      const res = await db.collection('rewards').limit(100).get();
-      const rewards = (res.data || [])
+      const rows = await pagedGet(() => db.collection('rewards').orderBy('_id', 'asc'), 100);
+      const rewards = rows
         .filter((row) => row && row.isOffShelf !== true)
         .sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
       this.setData({ rewards, loading: false, loadError: false });
@@ -321,11 +322,10 @@ const _pageCfg = {
         return;
       }
 
-      const res = await db.collection('orders')
+      const rows = await pagedGet(() => db.collection('orders')
         .where({ _openid: openid, source: 'exchange' })
-        .orderBy('createTime', 'desc')
-        .get();
-      const list = res.data.map(item => ({
+        .orderBy('createTime', 'desc'), 100);
+      const list = rows.map(item => ({
         ...item,
         formatTime: new Date(item.createTime).toLocaleDateString()
       }));
@@ -431,12 +431,12 @@ const _pageCfg = {
       this.setData({ exchanging: false });
       const result = (res && res.result) || {};
       if (!result.success) {
-        // 失败保留 requestId，便于用户再次确认时幂等重试
+        // 云端明确答复失败（已退回）→ 换新请求号；「处理中」保留原号，避免重复兑换
         const prev = this.data.exchangeTarget;
         if (prev && prev.id === rewardId) {
           this.setData({
             showExchangeConfirm: true,
-            exchangeTarget: { ...prev, clientRequestId: requestId }
+            exchangeTarget: { ...prev, clientRequestId: /处理中/.test(result.msg || '') ? requestId : newRequestId() }
           });
         }
         openAppModal({
@@ -501,6 +501,8 @@ const _pageCfg = {
           this.refreshAll();
           this.setData({ curTab: 1 });
         } else {
+          // 云端已明确答复没兑成：换新的请求号，否则下次会被当成重复提交
+          this._redeemRequestId = '';
           wx.showToast({ title: result.msg || '兑换失败', icon: 'none' });
         }
       },

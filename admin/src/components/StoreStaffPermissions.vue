@@ -312,6 +312,8 @@ const form = ref(emptyForm())
 const featureGroups = ref([])
 const editingPermissions = ref([])
 const aclLoading = ref(false)
+/** 名单没读出来时禁止保存：保存是整份覆盖，空文本框会清空超管名单 */
+const aclReady = ref(false)
 const aclSaving = ref(false)
 const aclHardcoded = ref([])
 const aclOpenidsText = ref('')
@@ -454,11 +456,13 @@ async function loadList() {
 
 async function loadAcl() {
   aclLoading.value = true
+  aclReady.value = false
   try {
     const res = await callFn({ action: 'getWorkspaceAcl' })
     aclHardcoded.value = res.hardcoded || []
     const configured = res.configured || []
     aclOpenidsText.value = configured.join('\n')
+    aclReady.value = true
   } catch (e) {
     aclHardcoded.value = []
     aclOpenidsText.value = ''
@@ -470,6 +474,10 @@ async function loadAcl() {
 }
 
 async function saveAcl() {
+  if (!aclReady.value) {
+    ElMessage.warning('超管名单还没读取成功，请先刷新再保存')
+    return
+  }
   const openids = String(aclOpenidsText.value || '')
     .split(/[\n,，\s]+/)
     .map((s) => s.trim())

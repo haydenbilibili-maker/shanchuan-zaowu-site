@@ -865,7 +865,8 @@ async function revokeGrant(event, openid) {
   const createdMs = toMs(row.createTime)
   const overdue = !!(config.revokeWindowDays > 0 && createdMs &&
     (Date.now() - createdMs > config.revokeWindowDays * 24 * 60 * 60 * 1000))
-  const fromApproval = !!(event && event._fromApproval)
+  // 「审批已通过」只认审批中心的云函数互调；小程序直调自带该字段不算数，否则可绕过上级审批
+  const fromApproval = !!(event && event._fromApproval) && isNonClientSource()
 
   // 逾期：非超管改为提交超管审批（不再硬拒）；窗口内店长直通（积分族特例）
   if (overdue && !guard.actor.superAdmin && !fromApproval) {

@@ -122,7 +122,7 @@
                 <template #default="scope">
                     <div class="user-info">
                         <div class="u-top">{{ scope.row.address?.name }} <span class="u-phone">{{ scope.row.address?.phone }}</span></div>
-                        <div class="u-addr">{{ scope.row.address?.province }}{{ scope.row.address?.city }}{{ scope.row.address?.detail }}</div>
+                        <div class="u-addr">{{ formatOrderAddress(scope.row.address) }}</div>
                     </div>
                 </template>
             </el-table-column>
@@ -145,7 +145,9 @@
                         <el-tag v-else-if="scope.row.status==='refunding'" type="danger" effect="plain" size="small">退款中</el-tag>
                         <el-tag v-else-if="scope.row.status==='aftersales'" type="danger" effect="plain" size="small">{{ scope.row.returnMode==='store_return' && scope.row.pickupReturnStatus!=='returned' ? '售后中 · 待收回藏品' : '售后中' }}</el-tag>
                         <el-tag v-else-if="scope.row.status==='refunded'" type="info" size="small">已退款</el-tag>
-                        <el-tag v-else type="info" size="small">{{ scope.row.status }}</el-tag>
+                        <el-tag v-else type="info" size="small">{{ ORDER_STATUS_TEXT[scope.row.status] || scope.row.status }}</el-tag>
+                        <!-- 已收款但订单不可履约 / 同一单付了两次：系统不会自动退，必须有人看到 -->
+                        <el-tag v-if="scope.row.manualRefundRequired" type="danger" effect="dark" size="small" style="margin-left:4px;">需人工退款</el-tag>
                     </div>
                 </template>
             </el-table-column>
@@ -155,7 +157,7 @@
                     <el-button v-if="scope.row.status==='paid'" type="primary" size="small" @click="openShip(scope.row)">发货</el-button>
                     <!-- 门店自取未取货：可直接退款（货未交付，无逆向） -->
                     <el-button v-else-if="scope.row.status==='ready_pickup'" type="danger" size="small" @click="handleRefund(scope.row)">退款</el-button>
-                    <el-button v-else-if="scope.row.status==='refunding'" type="danger" size="small" @click="handleRefund(scope.row)">退款</el-button>
+                    <el-button v-else-if="scope.row.status==='refunding' || scope.row.status==='expired_refunding'" type="danger" size="small" @click="handleRefund(scope.row)">退款</el-button>
                     <!-- 门店自取已交付：逆向流程 = 确认收回藏品 → 退款 -->
                     <template v-else-if="scope.row.status==='aftersales'">
                         <el-button
@@ -300,6 +302,7 @@ import { getTempFileUrl, cdnCount, fetchCollectionLimit, callCloudFunction, uplo
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { safeWarn } from '../utils/safeStorage.js'
 import { excludeExchangeOrders } from '../utils/orderFilters'
+import { formatOrderAddress } from '../utils/orderAddress.js'
 import { cdnRevealDocs } from '../utils/cloudbaseCdnDb.js'
 import OrderAI from './ai/OrderAI.vue'
 
@@ -317,6 +320,20 @@ const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const searchKeyword = ref('')
+
+/** 页签 → 订单状态。发货后的售后是 aftersales，只查 refunding 会让它们在「售后/维权」里一单都看不到 */
+const TAB_STATUSES = {
+    paid: ['paid'],
+    shipped: ['shipped'],
+    refunding: ['refunding', 'aftersales', 'expired_refunding']
+}
+const ORDER_STATUS_TEXT = {
+    pending_pay: '待付款',
+    paid_awaiting_address: '待填收礼地址',
+    expired_refunding: '礼赠超时待退款',
+    cancelled: '已取消'
+}
+const LATEST_FIRST = [{ field: 'createTime', direction: 'desc' }]
 
 const shipVisible = ref(false)
 const shipForm = ref({ id: '', carrier: '顺丰速运', trackingNumber: '', packagePhotos: [] })
@@ -429,6 +446,7 @@ const confirmBatchShip = async () => {
   }
 
   submitting.value = true
+  const shippedIds = new Set()
   try {
     for (const row of rows) {
       const tracking = String(row.trackingNumber || '').trim().replace(/\s/g, '')
@@ -438,8 +456,9 @@ const confirmBatchShip = async () => {
         trackingNumber: tracking
       })
       if (result && result.success === false) {
-        throw new Error(result.msg || `订单 ${row.label} 发货失败`)
+        throw new Error(`订单 ${row.label} 发货失败：${result.msg || '未知原因'}`)
       }
+      shippedIds.add(row.id)
     }
     ElMessage.success(`成功发货 ${rows.length} 个订单`)
     batchShipVisible.value = false
@@ -447,7 +466,11 @@ const confirmBatchShip = async () => {
     fetchOrders()
   } catch (error) {
     console.error('批量发货失败:', error)
-    ElMessage.error(error?.message || '批量发货失败，请刷新重试；持续失败请联系技术' /* 技术排查：请确认已部署 managerShipOrder 并配置 ADMIN_OPS_KEY */)
+    // 已发出的从弹窗里移除：留着的话，重试会先撞上「已发货」而卡住后面的单
+    batchShipRows.value = rows.filter((row) => !shippedIds.has(row.id))
+    const done = shippedIds.size ? `已成功发出 ${shippedIds.size} 单，弹窗里剩下的还没发。` : ''
+    ElMessage.error(done + (error?.message || '批量发货失败，请刷新重试；持续失败请联系技术') /* 技术排查：请确认已部署 managerShipOrder 并配置 ADMIN_OPS_KEY */)
+    if (shippedIds.size) fetchOrders()
   } finally {
     submitting.value = false
   }
@@ -473,11 +496,11 @@ const handleBatchExport = async () => {
   const exportData = selectedOrders.value.map(order => ({ ...order, address: addressById.get(order._id) || order.address })).map(order => ({
     订单号: order._id,
     订单状态: order.status,
-    订单金额: `¥${order.totalPrice.toFixed(2)}`,
+    订单金额: `¥${(Number(order.totalPrice) || 0).toFixed(2)}`,
     商品: order.products?.map(p => `${p.title} x${p.quantity || 1}`).join('; ') || '',
     收货人: order.address?.name || '',
     手机号: order.address?.phone || '',
-    收货地址: `${order.address?.province || ''}${order.address?.city || ''}${order.address?.detail || ''}`,
+    收货地址: formatOrderAddress(order.address),
     下单时间: new Date(order.createTime).toLocaleString(),
     物流公司: order.logistics?.carrier || '',
     快递单号: order.logistics?.trackingNumber || ''
@@ -517,22 +540,34 @@ const resetAndFetch = () => {
 const fetchOrders = async () => {
     loading.value = true
     try {
-        // 兑换单（source=exchange）不属于藏品订单：与小程序侧同口径过滤
-        let rows = excludeExchangeOrders(await fetchCollectionLimit('orders', { limit: 500 }))
+        // 状态在服务端筛、按下单时间倒序取：先取 500 单再在本地筛，订单一多，待发货的单会整单漏掉
+        const statuses = TAB_STATUSES[activeTab.value] || null
+        const batches = await Promise.all((statuses || [null]).map((status) =>
+            fetchCollectionLimit('orders', { limit: 500, where: status ? { status } : null, orderBy: LATEST_FIRST })
+        ))
+        let rows = batches.flat()
 
-        if (activeTab.value !== 'all') {
-            rows = rows.filter(o => o.status === activeTab.value)
-        }
-
-        if (searchKeyword.value.trim()) {
-            const k = searchKeyword.value.trim().toLowerCase()
+        const keyword = searchKeyword.value.trim()
+        if (keyword) {
+            // 列表里的手机号、姓名是脱敏值，本地比不出来；由服务端按原值精确查，再与本地模糊结果合并
+            const exact = await Promise.all(['address.phone', 'address.name', 'orderNo'].map((field) =>
+                fetchCollectionLimit('orders', { limit: 100, where: { [field]: keyword }, orderBy: LATEST_FIRST })
+            ))
+            const exactRows = exact.flat().filter(o => !statuses || statuses.includes(o.status))
+            const exactIds = new Set(exactRows.map(o => o._id))
+            const k = keyword.toLowerCase()
             rows = rows.filter(o =>
+                !exactIds.has(o._id) && (
                 String(o._id || '').toLowerCase().includes(k) ||
                 String(o.orderNo || '').toLowerCase().includes(k) ||
                 String(o.address?.phone || '').includes(k) ||
-                String(o.address?.name || '').toLowerCase().includes(k)
+                String(o.address?.name || '').toLowerCase().includes(k))
             )
+            const seen = new Set()
+            rows = [...exactRows, ...rows].filter(o => !seen.has(o._id) && seen.add(o._id))
         }
+        // 兑换单（source=exchange）不属于藏品订单：与小程序侧同口径过滤
+        rows = excludeExchangeOrders(rows)
 
         rows.sort((a, b) => (b.createTime || 0) - (a.createTime || 0))
         total.value = rows.length

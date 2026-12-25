@@ -16,6 +16,7 @@ const db = wx.cloud.database()
  */
 const SFX_OPEN = '/subpackages/feature/gift/assets/gift-open.mp3'
 /** 礼笺打字机音效（与编排页/礼成页共用同一静音键与音源） */
+const { leaveLater } = require('../../../../utils/util')
 const textFx = require('../giftTextEffect')
 const { buildGuideUrl, resolveCareCategory } = require('../../utils/careDefaults')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
@@ -463,7 +464,7 @@ Page({
       const { flags } = await fetchContentDisplayFlags()
       if (!flags.showGift) {
         toastGiftClosed()
-        setTimeout(() => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) }), 400)
+        leaveLater(this, () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) }), 400)
         return
       }
       const res = await wx.cloud.callFunction({
@@ -477,7 +478,7 @@ Page({
       const result = (res && res.result) || {}
       if (result.code === 'GIFT_CLOSED') {
         toastGiftClosed()
-        setTimeout(() => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) }), 400)
+        leaveLater(this, () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) }), 400)
         return
       }
       if (!result.success) {

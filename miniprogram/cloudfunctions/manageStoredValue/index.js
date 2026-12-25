@@ -6,7 +6,7 @@
  *   getConfig | saveConfig（店长/超管 + adminOpsKey）
  *   createRecharge | confirmRecharge  — 新充值仅本金、不发赠金
  *   debitForOrder / refundWalletForOrder — 订单钱包扣款与待支付回账
- *   creditRefundForOrder — 已成交退款退回钱包
+ *   creditRefundForOrder — 已成交退款退回钱包（只接受 refundOrder 互调，小程序不可直调）
  *   releaseHeldWalletDebits — 超时/取消 held 扣款清理
  *   creditFromPayCallback（仅支付回调 / 内部密钥）
  *   reconcileRecharge（超管补单：支付回调缺失时人工核对微信流水后入账）
@@ -17,6 +17,7 @@
  */
 const cloud = require('wx-server-sdk')
 const { assertStaff, ROLE_STAFF, ROLE_MANAGER, WORKSPACE_SUPER_ADMIN } = require('./staffGuard')
+const { isInternalSource } = require('./sourceOrigin')
 const { assertStoredValueEnabled, isStoredValueEnabled } = require('./flags')
 const {
   fenToYuan,
@@ -599,13 +600,24 @@ async function debitForOrderAction(openid, event) {
   const totalFen = Math.round(parseFloat(String(order.totalPrice).replace(/,/g, '')) * 100)
   if (!totalFen || totalFen <= 0) return fail('订单金额异常', 'INVALID_AMOUNT')
 
+  // 回账会把 walletPayFen 清 0；重新支付按上次计划抵扣额再扣，否则「取消过一次就再也付不了」
+  const breakdownNow = order.paymentBreakdown || {}
+  const plannedFen = order.walletDebitStatus === 'refunded' && !Number(breakdownNow.walletPayFen)
+    ? breakdownNow.walletPlanFen
+    : breakdownNow.walletPayFen
   const requestedFen = event.amountFen != null
     ? Math.round(Number(event.amountFen) || 0)
-    : (order.paymentBreakdown && order.paymentBreakdown.walletPayFen != null
-      ? Math.round(Number(order.paymentBreakdown.walletPayFen) || 0)
-      : totalFen)
+    : (plannedFen != null ? Math.round(Number(plannedFen) || 0) : totalFen)
   const debitFen = Math.min(totalFen, Math.max(0, requestedFen))
   if (debitFen <= 0) return fail('钱包扣款额无效', 'INVALID_AMOUNT')
+
+  // 回账进行中：此时扣款流水还在、余额已在退，复用旧流水会变成「没扣钱却算已付」
+  if (order.walletDebitStatus === 'refunding') {
+    if (event._afterRefund) return fail('钱包回账处理中，请稍后重试', 'WALLET_REFUNDING')
+    const settled = await refundWalletForOrderAction(payerOpenid, { orderId, remark: '支付未完成·钱包回账' })
+    if (!settled.success) return fail('钱包回账处理中，请稍后重试', 'WALLET_REFUNDING')
+    return await debitForOrderAction(openid, { ...event, _afterRefund: true })
+  }
 
   // 若上次扣款已回账，递增 attempt；若仍 held 则复用当前 attempt（幂等）
   let attempt = Math.max(1, Math.round(Number(order.walletDebitAttempt) || 1))
@@ -659,6 +671,29 @@ async function debitForOrderAction(openid, event) {
 /**
  * 微信支付失败 / 用户取消：回退已扣钱包（仅 pending_pay）
  */
+/** 回账处理超过这个时长仍未收尾，视为中断，允许下一次接手（入账按流水幂等） */
+const WALLET_REFUND_STALE_MS = 60 * 1000
+
+/** 条件更新占位 held → refunding；订单状态须与读到的一致（已开始履约则占不到） */
+async function claimWalletRefund(orderId, order) {
+  const where = { _id: orderId, status: order.status }
+  if (order.walletDebitStatus === 'refunding') {
+    const startedAt = order.walletRefundStartedAt ? new Date(order.walletRefundStartedAt).getTime() : 0
+    if (startedAt && Date.now() - startedAt < WALLET_REFUND_STALE_MS) return false
+    where.walletRefundClaim = order.walletRefundClaim
+  }
+  where.walletDebitStatus = order.walletDebitStatus == null ? _.exists(false) : order.walletDebitStatus
+  const res = await db.collection('orders').where(where).update({
+    data: {
+      walletDebitStatus: 'refunding',
+      walletRefundClaim: (Number(order.walletRefundClaim) || 0) + 1,
+      walletRefundStartedAt: db.serverDate(),
+      updateTime: db.serverDate()
+    }
+  })
+  return !!(res && res.stats && Number(res.stats.updated) === 1)
+}
+
 async function refundWalletForOrderAction(openid, event) {
   const orderId = String(event.orderId || '').trim()
   if (!orderId) return fail('缺少订单 ID', 'MISSING_ORDER')
@@ -681,14 +716,24 @@ async function refundWalletForOrderAction(openid, event) {
 
   // 待支付回账；已 void 仍 held 的孤儿单允许补救回账
   const status = order.status
-  const heldOrphan = order.walletDebitStatus === 'held' &&
+  const heldOrphan = (order.walletDebitStatus === 'held' || order.walletDebitStatus === 'refunding') &&
     (status === 'void' || status === 'cancelled' || status === 'closed')
   if (status !== 'pending_pay' && !heldOrphan) {
     return fail('订单状态不可回账', 'INVALID_STATUS', { status })
   }
 
-  if (!order.walletPaidFen && order.walletDebitStatus !== 'held') {
+  if (!order.walletPaidFen && order.walletDebitStatus !== 'held' && order.walletDebitStatus !== 'refunding') {
     return { success: true, nothingToRefund: true, creditedFen: 0 }
+  }
+
+  // 先占住再退钱：同一笔并发回账只有一次真正入账；确认支付也以 held 为准，退款开始后就不能再凭钱包履约
+  const claimed = await claimWalletRefund(orderId, order)
+  if (!claimed) {
+    const latest = (await db.collection('orders').doc(orderId).get()).data || {}
+    if (latest.walletDebitStatus === 'refunded') {
+      return { success: true, orderId, alreadyRefunded: true, creditedFen: 0 }
+    }
+    return fail('订单状态已变化，请刷新后重试', 'WALLET_REFUNDING', { status: latest.status })
   }
 
   const attempt = Math.max(
@@ -705,6 +750,12 @@ async function refundWalletForOrderAction(openid, event) {
     attempt,
     remark: event.remark || (heldOrphan ? '超时关单·钱包回账' : '支付未完成·钱包回账')
   })
+  if (!result.success || result.nothingToRefund) {
+    // 没有入账：放回 held，下次可再试
+    await db.collection('orders').where({ _id: orderId, walletDebitStatus: 'refunding' }).update({
+      data: { walletDebitStatus: 'held', updateTime: db.serverDate() }
+    }).catch((e) => console.warn('order wallet refund unclaim', e && e.message))
+  }
   if (!result.success) return result
 
   if (!result.nothingToRefund) {
@@ -714,10 +765,11 @@ async function refundWalletForOrderAction(openid, event) {
         walletPaidFen: 0,
         walletLedgerId: '',
         'paymentBreakdown.walletPayFen': 0,
+        'paymentBreakdown.walletPlanFen': Math.round(Number(order.walletPaidFen) || Number(result.creditedFen) || 0),
         'paymentBreakdown.wxpayFen': Math.round(parseFloat(String(order.totalPrice).replace(/,/g, '')) * 100) || 0,
         'paymentBreakdown.refundedAt': new Date().toISOString(),
         updateTime: db.serverDate(),
-        wxPayMode: _.remove
+        wxPayMode: _.remove()
       }
     }).catch(async (e) => {
       console.warn('order wallet refund update', e && e.message)
@@ -748,7 +800,6 @@ async function creditRefundForOrderAction(openid, event) {
   const orderId = String(event.orderId || '').trim()
   if (!orderId) return fail('缺少订单 ID', 'MISSING_ORDER')
 
-  let actorOpenid = openid || String(event.openid || '').trim()
   const key = String(event.internalKey || event.callbackKey || '').trim()
   const keyOk = !!(PAY_CALLBACK_KEY && key && key === PAY_CALLBACK_KEY)
 
@@ -757,17 +808,9 @@ async function creditRefundForOrderAction(openid, event) {
   if (!order) return fail('订单不存在', 'ORDER_NOT_FOUND')
 
   const ownerOpenid = order._openid || ''
-  // 内部密钥 / 店员嵌套 / 买家本人均可触发（最终入买家账户）
-  if (!keyOk) {
-    if (!actorOpenid) return fail('请先登录', 'UNAUTHORIZED')
-    if (actorOpenid !== ownerOpenid) {
-      const guard = await assertStaff(db, actorOpenid, {
-        role: ROLE_STAFF,
-        adminOpsKey: event && event.adminOpsKey
-      })
-      if (!guard.ok) return fail('无权退回钱包', 'FORBIDDEN')
-    }
-  }
+  // 只认 refundOrder 的云函数互调（或内部密钥）：退款资格、审批与损耗都在 refundOrder 里判，
+  // 小程序直调等于「钱退了、单还在」
+  if (!keyOk && !isInternalSource()) return fail('无权退回钱包', 'FORBIDDEN')
 
   const walletPaidFen = Math.max(0, Math.round(Number(order.walletPaidFen) || 0))
   const breakdownWallet = order.paymentBreakdown
@@ -851,7 +894,7 @@ async function releaseHeldWalletDebitsAction(openid, event) {
     const res = await db.collection('orders')
       .where({
         _openid: openid,
-        walletDebitStatus: 'held',
+        walletDebitStatus: _.in(['held', 'refunding']),
         status: _.in(['pending_pay', 'void', 'cancelled', 'closed'])
       })
       .limit(limit)

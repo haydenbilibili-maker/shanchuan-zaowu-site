@@ -1,6 +1,7 @@
 // pages/booking/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { pagedGet } = require('../../../utils/pagedGet')
 const { leaveLater } = require('../../../utils/util');
 const { buildPreviewSummary, buildDraftTitle } = require('../utils/customHelper');
 const { buildSummaryLines } = require('../utils/petMemorialHelper');
@@ -346,15 +347,13 @@ Page(withAppModal({
       const storeId = this.data.storeId
       let all = []
       try {
-        const res = await db
+        all = await pagedGet(() => db
           .collection('activities')
           .where({ status: 'open', storeId, date: db.command.gte(todayKey()) })
-          .orderBy('date', 'asc')
-          .get()
-        all = res.data || []
+          .orderBy('date', 'asc'), 60)
       } catch (err) {
-        const res = await db.collection('activities').where({ status: 'open', date: db.command.gte(todayKey()) }).orderBy('date', 'asc').get()
-        all = (res.data || []).filter((item) => !item.storeId || item.storeId === storeId)
+        const rows = await pagedGet(() => db.collection('activities').where({ status: 'open', date: db.command.gte(todayKey()) }).orderBy('date', 'asc'), 60)
+        all = rows.filter((item) => !item.storeId || item.storeId === storeId)
       }
       // 名额以 createBooking 原子扣减后的 remain 为准；maxPeople 为 0 = 不限
       all = all.filter((a) => !isActivityExpired(a)).map((a) => {
@@ -702,14 +701,13 @@ Page(withAppModal({
     if (this.data.loadingBookings) return;
     this.setData({ loadingBookings: true });
     try {
-      const res = await db.collection('bookings')
+      const rows = await pagedGet(() => db.collection('bookings')
         .orderBy('date', 'desc')
-        .orderBy('time', 'asc')
-        .get();
+        .orderBy('time', 'asc'), 100);
 
       const upcoming = [];
       const history = [];
-      (res.data || []).forEach((raw) => {
+      rows.forEach((raw) => {
         const item = decorateBookingRow(raw);
         if (item.status === 'confirmed') upcoming.push(item);
         else history.push(item);

@@ -2,6 +2,7 @@ const {
   fetchContentDisplayFlags,
   toastGiftClosed
 } = require('../../../../utils/contentDisplayFlags')
+const { leaveLater } = require('../../../../utils/util')
 const { drawMemberQr } = require('../../utils/qrCanvas')
 const { requestGiftSubscribe, giftSubscribeSkipHint } = require('../../utils/giftSubscribe')
 const { formatDuration, createGiftPlayer, ensureInnerAudioOption } = require('../giftVoice')
@@ -193,7 +194,7 @@ Page({
       const { flags } = await fetchContentDisplayFlags()
       if (!flags.showGift) {
         toastGiftClosed()
-        setTimeout(() => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) }), 400)
+        leaveLater(this, () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) }), 400)
         return
       }
       if (!this._orderId) {

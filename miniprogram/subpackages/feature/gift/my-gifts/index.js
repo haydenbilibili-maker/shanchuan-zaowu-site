@@ -2,6 +2,7 @@ const {
   fetchContentDisplayFlags,
   toastGiftClosed
 } = require('../../../../utils/contentDisplayFlags')
+const { leaveLater } = require('../../../../utils/util')
 const { batchTempFileURLs } = require('../../../../utils/util')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { ensureSession } = require('../../../../utils/userSession')
@@ -568,7 +569,7 @@ Page({
       if (!flags.showGift) {
         toastGiftClosed()
         this.setData({ checking: false, allowed: false })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) })
         }, 400)
         return
@@ -586,7 +587,7 @@ Page({
     } catch (e) {
       toastGiftClosed()
       this.setData({ checking: false, allowed: false })
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) })
       }, 400)
     }

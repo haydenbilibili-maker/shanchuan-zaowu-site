@@ -1,3 +1,4 @@
+const { leaveLater } = require('../../../utils/util')
 const { pickWalletTab, urlForTab } = require('../../../utils/rewardsNav')
 const { pageShareAppMessage } = require('../../../utils/brandShareCard')
 
@@ -19,7 +20,7 @@ Page({
           url,
           fail: () => {
             wx.showToast({ title: '页面暂不可用', icon: 'none' })
-            setTimeout(() => wx.navigateBack({ fail: () => {} }), 400)
+            leaveLater(this, () => wx.navigateBack({ fail: () => {} }), 400)
           }
         })
       }

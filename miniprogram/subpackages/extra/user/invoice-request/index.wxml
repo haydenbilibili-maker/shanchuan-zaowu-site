@@ -179,6 +179,12 @@
         </view>
       </scroll-view>
 
+      <view class="sheet-empty" wx:elif="{{ordersError}}">
+        <text class="empty-title">订单没有取回来</text>
+        <text class="empty-desc">请检查网络后重试，已有的订单不受影响</text>
+        <button class="empty-btn" hover-class="submit-btn-press" hover-stay-time="80" bindtap="loadInvoicableOrders">重新加载</button>
+      </view>
+
       <view class="sheet-empty" wx:else>
         <text class="empty-title">暂无可开票订单</text>
         <text class="empty-desc">支付完成后的订单会出现在这里</text>

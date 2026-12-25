@@ -77,6 +77,7 @@
 </template>
 
 <script setup>
+import { formatOrderAddress, formatOrderRegion } from '../../utils/orderAddress.js'
 import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Box, WarningFilled, Service } from '@element-plus/icons-vue'
@@ -134,8 +135,7 @@ const analyzeShipping = async () => {
         totalPrice,
         quantity: totalQty,
         avgPrice: avgPrice,
-        province: order.address?.province || '未知',
-        city: order.address?.city || '未知',
+        region: formatOrderRegion(order.address) || '未知',
         products: order.products?.map(p => p.title).join('、') || ''
       }
     })
@@ -148,7 +148,7 @@ ${ordersInfo.map(o => `
 - 金额：¥${formatPrice(o.totalPrice)}
 - 商品数量：${o.quantity}件
 - 平均单价：¥${formatPrice(o.avgPrice)}
-- 收货地址：${o.province}${o.city}
+- 收货地址：${o.region}
 - 商品：${o.products}
 `).join('\n')}
 
@@ -199,7 +199,7 @@ const detectAnomalies = async () => {
         hoursSinceCreated,
         phone: order.address?.phone || '',
         name: order.address?.name || '',
-        address: `${order.address?.province || ''}${order.address?.city || ''}`,
+        address: formatOrderRegion(order.address),
         productCount: order.products?.length || 0
       }
     })
@@ -280,7 +280,7 @@ const getServiceAdvice = async () => {
 - 下单时间：${new Date(order.createTime).toLocaleString()}
 - 收货人：${order.address?.name || '未知'}
 - 手机号：${order.address?.phone || '未知'}
-- 收货地址：${order.address?.province || ''}${order.address?.city || ''}${order.address?.detail || ''}
+- 收货地址：${formatOrderAddress(order.address)}
 
 商品信息：
 ${order.products?.map((p, i) => `${i + 1}. ${p.title} x${p.quantity || 1}`).join('\n') || '无'}

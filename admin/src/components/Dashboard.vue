@@ -1078,7 +1078,10 @@ const refreshAll = async () => {
       notes.push('全量报表暂不可用，已回退 CDN 订单采样')
       let orderRows = []
       try {
-        orderRows = await fetchCollectionLimit('orders', { limit: ORDER_SCAN_MAX })
+        orderRows = await fetchCollectionLimit('orders', {
+          limit: ORDER_SCAN_MAX,
+          orderBy: [{ field: 'createTime', direction: 'desc' }],
+        })
       } catch (e2) {
         notes.push('订单采样失败，线上 GMV 暂缺')
         console.warn('[Cockpit] orders', e2?.message)

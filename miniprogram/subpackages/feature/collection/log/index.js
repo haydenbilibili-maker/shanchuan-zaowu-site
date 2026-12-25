@@ -1,4 +1,4 @@
-const { pagedGet } = require('../../utils/pagedGet')
+const { pagedGet } = require('../../../../utils/pagedGet')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { inferCollectionCategory, ATLAS_TAB_LIST } = require('../../utils/speciesCategory')
 const { callAtlas, formatLogTime, methodLabel } = require('../../utils/atlas')

@@ -127,7 +127,12 @@ function makeDb(seed = {}) {
         if (lim) list = list.slice(0, lim)
         return { data: list.map((r) => ({ ...r })) }
       },
-      async count() { return { total: rows.filter((r) => match(r, where)).length } }
+      async count() { return { total: rows.filter((r) => match(r, where)).length } },
+      async update({ data }) {
+        const hits = rows.filter((r) => match(r, where))
+        hits.forEach((r) => Object.entries(data).forEach(([k, v]) => setPath(r, k, v)))
+        return { stats: { updated: hits.length } }
+      }
     })
     return {
       ...query(null, null, 0),

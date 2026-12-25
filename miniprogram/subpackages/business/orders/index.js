@@ -129,7 +129,7 @@ Page(withAppModal({
 
   /** 加载更多：买家侧多取一页后重载（保持既有合并/排序逻辑不变）；失败退回原页数 */
   async loadMoreOwned() {
-    if (this.data.loadingMore || this.data.curTab !== 0 || !this.data.ownedHasMore) return;
+    if (this.data.loadingMore || !this.data.ownedHasMore) return;
     const pages = Number(this.data.ownedPages) || 1;
     this.setData({ loadingMore: true, ownedPages: pages + 1 });
     try {

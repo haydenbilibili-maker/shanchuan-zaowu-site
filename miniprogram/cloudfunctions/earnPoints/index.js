@@ -37,8 +37,8 @@ async function loadRuleConfig() {
 }
 
 function todayStr() {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  // 北京时间自然日（云函数默认 UTC：早上 8 点前签到会被记到前一天）
+  return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
 }
 
 function resolveAction(event) {

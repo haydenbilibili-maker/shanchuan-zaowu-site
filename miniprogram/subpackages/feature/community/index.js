@@ -1,6 +1,6 @@
 // subpackages/feature/community/index.js
 const app = getApp()
-const { pagedGet } = require('../utils/pagedGet')
+const { pagedGet } = require('../../../utils/pagedGet')
 const { trackBehavior } = require('../../../utils/trackBehavior')
 const { splitWaterfall } = require('../utils/communityWaterfall')
 const { mapArticleItem } = require('../utils/communityPublish')

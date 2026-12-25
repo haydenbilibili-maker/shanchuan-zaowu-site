@@ -1,4 +1,5 @@
 // 礼赠主入口 · 场景选礼（与 compose 落笔/录音并行改动隔离）
+const { leaveLater } = require('../../../../utils/util')
 const imageUrl = require('../../../../utils/imageUrl')
 const {
   fetchContentDisplayFlags,
@@ -68,7 +69,7 @@ Page({
       if (!flags.showGift) {
         toastGiftClosed()
         this.setData({ checking: false, allowed: false })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: '/pages/atelier/index' })
           })
@@ -85,7 +86,7 @@ Page({
     } catch (e) {
       toastGiftClosed()
       this.setData({ checking: false, allowed: false })
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => wx.switchTab({ url: '/pages/atelier/index' })
         })

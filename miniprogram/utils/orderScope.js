@@ -2,6 +2,7 @@
  * 用户订单数据隔离 — 客户端查询必须限定当前用户
  * 礼赠：送礼人（_openid）与已绑定受赠人（giftMeta.receiverOpenid）均可查看履约/物流
  */
+const { leaveLater } = require('./util')
 
 function isLocalLoggedOutSafe() {
   try {
@@ -81,9 +82,10 @@ function canAccessOrder(order, openid) {
   return isOrderOwnedBy(order, openid) || isGiftReceiverOf(order, openid)
 }
 
-function denyOrderAccess() {
+/** @param {object} page 当前页（this）：到点时顾客已离开就不再退一步 */
+function denyOrderAccess(page) {
   wx.showToast({ title: '无权查看此订单', icon: 'none' })
-  setTimeout(() => {
+  leaveLater(page, () => {
     wx.navigateBack({
       delta: 1,
       fail: () => {

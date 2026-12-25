@@ -61,6 +61,7 @@ exports.main = async (event, context) => {
     shareUserId   // 分享者ID（分享领取时使用）
   } = event
 
+  if (!openid) return { success: false, msg: '请先登录' }
   if (!couponId || !receiveType) {
     return {
       success: false,
@@ -220,12 +221,28 @@ exports.main = async (event, context) => {
     const fixedId = toInstant(coupon.fixedExpireTime) && Number(coupon.limitPerUser) === 1
       ? campaignUserCouponId(couponId, openid)
       : ''
+    // 先条件扣库存再发券：最后几张被同时领时不会超发；发券失败再还回去
+    const stockLimited = coupon.totalStock !== undefined
+    if (stockLimited) {
+      const taken = await db.collection('coupons').where({ _id: couponId, totalStock: _.gt(0) }).update({
+        data: { totalStock: _.inc(-1), receivedCount: _.inc(1) }
+      })
+      if (!taken || !taken.stats || taken.stats.updated !== 1) {
+        return { success: false, msg: '优惠券已领完' }
+      }
+    }
+
     let addRes
     try {
       addRes = await db.collection('user_coupons').add({
         data: fixedId ? { ...userCouponData, _id: fixedId } : userCouponData
       })
     } catch (addErr) {
+      if (stockLimited) {
+        await db.collection('coupons').doc(couponId).update({
+          data: { totalStock: _.inc(1), receivedCount: _.inc(-1) }
+        }).catch((e) => console.error('归还优惠券库存失败:', couponId, e))
+      }
       if (fixedId) {
         const dup = await db.collection('user_coupons').where({ _id: fixedId }).count().catch(() => null)
         if (dup && dup.total > 0) return { success: false, msg: `每人限领${coupon.limitPerUser}张` }
@@ -233,17 +250,7 @@ exports.main = async (event, context) => {
       throw addErr
     }
 
-    // 7. 扣减优惠券库存
-    if (coupon.totalStock !== undefined) {
-      await db.collection('coupons').doc(couponId).update({
-        data: {
-          totalStock: _.inc(-1),
-          receivedCount: _.inc(1)
-        }
-      })
-    }
-
-    // 8. 记录领取行为（用于数据分析）
+    // 7. 记录领取行为（用于数据分析）
     await db.collection('user_behaviors').add({
       data: {
         _openid: openid,

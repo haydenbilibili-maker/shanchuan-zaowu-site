@@ -1,6 +1,6 @@
 // subpackages/feature/custom/index.js
 const { leaveLater } = require('../../../utils/util')
-const { pagedGet } = require('../utils/pagedGet')
+const { pagedGet } = require('../../../utils/pagedGet')
 const imageUrl = require('../../../utils/imageUrl')
 const db = wx.cloud.database()
 const _ = db.command

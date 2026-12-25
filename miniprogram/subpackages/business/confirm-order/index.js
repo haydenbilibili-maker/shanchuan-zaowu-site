@@ -1,4 +1,5 @@
 const db = wx.cloud.database()
+const { leaveLater } = require('../../../utils/util')
 const { buildCouponSheet } = require('./couponSheetView')
 const { formatPrice } = require('../../../utils/util')
 const { calculateClientPricing } = require('../utils/orderPricing')
@@ -637,7 +638,7 @@ Page(withAppModal({
     const payload = consumeCheckoutPayload()
     if (!payload || !payload.items || !payload.items.length) {
       wx.showToast({ title: '结算信息无效', icon: 'none' })
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => wx.switchTab({ url: '/pages/cart/index' })
         })
@@ -1796,7 +1797,7 @@ Page(withAppModal({
           const { invalidateAfterOrder } = require('../utils/cacheInvalidate')
           invalidateAfterOrder()
         } catch (e) { /* ignore */ }
-        setTimeout(() => {
+        leaveLater(this, () => {
           if (pending) {
             wx.redirectTo({
               url: `/subpackages/business/order-detail/index?id=${result.orderId}`,

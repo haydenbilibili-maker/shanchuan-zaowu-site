@@ -138,7 +138,8 @@ async function doVerify(event, openid, guard) {
 
 async function doReverse(event, openid, guard) {
   const storeId = String((event && event.storeId) || '').trim()
-  const fromApproval = !!(event && event._fromApproval)
+  // 「审批已通过」只认审批中心的云函数互调；小程序直调自带该字段不算数，否则可绕过上级审批
+  const fromApproval = !!(event && event._fromApproval) && isNonClientSource()
   const ref = parseScanPayload(event)
   if (!ref.bookingId && !ref.ticketCode) {
     return fail('缺少预约 id')

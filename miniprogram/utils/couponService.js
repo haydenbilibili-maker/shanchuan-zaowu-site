@@ -2,6 +2,7 @@
  * 用户券包读取：优先云函数（不受客户端集合权限限制），失败再回退直查。
  * 集合不存在 / 无权限视为空券包，不作为页面错误。
  */
+const { pagedGet } = require('./pagedGet')
 const {
   resolveCouponStatus,
   couponTitle,
@@ -100,12 +101,10 @@ async function fetchViaCloudFunction(usableOnly) {
 async function fetchViaDatabase(usableOnly) {
   const db = wx.cloud.database()
   const _ = db.command
-  let query = db.collection('user_coupons')
-  if (usableOnly) {
-    query = query.where({ status: _.in(['unused', 'available']) })
-  }
-  const res = await query.limit(100).get()
-  return { list: res.data || [], via: 'db' }
+  const base = () => (usableOnly
+    ? db.collection('user_coupons').where({ status: _.in(['unused', 'available']) })
+    : db.collection('user_coupons'))
+  return { list: await pagedGet(() => base().orderBy('_id', 'asc'), 100), via: 'db' }
 }
 
 /**

@@ -200,7 +200,7 @@ Page({
     try {
       const ctx = await loadCareOrderContext(app, orderId, productId)
       if (!ctx.success) {
-        if (ctx.msg === '无权查看') denyOrderAccess()
+        if (ctx.msg === '无权查看') denyOrderAccess(this)
         return
       }
 

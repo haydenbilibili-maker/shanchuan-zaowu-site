@@ -1,7 +1,7 @@
 const app = getApp();
 const { ensureOpenId } = require('../../../../utils/cartHelper');
 const { cdnPath } = require('../../../../config/cloudEnv');
-const { pagedGet } = require('../../utils/pagedGet');
+const { pagedGet } = require('../../../../utils/pagedGet');
 const { navigateToProductDetail } = require('../../../../utils/productDetailNav');
 
 /** 记下的日子：「10.12 记下」（读不到不写，不编造） */

@@ -337,6 +337,8 @@ const page = (() => {
       // 2026-10-13 弹层规范：充值确认改 openAppModal（与 wx.showModal 同入参）
       if (key.includes('utils/appModal')) return { openAppModal: (o) => undefined }
       if (key.includes('userSession')) return { isLocalLoggedOut: () => false, resumeLocalSession: noop, ensureSession: async () => ({}) }
+      if (key.endsWith('utils/util')) return { leaveLater: () => {} }
+      if (key.endsWith('utils/pagedGet')) return { pagedGet: async () => [] }
       throw new Error('unstubbed require ' + id)
     },
     (cfg) => { captured.config = cfg },
@@ -418,6 +420,8 @@ function makeCtx(initial) {
       // 2026-10-13 弹层规范：充值确认改 openAppModal（与 wx.showModal 同入参）
       if (key.includes('utils/appModal')) return { openAppModal: (o) => undefined }
       if (key.includes('userSession')) return { isLocalLoggedOut: () => false, resumeLocalSession: () => {}, ensureSession: async () => ({}) }
+      if (key.endsWith('utils/util')) return { leaveLater: () => {} }
+      if (key.endsWith('utils/pagedGet')) return { pagedGet: async () => [] }
       throw new Error('unstubbed require ' + id)
     },
     (cfg) => { captured.config = cfg },

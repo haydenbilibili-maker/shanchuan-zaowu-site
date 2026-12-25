@@ -232,7 +232,7 @@ Page(withAppModal({
       const openid = await ensureOpenId(app);
       if (!openid) {
         this.setData({ loading: false });
-        denyOrderAccess();
+        denyOrderAccess(this);
         return;
       }
 
@@ -247,7 +247,7 @@ Page(withAppModal({
 
       if (!canAccessOrder(data, openid)) {
         this.setData({ loading: false });
-        denyOrderAccess();
+        denyOrderAccess(this);
         return;
       }
 

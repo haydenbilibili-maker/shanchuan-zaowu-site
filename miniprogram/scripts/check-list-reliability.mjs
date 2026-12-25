@@ -5,7 +5,7 @@
  *  L1 文章：连点分类，慢回来的旧分类不盖当前分类；翻页失败不跳页、可重试；下拉刷新不清空旧内容；没提交的搜索词不参与翻页
  *  L2 影像：加载途中换分类不留空白页；一页里没有所选类型时接着往后翻，直到凑够或到底
  *  L3 收藏：超过 20 件全部取到；读取失败不说成「还没有收藏」；移除一件就地收走，不整页重读
- *  L4 小程序端直读数据库不写 limit(>20)（客户端单次最多回 20 条，写大也没用）；要更多走分包 utils/pagedGet（两份副本逐字一致）。存量登记只减不增
+ *  L4 小程序端直读数据库不写 limit(>20)（客户端单次最多回 20 条，写大也没用）；要更多走 utils/pagedGet；按时间等排序的整列读取不写 limit 也算（隐含 20 条）
  *  L5 伴宠工单 / 定制订单 / 采集日志 / 养护藏品 / 图鉴：首次失败给重试；看过内容后再失败，旧内容留着；返回刷新不闪骨架
  *     预约记录 / 客服选单 / 首页品类 / 定制选品：失败分支排在空状态之前
  *  L6 提示后延时离开走 utils/util 的 leaveLater（到点时顾客已离开就不再退一步）；存量登记只减不增
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 const MP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const rd = (p) => readFileSync(join(MP, p), 'utf8')
 const SRC = {
-  paged: rd('subpackages/extra/utils/pagedGet.js'), pagedF: rd('subpackages/feature/utils/pagedGet.js'), articles: rd('subpackages/feature/articles/index.js'),
+  paged: rd('utils/pagedGet.js'), articles: rd('subpackages/feature/articles/index.js'),
   videos: rd('subpackages/content/videos/index.js'), wish: rd('subpackages/extra/user/wishlist/index.js'), limits: {},
   pets: rd('subpackages/feature/custom/pet/list/index.js'), orders: rd('subpackages/feature/custom/orders/index.js'), log: rd('subpackages/feature/collection/log/index.js'),
   care: rd('subpackages/feature/care/my/index.js'), careUtil: rd('subpackages/feature/utils/careSpecimens.js'), atlas: rd('subpackages/feature/collection/index.js'), util: rd('utils/util.js'),
@@ -35,32 +35,14 @@ const FAIL_FIRST = {
   'subpackages/feature/collection/log': [['recordsError', 'recordsEmpty'], ['logsError', 'logsEmpty']],
   'subpackages/feature/care': [['specimensError', '还没有已签收的藏品']]
 }
-/** 仍直接用 setTimeout 离开的页：交易 / 礼赠 / 资料属稳定期，等产品负责人点名再换。只减不增 */
+/** 仍直接用 setTimeout 离开的页：都是员工端入口守卫与 app 级跳转（没有当前页可比）。只减不增 */
 const LEAVE_BASELINE = {
   'app.js': 1,
   'subpackages/ai/utils/staffGate.js': 1,
-  'subpackages/business/aftersale-apply/index.js': 2,
-  'subpackages/business/certificate/index.js': 1,
-  'subpackages/business/components/WalletPanelWallet/index.js': 3,
-  'subpackages/business/confirm-order/index.js': 1,
-  'subpackages/business/rewards/index.js': 1,
   'subpackages/extra/live/studio/index.js': 1,
   'subpackages/extra/shipment-edit/index.js': 1,
   'subpackages/extra/utils/staffAuth.js': 6,
-  'subpackages/feature/gift/address/index.js': 1,
-  'subpackages/feature/gift/compose/index.js': 2,
-  'subpackages/feature/gift/hub/index.js': 2,
-  'subpackages/feature/gift/my-gifts/index.js': 2,
-  'subpackages/feature/gift/receive/index.js': 2,
-  'subpackages/feature/gift/success/index.js': 1,
-  'utils/managerAuth.js': 2,
-  'utils/orderScope.js': 1
-}
-/** 存量：购物车 / 礼券兜底 / 积分商城 / 开票属稳定期，等产品负责人点名再改；其余为员工端。只减不增 */
-const LIMIT_BASELINE = {
-  'pages/cart/index.js': 2, 'utils/couponService.js': 1, 'utils/cartHelper.js': 1,
-  'subpackages/business/components/WalletPanelPoints/index.js': 1, 'subpackages/business/store/index.js': 1,
-  'subpackages/extra/user/invoice-request/index.js': 1
+  'utils/managerAuth.js': 2
 }
 const STAFF = /^subpackages\/(?:manager|b2bdesk|extra\/staff)\//
 ;(function walk(d) {
@@ -241,19 +223,20 @@ async function checkLeave(S, need) {
 }
 
 function limitsOf(src) {
-  return [...src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').matchAll(/\.limit\((\d+)\)\s*\.get\(\)/g)].filter((m) => +m[1] > 20).length
+  const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+  const big = [...code.matchAll(/\.limit\((\d+)\)\s*\.get\(\)/g)].filter((m) => +m[1] > 20).length
+  // 首页横幅只有个位数，不算整列
+  const bare = [...code.matchAll(/collection\('(\w+)'\)(?:(?!\.get\(|\.limit\(|collection\()[\s\S]){0,300}?\.orderBy\([^)]*\)\s*\.get\(\)/g)].filter((m) => m[1] !== 'banners').length
+  return big + bare
 }
 
 async function check(S) {
   const e = []
   const need = (ok, m) => { if (!ok) e.push(m) }
   for (const f of [checkArticles, checkVideos, checkWish, checkKeep, checkLeave]) { try { await f(S, need) } catch (x) { e.push(`${f.name} 中断：${x.message}`) } }
-  need(S.paged === S.pagedF, 'L4 两份 pagedGet 不一致')
   for (const [f, src] of Object.entries(S.limits)) {
     const n = limitsOf(src)
-    const base = LIMIT_BASELINE[f] || 0
-    need(n <= base, `L4 ${f} 有 ${n} 处 limit(>20)（登记 ${base}）：客户端单次最多回 20 条，改用分包 utils/pagedGet`)
-    need(n >= base, `L4 ${f} 已少于登记的 ${base} 处，请把登记改成 ${n}`)
+    need(n === 0, `L4 ${f} 有 ${n} 处整列读取只拿得到 20 条，改用 utils/pagedGet`)
   }
   return e
 }
@@ -270,7 +253,7 @@ if (process.argv.includes('--selftest')) {
     ['收藏只取一页', rep('paged', 'if (rows.length < size) break', 'break')],
     ['收藏失败说成空', rep('wish', "failed: 'error'", "failed: ''")],
     ['移除后整页重读', rep('wish', 'this.dropItem(type, id);', 'this.loadLists();')],
-    ['副本漂移', { ...SRC, pagedF: SRC.pagedF + ' ' }],
+    ['整列读取不写 limit', { ...SRC, limits: { ...SRC.limits, 'pages/y.js': "db.collection('orders').where({ a: 1 }).orderBy('t', 'desc').get()" } }],
     ['伴宠失败说成空', rep('pets', 'loadError: !this.data.orders.length', 'orders: []')],
     ['伴宠把拒绝当空列表', rep('pets', 'if (!res.result || !res.result.success) throw', 'if (false) throw')],
     ['定制刷新失败清空', rep('orders', 'loadError: !had })', 'loadError: true, drafts: [] })')],
