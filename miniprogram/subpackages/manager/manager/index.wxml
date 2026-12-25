@@ -512,13 +512,13 @@
               <text class="hub-cell-sub">账单·物业</text>
             </view>
             <!-- 组合入口（2026-11-26 归并）：framers + framerRecruit + artisanCommission → 组合页逐条平铺；角标 = 有权限的子功能角标之和 -->
-            <view class="hub-cell" hover-class="tap-press" hover-stay-time="80" data-fid="framerKit" wx:if="{{menu.framers || menu.framerRecruit || menu.artisanCommission}}" bindtap="openHubKitPage" data-kit="framerKit">
+            <view class="hub-cell" hover-class="tap-press" hover-stay-time="80" data-fid="framerKit" wx:if="{{menu.framers || menu.framerRecruit || menu.artisanCommission || menu.handPlates}}" bindtap="openHubKitPage" data-kit="framerKit">
               <view class="hub-ico">
                 <image class="hub-ico-img" src="/assets/icons/user.png" mode="aspectFit" />
                 <view class="hub-badge" wx:if="{{hubKitBadge.framerKit}}">{{hubKitBadge.framerKit}}</view>
               </view>
               <text class="hub-cell-name">标本师</text>
-              <text class="hub-cell-sub">名单·申请·提成</text>
+              <text class="hub-cell-sub">名单·手绘·提成</text>
             </view>
                       <!-- 2026-11-26 归并：门店组织并入本区；「门店」资料从经营数据移来 -->
             <view class="hub-cell" hover-class="tap-press" hover-stay-time="80" data-fid="stores" wx:if="{{menu.stores}}" bindtap="switchTab" data-idx="12" data-title="门店管理">

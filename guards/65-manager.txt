@@ -37,3 +37,5 @@ npm run check:review-shelf
 npm run check:reviews-tab
 # 2026-12-07：多皮肤模式（超管「节日皮肤」开关与档期 + 首套圣诞皮肤）
 npm run check:skins
+# 2026-12-25：博物日历手绘图版 —— 标本师上传与初步处理、超管审核、原作先扫后装；真跑云函数规则（内存库）与端上图片处理，25 个内存注入
+npm run check:hand-plates

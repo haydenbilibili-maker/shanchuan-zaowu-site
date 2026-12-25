@@ -937,7 +937,8 @@ const SPLIT = {
  * 功能总数棘轮：独立入口 + 组合子功能，只许多不许少（拆分后 48；2026-10-10 加「SKU 维护」→ 49；2026-11-23 加「博物君」→ 50；
  * 2026-11-25 加「评价」「审核」→ 52；2026-12-07 加「皮肤」→ 53）。2026-11-25 起同类功能归并成组合入口，**磁贴数会变少，功能数不许少**；删功能须产品负责人点名并在此改数。
  */
-const MIN_FUNCTIONS = 53
+// 2026-12-25：+1「手绘图版」（标本师组合内）
+const MIN_FUNCTIONS = 54
 
 function judgeSplit(src, nav, roles, tiles, errs) {
   const entries = nav.HUB_ENTRIES || []

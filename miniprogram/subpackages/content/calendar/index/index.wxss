@@ -130,10 +130,18 @@
   color: #5a554c;
 }
 /* 刻版线描：与山海图鉴同笔法 */
-.plate {
-  width: 300rpx;
-  height: 300rpx;
-}
+/* 图位：先出刻版线描，手绘加载好了再换上（加载失败就一直是线描，不留空框） */
+.art { position: relative; width: 300rpx; height: 300rpx; }
+.art.is-stamp { width: 200rpx; height: 200rpx; margin: 6rpx 0; }
+.art-line,
+.art-hand { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.art-line,
+.art-hand { transition: opacity 0.32s ease; }
+.art-line.is-out,
+.art-hand { opacity: 0; }
+.art-hand.is-ready { opacity: 1; }
+.art-by { margin-top: 10rpx; font-size: var(--fs-22); letter-spacing: 1rpx; color: var(--brass-700); }
+@media (prefers-reduced-motion: reduce) { .art-line, .art-hand { transition: none; } }
 .plate-no {
   align-self: flex-end;
   margin-bottom: 4rpx;
@@ -177,11 +185,6 @@
 .fstamp-val {
   font-family: var(--font-mono);
   font-weight: 600;
-}
-.fstamp-img {
-  width: 200rpx;
-  height: 200rpx;
-  margin: 6rpx 0;
 }
 .fstamp-title {
   font-family: var(--font-brand);
@@ -1040,3 +1043,17 @@
 .lg-new, .lg-full { width: 12rpx; height: 12rpx; border-radius: 50%; box-sizing: border-box; border: 2rpx solid var(--brass-300); }
 .lg-new { background: var(--brass-300); }
 .lg-light { margin-left: auto; color: var(--brass-300); }
+
+/* ── 手绘图版（2026-12-25）：月历一小笔（圆点已给朔望，用斜笔不混）+ 看原作 ── */
+.cell-hand,
+.lg-hand { width: 20rpx; height: 7rpx; border-radius: 7rpx 2rpx 7rpx 2rpx; background: var(--brass-300); transform: rotate(-38deg); }
+.cell-hand { position: absolute; right: 8rpx; bottom: 16rpx; }
+.hv { padding-left: 32rpx; padding-right: 32rpx; padding-bottom: calc(40rpx + env(safe-area-inset-bottom)); }
+.hv .ps-head { padding-left: 0; padding-right: 0; }
+.hv-img { display: block; width: 686rpx; height: 760rpx; background: #faf6ed; }
+.hv-memo { display: block; margin-top: 24rpx; font-family: var(--font-brand); font-size: var(--fs-30); line-height: 1.6; color: var(--color-text-primary); }
+.hv-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16rpx; min-height: 72rpx; }
+.hv-artist { font-size: var(--fs-28); color: var(--color-text-primary); }
+.hv-go { font-size: var(--fs-24); color: var(--brass-300); }
+.hv-meta { display: block; font-size: var(--fs-24); line-height: 1.8; color: var(--color-text-secondary); }
+.hv-btn { margin-top: 24rpx; }

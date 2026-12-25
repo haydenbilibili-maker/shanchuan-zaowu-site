@@ -13,6 +13,7 @@
  *   const { renderCalendarCard } = require('../utils/calendarCard')
  *   const path = await renderCalendarCard('#calendarCanvas', this, day, 'share')
  */
+const { toLocalPath } = require('../../../../utils/brandShareCard')
 const { drawBrandSeal } = require('../../../../utils/brandSeal')
 const { plateSvg } = require('../plates/index')
 const { drawPlate } = require('../plates/plateCanvas')
@@ -36,9 +37,13 @@ const QR_SRC = '/subpackages/content/calendar/assets/mp-code.jpg'
 const QR = 92
 const FOOT = 136
 
-/** 刻版线描（黄铜墨色）画进 (x, y, size) */
-function plate(ctx, day, x, y, size, ink) {
+/** 当天的图画进 (x, y, size)：有标本师手绘用手绘，没有用刻版线描（黄铜墨色） */
+function plate(ctx, day, x, y, size, ink, hand) {
   try {
+    if (hand) {
+      ctx.drawImage(hand, x, y, size, size)
+      return
+    }
     drawPlate(ctx, plateSvg(day.mmdd, ink || '#5A4426'), x, y, size)
   } catch (e) {
     console.warn('[calendarCard] plate failed', e && e.message)
@@ -135,7 +140,7 @@ function paintShare(ctx, day, w, h, opt = {}) {
   // 右：刻版线描 + 物种
   const rx = 250
   hairline(ctx, rx - 18, m + 48, rx - 18, h - m - 36)
-  plate(ctx, day, rx + 24, 66, 176)
+  plate(ctx, day, rx + 24, 66, 176, '', opt.handImg)
   ctx.fillStyle = INK
   ctx.textAlign = 'center'
   let fs = 28
@@ -145,6 +150,10 @@ function paintShare(ctx, day, w, h, opt = {}) {
   ctx.fillStyle = BRASS
   ctx.font = 'italic 400 15px serif'
   wrapText(ctx, day.nameLatin, w - m - rx, 1).forEach((ln) => ctx.fillText(ln, rx + 112, 302))
+  if (opt.handImg) {
+    ctx.font = '400 13px sans-serif'
+    ctx.fillText(`手绘 · ${opt.hand.artist}`, rx + 112, 326)
+  }
   ctx.textAlign = 'left'
   if (opt.stamped) drawPostmark(ctx, m + 168, 300, 38, day, { rotate: -12, waves: false, alpha: 0.82 })
 
@@ -203,13 +212,20 @@ function paintPoster(ctx, day, w, h, opt = {}) {
   if (fest) {
     // 节日 / 自然纪念日：右侧换成一枚纪念邮票（齿孔 + 同一幅刻版线描）
     ctx.__stampBg = PAPER
-    drawFestStamp(ctx, 316, 96, 228, 300, fest, (c, x, y, sz) => plate(c, day, x, y, sz))
+    drawFestStamp(ctx, 316, 96, 228, 300, fest, (c, x, y, sz) => plate(c, day, x, y, sz, '', opt.handImg))
   } else {
-    plate(ctx, day, 292, 96, 268)
+    plate(ctx, day, 292, 96, 268, '', opt.handImg)
     ctx.fillStyle = BRASS
     ctx.font = '500 12px sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText(`PLATE No.${day.no}`, 426, 380)
+    ctx.fillText(opt.handImg ? `手绘 · ${opt.hand.artist}` : `PLATE No.${day.no}`, 426, 380)
+    ctx.textAlign = 'left'
+  }
+  if (fest && opt.handImg) {
+    ctx.fillStyle = BRASS
+    ctx.font = '500 13px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(`手绘 · ${opt.hand.artist}`, 430, 420)
     ctx.textAlign = 'left'
   }
 
@@ -303,7 +319,7 @@ function getCanvasNode(selector, component) {
  * @param {*} component      页面实例（this）
  * @param {object} day       calendarData.dayView() 的结果
  * @param {'share'|'poster'} mode
- * @param {{stamped?: boolean}} [opt]  stamped = 今天已盖日戳（日签上叠一枚邮戳）
+ * @param {{stamped?: boolean, hand?: {fileID: string, artist: string}}} [opt]  stamped = 今天已盖日戳；hand = 当天的标本师手绘
  * @returns {Promise<string>} 临时文件路径；失败返回 ''
  */
 async function renderCalendarCard(selector, component, day, mode, opt) {
@@ -320,11 +336,15 @@ async function renderCalendarCard(selector, component, day, mode, opt) {
     ctx.fillRect(0, 0, size.w, size.h)
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
+    const hand = opt && opt.hand
+    const local = hand ? await toLocalPath(hand.fileID) : ''
+    // 手绘没下载下来就画线描：署名只跟着手绘走
+    const o = Object.assign({}, opt || {}, { handImg: local ? await loadImage(canvas, local) : null })
     if (mode === 'poster') {
       const qr = await loadImage(canvas, QR_SRC)
-      paintPoster(ctx, day, size.w, size.h, Object.assign({}, opt || {}, { qr }))
+      paintPoster(ctx, day, size.w, size.h, Object.assign(o, { qr }))
     }
-    else paintShare(ctx, day, size.w, size.h, opt || {})
+    else paintShare(ctx, day, size.w, size.h, o)
     return await new Promise((resolve) => {
       wx.canvasToTempFilePath({
         canvas,

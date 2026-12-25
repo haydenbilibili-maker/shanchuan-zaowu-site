@@ -18,6 +18,7 @@
  *   · 今日一题（2026-12-07 夜）：用这一天自己的数据出一道三选一（utils/dayQuiz），答过记在本机，不走 AI
  *   · 我的观察：每天一条私人物候笔记（≤ 120 字），只存本机；月历格上一枚 ✎
  *   · 问博物君：两句与当天物种相关的问题，点了带着问题打开博物君（只填进输入框，不自动发；闭馆时不出）
+ *   · 手绘图版（2026-12-25）：当天有标本师手绘就替换线描（没加载出来仍是线描），点开看装裱后的原作；月历点小圆点
  * 入口：?date=YYYY-MM-DD 打开指定日；&from=gift 为礼赠打开；不带参数打开今天（2027 年前为 1 月 1 日预览）。
  */
 const { todayCst, clampDate, indexOfDate, dateOfIndex, dayView, monthGrid, termInfo, asksFor, YEAR } = require('../utils/calendarData')
@@ -28,6 +29,7 @@ const { MONTH_PICKS, TERM_GIFTS } = require('../data/almanacConfig')
 const { readStamps, mergeStamps, streaks, newBadges } = require('../utils/stampBook')
 const { sunTimes, moonPhase, moonSvg } = require('../utils/sky')
 const { quizFor } = require('../utils/dayQuiz')
+const { loadHandPlates, handOf } = require('../utils/handPlates')
 
 /** 今日一题与我的观察：只存本机（观察是私人笔记，不上云、不进分享图） */
 const QUIZ_KEY = 'calendar_quiz_2027'
@@ -52,6 +54,11 @@ Page({
   data: {
     day: null,
     plate: '',
+    hand: null,
+    handReady: false,
+    handOpen: false,
+    handDays: {},
+    hasHand: false,
     postmark: null,
     stamped: false,
     stampFresh: false,
@@ -108,6 +115,7 @@ Page({
       if (!ok) return
       this.showDate(date)
       this.collectToday()
+      this.loadHands()
     })
   },
 
@@ -135,6 +143,52 @@ Page({
     if (this.data.day) this.setData({ stampCount: Object.keys(this._stamps).length })
   },
 
+  /** 全年哪天有手绘 + 已到日子的手绘；读不到就全按线描，不提示 */
+  loadHands() {
+    loadHandPlates().then((r) => {
+      this._hands = r
+      this.setData({ handDays: r.days, hasHand: Object.keys(r.days).length > 0 })
+      const day = this.data.day
+      const hand = day && handOf(r, day.mmdd)
+      if (!hand) return
+      this.setData({ hand, handReady: false })
+      this.prepareShareImage(day)
+    })
+  },
+
+  onHandLoad() {
+    this.setData({ handReady: true })
+  },
+
+  /** 手绘图加载失败：回到线描 */
+  onHandError() {
+    this.setData({ hand: null, handReady: false, handOpen: false })
+  },
+
+  onOpenHand() {
+    if (this.data.hand && this.data.handReady) this.setData({ handOpen: true })
+  },
+
+  onCloseHand() {
+    this.setData({ handOpen: false })
+  },
+
+  onZoomHand() {
+    const h = this.data.hand
+    if (h) wx.previewImage({ urls: [h.big], current: h.big })
+  },
+
+  /** 成品照加载不出：换成日签上的那张手绘 */
+  onHandBigError() {
+    const h = this.data.hand
+    if (h && h.big !== h.url) this.setData({ 'hand.big': h.url })
+  },
+
+  onOpenArtist() {
+    const h = this.data.hand
+    if (h && h.framerId) wx.navigateTo({ url: `/subpackages/business/framer/index?id=${encodeURIComponent(h.framerId)}` })
+  },
+
   showDate(date) {
     const day = dayView(date)
     const left = 364 - day.index
@@ -154,6 +208,9 @@ Page({
       asks: asksFor(day),
       day,
       plate,
+      hand: handOf(this._hands, day.mmdd),
+      handReady: false,
+      handOpen: false,
       isToday,
       stamped,
       stampFresh: false,
@@ -287,7 +344,7 @@ Page({
     const seq = (this._shareSeq = (this._shareSeq || 0) + 1)
     setTimeout(() => {
       if (seq !== this._shareSeq) return
-      renderCalendarCard('#calendarCanvas', this, day, 'share', { stamped: this.data.stamped }).then((p) => {
+      renderCalendarCard('#calendarCanvas', this, day, 'share', { stamped: this.data.stamped, hand: handOf(this._hands, day.mmdd) }).then((p) => {
         if (seq === this._shareSeq) this._shareImageUrl = p
       })
     }, 300)
@@ -493,7 +550,7 @@ Page({
   onSavePoster() {
     if (this.data.saving) return
     this.setData({ saving: true, notice: '', needAlbumAuth: false })
-    renderCalendarCard('#posterCanvas', this, this.data.day, 'poster', { stamped: this.data.stamped }).then((path) => {
+    renderCalendarCard('#posterCanvas', this, this.data.day, 'poster', { stamped: this.data.stamped, hand: this.data.hand }).then((path) => {
       if (!path) {
         this.setData({ saving: false, notice: '日签没有画出来，稍后再试一次。' })
         return
@@ -567,7 +624,7 @@ Page({
     return shareImagePayload(this, {
       title: `${d.month}月${d.day}日 · ${d.term} · ${d.nameZh}｜送你一天的山海`,
       path: `/subpackages/content/calendar/index/index?date=${d.date}&from=gift`
-    }, () => renderCalendarCard('#calendarCanvas', this, d, 'share', { stamped: this.data.stamped }))
+    }, () => renderCalendarCard('#calendarCanvas', this, d, 'share', { stamped: this.data.stamped, hand: this.data.hand }))
   },
 
   onShareTimeline() {

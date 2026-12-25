@@ -2931,6 +2931,18 @@ const managerPageConfig = {
     });
   },
 
+  /** 手绘图版审核（2026-12-25）：仅超管；页面在 b2bdesk 分包，页内与云函数各自再判 */
+  goHandPlatesGuarded() {
+    if (!canSeeMenu(this.data.workspaceRole, MENU_KEYS.HAND_PLATES)) {
+      this.showHubTip('无此功能权限', 'warn');
+      return;
+    }
+    wx.navigateTo({
+      url: '/subpackages/b2bdesk/artisan/plates/review/index',
+      fail: () => this.showHubTip('页面暂不可用', 'warn')
+    });
+  },
+
   /** 节日皮肤（2026-12-07 多皮肤模式）：仅超管；页内 guardStaffPage('super_admin') 与云函数 saveSkin 各自再判 */
   goSkinConfigGuarded() {
     if (!canSeeMenu(this.data.workspaceRole, MENU_KEYS.SKIN_CONFIG)) {

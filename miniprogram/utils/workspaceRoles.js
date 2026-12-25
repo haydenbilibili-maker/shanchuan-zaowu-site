@@ -83,6 +83,8 @@ const MENU_KEYS = {
   REVIEW_MODE: 'reviewMode',
   // 多皮肤模式（2026-12-07）：节日皮肤开关与档期，仅超管
   SKIN_CONFIG: 'skinConfig',
+  /** 手绘图版：派单、核对草图、终审、排进博物日历 —— 仅超管（2026-12-25） */
+  HAND_PLATES: 'handPlates',
   /** 用户评价（2026-11-25 从「内容管理」子 Tab 提为商品内容一级磁贴；仅超管，与内容管理同口径） */
   REVIEWS: 'reviews'
 }

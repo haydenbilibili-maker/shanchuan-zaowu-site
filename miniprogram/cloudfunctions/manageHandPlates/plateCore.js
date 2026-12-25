@@ -1,0 +1,317 @@
+/**
+ * 博物日历手绘图版 · 规则与读写（2026-12-25，产品负责人：手绘由标本师在标本师工作台上传与初步处理，超管审核）
+ *
+ * 一件原作一份文档，_id = 编号 SH-P-0001（商品、证书、图版共用）。流转：
+ *   sketch 待交草图 → sketchReview 待核对 → paint 待拍手绘 → plateReview 待终审
+ *     → mount 可以装裱 → finished 待排期 → live 已上线
+ *   退回：sketchReview → sketch、plateReview → paint（都要写原因）；下线：live → finished；作废：void。
+ *
+ * 硬规则：
+ *   · 原作会出售，装裱后扫不了 → 终审通过（mount）之前，标本师端不出现「可以装裱」，也不收成品照。
+ *   · 执笔人不能审自己的画（超管也不行）。
+ *   · 原图逐字节核对大小后才进终审；原图不返回给顾客端。
+ *   · 日历只读接口：手绘到当天（北京时间）才给图，之前只给「这天有手绘」；不返回买家、成交价、openid。
+ */
+const { CALENDAR_SPECIES } = require('./calendarSpecies')
+
+const COL = 'hand_plates'
+const YEAR = 2027
+const MAX_ORIGINAL = 40 * 1024 * 1024
+const MIN_EDGE = 1600
+const STATUS = {
+  sketch: '待交草图',
+  sketchReview: '草图待核对',
+  paint: '待拍手绘',
+  plateReview: '待终审',
+  mount: '可以装裱',
+  finished: '待排期',
+  live: '已上线',
+  void: '已作废'
+}
+
+class PlateError extends Error {
+  constructor(msg, code) {
+    super(msg)
+    this.code = code || 'BAD_REQUEST'
+  }
+}
+
+const text = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max)
+
+function speciesOf(mmdd) {
+  const row = CALENDAR_SPECIES[String(mmdd || '')]
+  return row ? { mmdd: String(mmdd), nameZh: row[0], nameLatin: row[1], category: row[2], guarded: row[3] === 1 } : null
+}
+
+/** 北京时间今天 YYYY-MM-DD */
+function todayCst(now) {
+  return new Date((now || Date.now()) + 8 * 3600 * 1000).toISOString().slice(0, 10)
+}
+
+function dateOf(mmdd) {
+  return `${YEAR}-${mmdd.slice(0, 2)}-${mmdd.slice(2)}`
+}
+
+/** 只收本件目录下的云文件：别人的图、外链、换目录都不认 */
+function ownFile(fileID, no) {
+  const s = String(fileID || '').trim()
+  if (s.length > 512 || !/^cloud:\/\/[^/]+\//.test(s)) return ''
+  const path = s.replace(/^cloud:\/\/[^/]+\//, '')
+  if (path.indexOf('..') !== -1 || path.indexOf(`hand-plates/${no}/`) !== 0) return ''
+  return s
+}
+
+/** 读 JPG / PNG 头里的宽高；不是这两种返回 null */
+function imageSize(buf) {
+  if (!buf || buf.length < 24) return null
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+    return { type: 'png', width: buf.readUInt32BE(16), height: buf.readUInt32BE(20), alpha: buf[25] === 6 || buf[25] === 4 }
+  }
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) { i += 1; continue }
+      const m = buf[i + 1]
+      if (m === 0xff) { i += 1; continue }
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+        return { type: 'jpg', height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7), alpha: false }
+      }
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue }
+      i += 2 + buf.readUInt16BE(i + 2)
+    }
+  }
+  return null
+}
+
+/**
+ * @param {{ db: object, download: (fileID: string) => Promise<Buffer>, now?: () => number }} deps
+ */
+function createPlates({ db, download, now }) {
+  const _ = db.command
+  const clock = now || Date.now
+
+  async function get(no) {
+    if (!/^SH-P-\d{4}$/.test(String(no || ''))) throw new PlateError('没有找到这件手绘')
+    try {
+      const res = await db.collection(COL).doc(no).get()
+      if (res && res.data) return Array.isArray(res.data) ? res.data[0] : res.data
+    } catch (e) { /* 不存在按没有处理 */ }
+    throw new PlateError('没有找到这件手绘', 'NOT_FOUND')
+  }
+
+  /** 条件更新：状态还是读到时的那个才写，两个人同时点不会互相覆盖 */
+  async function move(row, from, patch, actor, note) {
+    if (from.indexOf(row.status) === -1) throw new PlateError(`这件现在是「${STATUS[row.status] || '未知'}」，不能这样操作`, 'BAD_STATUS')
+    const at = clock()
+    const log = (row.log || []).concat([{ at, by: text(actor.name, 32), to: patch.status || row.status, note: text(note, 120) }]).slice(-40)
+    // rev 一并核对：同一状态内的连续改动（如重复提交）也不会互相覆盖
+    const res = await db.collection(COL).where({ _id: row._id, status: row.status, rev: row.rev || 0 })
+      .update({ data: Object.assign({}, patch, { log, rev: (row.rev || 0) + 1, updatedAt: at }) })
+    if (!res || !res.stats || res.stats.updated !== 1) throw new PlateError('刚刚有人改过这件，请刷新后再试', 'CONFLICT')
+    return Object.assign({}, row, patch, { log })
+  }
+
+  async function readImage(fileID, no, label) {
+    const id = ownFile(fileID, no)
+    if (!id) throw new PlateError(`${label}没有传好，请重新上传`)
+    let buf
+    try { buf = await download(id) } catch (e) { throw new PlateError(`${label}没有传好，请重新上传`) }
+    const size = imageSize(buf)
+    if (!size) throw new PlateError(`${label}要用 JPG 或 PNG 图片`)
+    return { fileID: id, bytes: buf.length, width: size.width, height: size.height, alpha: size.alpha, type: size.type }
+  }
+
+  async function nextNo() {
+    const res = await db.collection(COL).orderBy('_id', 'desc').limit(1).get()
+    const last = res.data && res.data[0] ? Number(String(res.data[0]._id).slice(5)) : 0
+    return `SH-P-${String(last + 1).padStart(4, '0')}`
+  }
+
+  const mustArtist = (row, actor) => {
+    if (row.artistOpenid !== actor.openid) throw new PlateError('这件不是派给你的', 'FORBIDDEN')
+  }
+  const mustNotArtist = (row, actor) => {
+    if (row.artistOpenid === actor.openid) throw new PlateError('不能审自己画的，请另一位超管来审', 'SELF_REVIEW')
+  }
+  const reasonOf = (v) => {
+    const r = text(v, 120)
+    if (r.length < 2) throw new PlateError('请写明退回原因')
+    return r
+  }
+
+  return {
+    get,
+
+    async assign(actor, ev) {
+      const sp = speciesOf(ev.mmdd)
+      if (!sp) throw new PlateError('请选日历上的一天')
+      if (sp.guarded && ev.sourceChecked !== true) throw new PlateError('这种提示受保护，请先核对标本来源再派单', 'GUARDED')
+      const framerId = text(ev.framerId, 64)
+      if (!framerId) throw new PlateError('请选标本师')
+      let framer = null
+      try {
+        const res = await db.collection('framers').doc(framerId).get()
+        framer = Array.isArray(res.data) ? res.data[0] : res.data
+      } catch (e) { framer = null }
+      if (!framer) throw new PlateError('没有找到这位标本师')
+      if (!framer.staffOpenid) throw new PlateError('这位标本师还没有绑定员工账号，收不到派单')
+      const at = clock()
+      const data = {
+        mmdd: sp.mmdd, nameZh: sp.nameZh, nameLatin: sp.nameLatin, guarded: sp.guarded,
+        framerId, artistOpenid: framer.staffOpenid, artistName: text(framer.name, 32),
+        brief: text(ev.brief, 200), status: 'sketch', reject: '', rev: 0,
+        sketch: null, original: null, plate: null, work: null,
+        medium: '', sizeText: '', memo: '', source: '', productId: '',
+        log: [{ at, by: text(actor.name, 32), to: 'sketch', note: '派单' }],
+        createdBy: actor.openid, createdAt: at, updatedAt: at
+      }
+      // 固定 _id 写入：两人同时派单撞号时，后写的那次换下一个号
+      for (let i = 0; i < 5; i++) {
+        const no = await nextNo()
+        try {
+          await db.collection(COL).add({ data: Object.assign({ _id: no }, data) })
+          return { no }
+        } catch (e) {
+          if (!/duplicate|exist|E11000/i.test(String((e && (e.errMsg || e.message)) || ''))) throw e
+        }
+      }
+      throw new PlateError('编号没有取到，请再试一次', 'CONFLICT')
+    },
+
+    async submitSketch(actor, ev) {
+      const row = await get(ev.no)
+      mustArtist(row, actor)
+      const img = await readImage(ev.fileID, row._id, '草图')
+      await move(row, ['sketch'], { status: 'sketchReview', reject: '', sketch: img }, actor, '交草图')
+      return {}
+    },
+
+    async submitPlate(actor, ev) {
+      const row = await get(ev.no)
+      mustArtist(row, actor)
+      if (row.status !== 'paint') throw new PlateError(`这件现在是「${STATUS[row.status] || '未知'}」，不能这样操作`, 'BAD_STATUS')
+      const medium = text(ev.medium, 40)
+      const sizeText = text(ev.sizeText, 40)
+      const source = text(ev.source, 80)
+      if (!medium) throw new PlateError('请填画材')
+      if (!sizeText) throw new PlateError('请填画的尺寸')
+      if (!source) throw new PlateError('请填参考来源')
+      const original = await readImage(ev.originalID, row._id, '原图')
+      if (Number(ev.originalBytes) !== original.bytes) throw new PlateError('原图没有传完整，请重新上传')
+      if (original.bytes > MAX_ORIGINAL) throw new PlateError('原图超过 40 MB，请导出小一点的 JPG')
+      if (Math.min(original.width, original.height) < MIN_EDGE) throw new PlateError('原图太小，短边要在 1600 像素以上，请用原图重传')
+      const plate = await readImage(ev.plateID, row._id, '处理后的图')
+      if (!plate.alpha || plate.width !== plate.height) throw new PlateError('处理后的图不完整，请重新处理')
+      await move(row, ['paint'], {
+        status: 'plateReview', reject: '', original, plate, medium, sizeText, source,
+        memo: text(ev.memo, 30), from: ev.from === 'scan' ? 'scan' : 'photo'
+      }, actor, '交手绘')
+      return {}
+    },
+
+    async submitWork(actor, ev) {
+      const row = await get(ev.no)
+      mustArtist(row, actor)
+      const img = await readImage(ev.fileID, row._id, '成品照')
+      await move(row, ['mount', 'finished'], { status: 'finished', work: img }, actor, '交成品照')
+      return {}
+    },
+
+    async reviewSketch(actor, ev) {
+      const row = await get(ev.no)
+      mustNotArtist(row, actor)
+      if (ev.pass === true) await move(row, ['sketchReview'], { status: 'paint', reject: '' }, actor, '草图通过')
+      else {
+        const why = reasonOf(ev.reason)
+        await move(row, ['sketchReview'], { status: 'sketch', reject: why }, actor, `退回草图：${why}`)
+      }
+      return {}
+    },
+
+    async reviewPlate(actor, ev) {
+      const row = await get(ev.no)
+      mustNotArtist(row, actor)
+      if (ev.pass === true) await move(row, ['plateReview'], { status: 'mount', reject: '' }, actor, '终审通过')
+      else {
+        const why = reasonOf(ev.reason)
+        await move(row, ['plateReview'], { status: 'paint', reject: why }, actor, `退回手绘：${why}`)
+      }
+      return {}
+    },
+
+    /** 关联商品：可不关联；关联的要真有这件，且没被别的手绘占用 */
+    async linkProduct(actor, ev) {
+      const row = await get(ev.no)
+      const productId = text(ev.productId, 64)
+      if (productId) {
+        let p = null
+        try {
+          const res = await db.collection('products').doc(productId).get()
+          p = Array.isArray(res.data) ? res.data[0] : res.data
+        } catch (e) { p = null }
+        if (!p) throw new PlateError('没有找到这件商品')
+        const used = await db.collection(COL).where({ productId, _id: _.neq(row._id) }).limit(1).get()
+        if (used.data && used.data.length) throw new PlateError(`这件商品已经关联了 ${used.data[0]._id}`)
+      }
+      await move(row, ['mount', 'finished', 'live'], { productId }, actor, productId ? '关联商品' : '取消关联商品')
+      return {}
+    },
+
+    async publish(actor, ev) {
+      const row = await get(ev.no)
+      const same = await db.collection(COL).where({ mmdd: row.mmdd, status: 'live' }).limit(1).get()
+      if (same.data && same.data.length && same.data[0]._id !== row._id) {
+        throw new PlateError(`${Number(row.mmdd.slice(0, 2))} 月 ${Number(row.mmdd.slice(2))} 日已经用了 ${same.data[0]._id}，先把它下线`)
+      }
+      await move(row, ['finished'], { status: 'live' }, actor, '排进日历')
+      return {}
+    },
+
+    async unpublish(actor, ev) {
+      const row = await get(ev.no)
+      await move(row, ['live'], { status: 'finished' }, actor, '从日历下线')
+      return {}
+    },
+
+    async discard(actor, ev) {
+      const row = await get(ev.no)
+      const why = reasonOf(ev.reason)
+      await move(row, ['sketch', 'sketchReview', 'paint', 'plateReview', 'mount', 'finished'], { status: 'void', reject: why }, actor, `作废：${why}`)
+      return {}
+    },
+
+    async list(where, limit) {
+      const res = await db.collection(COL).where(where).orderBy('updatedAt', 'desc').limit(limit || 100).get()
+      return res.data || []
+    },
+
+    /** 顾客端：全年哪天有手绘；到当天才给图 */
+    async calendar() {
+      const today = todayCst(clock())
+      const res = await db.collection(COL).where({ status: 'live' }).limit(400).get()
+      const rows = res.data || []
+      const open = rows.filter((r) => r.plate && dateOf(r.mmdd) <= today)
+      const ids = open.map((r) => r.productId).filter(Boolean)
+      const stock = {}
+      for (let i = 0; i < ids.length; i += 50) {
+        try {
+          const ps = await db.collection('products').where({ _id: _.in(ids.slice(i, i + 50)) }).limit(50).get()
+          ;(ps.data || []).forEach((p) => {
+            if (Number(p.stock) > 0) stock[p._id] = p.isOffShelf === true ? '' : 'sale'
+            else stock[p._id] = 'gone'
+          })
+        } catch (e) { /* 查不到就不写在售与否 */ }
+      }
+      return {
+        days: rows.map((r) => r.mmdd).sort(),
+        plates: open.map((r) => ({
+          no: r._id, mmdd: r.mmdd, artist: r.artistName, framerId: r.framerId, plate: r.plate.fileID,
+          work: r.work ? r.work.fileID : '', memo: r.memo || '', medium: r.medium || '', sizeText: r.sizeText || '',
+          state: stock[r.productId] || '', productId: stock[r.productId] === 'sale' ? r.productId : ''
+        }))
+      }
+    }
+  }
+}
+
+module.exports = { createPlates, PlateError, STATUS, COL, speciesOf, ownFile, imageSize, todayCst, dateOf }

@@ -298,6 +298,9 @@
         "artisan/works/index",
         "artisan/commission/index",
         "artisan/pet/index",
+        "artisan/plates/index",
+        "artisan/plates/edit/index",
+        "artisan/plates/review/index",
         "investor/index",
         "shareholder/index"
       ]

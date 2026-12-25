@@ -1,0 +1,38 @@
+<view class="hp-page" wx:if="{{ready}}">
+  <view class="hp-head">
+    <text class="hp-en">HAND PLATES</text>
+    <text class="hp-cn">手绘图版</text>
+    <text class="hp-sub">你的手绘会出现在博物日历。先拍手绘、终审通过，再装标本。</text>
+  </view>
+
+  <view class="workbench-state loading" wx:if="{{loading}}">加载中…</view>
+  <view class="workbench-state" wx:elif="{{failed}}">
+    <text>没有加载出来</text>
+    <view class="workbench-btn-outline hp-retry" bindtap="refresh" hover-class="tap-press" hover-stay-time="80">再试一次</view>
+  </view>
+  <view class="workbench-state" wx:elif="{{!list.length}}">还没有派给你的手绘</view>
+
+  <view class="hp-card {{item.status === 'mount' ? 'is-go' : ''}}" wx:for="{{list}}" wx:key="no">
+    <view class="hp-card-top">
+      <view class="hp-thumb" bindtap="onPreview" data-url="{{item.thumb}}" wx:if="{{item.thumb}}">
+        <image src="{{item.thumb}}" mode="aspectFit" lazy-load data-i="{{index}}" binderror="onThumbError" />
+      </view>
+      <view class="hp-main">
+        <view class="hp-row">
+          <text class="hp-name">{{item.nameZh}}</text>
+          <text class="hp-status {{item.status === 'mount' ? 'is-go' : ''}}">{{item.statusText}}</text>
+        </view>
+        <text class="hp-meta">{{item.day}} · {{item.no}}</text>
+        <text class="hp-brief" wx:if="{{item.brief && (item.status === 'sketch' || item.status === 'paint')}}">{{item.brief}}</text>
+      </view>
+    </view>
+    <view class="hp-reject" wx:if="{{item.reject}}">退回：{{item.reject}}</view>
+    <text class="hp-tip">{{item.next.tip}}</text>
+    <view
+      class="{{item.next.quiet ? 'workbench-btn-outline' : 'workbench-btn-primary'}} hp-act {{busyNo ? 'is-disabled' : ''}}"
+      wx:if="{{item.next.btn}}" data-i="{{index}}" bindtap="onAct" hover-class="tap-press" hover-stay-time="80"
+    >{{busyNo === item.no ? (progress ? '上传中 ' + progress + '%' : '上传中…') : item.next.btn}}</view>
+  </view>
+</view>
+
+<app-toast show="{{toast.show}}" title="{{toast.title}}" bind:close="onToastClose" />
