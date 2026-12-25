@@ -708,14 +708,14 @@ const ATLAS_SPECIES = [
     id: '038',
     no: '038',
     nameZh: '水字螺',
-    nameLatin: 'Lambis lambis',
+    nameLatin: 'Harpago chiragra',
     category: '海洋',
     rarity: 'common',
     origin: '印度—西太平洋珊瑚礁浅海，中国海南、西沙群岛与台湾',
     habit: '外唇伸出六枚弯棘，形似水字，栖于珊瑚礁浅滩',
     collectHint: '拍照识别，或收藏馆内对应藏品',
     seriesIds: ['tidepool'],
-    aliases: ['水字螺', '蜘蛛螺', 'spider conch', 'Lambis lambis', '凤螺'],
+    aliases: ['水字螺', 'chiragra spider conch', 'Harpago chiragra', 'Lambis chiragra', '凤螺'],
     essay:
       '壳口外缘伸出六根弯曲的长棘，翻过来看，正像一个写在沙上的水字。这些棘是成年之后才长出的，幼螺的外唇还是薄的。它在礁坪上靠一枚角质的厣跳着前行。'
   },
@@ -732,7 +732,7 @@ const ATLAS_SPECIES = [
     seriesIds: ['tidepool'],
     aliases: ['虎斑宝贝', '虎斑贝', 'tiger cowrie', 'Cypraea tigris', '宝螺'],
     essay:
-      '它的光泽不是打磨出来的，活着的时候，外套膜从两侧翻上来，把整个壳包住，一层一层地上釉。斑点因此不会被磨损。古人拿它当钱，大概也是因为这份不肯褪色。'
+      '它的光泽不是打磨出来的，活着的时候，外套膜从两侧翻上来，把整个壳包住，一层一层地上釉。斑点因此不会被磨损。古人当钱用的是它的小个子近亲黄宝螺，看中的也是这份不肯褪色。'
   },
   {
     id: '040',

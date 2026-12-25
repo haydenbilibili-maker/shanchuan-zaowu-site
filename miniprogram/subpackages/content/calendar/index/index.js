@@ -202,7 +202,7 @@ Page({
     const stamped = !!this._stamps[day.mmdd]
     const plate = plateUri(day.mmdd)
     const sun = sunTimes(YEAR, day.month, day.day)
-    const moon = moonPhase(day.lunar)
+    const moon = moonPhase(day.date)
     this.setData({
       sky: { rise: sun.rise, set: sun.set, len: sun.lenText, moon: moon ? moon.name : '', moonImg: moon ? moonSvg(moon, '#FFFCF2', 'rgba(90,68,38,0.42)') : '' },
       term: termInfo(date),

@@ -783,7 +783,7 @@ module.exports = {
     {
       "no": "038",
       "zh": "水字螺",
-      "latin": "Lambis lambis",
+      "latin": "Harpago chiragra",
       "category": "海洋",
       "origin": "印度—西太平洋珊瑚礁浅海，中国海南、西沙群岛与台湾",
       "habit": "外唇伸出六枚弯棘，形似水字，栖于珊瑚礁浅滩",
@@ -793,9 +793,9 @@ module.exports = {
       ],
       "aliases": [
         "水字螺",
-        "Lambis lambis",
-        "蜘蛛螺",
-        "spider conch",
+        "Harpago chiragra",
+        "chiragra spider conch",
+        "Lambis chiragra",
         "凤螺"
       ]
     },
@@ -806,7 +806,7 @@ module.exports = {
       "category": "海洋",
       "origin": "印度—西太平洋珊瑚礁，中国海南、西沙群岛与台湾南部",
       "habit": "壳面釉亮布满黑褐斑点，活体外套膜包覆壳表",
-      "essay": "它的光泽不是打磨出来的，活着的时候，外套膜从两侧翻上来，把整个壳包住，一层一层地上釉。斑点因此不会被磨损。古人拿它当钱，大概也是因为这份不肯褪色。",
+      "essay": "它的光泽不是打磨出来的，活着的时候，外套膜从两侧翻上来，把整个壳包住，一层一层地上釉。斑点因此不会被磨损。古人当钱用的是它的小个子近亲黄宝螺，看中的也是这份不肯褪色。",
       "series": [
         "潮间带"
       ],

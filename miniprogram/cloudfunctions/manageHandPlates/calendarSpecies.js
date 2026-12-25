@@ -13,7 +13,7 @@ const CALENDAR_SPECIES = {
   '0108': ["唐冠螺","Cassis cornuta","海洋",1],
   '0109': ["白桦","Betula platyphylla","植物",0],
   '0110': ["喜鹊","Pica serica","鸟类",1],
-  '0111': ["水字螺","Lambis lambis","海洋",0],
+  '0111': ["水字螺","Harpago chiragra","海洋",0],
   '0112': ["山茶押花","Camellia japonica","植物",0],
   '0113': ["大天鹅","Cygnus cygnus","鸟类",1],
   '0114': ["虎斑宝贝","Cypraea tigris","海洋",0],
