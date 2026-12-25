@@ -1,4 +1,5 @@
 <wxs src="../../utils/latinDisplay.wxs" module="latin" />
+<wxs src="../../utils/pullHorse.wxs" module="pullHorse" />
 <!-- 首页头部结构见 docs/博物日历2.0「首页头部」 -->
 <template name="home-cast-line">
   <swiper class="home-cast-swiper" vertical autoplay="{{cast.items.length > 1}}" circular interval="4200" duration="520" wx:if="{{cast.items.length}}" bindchange="onCastSwiperChange">
@@ -58,14 +59,15 @@
     refresher-default-style="none"
     refresher-background="#1A1814"
     refresher-triggered="{{homeRefreshing}}"
-    bindrefresherpulling="onHomeRefresherPulling"
+    data-horse="{{homePulling}}"
+    bindrefresherpulling="{{pullHorse.pulling}}"
     bindrefresherrefresh="onHomeRefresherRefresh"
     bindrefresherrestore="onHomeRefresherEnd"
     bindrefresherabort="onHomeRefresherEnd"
   >
-    <!-- 下拉刷新：「马上有」跑起来；只在拉动时挂载，收起即撤，不在屏外空转 -->
+    <!-- 下拉刷新：手往下拉，「马上有」从左边跑进来；刷新完往右跑走。只在拉动时挂载，收起即撤，不在屏外空转 -->
     <view slot="refresher" class="home-refresher">
-      <horse-motion wx:if="{{homePulling || homeRefreshing}}" state="run" size="{{130}}" />
+      <view class="home-horse {{homeHorseOff ? 'is-off' : ''}}"><horse-motion wx:if="{{homePulling || homeRefreshing}}" state="run" size="{{130}}" /></view>
     </view>
     
     <!-- 问候即标题（2026-12-01 方案 B）：页面唯一主角 -->

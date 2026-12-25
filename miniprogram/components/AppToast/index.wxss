@@ -14,7 +14,10 @@
   background: transparent;
   transition: opacity var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
 }
-.at-mask.is-in { opacity: 1; transform: scale(1); }
+/* 节点是现挂上来的，transition 没有起点 → 进场用动画，否则是硬跳出来的 */
+.at-mask.is-in { opacity: 1; transform: scale(1); animation: at-in var(--dur-base) var(--ease-out-soft); }
+@keyframes at-in { from { opacity: 0; transform: translateY(16rpx) scale(0.97); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .at-mask.is-in { animation: none; } }
 .at-mask.is-out { opacity: 0; transform: scale(0.98); }
 
 .at-plate {

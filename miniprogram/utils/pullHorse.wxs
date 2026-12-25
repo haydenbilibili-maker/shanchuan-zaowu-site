@@ -1,0 +1,19 @@
+/**
+ * 首页下拉：「马上有」跟着手从左边跑进来（2026-12-26）。跑在视图层，不经过逻辑层。
+ * 位移只由拉动距离决定：拉到刷新线（refresher-threshold）正好到中间，往回推就退回去。
+ * 逻辑层只在下拉开始时收到通知（挂上黑马），收起仍走原来的 restore / abort。
+ */
+var LINE = 64
+
+function pulling(e, owner) {
+  // data-horse 是「黑马挂上没有」：没挂才通知逻辑层，一次下拉只过一次线程
+  if (!e.instance.getDataset().horse) {
+    owner.callMethod('onHomeRefresherPulling', {})
+  }
+  var p = Math.min(1, Math.max(0, (e.detail.dy || 0) / LINE))
+  var horse = owner.selectComponent('.home-horse')
+  // 前段快、后段慢，到中间像是收住了步子
+  if (horse) horse.setStyle({ transform: 'translateX(' + Math.round((p * (2 - p) - 1) * 58) + 'vw)' })
+}
+
+module.exports = { pulling: pulling }

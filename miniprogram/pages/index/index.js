@@ -163,6 +163,7 @@ Page({
     isScrolled: false,
     homeRefreshing: false,
     homePulling: false,
+    homeHorseOff: false,
     
     // 首页配置
     homeConfig: null,
@@ -962,7 +963,7 @@ Page({
   },
 
   onHomeRefresherEnd() {
-    if (this.data.homePulling) this.setData({ homePulling: false });
+    if (this.data.homePulling || this.data.homeHorseOff) this.setData({ homePulling: false, homeHorseOff: false });
   },
 
   // scroll-view 自带下拉：与页面级下拉同一套重置；进行中再拉不重复触发
@@ -974,7 +975,9 @@ Page({
       if (!this._refresherBusy) return;
       this._refresherBusy = false;
       clearTimeout(this._refresherTimer);
-      this.setData({ homeRefreshing: false });
+      // 先让马往右跑出去，再收起下拉区
+      this.setData({ homeHorseOff: true });
+      setTimeout(() => this.setData({ homeRefreshing: false }), 340);
     };
     this._refresherTimer = setTimeout(done, 8000);
     Promise.resolve()
