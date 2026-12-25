@@ -236,12 +236,12 @@ function paintGiftShareCard(canvas, opts) {
     ctx.fillText(sigText, cardX + cardW - 22 - sw, cardY + cardH - 28)
   }
 
-  // 封印：VIS 3.0 方寸篆印，朱砂钤印（礼赠专属色）；有图时靠左下，避免压图
+  // 封印：晶洞方印，朱砂钤印（礼赠专属色）；有图时靠左下，避免压图
   const cx = hasImg ? cardX + 42 : cardX + cardW - 42
   const cy = hasImg ? cardY + cardH - 42 : cardY + 42
   // 同一相对路径在三个副本里各自解析到本分包 utils/brandSeal.js（按需加载，Node 守卫不执行此段）
   const { drawBrandSeal } = require('../utils/brandSeal')
-  drawBrandSeal(ctx, cx, cy, 40, { color: '#9E3B2E', ground: '#F2EDE4', rotate: -6 })
+  drawBrandSeal(ctx, cx, cy, 40, { color: '#9E3B2E', ground: '#F2EDE4' })
   ctx.textAlign = 'left'
 }
 

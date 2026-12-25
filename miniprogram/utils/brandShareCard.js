@@ -46,9 +46,9 @@ function drawCover(ctx, img, x, y, w, h) {
   ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h)
 }
 
-/** 方寸篆印（VIS 3.0 方案 B）实心朱砂钤印：分享卡是赠予性质的纸品面，几何与 utils/brandSeal.js 同源 */
+/** 晶洞方印（VIS 4.2）实心朱砂钤印：分享卡是赠予性质的纸品面，几何与 utils/brandSeal.js 同源 */
 function drawSeal(ctx, cx, cy, size) {
-  drawBrandSeal(ctx, cx, cy, size, { color: '#9E3B2E', ground: '#F2EDE4', rotate: -6 })
+  drawBrandSeal(ctx, cx, cy, size, { color: '#9E3B2E', ground: '#F2EDE4' })
 }
 
 /**

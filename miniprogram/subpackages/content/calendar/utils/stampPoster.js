@@ -1,6 +1,6 @@
 /**
  * 博物日历 · 集章册一页 → 相册长图（2026-12-07）
- * 600×900 宣纸：月名、本月节气、日历格（已盖 = 小日戳；交节日 = 节气印；节日 = 小邮票），页脚方寸篆印；不含用户信息。
+ * 600×900 宣纸：月名、本月节气、日历格（已盖 = 小日戳；交节日 = 节气印；节日 = 小邮票），页脚晶洞方印；不含用户信息。
  */
 const { drawBrandSeal } = require('../../../../utils/brandSeal')
 const { drawTermSeal } = require('./stamps')
@@ -98,7 +98,7 @@ function paintStampPage(ctx, page, sum, preview, w, h) {
   ctx.fillText(page.full ? '这个月一天不落 · 月满' : '当天打开日签，盖一枚日戳', m, h - 60)
   ctx.font = '400 13px sans-serif'
   ctx.fillText(`全年 日戳 ${sum ? sum.days : 0} · 节气印 ${sum ? sum.terms : 0} · 纪念邮票 ${sum ? sum.fests : 0}`, m, h - 38)
-  drawBrandSeal(ctx, w - m - 24, h - 56, page.full ? 52 : 36, { color: CINNABAR, ground: PAPER, rotate: -6 })
+  drawBrandSeal(ctx, w - m - 24, h - 56, page.full ? 52 : 36, { color: CINNABAR, ground: PAPER })
   if (preview) {
     ctx.save()
     ctx.translate(w - 110, 120)

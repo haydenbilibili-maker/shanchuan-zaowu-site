@@ -6,7 +6,8 @@
     "wish-wall-entry": "/components/WishWallEntry/index",
     "home-reco": "/components/HomeReco/index",
     "shan-img": "/components/ShanImage/index",
-    "skin-deco": "/subpackages/plays/components/SkinDeco/index"
+    "skin-deco": "/subpackages/plays/components/SkinDeco/index",
+    "horse-motion": "/components/HorseMotion/index"
   },
   "navigationStyle": "custom",
   "navigationBarTitleText": "山海造物",

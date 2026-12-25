@@ -13,7 +13,7 @@
         mode="aspectFill"
         bind:error="onImgError"
       />
-      <view class="p-img-ph" wx:else><text class="p-img-ph-mark">山海</text></view>
+      <view class="p-img-ph" wx:else><image class="p-img-ph-mark" src="/assets/brand/geode-s.png" mode="aspectFit" aria-hidden="true" /></view>
     </sensitive-blur-gate>
     <!-- NEW 角标与「馆方新藏」同源（isNewArrival）：两者必须一起出现/一起不出现 -->
     <view wx:if="{{isNewArrival}}" class="tag-new">NEW</view>

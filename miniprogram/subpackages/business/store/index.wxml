@@ -319,7 +319,6 @@
     <text class="empty-desc">下拉刷新，或稍后再来</text>
     <view class="empty-retry" bindtap="loadStores" hover-class="empty-retry-press" hover-stay-time="80">重新加载</view>
   </view>
+  <!-- 签到成功：「马上有」点头迎宾 -->
+  <app-toast show="{{checkInToast.show}}" overline="WELCOME" title="签到成功" desc="{{checkInToast.desc}}" mark="horse" duration="{{2600}}" bind:close="onCheckInToastClose" />
 </view>
-
-<!-- 全站样式化弹窗宿主（替代 wx.showModal）；详见 utils/appModal.js -->
-<app-modal id="appModal" />

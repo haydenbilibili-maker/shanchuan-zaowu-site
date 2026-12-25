@@ -481,7 +481,6 @@
 .sheet-seal-img {
   width: 72rpx;
   height: 72rpx;
-  transform: rotate(-6deg);
 }
 
 /* —— 翻日 —— */

@@ -162,6 +162,7 @@ Page({
     navTop: 40,
     isScrolled: false,
     homeRefreshing: false,
+    homePulling: false,
     
     // 首页配置
     homeConfig: null,
@@ -954,6 +955,14 @@ Page({
       this.loadDisplayFlags();
       wx.stopPullDownRefresh();
     });
+  },
+
+  onHomeRefresherPulling() {
+    if (!this.data.homePulling) this.setData({ homePulling: true });
+  },
+
+  onHomeRefresherEnd() {
+    if (this.data.homePulling) this.setData({ homePulling: false });
   },
 
   // scroll-view 自带下拉：与页面级下拉同一套重置；进行中再拉不重复触发

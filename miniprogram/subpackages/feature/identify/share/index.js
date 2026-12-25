@@ -296,7 +296,7 @@ Page({
       ctx.fillText(a.brand_en, 48, y)
     }
 
-    // VIS 3.0 品牌落款：方寸篆印描边版，左下与小程序码底边对齐
+    // 品牌落款：晶洞线标（VIS 4.2），左下与小程序码底边对齐
     drawBrandSeal(ctx, 48 + 32, H - 48 - 32, 64, { color: '#C4A76C', filled: false })
 
     // 小程序码

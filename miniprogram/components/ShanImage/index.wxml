@@ -3,7 +3,7 @@
      与页面 ext-class 的 position:absolute 冲突（微信不保证谁优先），真机上首页「标本工坊」等头图掉回文档流、把文字挤没了 -->
 <view class="si ext-class {{loaded ? 'is-loaded' : ''}}">
   <view class="si-in">
-    <text class="si-mark" wx:if="{{mark && !loaded}}" aria-hidden="true">山海</text>
+    <image class="si-mark" wx:if="{{mark && !loaded}}" src="/assets/brand/geode-s.png" mode="aspectFit" aria-hidden="true" />
     <image
       wx:if="{{src && !failed}}"
       class="si-img"

@@ -30,6 +30,7 @@ Page(withAppModal({
   data: {
     statusBarHeight: 0,
     scrollTop: 112,
+    checkInToast: { show: false, desc: '' },
     loading: true,
     stores: [],
     store: null,
@@ -451,6 +452,10 @@ Page(withAppModal({
     })
   },
 
+  onCheckInToastClose() {
+    this.setData({ 'checkInToast.show': false })
+  },
+
   async onCheckIn(e) {
     const source = typeof e === 'string' ? e : 'manual'
     const s = this.data.store
@@ -483,11 +488,8 @@ Page(withAppModal({
         trackBehavior('store_checkin', 'store', s.storeId, { already: !!r.already, source: checkSource })
         this.setData({ checkedInToday: true })
         const atlasMsg = r.atlas && r.atlas.first && r.atlas.msg
-        wx.showToast({
-          title: atlasMsg || (r.already ? '今日已到店' : '签到成功'),
-          icon: atlasMsg ? 'none' : 'success',
-          duration: atlasMsg ? 2600 : 1500
-        })
+        if (r.already) wx.showToast({ title: '今日已到店', icon: 'none' })
+        else this.setData({ checkInToast: { show: true, desc: atlasMsg || `欢迎来到${s.name}` } })
       } else {
         wx.showToast({ title: (r && r.msg) || '签到失败', icon: 'none' })
       }
