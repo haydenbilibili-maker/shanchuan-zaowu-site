@@ -18,6 +18,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 Page({
   data: {
     ready: false,
+    self: false,
     no: '', day: '', nameZh: '', artist: '', dayNum: '', monthText: '',
     step: 'pick',
     working: '',
@@ -37,8 +38,8 @@ Page({
     const d = (k) => { try { return decodeURIComponent((q && q[k]) || '') } catch (e) { return '' } }
     const mmdd = d('mmdd')
     this.setData({
-      ready: true, no: d('no'), day: dayText(mmdd), nameZh: d('nameZh'), artist: d('artist'),
-      dayNum: String(Number(mmdd.slice(2)) || ''), monthText: `${Number(mmdd.slice(0, 2)) || ''} 月`,
+      ready: true, self: d('self') === '1', no: d('no'), day: dayText(mmdd), nameZh: d('nameZh'), artist: d('artist'),
+      dayNum: String(Number(mmdd.slice(2)) || ''), monthText: mmdd ? `${Number(mmdd.slice(0, 2))} 月` : '',
       medium: d('medium'), sizeText: d('sizeText'), memo: d('memo'), source: d('source')
     })
     const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()

@@ -2,7 +2,11 @@
   <view class="hp-head">
     <text class="hp-en">HAND PLATES</text>
     <text class="hp-cn">手绘图版</text>
-    <text class="hp-sub">你的手绘会出现在博物日历。先拍手绘、终审通过，再装标本。</text>
+    <text class="hp-sub">派给你的、你自己想画的，都从这里交。先拍手绘、终审通过，再装标本。</text>
+    <view class="hp-top">
+      <view class="workbench-btn-primary" bindtap="onNewOpen" hover-class="tap-press" hover-stay-time="80">上传我的手绘</view>
+      <view class="workbench-btn-outline" bindtap="goLibrary" hover-class="tap-press" hover-stay-time="80">手绘图库</view>
+    </view>
   </view>
 
   <view class="workbench-state loading" wx:if="{{loading}}">加载中…</view>
@@ -10,7 +14,7 @@
     <text>没有加载出来</text>
     <view class="workbench-btn-outline hp-retry" bindtap="refresh" hover-class="tap-press" hover-stay-time="80">再试一次</view>
   </view>
-  <view class="workbench-state" wx:elif="{{!list.length}}">还没有派给你的手绘</view>
+  <view class="workbench-state" wx:elif="{{!list.length}}">还没有手绘。有派给你的会出现在这里，也可以自己上传</view>
 
   <view class="hp-card {{item.status === 'mount' ? 'is-go' : ''}}" wx:for="{{list}}" wx:key="no">
     <view class="hp-card-top">
@@ -22,7 +26,7 @@
           <text class="hp-name">{{item.nameZh}}</text>
           <text class="hp-status {{item.status === 'mount' ? 'is-go' : ''}}">{{item.statusText}}</text>
         </view>
-        <text class="hp-meta">{{item.day}} · {{item.no}}</text>
+        <text class="hp-meta">{{item.day ? item.day + ' · ' : ''}}{{item.no}} · {{item.self ? '自己上传' : '派单'}}</text>
         <text class="hp-brief" wx:if="{{item.brief && (item.status === 'sketch' || item.status === 'paint')}}">{{item.brief}}</text>
       </view>
     </view>
@@ -32,6 +36,47 @@
       class="{{item.next.quiet ? 'workbench-btn-outline' : 'workbench-btn-primary'}} hp-act {{busyNo ? 'is-disabled' : ''}}"
       wx:if="{{item.next.btn}}" data-i="{{index}}" bindtap="onAct" hover-class="tap-press" hover-stay-time="80"
     >{{busyNo === item.no ? (progress ? '上传中 ' + progress + '%' : '上传中…') : item.next.btn}}</view>
+    <text class="hp-drop" wx:if="{{item.self && item.status === 'paint'}}" data-no="{{item.no}}" data-name="{{item.nameZh}}" bindtap="onDropAsk" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">不画了，撤掉</text>
+  </view>
+</view>
+
+<!-- 自主上传：先说画的是什么 -->
+<view class="ui-pop-mask" wx:if="{{fresh.open}}" bindtap="onNewClose">
+  <view class="ui-pop-sheet hp-pop" catchtap="noop">
+    <view class="ui-pop-grip"></view>
+    <text class="hp-pop-t">上传我的手绘</text>
+    <view class="workbench-field">
+      <text class="workbench-field-label">画的是什么</text>
+      <input class="workbench-input" value="{{fresh.nameZh}}" data-k="nameZh" bindinput="onNewInput" maxlength="24" placeholder="中文名，如：迎春花" placeholder-class="workbench-ph" />
+    </view>
+    <view class="hp-picks" wx:if="{{fresh.species.length && !fresh.hit}}">
+      <view class="hp-pick" wx:for="{{fresh.species}}" wx:key="mmdd" data-i="{{index}}" bindtap="onNewPick" hover-class="tap-press" hover-stay-time="80">{{item.nameZh}} · {{item.day}}</view>
+    </view>
+    <view class="hp-match" wx:if="{{fresh.hit}}">
+      <text class="hp-match-t">对上了博物日历 {{fresh.hit.day}}</text>
+      <text class="hp-match-d">{{fresh.hit.taken ? '这一天已有别的手绘，通过后先收进图库' : '终审通过后，自动排进这一天'}}</text>
+    </view>
+    <view class="hp-match is-none" wx:elif="{{fresh.nameZh && fresh.asked}}">
+      <text class="hp-match-d">{{fresh.species.length ? '上面有就点一下；都不是，通过后收进图库' : '日历里没有这种，通过后收进图库'}}</text>
+    </view>
+    <view class="workbench-field" wx:if="{{!fresh.hit}}">
+      <text class="workbench-field-label">学名（选填）</text>
+      <input class="workbench-input" value="{{fresh.nameLatin}}" data-k="nameLatin" bindinput="onNewInput" maxlength="60" placeholder="知道就填" placeholder-class="workbench-ph" />
+    </view>
+    <view class="workbench-btn-primary {{fresh.busy ? 'is-disabled' : ''}}" bindtap="onNewOk" hover-class="tap-press" hover-stay-time="80">{{fresh.busy ? '正在取编号…' : '去拍手绘'}}</view>
+    <text class="hp-tip">和派单的手绘一样，版权归工作室。</text>
+  </view>
+</view>
+
+<!-- 撤掉前确认 -->
+<view class="ui-pop-mask" wx:if="{{drop.open}}" bindtap="onDropClose">
+  <view class="ui-pop-sheet hp-pop" catchtap="noop">
+    <view class="ui-pop-grip"></view>
+    <text class="hp-pop-t">撤掉「{{drop.name}}」？</text>
+    <view class="hp-top">
+      <view class="workbench-btn-outline" bindtap="onDropClose" hover-class="tap-press" hover-stay-time="80">留着</view>
+      <view class="workbench-btn-primary {{drop.busy ? 'is-disabled' : ''}}" bindtap="onDropOk" hover-class="tap-press" hover-stay-time="80">撤掉</view>
+    </view>
   </view>
 </view>
 

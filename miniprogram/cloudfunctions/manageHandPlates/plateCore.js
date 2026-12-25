@@ -4,6 +4,8 @@
  * 一件原作一份文档，_id = 编号 SH-P-0001（商品、证书、图版共用）。流转：
  *   sketch 待交草图 → sketchReview 待核对 → paint 待拍手绘 → plateReview 待终审
  *     → mount 可以装裱 → finished 待排期 → live 已上线
+ * 标本师自主上传（origin = self）：跳过派单与草图，paint → plateReview → 终审通过即进图库；
+ *   物种和日历对得上、那天又空着 → 直接 live；对不上或当天已有别的手绘 → library 已入图库，超管可再排。
  *   退回：sketchReview → sketch、plateReview → paint（都要写原因）；下线：live → finished；作废：void。
  *
  * 硬规则：
@@ -26,6 +28,7 @@ const STATUS = {
   mount: '可以装裱',
   finished: '待排期',
   live: '已上线',
+  library: '已入图库',
   void: '已作废'
 }
 
@@ -36,12 +39,45 @@ class PlateError extends Error {
   }
 }
 
+/** 手绘图库 = 终审通过的全部手绘，不论派单还是自主上传 */
+const APPROVED = ['mount', 'finished', 'live', 'library']
+const PAGE = 30
+const MAX_DRAFTS = 10
+
 const text = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max)
 
 function speciesOf(mmdd) {
   const row = CALENDAR_SPECIES[String(mmdd || '')]
   return row ? { mmdd: String(mmdd), nameZh: row[0], nameLatin: row[1], category: row[2], guarded: row[3] === 1 } : null
 }
+
+/** 比对用：去掉空格、间隔号、大小写差异，以及「标本 / 押花」这类后缀 */
+function nameKey(v) {
+  return String(v || '').toLowerCase().replace(/[\s·・.()（）]/g, '').replace(/(标本|押花)$/, '')
+}
+
+/** 名字或学名完全对得上才算同一种（日历里中文名、学名都不重复）；「闪蝶」对不上「蓝闪蝶」 */
+function matchSpecies(nameZh, nameLatin) {
+  const zh = nameKey(nameZh)
+  const la = nameKey(nameLatin)
+  const mmdd = Object.keys(CALENDAR_SPECIES).find((d) => {
+    const s = CALENDAR_SPECIES[d]
+    return (zh && nameKey(s[0]) === zh) || (la && nameKey(s[1]) === la)
+  })
+  return mmdd ? speciesOf(mmdd) : null
+}
+
+/** 边打字边找：中文名或学名里含这几个字的，最多 6 个 */
+function suggestSpecies(keyword) {
+  const k = nameKey(text(keyword, 40))
+  if (!k) return []
+  return Object.keys(CALENDAR_SPECIES).filter((d) => {
+    const s = CALENDAR_SPECIES[d]
+    return nameKey(s[0]).indexOf(k) !== -1 || (k.length > 2 && nameKey(s[1]).indexOf(k) !== -1)
+  }).sort((a, b) => nameKey(CALENDAR_SPECIES[a][0]).length - nameKey(CALENDAR_SPECIES[b][0]).length || (a < b ? -1 : 1)).slice(0, 6).map(speciesOf)
+}
+
+const dayText = (mmdd) => `${Number(mmdd.slice(0, 2))} 月 ${Number(mmdd.slice(2))} 日`
 
 /** 北京时间今天 YYYY-MM-DD */
 function todayCst(now) {
@@ -127,8 +163,28 @@ function createPlates({ db, download, now }) {
     return `SH-P-${String(last + 1).padStart(4, '0')}`
   }
 
+  /** 固定 _id 写入：两人同时建单撞号时，后写的那次换下一个号 */
+  async function create(data) {
+    for (let i = 0; i < 5; i++) {
+      const no = await nextNo()
+      try {
+        await db.collection(COL).add({ data: Object.assign({ _id: no }, data) })
+        return no
+      } catch (e) {
+        if (!/duplicate|exist|E11000/i.test(String((e && (e.errMsg || e.message)) || ''))) throw e
+      }
+    }
+    throw new PlateError('编号没有取到，请再试一次', 'CONFLICT')
+  }
+
+  /** 这一天已经上线的手绘编号；没有返回空 */
+  async function liveOn(mmdd) {
+    const res = await db.collection(COL).where({ mmdd, status: 'live' }).limit(1).get()
+    return res.data && res.data[0] ? res.data[0]._id : ''
+  }
+
   const mustArtist = (row, actor) => {
-    if (row.artistOpenid !== actor.openid) throw new PlateError('这件不是派给你的', 'FORBIDDEN')
+    if (row.artistOpenid !== actor.openid) throw new PlateError('这件不是你的手绘', 'FORBIDDEN')
   }
   const mustNotArtist = (row, actor) => {
     if (row.artistOpenid === actor.openid) throw new PlateError('不能审自己画的，请另一位超管来审', 'SELF_REVIEW')
@@ -159,23 +215,57 @@ function createPlates({ db, download, now }) {
       const data = {
         mmdd: sp.mmdd, nameZh: sp.nameZh, nameLatin: sp.nameLatin, guarded: sp.guarded,
         framerId, artistOpenid: framer.staffOpenid, artistName: text(framer.name, 32),
-        brief: text(ev.brief, 200), status: 'sketch', reject: '', rev: 0,
+        origin: 'assign', brief: text(ev.brief, 200), status: 'sketch', reject: '', rev: 0,
         sketch: null, original: null, plate: null, work: null,
         medium: '', sizeText: '', memo: '', source: '', productId: '',
         log: [{ at, by: text(actor.name, 32), to: 'sketch', note: '派单' }],
         createdBy: actor.openid, createdAt: at, updatedAt: at
       }
-      // 固定 _id 写入：两人同时派单撞号时，后写的那次换下一个号
-      for (let i = 0; i < 5; i++) {
-        const no = await nextNo()
-        try {
-          await db.collection(COL).add({ data: Object.assign({ _id: no }, data) })
-          return { no }
-        } catch (e) {
-          if (!/duplicate|exist|E11000/i.test(String((e && (e.errMsg || e.message)) || ''))) throw e
-        }
+      return { no: await create(data) }
+    },
+
+    /** 自主上传：标本师自己起一件，直接到「待拍手绘」；物种对得上日历就带上那一天 */
+    async createSelf(actor, ev) {
+      const res = await db.collection('framers').where({ staffOpenid: actor.openid }).limit(1).get()
+      const framer = res.data && res.data[0]
+      if (!framer) throw new PlateError('还没有你的标本师档案，请联系超管登记后再上传')
+      const nameZh = text(ev.nameZh, 24)
+      const nameLatin = text(ev.nameLatin, 60)
+      if (!nameZh) throw new PlateError('请填画的是什么')
+      const mine = await db.collection(COL).where({ artistOpenid: actor.openid, origin: 'self', status: 'paint' }).limit(MAX_DRAFTS).get()
+      if ((mine.data || []).length >= MAX_DRAFTS) throw new PlateError(`有 ${MAX_DRAFTS} 件还没拍完，先拍完或撤掉几件`)
+      const sp = matchSpecies(nameZh, nameLatin)
+      const at = clock()
+      const row = {
+        origin: 'self', mmdd: sp ? sp.mmdd : '', nameZh: sp ? sp.nameZh : nameZh, nameLatin: sp ? sp.nameLatin : nameLatin, guarded: !!(sp && sp.guarded),
+        framerId: framer._id, artistOpenid: actor.openid, artistName: text(framer.name, 32),
+        brief: '', status: 'paint', reject: '', rev: 0,
+        sketch: null, original: null, plate: null, work: null,
+        medium: '', sizeText: '', memo: '', source: '', productId: '',
+        log: [{ at, by: text(actor.name, 32), to: 'paint', note: '自主上传' }],
+        createdBy: actor.openid, createdAt: at, updatedAt: at
       }
-      throw new PlateError('编号没有取到，请再试一次', 'CONFLICT')
+      return { no: await create(row), mmdd: row.mmdd, nameZh: row.nameZh, artist: row.artistName }
+    },
+
+    /** 撤掉自己起的、还没交终审的 */
+    async withdraw(actor, ev) {
+      const row = await get(ev.no)
+      mustArtist(row, actor)
+      if (row.origin !== 'self') throw new PlateError('派给你的手绘不能自己撤，请找超管')
+      await move(row, ['paint'], { status: 'void' }, actor, '自己撤掉')
+      return {}
+    },
+
+    /** 上传前边打字边对：exact = 就是这一种（与建件时同一规则），species = 看着像的 */
+    async match(ev) {
+      const exact = matchSpecies(text(ev.keyword, 24), text(ev.nameLatin, 60))
+      const found = suggestSpecies(ev.keyword).filter((s) => !exact || s.mmdd !== exact.mmdd).concat(exact || [])
+      if (!found.length) return { species: [], exact: null }
+      const live = await db.collection(COL).where({ mmdd: _.in(found.map((s) => s.mmdd)), status: 'live' }).limit(10).get()
+      const taken = (live.data || []).map((r) => r.mmdd)
+      const species = found.map((s) => Object.assign({}, s, { taken: taken.indexOf(s.mmdd) !== -1 }))
+      return { species, exact: exact ? species.find((s) => s.mmdd === exact.mmdd) : null }
     },
 
     async submitSketch(actor, ev) {
@@ -213,7 +303,8 @@ function createPlates({ db, download, now }) {
       const row = await get(ev.no)
       mustArtist(row, actor)
       const img = await readImage(ev.fileID, row._id, '成品照')
-      await move(row, ['mount', 'finished'], { status: 'finished', work: img }, actor, '交成品照')
+      // 图库里的补成品照，仍留在图库
+      await move(row, ['mount', 'finished', 'library'], { status: row.status === 'library' ? 'library' : 'finished', work: img }, actor, '交成品照')
       return {}
     },
 
@@ -231,6 +322,14 @@ function createPlates({ db, download, now }) {
     async reviewPlate(actor, ev) {
       const row = await get(ev.no)
       mustNotArtist(row, actor)
+      if (ev.pass === true && row.origin === 'self') {
+        // 派单的在派单时核对过来源；自主上传的没有这一步，放在终审
+        if (row.guarded && ev.sourceChecked !== true) throw new PlateError('这种提示受保护，请先核对标本来源再通过', 'GUARDED')
+        const day = row.mmdd && !(await liveOn(row.mmdd)) ? row.mmdd : ''
+        const status = day ? 'live' : 'library'
+        await move(row, ['plateReview'], { status, reject: '', sourceChecked: ev.sourceChecked === true }, actor, day ? `终审通过，排进 ${dayText(day)}` : '终审通过，进图库')
+        return { status, mmdd: day }
+      }
       if (ev.pass === true) await move(row, ['plateReview'], { status: 'mount', reject: '' }, actor, '终审通过')
       else {
         const why = reasonOf(ev.reason)
@@ -253,36 +352,69 @@ function createPlates({ db, download, now }) {
         const used = await db.collection(COL).where({ productId, _id: _.neq(row._id) }).limit(1).get()
         if (used.data && used.data.length) throw new PlateError(`这件商品已经关联了 ${used.data[0]._id}`)
       }
-      await move(row, ['mount', 'finished', 'live'], { productId }, actor, productId ? '关联商品' : '取消关联商品')
+      await move(row, APPROVED, { productId }, actor, productId ? '关联商品' : '取消关联商品')
       return {}
     },
 
     async publish(actor, ev) {
       const row = await get(ev.no)
-      const same = await db.collection(COL).where({ mmdd: row.mmdd, status: 'live' }).limit(1).get()
-      if (same.data && same.data.length && same.data[0]._id !== row._id) {
-        throw new PlateError(`${Number(row.mmdd.slice(0, 2))} 月 ${Number(row.mmdd.slice(2))} 日已经用了 ${same.data[0]._id}，先把它下线`)
+      const patch = { status: 'live' }
+      let day = row.mmdd
+      if (row.status === 'library') {
+        // 图库里的由超管定哪一天（名字没对上、其实是同一种的，在这里补）；日签上写的是日历里的名字
+        const sp = speciesOf(ev.mmdd || row.mmdd)
+        if (!sp) throw new PlateError('请选排在日历的哪一天')
+        if (sp.guarded && !row.sourceChecked && ev.sourceChecked !== true) throw new PlateError('这种提示受保护，请先核对标本来源', 'GUARDED')
+        day = sp.mmdd
+        Object.assign(patch, { mmdd: sp.mmdd, nameZh: sp.nameZh, nameLatin: sp.nameLatin, guarded: sp.guarded, sourceChecked: row.sourceChecked === true || ev.sourceChecked === true })
       }
-      await move(row, ['finished'], { status: 'live' }, actor, '排进日历')
-      return {}
+      const used = await liveOn(day)
+      if (used && used !== row._id) throw new PlateError(`${dayText(day)}已经用了 ${used}，先把它下线`)
+      await move(row, ['finished', 'library'], patch, actor, `排进 ${dayText(day)}`)
+      return { mmdd: day }
     },
 
     async unpublish(actor, ev) {
       const row = await get(ev.no)
-      await move(row, ['live'], { status: 'finished' }, actor, '从日历下线')
+      await move(row, ['live'], { status: row.origin === 'self' ? 'library' : 'finished' }, actor, '从日历下线')
       return {}
     },
 
     async discard(actor, ev) {
       const row = await get(ev.no)
       const why = reasonOf(ev.reason)
-      await move(row, ['sketch', 'sketchReview', 'paint', 'plateReview', 'mount', 'finished'], { status: 'void', reject: why }, actor, `作废：${why}`)
+      await move(row, ['sketch', 'sketchReview', 'paint', 'plateReview', 'mount', 'finished', 'library'], { status: 'void', reject: why }, actor, `作废：${why}`)
       return {}
     },
 
     async list(where, limit) {
       const res = await db.collection(COL).where(where).orderBy('updatedAt', 'desc').limit(limit || 100).get()
       return res.data || []
+    },
+
+    /** 手绘图库（员工看）：分页；kind = live 已上日历 / free 还没上 / stock 只看「已入图库」，不传 = 全部 */
+    async library(ev) {
+      const w = { status: _.in(ev.kind === 'live' ? ['live'] : ev.kind === 'stock' ? ['library'] : ev.kind === 'free' ? APPROVED.filter((s) => s !== 'live') : APPROVED) }
+      const kw = text(ev.keyword, 20)
+      if (kw) w.nameZh = db.RegExp({ regexp: kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), options: 'i' })
+      const skip = Math.max(0, Math.min(5000, Math.floor(Number(ev.skip) || 0)))
+      const res = await db.collection(COL).where(w).orderBy('updatedAt', 'desc').skip(skip).limit(PAGE + 1).get()
+      const rows = res.data || []
+      return { rows: rows.slice(0, PAGE), more: rows.length > PAGE }
+    },
+
+    /** 哪些天已经有手绘上线：{ mmdd: 编号 } */
+    async takenDays() {
+      const res = await db.collection(COL).where({ status: 'live' }).limit(400).get()
+      const out = {}
+      ;(res.data || []).forEach((r) => { out[r.mmdd] = r._id })
+      return out
+    },
+
+    /** 某一天已经有哪些手绘（派单前看一眼，免得重复派） */
+    async onDay(mmdd) {
+      const res = await db.collection(COL).where({ mmdd: String(mmdd || ''), status: _.neq('void') }).limit(10).get()
+      return (res.data || []).map((r) => ({ no: r._id, artist: r.artistName, statusText: STATUS[r.status] || '' }))
     },
 
     /** 顾客端：全年哪天有手绘；到当天才给图 */
@@ -314,4 +446,4 @@ function createPlates({ db, download, now }) {
   }
 }
 
-module.exports = { createPlates, PlateError, STATUS, COL, speciesOf, ownFile, imageSize, todayCst, dateOf }
+module.exports = { createPlates, PlateError, STATUS, COL, APPROVED, speciesOf, matchSpecies, suggestSpecies, ownFile, imageSize, todayCst, dateOf }
