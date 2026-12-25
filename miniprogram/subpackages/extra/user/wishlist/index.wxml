@@ -35,7 +35,7 @@
       bindtap="goDetail"
       data-id="{{item.productId}}"
     >
-      <image class="thumb" src="{{item.image}}" mode="aspectFill" lazy-load binderror="onThumbError" data-index="{{index}}"></image>
+      <shan-img ext-class="thumb" src="{{item.image}}" mode="aspectFill" bind:error="onThumbError" data-index="{{index}}" />
       <view class="meta">
         <text class="title">{{item.title || '藏品'}}</text>
         <text class="latin" wx:if="{{item.latinName}}">{{item.latinName}}</text>
@@ -49,6 +49,12 @@
       </view>
       <view class="remove" catchtap="removeItem" data-id="{{item._id}}" data-pid="{{item.productId}}" hover-class="tap-press" hover-stay-time="80" hover-stop-propagation aria-role="button">移除</view>
     </view>
+  </view>
+
+  <view class="empty-state" wx:elif="{{failed}}">
+    <text class="empty-title">{{failed === 'guest' ? '登录后可查看清单' : '清单暂时没取到'}}</text>
+    <text class="empty-sub">{{failed === 'guest' ? '收藏与候补都记在你的会员档案里' : '记录都还在，请检查网络后再试'}}</text>
+    <view class="btn-go" hover-class="tap-press" hover-stay-time="80" bindtap="retryLoad">重新加载 ›</view>
   </view>
 
   <view class="empty-state" wx:else>

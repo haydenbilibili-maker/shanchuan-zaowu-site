@@ -2,6 +2,7 @@
 const app = getApp()
 const db = wx.cloud.database()
 const _ = db.command
+const { pagedGet } = require('../../utils/pagedGet')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { ensureOpenId } = require('../../../../utils/orderScope')
 const { pageShareAppMessage } = require('../../../../utils/brandShareCard')
@@ -62,16 +63,14 @@ Page({
     try {
       const openid = await ensureOpenId(app)
       const orderQuery = openid
-        ? db.collection('orders')
+        ? pagedGet(() => db.collection('orders')
           .where({
             _openid: openid,
             customMeta: _.exists(true),
             status: _.neq('void')
           })
-          .orderBy('createTime', 'desc')
-          .limit(30)
-          .get()
-        : Promise.resolve({ data: [] })
+          .orderBy('createTime', 'desc'), 30)
+        : Promise.resolve([])
 
       const [draftRes, orderRes] = await Promise.all([
         wx.cloud.callFunction({ name: 'customDraft', data: { action: 'list' } }),
@@ -79,7 +78,7 @@ Page({
       ])
 
       const draftList = (draftRes.result && draftRes.result.list) || []
-      const orders = (orderRes.data || []).map((item) => {
+      const orders = orderRes.map((item) => {
         const meta = item.customMeta || {}
         const specimen = meta.specimen || {}
         return {

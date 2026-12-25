@@ -70,8 +70,15 @@
         </view>
       </view>
       <view class="state-box" wx:if="{{!leftCol.length && !rightCol.length && !loadingArticles}}">
-        <text class="state-title">还没有笔记</text>
-        <text class="state-desc">点击底部按钮，发布你的第一条标本故事</text>
+        <block wx:if="{{failed[0]}}">
+          <text class="state-title">这一栏暂时没取到</text>
+          <text class="state-desc">请检查网络后再试</text>
+          <view class="retry-btn" bindtap="retryTab" hover-class="tap-press" hover-stay-time="80">重新加载</view>
+        </block>
+        <block wx:else>
+          <text class="state-title">还没有笔记</text>
+          <text class="state-desc">点击底部按钮，发布你的第一条标本故事</text>
+        </block>
       </view>
       <view class="horse-load" wx:if="{{loadingArticles && !leftCol.length && !rightCol.length}}"><horse-motion state="run" size="{{200}}" label="正在取…" /></view>
     </view>
@@ -119,8 +126,15 @@
         </view>
       </view>
       <view class="state-box" wx:if="{{!videoLeftCol.length && !videoRightCol.length && !loadingVideos}}">
-        <text class="state-title">暂无影像</text>
-        <text class="state-desc">发布视频笔记，分享制作过程与藏品细节</text>
+        <block wx:if="{{failed[1]}}">
+          <text class="state-title">这一栏暂时没取到</text>
+          <text class="state-desc">请检查网络后再试</text>
+          <view class="retry-btn" bindtap="retryTab" hover-class="tap-press" hover-stay-time="80">重新加载</view>
+        </block>
+        <block wx:else>
+          <text class="state-title">暂无影像</text>
+          <text class="state-desc">发布视频笔记，分享制作过程与藏品细节</text>
+        </block>
       </view>
       <view class="horse-load" wx:if="{{loadingVideos && !videoLeftCol.length && !videoRightCol.length}}"><horse-motion state="run" size="{{200}}" label="正在取…" /></view>
     </view>
@@ -140,8 +154,15 @@
           </view>
         </block>
         <view class="state-box" wx:if="{{exhibitions.length === 0 && !loadingExhibitions}}">
-          <text class="state-title">暂无专题</text>
-          <text class="state-desc">品牌策展内容筹备中</text>
+          <block wx:if="{{failed[2]}}">
+            <text class="state-title">这一栏暂时没取到</text>
+            <text class="state-desc">请检查网络后再试</text>
+            <view class="retry-btn" bindtap="retryTab" hover-class="tap-press" hover-stay-time="80">重新加载</view>
+          </block>
+          <block wx:else>
+            <text class="state-title">暂无专题</text>
+            <text class="state-desc">品牌策展内容筹备中</text>
+          </block>
         </view>
         <view class="horse-load" wx:if="{{loadingExhibitions && !exhibitions.length}}"><horse-motion state="run" size="{{200}}" label="正在取…" /></view>
       </view>

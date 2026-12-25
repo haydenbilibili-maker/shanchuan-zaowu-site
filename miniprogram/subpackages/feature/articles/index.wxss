@@ -317,3 +317,13 @@ page {
   font-size: var(--fs-24);
   color: var(--color-text-secondary);
 }
+
+.retry-btn {
+  display: inline-flex;
+  margin-top: 24rpx;
+  padding: 16rpx 36rpx;
+  border: 1rpx solid var(--brass-800);
+  border-radius: var(--radius-full);
+  color: var(--brass-400);
+  font-size: var(--fs-24);
+}

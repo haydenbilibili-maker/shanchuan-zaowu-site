@@ -1,4 +1,5 @@
 // subpackages/feature/custom/index.js
+const { pagedGet } = require('../utils/pagedGet')
 const imageUrl = require('../../../utils/imageUrl')
 const db = wx.cloud.database()
 const _ = db.command
@@ -300,12 +301,7 @@ Page({
       if (this.data.activeCategory) {
         where.category = this.data.activeCategory
       }
-      const res = await db.collection('products')
-        .where(where)
-        .orderBy('createTime', 'desc')
-        .limit(40)
-        .get()
-      const products = res.data || []
+      const products = await pagedGet(() => db.collection('products').where(where).orderBy('createTime', 'desc'), 40)
       // 缩略图：云文件 ID 必须换 https（custom 的 wxml 直绑 images[0]）
       const withCover = products.map((p) => (p ? {
         ...p,

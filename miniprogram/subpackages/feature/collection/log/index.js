@@ -1,3 +1,4 @@
+const { pagedGet } = require('../../utils/pagedGet')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { inferCollectionCategory, ATLAS_TAB_LIST } = require('../../utils/speciesCategory')
 const { callAtlas, formatLogTime, methodLabel } = require('../../utils/atlas')
@@ -135,12 +136,7 @@ Page({
   async loadRecords() {
     let rows = []
     try {
-      const res = await db
-        .collection('identification_records')
-        .orderBy('created_at', 'desc')
-        .limit(50)
-        .get()
-      rows = res.data || []
+      rows = await pagedGet(() => db.collection('identification_records').orderBy('created_at', 'desc'), 50)
     } catch (e) {
       try {
         const fn = await wx.cloud.callFunction({

@@ -1,6 +1,7 @@
 const app = getApp();
 const { ensureOpenId } = require('../../../../utils/cartHelper');
 const { cdnPath } = require('../../../../config/cloudEnv');
+const { pagedGet } = require('../../utils/pagedGet');
 const { navigateToProductDetail } = require('../../../../utils/productDetailNav');
 
 /** 记下的日子：「10.12 记下」（读不到不写，不编造） */
@@ -18,6 +19,8 @@ Page({
     favoriteCount: 0,
     wishlistCount: 0,
     loading: true,
+    /** guest = 没取到身份；error = 读取失败；空串 = 正常 */
+    failed: '',
     fallbackImg: cdnPath('stores/store_shanhaizaowu.png')
   },
 
@@ -47,26 +50,30 @@ Page({
   },
 
   async loadLists() {
-    this.setData({ loading: true });
+    // 从详情页回来静默更新，不闪骨架
+    const first = !this._favorites;
+    if (first) this.setData({ loading: true, failed: '' });
+    const seq = this._loadSeq = (this._loadSeq || 0) + 1;
     try {
       const openid = await ensureOpenId(app);
       if (!openid) {
-        this.setData({ loading: false, list: [], favoriteCount: 0, wishlistCount: 0 });
-        wx.showToast({ title: '请先登录', icon: 'none' });
+        this._favorites = this._wishlists = null;
+        this.setData({ loading: false, failed: 'guest', list: [], favoriteCount: 0, wishlistCount: 0 });
         return;
       }
       const db = wx.cloud.database();
       const [favRes, wishRes, depositRes] = await Promise.all([
-        db.collection('collections').where({ _openid: openid, type: 'favorite' }).orderBy('createTime', 'desc').limit(100).get(),
-        db.collection('collections').where({ _openid: openid, type: 'wishlist' }).orderBy('createTime', 'desc').limit(100).get(),
-        db.collection('deposit_intents').where({
+        pagedGet(() => db.collection('collections').where({ _openid: openid, type: 'favorite' }).orderBy('createTime', 'desc'), 200),
+        pagedGet(() => db.collection('collections').where({ _openid: openid, type: 'wishlist' }).orderBy('createTime', 'desc'), 200),
+        pagedGet(() => db.collection('deposit_intents').where({
           _openid: openid,
           status: db.command.in(['intent', 'pending_pay', 'paid'])
-        }).limit(100).get().catch(() => ({ data: [] }))
+        })).catch(() => [])
       ]);
+      if (seq !== this._loadSeq) return;
 
       const depositSet = {};
-      ((depositRes && depositRes.data) || []).forEach((d) => {
+      depositRes.forEach((d) => {
         if (d && d.productId) depositSet[d.productId] = true;
       });
 
@@ -82,19 +89,27 @@ Page({
         savedText: formatSavedDay(row.createTime)
       });
 
-      this._favorites = ((favRes && favRes.data) || []).map(mapRow);
-      this._wishlists = ((wishRes && wishRes.data) || []).map(mapRow);
+      this._favorites = favRes.map(mapRow);
+      this._wishlists = wishRes.map(mapRow);
       this.setData({
         favoriteCount: this._favorites.length,
         wishlistCount: this._wishlists.length,
-        loading: false
+        loading: false,
+        failed: ''
       });
       this.applyTabList();
     } catch (e) {
       console.error('load wishlist page failed', e);
-      this.setData({ loading: false, list: [] });
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      if (seq !== this._loadSeq) return;
+      // 已有清单时留着，不用「还没有收藏」顶掉
+      if (first) this.setData({ loading: false, failed: 'error', list: [] });
+      else wx.showToast({ title: '没能更新，先看上次的', icon: 'none' });
     }
+  },
+
+  retryLoad() {
+    this.setData({ loading: true });
+    this.loadLists();
   },
 
   applyTabList() {
@@ -106,6 +121,16 @@ Page({
     const idx = e.currentTarget.dataset.index;
     if (idx == null) return;
     this.setData({ [`list[${idx}].image`]: this.data.fallbackImg });
+  },
+
+  /** 移除成功：这一行就地收走，不整页重读 */
+  dropItem(type, id) {
+    this._loadSeq = (this._loadSeq || 0) + 1; // 途中的旧回包作废，免得把它带回来
+    const keep = (rows) => (rows || []).filter((x) => x._id !== id);
+    if (type === 'wishlist') this._wishlists = keep(this._wishlists);
+    else this._favorites = keep(this._favorites);
+    this.setData({ favoriteCount: (this._favorites || []).length, wishlistCount: (this._wishlists || []).length });
+    this.applyTabList();
   },
 
   goDetail(e) {
@@ -147,7 +172,7 @@ Page({
         return;
       }
       wx.showToast({ title: type === 'wishlist' ? '已取消候补' : '已取消收藏', icon: 'none' });
-      this.loadLists();
+      this.dropItem(type, id);
     } catch (err) {
       wx.hideLoading();
       wx.showToast({ title: '网络异常', icon: 'none' });
