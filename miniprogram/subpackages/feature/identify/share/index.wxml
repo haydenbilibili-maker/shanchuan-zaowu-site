@@ -26,12 +26,12 @@
         open-type="share"
         disabled="{{generating || !posterReady}}"
       >发给微信好友</button>
-      <button class="btn ghost" bindtap="onSaveAlbum" disabled="{{generating || !posterReady}}">保存到相册</button>
+      <button class="btn ghost" bindtap="onSaveAlbum" hover-class="tap-press" hover-stay-time="80" disabled="{{generating || !posterReady}}">保存到相册</button>
     </view>
     <view class="action-row">
-      <button class="btn ghost compact" bindtap="onPreview" disabled="{{!posterPath}}">预览</button>
-      <button class="btn ghost compact" bindtap="onRedraw" disabled="{{generating || !hasAssets}}">重绘</button>
-      <button class="btn ghost compact" bindtap="onBack">返回</button>
+      <button class="btn ghost compact" bindtap="onPreview" hover-class="tap-press" hover-stay-time="80" disabled="{{!posterPath}}">预览</button>
+      <button class="btn ghost compact" bindtap="onRedraw" hover-class="tap-press" hover-stay-time="80" disabled="{{generating || !hasAssets}}">重绘</button>
+      <button class="btn ghost compact" bindtap="onBack" hover-class="tap-press" hover-stay-time="80">返回</button>
     </view>
   </view>
 </view>

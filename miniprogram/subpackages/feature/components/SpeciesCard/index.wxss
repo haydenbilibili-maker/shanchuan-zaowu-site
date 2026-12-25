@@ -460,3 +460,6 @@
   .latin-rule,
   .conf-fill { transition: none; }
 }
+
+/* 组件样式隔离，拿不到 app.wxss 的按压态，自带一份 */
+.tap-press-soft { opacity: 0.86; }

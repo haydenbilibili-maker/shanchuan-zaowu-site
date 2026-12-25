@@ -1185,4 +1185,7 @@ page {
 .atelier-row-go { font-size: var(--fs-30); color: var(--brass-300); }
 
 /* 宽度写死整屏：微信把 slot 外层收成内容宽，不写宽度时居中失效、马贴在左边（真机 2026-12-25） */
-.home-refresher { width: 100vw; height: 128rpx; display: flex; align-items: flex-end; justify-content: center; }
+.home-refresher { width: 100vw; overflow: hidden; height: 128rpx; display: flex; align-items: flex-end; justify-content: center; }
+.home-horse.is-off { animation: home-horse-off 0.36s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+@keyframes home-horse-off { from { transform: translateX(0); } to { transform: translateX(62vw); } }
+@media (prefers-reduced-motion: reduce) { .home-horse.is-off { animation: none; } }

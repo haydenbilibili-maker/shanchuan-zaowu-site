@@ -4,16 +4,24 @@
     <view class="hm hm--run is-pass">
       <view class="hm-y"><image class="hm-x" src="./assets/run.png" mode="scaleToFill" /></view>
     </view>
+    <view class="hm-ground"><view class="hm-dash" /><view class="hm-dash" /><view class="hm-dash" /></view>
     <view class="hm-slip"><text>马上有</text></view>
   </view>
 </view>
-<view wx:else class="hm-wrap hm-wrap--{{state}}">
-  <view class="hm hm--{{state}}" style="width: {{width}}rpx; height: {{height}}rpx;" aria-hidden="true">
-    <view class="hm-y">
-      <image wx:if="{{state === 'idle'}}" class="hm-x" src="./assets/idle.png" mode="scaleToFill" />
-      <image wx:elif="{{state === 'nod'}}" class="hm-x" src="./assets/nod.png" mode="scaleToFill" />
-      <image wx:else class="hm-x" src="./assets/run.png" mode="scaleToFill" />
+<view wx:else class="hm-wrap hm-wrap--{{state}} {{tappable ? 'is-tappable' : ''}}" bindtap="onTap">
+  <view class="hm-stage" style="width: {{width}}rpx; height: {{height}}rpx;" aria-hidden="true">
+    <view class="hm hm--{{state}} {{greeting === 'on' ? 'is-hidden' : ''}}">
+      <view class="hm-y">
+        <image wx:if="{{state === 'idle'}}" class="hm-x" src="./assets/idle.png" mode="scaleToFill" />
+        <image wx:elif="{{state === 'nod'}}" class="hm-x" src="./assets/nod.png" mode="scaleToFill" />
+        <image wx:else class="hm-x" src="./assets/run.png" mode="scaleToFill" />
+      </view>
     </view>
+    <!-- 点它应一声：点头图加载好才换上，换之前静立图一直在，不闪空 -->
+    <view wx:if="{{greeting}}" class="hm {{greeting === 'on' ? 'hm--nod' : 'is-hidden'}}">
+      <view class="hm-y"><image class="hm-x" src="./assets/nod.png" mode="scaleToFill" bindload="onNodReady" /></view>
+    </view>
+    <view wx:if="{{state === 'run'}}" class="hm-ground"><view class="hm-dash" /><view class="hm-dash" /><view class="hm-dash" /></view>
   </view>
   <text class="hm-label" wx:if="{{label}}" aria-role="status">{{label}}</text>
 </view>

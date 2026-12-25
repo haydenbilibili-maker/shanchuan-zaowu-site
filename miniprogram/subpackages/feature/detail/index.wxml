@@ -876,7 +876,7 @@ module.exports.saveLabel = saveLabel;
     <view class="poster-container" catchtap="true">
       <view aria-role="button" aria-label="关闭" class="close-icon-out" bindtap="closePosterModal" hover-class="cta-press" hover-stay-time="80">✕</view>
       <image src="{{posterImage}}" mode="widthFix" class="generated-img"></image>
-      <view class="poster-btns"><button class="save-btn" bindtap="savePoster">保存知识卡</button></view>
+      <view class="poster-btns"><button class="save-btn" bindtap="savePoster" hover-class="tap-press" hover-stay-time="80">保存知识卡</button></view>
     </view>
   </view>
 

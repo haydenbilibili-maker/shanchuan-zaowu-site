@@ -80,7 +80,7 @@
       <view class="wl-ghost-btn" bindtap="loadMine" hover-class="tap-press-soft" hover-stay-time="80">再试一次</view>
     </view>
     <view class="wl-empty" wx:elif="{{!columns[0].length}}">
-      <horse-motion state="idle" size="{{220}}" />
+      <horse-motion state="idle" tappable size="{{220}}" />
       <text>{{viewMode === 'mine' ? '你还没写过心愿签' : '墙上还空着'}}</text>
       <text class="wl-empty-sub">写下第一张，别在{{exhibit.name || '马上有'}}身边</text>
     </view>

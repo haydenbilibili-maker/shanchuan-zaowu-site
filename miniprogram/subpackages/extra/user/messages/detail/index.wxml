@@ -197,12 +197,12 @@
       </view>
       <button
         class="btn-primary"
-        bindtap="handleAction"
+        bindtap="handleAction" hover-class="tap-press" hover-stay-time="80"
         wx:if="{{selectedMessage.hasAction && !digestView}}"
       >{{selectedMessage.actionLabel || '前往相关页'}}</button>
-      <button class="btn-primary" bindtap="leaveLetter" wx:if="{{digestView}}">返回工作信息</button>
-      <button class="btn-secondary" bindtap="shareDigestSheet" wx:if="{{digestView}}">复制摘要</button>
-      <button class="btn-secondary" bindtap="leaveLetter" wx:elif="{{!digestView}}">返回信箱</button>
+      <button class="btn-primary" bindtap="leaveLetter" hover-class="tap-press" hover-stay-time="80" wx:if="{{digestView}}">返回工作信息</button>
+      <button class="btn-secondary" bindtap="shareDigestSheet" hover-class="tap-press" hover-stay-time="80" wx:if="{{digestView}}">复制摘要</button>
+      <button class="btn-secondary" bindtap="leaveLetter" hover-class="tap-press" hover-stay-time="80" wx:elif="{{!digestView}}">返回信箱</button>
       <view class="letter-delete" bindtap="deleteMessage" hover-class="tap-press" hover-stay-time="80">{{digestView ? '移除本期日报' : '从信箱移除'}}</view>
     </view>
   </view>

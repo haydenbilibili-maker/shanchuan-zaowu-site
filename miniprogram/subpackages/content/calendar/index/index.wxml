@@ -102,7 +102,7 @@
                 <text class="fstamp-brand">山海造物 2027</text>
                 <text class="fstamp-val">{{fest.value}}</text>
               </view>
-              <view class="art is-stamp" bindtap="onOpenHand">
+              <view class="art is-stamp" bindtap="onOpenHand" hover-class="tap-press-soft" hover-stay-time="80">
                 <image class="art-line {{handReady ? 'is-out' : ''}}" src="{{fest.plate}}" mode="aspectFit" wx:if="{{fest.plate}}" binderror="onPlateError" />
                 <image class="art-hand {{handReady ? 'is-ready' : ''}}" src="{{hand.url}}" mode="aspectFit" wx:if="{{hand}}" bindload="onHandLoad" binderror="onHandError" aria-label="{{day.nameZh}}手绘，点开看原作" />
               </view>
@@ -113,7 +113,7 @@
           <block wx:else>
             <!-- 图版号放在图上方：日戳盖在图的右下，不再压住编号 -->
             <text class="plate-no">PLATE No.{{day.no}}</text>
-            <view class="art" bindtap="onOpenHand">
+            <view class="art" bindtap="onOpenHand" hover-class="tap-press-soft" hover-stay-time="80">
               <image class="art-line {{handReady ? 'is-out' : ''}}" src="{{plate}}" mode="aspectFit" wx:if="{{plate}}" aria-label="{{day.nameZh}}刻版线描" binderror="onPlateError" />
               <image class="art-hand {{handReady ? 'is-ready' : ''}}" src="{{hand.url}}" mode="aspectFit" wx:if="{{hand}}" bindload="onHandLoad" binderror="onHandError" aria-label="{{day.nameZh}}手绘，点开看原作" />
             </view>
@@ -422,7 +422,7 @@
         <text class="ps-title">日签图片</text>
         <text class="ps-close" bindtap="onSheetClose" aria-role="button" aria-label="关闭">×</text>
       </view>
-      <view class="ps-img-wrap" bindtap="onSheetPreview">
+      <view class="ps-img-wrap" bindtap="onSheetPreview" hover-class="tap-press-soft" hover-stay-time="80">
         <image class="ps-img" src="{{sheet.path}}" mode="aspectFit" show-menu-by-longpress binderror="onSheetImgError" aria-label="{{day.month}}月{{day.day}}日日签" />
         <view class="ps-saved" wx:if="{{sheet.saved}}" aria-hidden="true"><text class="ps-saved-tx">已存进相册</text></view>
       </view>

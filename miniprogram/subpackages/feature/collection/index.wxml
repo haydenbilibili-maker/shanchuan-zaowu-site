@@ -102,21 +102,21 @@
   <view class="error" wx:elif="{{loadError}}">
     <text class="error-t">图鉴这一册还没打开</text>
     <text class="error-s">请稍后重试。馆里的世界还在。</text>
-    <button class="btn-brass" bindtap="loadCatalog">再试一次</button>
+    <button class="btn-brass" bindtap="loadCatalog" hover-class="tap-press" hover-stay-time="80">再试一次</button>
   </view>
 
   <view class="empty" wx:elif="{{filterEmpty}}">
     <text class="empty-t">{{onlyLit ? '这里还没有翻开的页' : '这一格还是空的'}}</text>
     <text class="empty-s">{{onlyLit ? '扫到馆内印记或拍照采集，翻开的页会出现在这里。' : '换一个门类，或回到全部。'}}</text>
-    <button class="btn-brass" bindtap="clearFilters">看全部</button>
+    <button class="btn-brass" bindtap="clearFilters" hover-class="tap-press" hover-stay-time="80">看全部</button>
   </view>
 
   <view class="empty" wx:elif="{{catalogEmpty}}">
     <text class="empty-t">卷一尚未装订</text>
     <text class="empty-s">稍后再来。也可先去馆里走走，或拍照采集。</text>
     <view class="empty-actions">
-      <button class="btn-ghost" bindtap="onScan">发现印记</button>
-      <button class="btn-brass" bindtap="goIdentify" wx:if="{{showAiIdentify}}">拍照采集</button>
+      <button class="btn-ghost" bindtap="onScan" hover-class="tap-press" hover-stay-time="80">发现印记</button>
+      <button class="btn-brass" bindtap="goIdentify" hover-class="tap-press" hover-stay-time="80" wx:if="{{showAiIdentify}}">拍照采集</button>
     </view>
   </view>
 

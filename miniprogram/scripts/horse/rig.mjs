@@ -198,14 +198,23 @@ export function gallop(t) {
   }
 }
 
-/** 静立：呼吸、甩尾、抖耳、眨一次眼（t ∈ [0,1)，首尾相接） */
+/** 静立：先甩尾、眨一次眼，再抬前蹄刨两下地（t ∈ [0,1)，首尾相接） */
+const PAW = [[0.5, 0], [0.58, 1], [0.66, 0.25], [0.74, 1], [0.84, 0], [1, 0]]
+const PAW_AT = [[0.5, 0], [0.58, 0.3], [0.66, -1], [0.74, 0.6], [0.84, -0.7], [0.94, 0], [1, 0]]
+const track = (k, t) => {
+  for (let i = 0; i < k.length - 1; i += 1) if (t >= k[i][0] && t <= k[i + 1][0]) { const q = (t - k[i][0]) / (k[i + 1][0] - k[i][0]); return lerp(k[i][1], k[i + 1][1], q * q * (3 - 2 * q)) }
+  return 0
+}
 export function idle(t) {
   const s = (x) => Math.sin(2 * Math.PI * x)
   const bump = (at, w) => Math.exp(-(((t - at) / w) ** 2))
+  const up = track(PAW, t) // 蹄离地多少
+  const fwd = track(PAW_AT, t) // 蹄在身前（正）还是刨到身后（负）
   return {
-    neck: 62 + 1.4 * s(t), head: 58 + 1.6 * s(t - 0.08), sway: 1.6 * s(t - 0.15),
-    tailSway: 13 * s(t * 2) * (0.35 + 0.65 * bump(0.3, 0.22)), ear: -16 * bump(0.62, 0.05) - 9 * bump(0.74, 0.04),
-    mood: t > 0.46 && t < 0.52 ? 'sleep' : 'calm',
+    neck: 62 + 1.4 * s(t) + 3 * up, head: 58 + 1.6 * s(t - 0.08) + 3 * up, sway: 1.6 * s(t - 0.15) + 2.5 * fwd,
+    tailSway: 15 * s(t * 2) * bump(0.24, 0.2), ear: -16 * bump(0.56, 0.05) - 9 * bump(0.72, 0.04),
+    mood: t > 0.4 && t < 0.47 ? 'sleep' : 'calm',
+    legs: { fn: [-8 + 34 * up + 9 * fwd, -2 + 62 * up, -4 + 14 * up] },
   }
 }
 
