@@ -46,7 +46,7 @@
               <text>{{item.playCount || 0}}</text>
             </view>
             <view class="stat-item">
-              <image class="stat-icon" src="/assets/icons/heart.png" mode="aspectFit"></image>
+              <image class="stat-icon icon-gold" src="/assets/icons/heart.png" mode="aspectFit"></image>
               <text>{{item.stats.likes || 0}}</text>
             </view>
           </view>
