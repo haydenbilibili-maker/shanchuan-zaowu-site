@@ -231,7 +231,7 @@ const NAV_CURATION = {
         title: '品牌视觉',
         overline: 'BRAND',
         entries: [
-          { id: '53', desc: '视觉识别规范与资产' },
+          { id: '53', desc: '双品牌标志、色彩与直播短视频开关板' },
         ],
       },
     ],
