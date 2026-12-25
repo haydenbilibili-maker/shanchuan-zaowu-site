@@ -1,0 +1,79 @@
+/**
+ * 底部弹层：按住顶端往下拖即收起（2026-12-25）。跑在视图层，跟手不经过逻辑层。
+ * 用法（只给「点遮罩能关」的弹层用，关法一致）：
+ *   <wxs src=".../utils/sheetDrag.wxs" module="sheetDrag" />
+ *   <view class="ui-pop-sheet" data-close="关闭方法名"
+ *     bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
+ * 只认从弹层顶端 64px 内起手的拖动：正文滚动、表单输入不受影响。
+ */
+var ZONE = 64
+var CLOSE = 90
+var FLICK = 0.5
+
+function put(ins, y, ms) {
+  ins.setStyle({ animation: 'none', transition: ms ? 'transform ' + ms + 'ms cubic-bezier(0.2, 0.8, 0.3, 1)' : 'none', transform: 'translateY(' + y + 'px)' })
+}
+
+function start(e, owner) {
+  var ins = e.instance
+  var s = ins.getState()
+  if (s.closing) return
+  s.on = false
+  var t = e.touches[0]
+  var box = ins.getBoundingClientRect()
+  if (e.touches.length > 1 || !box || t.clientY - box.top > ZONE) return
+  s.on = true
+  s.moved = false
+  s.y = t.clientY
+  s.at = getDate().getTime()
+  s.dy = 0
+}
+
+function move(e, owner) {
+  var ins = e.instance
+  var s = ins.getState()
+  if (!s.on) return true
+  s.dy = e.touches[0].clientY - s.y
+  if (!s.moved && Math.abs(s.dy) < 6) return false
+  s.moved = true
+  // 往上拖只给一点阻尼，不把弹层拉离底边太多
+  put(ins, s.dy > 0 ? s.dy : 0, 0)
+  return false
+}
+
+function end(e, owner) {
+  var ins = e.instance
+  var s = ins.getState()
+  if (!s.on) return
+  s.on = false
+  if (!s.moved) return
+  var ms = Math.max(1, getDate().getTime() - s.at)
+  if (s.dy < CLOSE && !(s.dy > 24 && s.dy / ms > FLICK)) {
+    put(ins, 0, 220)
+    return
+  }
+  s.closing = true
+  var box = ins.getBoundingClientRect()
+  put(ins, box ? box.height : 800, 200)
+  var name = e.currentTarget.dataset.close
+  var t0 = getDate().getTime()
+  // 滑到底再通知逻辑层收起；逻辑层没收（比如正在提交）就弹回来，不留半截
+  var step = function () {
+    var d = getDate().getTime() - t0
+    if (d < 200) return ins.requestAnimationFrame(step)
+    if (!s.sent) { s.sent = true; owner.callMethod(name, {}) }
+    if (d < 700) return ins.requestAnimationFrame(step)
+    s.closing = false
+    s.sent = false
+    put(ins, 0, 220)
+  }
+  ins.requestAnimationFrame(step)
+}
+
+function cancel(e, owner) {
+  var s = e.instance.getState()
+  if (s.on && s.moved) put(e.instance, 0, 220)
+  s.on = false
+}
+
+module.exports = { start: start, move: move, end: end, cancel: cancel }

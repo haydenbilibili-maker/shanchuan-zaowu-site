@@ -10,6 +10,8 @@ const {
   toastAiIdentifyClosed
 } = require('../../../utils/contentDisplayFlags')
 
+const { LOOK_TIPS } = require('../utils/lookTips')
+
 const CLOUD_PREFIX = 'identify'
 /** 本机记一笔「这个人有过鉴定记录」：进页第一帧就按它决定拍摄建议收不收，免得列表回来后再跳一下 */
 const HAS_RECORD_KEY = 'identify_has_record_v1'
@@ -57,6 +59,14 @@ Page({
   behaviors: [easterEggHost],
   data: {
     busy: false,
+    /** 等待卡是否摊开；busy 而不 watching = 用户说了「不等了」，在后台等结果 */
+    watching: false,
+    scanDone: false,
+    clock: '0:00',
+    elapsedText: '0 秒',
+    lookTip: '',
+    /** 后台那张的结果：{ ok, id, title, desc, photo } */
+    doneNote: null,
     loadingText: '',
     /** 等待卡扫描框里显示的照片（本次刚拍 / 刚选的本地临时图；不上传、不入库） */
     scanPhoto: '',
@@ -105,9 +115,77 @@ Page({
   },
 
   onShow() {
+    this._hidden = false
     if (this.data.entryBlocked) return
     this.loadRecent()
     this.loadQuota()
+  },
+
+  onHide() {
+    this._hidden = true
+  },
+
+  onUnload() {
+    this._gone = true
+    this.stopClock()
+  },
+
+  /** 等待计时：读秒 + 每 7 秒换一条「对着实物看看」；超过 45 秒如实说比平时久 */
+  startClock() {
+    this.stopClock()
+    const t0 = Date.now()
+    const tips = LOOK_TIPS[this.data.categoryHint] || LOOK_TIPS.any
+    const tick = () => {
+      const s = Math.floor((Date.now() - t0) / 1000)
+      const patch = {
+        clock: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`,
+        elapsedText: s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分 ${s % 60} 秒`
+      }
+      const tip = tips[Math.floor(s / 7) % tips.length]
+      if (tip !== this.data.lookTip) patch.lookTip = tip
+      if (s === 45 && this.data.loadingStep === 3) patch.loadingText = '比平时久一点，还在读'
+      this.setData(patch)
+    }
+    tick()
+    this._clock = setInterval(tick, 1000)
+  },
+
+  stopClock() {
+    if (this._clock) clearInterval(this._clock)
+    this._clock = null
+  },
+
+  onLeaveWait() {
+    this.setData({ watching: false })
+  },
+
+  /** 后台那张出结果了：不抢着跳页，留一张条子 */
+  leaveNote(note) {
+    this.setData({ busy: false, watching: false, scanDone: false, uploadProgress: 0, loadingStep: 0, doneNote: note })
+  },
+
+  onDoneNote() {
+    const n = this.data.doneNote
+    this.setData({ doneNote: null })
+    if (n && n.ok) this.openResult(n.id, n.cached)
+  },
+
+  onDonePicError() {
+    if (this.data.doneNote) this.setData({ 'doneNote.photo': '' })
+  },
+
+  openResult(id, cached) {
+    // 仪式感：刚鉴定完才让结果页「打字机」敲出学名；从最近记录 / 分享进来的直接展全文
+    let url = `/subpackages/feature/identify/result/index?record_id=${id}`
+    if (cached) url += '&from_cache=1'
+    url += '&fresh=1'
+    wx.navigateTo({
+      url,
+      fail: () => wx.redirectTo({
+        url,
+        fail: () => wx.showToast({ title: '无法打开识别结果', icon: 'none' })
+      })
+    })
   },
 
   async loadQuota() {
@@ -215,7 +293,11 @@ Page({
 
   /** 取景框本身就是快门：点框 = 拍照（相册走框下的文字链） */
   onFrameTap() {
-    if (this.data.busy) return
+    // 正在后台鉴定：点框回到等待卡，不再开第二张
+    if (this.data.busy) {
+      this.setData({ watching: true })
+      return
+    }
     this.onTakePhoto()
   },
 
@@ -298,17 +380,22 @@ Page({
 
     this.setData({
       busy: true,
+      watching: true,
+      scanDone: false,
+      doneNote: null,
       scanPhoto: localPath,
       loadingText: '藏品入镜…',
       uploadProgress: 0,
       loadingStep: 1
     })
+    this.startClock()
 
     let compressed
     try {
       compressed = await compressToMaxSize(localPath, 2 * 1024 * 1024)
     } catch (err) {
-      this.setData({ busy: false, uploadProgress: 0, loadingStep: 0 })
+      this.stopClock()
+      this.setData({ busy: false, watching: false, uploadProgress: 0, loadingStep: 0 })
       wx.showToast({ title: err.message || '压缩失败', icon: 'none' })
       return
     }
@@ -326,17 +413,23 @@ Page({
       const code = String((err && (err.errCode || err.code)) || '')
       const msg = String((err && (err.errMsg || err.message)) || '').slice(0, 80)
       trackBehavior('identify_upload_fail', 'identification', 'upload', { code, msg })
-      this.setData({ busy: false, uploadProgress: 0, loadingStep: 0 })
+      this.stopClock()
+      const quiet = !this.data.watching || this._hidden
+      this.setData({ busy: false, watching: false, uploadProgress: 0, loadingStep: 0 })
       const title = /timeout|超时|ERR_CONNECTION|network|网络/i.test(msg)
         ? '网络有点慢，图片没传上去，请重试'
         : /permission|authority|forbidden|403|不能写|denied/i.test(msg)
           ? '云存储拒绝了这次上传，请联系客服'
           : '上传失败，请重试'
+      if (quiet) {
+        this.leaveNote({ ok: false, title: '那张没传上去', desc: title, photo: localPath })
+        return
+      }
       wx.showToast({ title, icon: 'none' })
       return
     }
 
-    this.setData({ loadingText: '博物解读中，约需 15–60 秒…', uploadProgress: 96, loadingStep: 3 })
+    this.setData({ loadingText: '正在读它', uploadProgress: 100, loadingStep: 3 })
 
     try {
       const res = await wx.cloud.callFunction({
@@ -360,7 +453,7 @@ Page({
 
       wx.setStorageSync('identify_last_local_preview', compressed)
 
-      this.setData({ busy: false, uploadProgress: 100, loadingStep: 0 })
+      this.stopClock()
       trackBehavior('identify_success', 'identification', result.data.record_id, {
         from_cache: !!result.data.from_cache,
         species: (result.data.species_info && result.data.species_info.species_name_zh) || '',
@@ -375,28 +468,38 @@ Page({
         })
       }
 
-      let url = `/subpackages/feature/identify/result/index?record_id=${result.data.record_id}`
-      if (result.data.from_cache) {
-        url += '&from_cache=1'
+      const id = result.data.record_id
+      const cached = !!result.data.from_cache
+      // 人已经离开这一页：结果在「最近鉴定」里，不把人拽回来
+      if (this._gone) return
+      if (!this.data.watching || this._hidden) {
+        const name = (result.data.species_info && result.data.species_info.species_name_zh) || ''
+        this.leaveNote({ ok: true, id, cached, title: name ? `鉴定好了 · ${name}` : '鉴定好了', desc: '点开看这一页手记', photo: localPath })
+      } else {
+        // 读完停半拍：四角收拢 + 轻震，再翻到结果
+        try { wx.vibrateShort({ type: 'medium', fail: () => {} }) } catch (e) { /* 旧基础库 */ }
+        this.setData({ scanDone: true, loadingText: '读出来了' })
+        await new Promise((ok) => setTimeout(ok, 520))
+        if (this._gone) return
+        this.setData({ busy: false, watching: false, scanDone: false, uploadProgress: 0, loadingStep: 0 })
+        this.openResult(id, cached)
       }
-      // 仪式感：刚鉴定完才让结果页「打字机」敲出学名；从最近记录 / 分享进来的直接展全文
-      url += '&fresh=1'
-      wx.navigateTo({
-        url,
-        fail: () => wx.redirectTo({
-          url,
-          fail: () => wx.showToast({ title: '无法打开识别结果', icon: 'none' })
-        })
-      })
       this.loadRecent()
     } catch (err) {
       console.error(err)
-      this.setData({ busy: false, uploadProgress: 0, loadingStep: 0 })
+      this.stopClock()
+      const quiet = !this.data.watching || this._hidden
+      this.setData({ busy: false, watching: false, scanDone: false, uploadProgress: 0, loadingStep: 0 })
       trackBehavior('identify_fail', 'identification', 'error', {
         message: (err && err.message) || '',
         source: this.data.entrySource
       })
       const copy = identifyFailureCopy(err)
+      if (this._gone) return
+      if (quiet) {
+        this.leaveNote({ ok: false, title: copy.title, desc: copy.content, photo: localPath })
+        return
+      }
       openAppModal({
         title: copy.title,
         content: copy.content,

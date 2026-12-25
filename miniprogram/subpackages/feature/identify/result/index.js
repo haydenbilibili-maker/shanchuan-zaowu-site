@@ -54,6 +54,7 @@ Page({
     shareMarked: false,
     recordId: '',
     displayImage: '',
+    localPhoto: '',
     speciesInfo: {},
     aiContent: {},
     confidenceLevel: 'high',
@@ -114,7 +115,12 @@ Page({
   onLoad(options) {
     this.loadGuideOpen()
     this.checkAiClosed()
-    if (options.fresh === '1') this.setData({ typewriter: true })
+    if (options.fresh === '1') {
+      // 刚拍的那张还在手机里：先铺上，照片从等待卡到结果页不断档
+      let localPhoto = ''
+      try { localPhoto = wx.getStorageSync('identify_last_local_preview') || '' } catch (e) { /* ignore */ }
+      this.setData({ typewriter: true, localPhoto })
+    }
     if (options.from_cache === '1') {
       setTimeout(() => {
         wx.showToast({ title: '与上次同图，已跳过重复识别', icon: 'none', duration: 2500 })
@@ -439,6 +445,10 @@ Page({
         this.setData({ activeArchiveId: current })
       }
     })
+  },
+
+  onLocalPhotoError() {
+    this.setData({ localPhoto: '' })
   },
 
   retryLoad() {

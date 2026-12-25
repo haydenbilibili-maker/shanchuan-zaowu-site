@@ -1,3 +1,4 @@
+<wxs src="../../../../utils/sheetDrag.wxs" module="sheetDrag" />
 <!-- 我的礼券夹 · Museum Mode（归属钱包枢纽） -->
 <!-- 券卡模板：可用券 / 占用中 / 失效券共用，避免三份标记漂移（需求 7） -->
 <template name="coupon-card">
@@ -205,7 +206,7 @@
 
   <!-- 双渠道：Museum 底栏（替代系统 ActionSheet） -->
   <view class="ui-pop-mask sheet-mask" wx:if="{{showUseSheet}}" bindtap="closeUseSheet" catchtouchmove="preventClose">
-    <view class="ui-pop-sheet use-sheet" catchtap="preventClose">
+    <view class="ui-pop-sheet use-sheet" catchtap="preventClose" data-close="closeUseSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip" aria-hidden="true"></view>
       <view class="ui-pop-head is-center">
         <text class="ui-pop-kicker">HOW TO USE</text>

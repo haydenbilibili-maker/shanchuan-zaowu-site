@@ -32,3 +32,6 @@ npm run check:sensitive-gate
 npm run check:horse-motion
 # 2026-12-24：顾客端对齐 VI —— 主按钮实心黄铜（不写金色渐变）/ 选中态淡底金线（不用整块实心金）/ 同一节点不写中英并列；4 条内存注入 + 5 个不误报
 npm run check:vi-align
+
+# 2026-12-25：跟手交互 —— 弹层顶端下拉收起、日历跟手翻页、鉴定「不等了」；真跑 WXS 与页面 JS，18 个内存注入
+npm run check:touch-motion

@@ -86,7 +86,8 @@
   margin-top: 10rpx;
   font-size: var(--fs-26);
   font-style: italic; font-family: var(--font-latin);
-  color: var(--color-primary);
+  /* 米白牌面上的金字只有 2:1，读不清（2026-12-25） */
+  color: #7a6728;
   line-height: 1.35;
 }
 
@@ -138,7 +139,7 @@
 }
 
 .prot-tag.tone-warn .prot-val {
-  color: #E9A23B;
+  color: #8a5a10;
 }
 
 .prot-tag.tone-ok {
@@ -156,7 +157,7 @@
 }
 
 .prot-tag.tone-info .prot-val {
-  color: var(--color-info);
+  color: #2f5f86;
 }
 
 .prot-tag.tone-muted {
@@ -166,7 +167,7 @@
 
 .prot-empty {
   font-size: var(--fs-22);
-  color: #8B6F47;
+  color: #6f5836;
 }
 
 .prot-summary {
@@ -174,7 +175,7 @@
   margin-top: 12rpx;
   font-size: var(--fs-20);
   line-height: 1.6;
-  color: #8B6F47;
+  color: #6f5836;
 }
 
 .tax-scroll {
@@ -313,7 +314,7 @@
   display: block;
   margin-top: 28rpx;
   font-size: var(--fs-20);
-  color: #6B6560;
+  color: #8C8478;
   line-height: 1.5;
 }
 

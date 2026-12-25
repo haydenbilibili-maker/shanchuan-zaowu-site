@@ -1,3 +1,4 @@
+<wxs src="../../../utils/sheetDrag.wxs" module="sheetDrag" />
 <!--subpackages/feature/detail/index.wxml-->
 <wxs module="tool">
 var calcVip = function(price, rate) {
@@ -742,7 +743,7 @@ module.exports.saveLabel = saveLabel;
 
   <!-- SKU 规格选择 -->
   <view class="ui-pop-mask" wx:if="{{showSkuSheet}}" bindtap="closeSkuSheet" catchtouchmove="true">
-    <view class="ui-pop-sheet sku-panel" catchtap="true">
+    <view class="ui-pop-sheet sku-panel" catchtap="true" data-close="closeSkuSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="sku-head">
         <view aria-role="button" aria-label="查看规格大图" class="sku-img-wrap" catchtap="previewSkuImage" hover-class="tap-press-soft" hover-stay-time="80">
@@ -812,7 +813,7 @@ module.exports.saveLabel = saveLabel;
 
   <!-- 礼券抽屉（docs/弹层视觉规范_2026-10-13.md）：「领取」为发丝金描边，实心金只留给「立即购买」 -->
   <view class="ui-pop-mask" wx:if="{{showCouponSheet}}" bindtap="closeCouponSheet" catchtouchmove="true">
-    <view class="ui-pop-sheet coupon-panel" catchtap="true">
+    <view class="ui-pop-sheet coupon-panel" catchtap="true" data-close="closeCouponSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
         <text class="ui-pop-kicker">COUPONS</text>
@@ -878,7 +879,7 @@ module.exports.saveLabel = saveLabel;
   </view>
 
   <view class="ui-pop-mask" wx:if="{{showRefundSheet}}" bindtap="closeRefundSheet" catchtouchmove="true">
-    <view class="ui-pop-sheet" catchtap="true">
+    <view class="ui-pop-sheet" catchtap="true" data-close="closeRefundSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
         <text class="ui-pop-kicker">REFUND POLICY</text>

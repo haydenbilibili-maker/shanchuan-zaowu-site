@@ -37,7 +37,7 @@ export const MIGRATED = [
   ['subpackages/feature/detail/index.wxml', 'showRefundSheet'],
   ['subpackages/feature/detail/index.wxml', 'showPosterModal', 'mask'],
   ['subpackages/feature/detail/index.wxml', 'show360Modal', 'mask'],
-  ['subpackages/feature/identify/index.wxml', 'busy', 'mask'],
+  ['subpackages/feature/identify/index.wxml', 'busy && watching', 'mask'],
   ['subpackages/feature/identify/result/index.wxml', 'showFeedback'],
   ['subpackages/feature/identify/result/index.wxml', 'unlockSheet.show'],
   ['subpackages/feature/collection/index.wxml', 'unlockSheet.show'],

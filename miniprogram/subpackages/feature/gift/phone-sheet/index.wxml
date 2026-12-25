@@ -1,5 +1,6 @@
+<wxs src="../../../../utils/sheetDrag.wxs" module="sheetDrag" />
 <view class="ui-pop-mask ps-mask" wx:if="{{show}}" bindtap="onClose" catchtouchmove="noop">
-  <view class="ui-pop-sheet ps-panel" catchtap="noop">
+  <view class="ui-pop-sheet ps-panel" catchtap="noop" data-close="onClose" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
     <view class="ui-pop-grip ps-grip"></view>
     <text class="ui-pop-kicker">{{overline}}</text>
     <text class="ui-pop-title">{{title}}</text>
