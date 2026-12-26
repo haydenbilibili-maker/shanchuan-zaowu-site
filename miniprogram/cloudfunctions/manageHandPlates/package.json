@@ -4,6 +4,7 @@
   "description": "博物日历手绘图版：派单 / 草图核对 / 上传处理 / 终审 / 成品照 / 排期；日历只读",
   "main": "index.js",
   "dependencies": {
+    "sax": "1.6.0",
     "wx-server-sdk": "~3.0.1"
   }
 }

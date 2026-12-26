@@ -4,6 +4,7 @@
   "description": "标本师销售提成规则与账目",
   "main": "index.js",
   "dependencies": {
+    "sax": "1.6.0",
     "wx-server-sdk": "~3.0.1"
   }
 }

@@ -4,6 +4,7 @@
   "description": "门店小票自助兑积分（用户上传 + 店长审核）",
   "main": "index.js",
   "dependencies": {
+    "sax": "1.6.0",
     "wx-server-sdk": "~3.0.1"
   }
 }

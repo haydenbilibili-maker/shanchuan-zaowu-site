@@ -4,6 +4,7 @@
   "description": "山海图鉴：目录、采集、日志",
   "main": "index.js",
   "dependencies": {
+    "sax": "1.6.0",
     "wx-server-sdk": "~3.0.1"
   }
 }

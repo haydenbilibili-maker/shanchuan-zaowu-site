@@ -4,6 +4,7 @@
   "main": "index.js",
   "description": "售罄藏品定金意向（骨架）",
   "dependencies": {
+    "sax": "1.6.0",
     "wx-server-sdk": "~3.0.1"
   }
 }
