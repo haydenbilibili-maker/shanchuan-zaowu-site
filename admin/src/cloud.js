@@ -565,6 +565,7 @@ export const COLLECTIONS = {
   ATLAS_LOGS: 'atlas_logs',                                     // 山海图鉴行为日志（manageAtlas）
   CALENDAR_STAMPS: 'calendar_stamps',                           // 博物日历集章册（manageAtlas，2026-12-07）
   HAND_PLATES: 'hand_plates',                                   // 博物日历手绘图版：派单 / 审核 / 排期，仅云函数可读写（manageHandPlates，2026-12-25）
+  CALENDAR_FILMS: 'calendar_films',                             // 博物日历一分钟影片：每天对应的视频号视频，仅云函数可读写（manageCalendarFilms，2026-12-26）
   APP_SKIN_CONFIG: 'app_skin_config',                           // 节日皮肤配置（getContentDisplayFlags，2026-12-07）
   GIFT_CONTACTS: 'gift_contacts',                               // 礼赠联系人（manageGift）
   GIFT_DATES: 'gift_dates',                                     // 礼赠关键日期（manageGift）

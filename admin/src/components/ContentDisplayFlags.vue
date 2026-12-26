@@ -230,6 +230,8 @@
 
       <p v-if="updatedAtText" class="meta">最近更新：{{ updatedAtText }}</p>
     </el-card>
+
+    <CalendarFilms />
   </div>
 </template>
 
@@ -242,6 +244,7 @@ import {
   COLLECTIONS
 } from '../cloud'
 import { ElMessage } from 'element-plus'
+import CalendarFilms from './CalendarFilms.vue'
 
 /** 与云函数 getContentDisplayFlags 默认策略对齐 */
 const DEFAULT_FLAGS = {

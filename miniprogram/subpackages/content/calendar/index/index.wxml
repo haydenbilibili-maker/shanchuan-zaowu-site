@@ -161,6 +161,16 @@
       </view>
       <text class="sheet-essay">{{day.essay}}</text>
 
+      <!-- 一分钟物种故事（2026-12-26）：《博物日历》视频节目当天这一集；有影片看影片，没有就读故事，两样都没有不出 -->
+      <view class="film" wx:if="{{film}}" bindtap="onOpenFilm" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="一分钟物种故事，{{film.feedId ? '看影片' : '读故事'}}">
+        <view class="film-ring {{film.feedId ? 'is-on' : ''}}" aria-hidden="true"><view class="{{film.feedId ? 'film-tri' : 'film-lines'}}"></view></view>
+        <view class="film-body">
+          <text class="film-k">一分钟物种故事{{film.feedId && film.clock ? ' · ' + film.clock : ''}}</text>
+          <text class="film-q">{{film.q || day.nameZh + '的故事'}}</text>
+        </view>
+        <text class="film-go">{{film.feedId ? '看' : '读'}} ›</text>
+      </view>
+
       <!-- 物候常显（今天就用得上）；保护物种的「标本」一栏写着不可采集交易，也常显、不折；古名 / 典籍 / 标本 / 习性收进「标本笔记」，展开后翻日仍保持展开 -->
       <view class="notes">
         <view class="note">
@@ -384,6 +394,7 @@
           <view class="cell-moon is-{{item.moon}}" wx:if="{{item.moon}}" aria-label="{{item.moon === 'full' ? '望（满月）' : '朔（新月）'}}"></view>
           <text class="cell-n {{item.atlas ? 'is-atlas' : ''}}">{{item.name}}</text>
           <text class="cell-m" wx:if="{{item.mark}}">{{item.mark}}</text>
+          <view class="cell-film" wx:if="{{filmDays[item.mmdd]}}" aria-label="这天有一分钟影片"></view>
           <view class="cell-hand" wx:if="{{handDays[item.mmdd]}}" aria-label="这天有手绘"></view>
         </block>
       </view>
@@ -393,6 +404,7 @@
       <view class="lg"><view class="lg-term"></view><text>交节</text></view>
       <view class="lg"><view class="lg-new"></view><text>朔</text></view>
       <view class="lg"><view class="lg-full"></view><text>望</text></view>
+      <view class="lg" wx:if="{{hasFilm}}"><view class="lg-film"></view><text>影片</text></view>
       <view class="lg" wx:if="{{hasHand}}"><view class="lg-hand"></view><text>手绘</text></view>
       <text class="lg-light" wx:if="{{grid.light}}">白昼{{grid.light.diff}}</text>
     </view>
@@ -455,6 +467,46 @@
       <text class="hv-meta">{{hand.medium}}{{hand.sizeText ? ' · ' + hand.sizeText : ''}} · {{hand.no}}</text>
       <view class="btn-primary hv-btn" wx:if="{{hand.state === 'sale'}}" data-id="{{hand.productId}}" bindtap="onOpenProduct" hover-class="tap-press" hover-stay-time="80">原作在售，去看看</view>
       <text class="hv-meta" wx:elif="{{hand.state === 'gone'}}">原作已被收藏</text>
+    </view>
+  </view>
+
+  <!-- 一分钟物种故事：影片在上（本馆视频号，同主体直接内嵌），同一集的文字在下。收起即移除播放器，声音随之停 -->
+  <view class="ui-pop-mask is-deep" wx:if="{{filmOpen && film}}" bindtap="onCloseFilm" catchtouchmove="noop">
+    <view class="ui-pop-sheet fv" catchtap="noop" data-close="onCloseFilm" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}" aria-role="dialog" aria-label="一分钟物种故事">
+      <view class="ui-pop-grip" aria-hidden="true"></view>
+      <view class="ps-head fv-head">
+        <text class="ps-title">{{day.month}}月{{day.day}}日 · {{day.nameZh}}</text>
+        <text class="ps-close" bindtap="onCloseFilm" aria-role="button" aria-label="关闭">×</text>
+      </view>
+      <scroll-view class="fv-scroll {{film.feedId ? '' : 'is-text'}}" scroll-y enhanced show-scrollbar="{{false}}">
+        <view class="fv-in">
+          <view class="fv-screen" wx:if="{{film.feedId}}">
+            <channel-video wx:if="{{!filmErr}}" class="fv-video" feed-id="{{film.feedId}}" finder-user-name="{{film.finder}}" autoplay="{{true}}" loop="{{false}}" muted="{{false}}" object-fit="contain" binderror="onFilmError"></channel-video>
+            <view class="fv-err" wx:else>
+              <text class="fv-err-t">{{filmErr === 'jump' ? '视频号也没有打开，稍后再试一次。' : '影片没有放出来。'}}</text>
+              <view class="fv-err-acts">
+                <view class="fv-err-btn" bindtap="onFilmRetry" hover-class="tap-press" hover-stay-time="80" aria-role="button">再试一次</view>
+                <view class="fv-err-btn" bindtap="onFilmJump" hover-class="tap-press" hover-stay-time="80" aria-role="button">去视频号看</view>
+              </view>
+              <text class="fv-err-n">下面是这一集的文字</text>
+            </view>
+          </view>
+          <text class="fv-soon" wx:elif="{{film.soon}}">影片在 {{day.month}} 月 {{day.day}} 日当天上线，先读故事</text>
+          <block wx:if="{{film.q}}">
+            <text class="fv-q">{{film.q}}</text>
+            <text class="fv-line" wx:for="{{film.lines}}" wx:key="index">{{item}}</text>
+            <text class="fv-a">{{film.a}}</text>
+            <view class="fv-credit">
+              <text class="fv-c" wx:for="{{film.src}}" wx:key="index">资料 {{item}}</text>
+              <block wx:if="{{film.feedId}}">
+                <text class="fv-c">影像 {{film.by}}</text>
+                <text class="fv-c">{{film.nb ? film.nb + '；' : ''}}剪纸与线描动画为示意，配音为合成音色</text>
+              </block>
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+      <button class="btn-ghost fv-share" open-type="share" hover-class="tap-press" hover-stay-time="80">送给朋友看这一集</button>
     </view>
   </view>
 
