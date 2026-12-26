@@ -1,7 +1,8 @@
 {
   "usingComponents": {
     "page-edge-back": "/components/PageEdgeBack/index",
-    "app-modal": "/components/AppModal/index"
+    "app-modal": "/components/AppModal/index",
+    "empty-state": "/components/EmptyState/index"
   },
   "navigationBarTitleText": "售后申请",
   "navigationBarBackgroundColor": "#1A1814",

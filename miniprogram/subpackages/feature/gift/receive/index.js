@@ -62,6 +62,7 @@ Page({
     revealed: false,
     expired: false,
     invalid: false,
+    canRetry: false,
     errorMsg: '',
     cardBody: '',
     cardSignature: '',
@@ -154,6 +155,18 @@ Page({
     // 预加载开盒音效，降低首次开盒 play 延迟（仍受静音开关约束）
     this._ensureSfx()
     this.bootstrap()
+  },
+
+  onShow() {
+    // 填完地址或从别处回来：换成最新状态，不重走开盒
+    if (!this._refreshOnShow) return
+    this._refreshOnShow = false
+    this.bootstrap()
+  },
+
+  onHide() {
+    if (this._giftPlayer) this._giftPlayer.pause()
+    if (this.data.letterWriting) this._finishLetterWrite()
   },
 
   onUnload() {
@@ -459,6 +472,11 @@ Page({
     }
   },
 
+  retryOpen() {
+    this.setData({ invalid: false, canRetry: false })
+    this.bootstrap()
+  },
+
   async bootstrap() {
     try {
       const { flags } = await fetchContentDisplayFlags()
@@ -484,6 +502,7 @@ Page({
       if (!result.success) {
         this.setData({
           invalid: true,
+          canRetry: false,
           errorMsg: result.msg || '链接已失效，或这份礼已另有去处'
         })
         return
@@ -501,7 +520,7 @@ Page({
         this._verifyNeeded = !br.success && br.code === 'VERIFY_REQUIRED' && br.verifyKind !== 'passcode'
         this._passcodeNeeded = !br.success && br.code === 'VERIFY_REQUIRED' && br.verifyKind === 'passcode'
         if (!br.success && br.code === 'ALREADY_BOUND') {
-          this.setData({ invalid: true, errorMsg: br.msg || '这份礼赠已由其他人领取' })
+          this.setData({ invalid: true, canRetry: false, errorMsg: br.msg || '这份礼赠已由其他人领取' })
           return
         }
       } catch (e) {
@@ -566,7 +585,6 @@ Page({
           setTimeout(() => { try { wx.vibrateShort({ type: 'light' }) } catch (e) { /* 低版本基础库无 type 参数 */ } }, 280)
         }
         this._hydrateProductCover(product)
-      setTimeout(() => this._prepareShareImage(), 600)
         setTimeout(() => this._prepareShareImage(), 600)
         return
       }
@@ -611,7 +629,8 @@ Page({
         }
       }
       /** 已收下则跳过仪式与打字，直接展笺全文 */
-      const alreadyRevealed = isInvite ? accepted : false
+      // 本次已经拆开过（核验 / 收下后重新取数）也不让人再拆一遍
+      const alreadyRevealed = this.data.revealed || (isInvite ? accepted : false)
       const cardBody = gift.cardBody || ''
       const letterFull = (String(cardBody).trim() || DEFAULT_LETTER_BODY).slice(
         0,
@@ -668,7 +687,9 @@ Page({
       if (gift.voiceTempUrl) this._voiceTempUrl = gift.voiceTempUrl
       this._hydrateProductCover(product)
     } catch (e) {
-      this.setData({ invalid: true, errorMsg: '柜门片刻未应，请稍后再试' })
+      // 已经看着的礼笺留着，刷新失败不整页换成「未能开启」
+      if (this.data.ready) return
+      this.setData({ invalid: true, canRetry: true, errorMsg: '柜门片刻未应，请稍后再试' })
     }
   },
 
@@ -893,10 +914,10 @@ Page({
         return
       }
       trackBehavior('gift_receive_accept', 'order', this.data.orderId, { mode: 'phone', ok: true })
-      this.setData({ accepted: true, acceptStampLive: true })
+      this.setData({ accepted: true, holderCard: true, acceptStampLive: true })
       try { wx.vibrateShort({ type: 'medium' }) } catch (e) { /* 低版本基础库无 type 参数 */ }
       wx.showToast({ title: '已收下', icon: 'success' })
-      setTimeout(() => this.goAddress(), 500)
+      leaveLater(this, () => this.goAddress(), 900)
     } catch (e) {
       wx.hideLoading()
       wx.showToast({ title: '网络未通，请稍后再试', icon: 'none' })
@@ -1062,6 +1083,7 @@ Page({
     if (this.data.isSender) return
     if (!this.data.isInvite) return
     const q = `orderId=${this.data.orderId}&token=${this.data.token}`
+    this._refreshOnShow = true
     wx.navigateTo({
       url: `/subpackages/feature/gift/address/index?${q}`
     })

@@ -108,5 +108,9 @@
   <view class="ui-sk-card" wx:for="{{[1,2]}}" wx:key="*this" aria-hidden="true"><view class="ui-sk-line wide"></view><view class="ui-sk-line"></view><view class="ui-sk-line bar"></view></view>
 </view>
 
+<view class="page" wx:elif="{{loadError}}">
+  <empty-state eyebrow="NOT LOADED" title="订单没有打开" desc="请检查网络后再试" action="重新加载" action-kind="primary" bind:action="retryLoad" />
+</view>
+
 <!-- 全站样式化弹窗宿主（替代 wx.showModal；utils/appModal.js 的 openAppModal 在此查找）；docs/弹层视觉规范_2026-10-13.md -->
 <app-modal id="appModal" />

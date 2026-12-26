@@ -263,6 +263,13 @@ function looksLikePlaceholderTracking(trackingNumber) {
   return false
 }
 
+/** 去空格；京东包裹号「运单号-第几件-共几件-」只留运单号 */
+function normalizeTracking(trackingNumber) {
+  const s = String(trackingNumber || '').trim().replace(/\s/g, '')
+  const jd = s.match(/^(JD[A-Z0-9]{8,})(?:-\d+)*-?$/i)
+  return jd ? jd[1].toUpperCase() : s
+}
+
 function normalizePhone(phone) {
   const digits = String(phone || '').replace(/\D/g, '')
   if (digits.length >= 11) return digits.slice(-11)
@@ -348,13 +355,22 @@ async function callOpenMsg(accessToken, apiName, payload) {
 }
 
 /**
+ * 带快递公司编码请求；编码不被接受时去掉再试一次（编码选填，微信可按单号识别）。
+ * 权限 / 凭证类失败换不换编码都一样，不重试。
+ */
+async function callWaybill(accessToken, apiName, payload) {
+  const res = await callOpenMsg(accessToken, apiName, payload)
+  if (!res.errcode || !payload.delivery_id || permissionDenied(res)) return res
+  const retry = await callOpenMsg(accessToken, apiName, { ...payload, delivery_id: undefined })
+  return retry.waybill_token ? retry : res
+}
+
+/**
  * 向微信同步运单：物流消息 follow_waybill + 查询组件 trace_waybill
  * @returns {{ status: string, waybillToken: string, followWaybillToken: string, skipReason?: string, error?: string, details: object }}
  */
 async function syncWxExpress(cloud, order, { carrier, trackingNumber } = {}) {
-  const tracking = String(trackingNumber || (order.logistics && order.logistics.trackingNumber) || '')
-    .trim()
-    .replace(/\s/g, '')
+  const tracking = normalizeTracking(trackingNumber || (order.logistics && order.logistics.trackingNumber))
   const carrierName = String(carrier || (order.logistics && order.logistics.carrier) || '').trim()
   const deliveryId = resolveDeliveryId(carrierName)
   const openid = order._openid || order.openid
@@ -373,7 +389,7 @@ async function syncWxExpress(cloud, order, { carrier, trackingNumber } = {}) {
       waybillToken: '',
       followWaybillToken: '',
       skipReason: 'placeholder_waybill',
-      error: '运单号疑似占位/测试单号，无法查询官方轨迹；请填写真实顺丰运单号',
+      error: '运单号疑似占位/测试单号，无法查询官方轨迹；请填写真实快递运单号',
       details: {}
     }
   }
@@ -423,7 +439,7 @@ async function syncWxExpress(cloud, order, { carrier, trackingNumber } = {}) {
   const errors = []
 
   try {
-    const followRes = await callOpenMsg(accessToken, 'follow_waybill', payload)
+    const followRes = await callWaybill(accessToken, 'follow_waybill', payload)
     details.follow_waybill = { errcode: followRes.errcode, errmsg: followRes.errmsg }
     if (!followRes.errcode && followRes.waybill_token) {
       followToken = followRes.waybill_token
@@ -438,7 +454,7 @@ async function syncWxExpress(cloud, order, { carrier, trackingNumber } = {}) {
   }
 
   try {
-    const traceRes = await callOpenMsg(accessToken, 'trace_waybill', payload)
+    const traceRes = await callWaybill(accessToken, 'trace_waybill', payload)
     details.trace_waybill = { errcode: traceRes.errcode, errmsg: traceRes.errmsg }
     if (!traceRes.errcode && traceRes.waybill_token) {
       traceToken = traceRes.waybill_token
@@ -571,6 +587,7 @@ async function queryWaybillTrace(cloud, { waybillToken, openid } = {}) {
 module.exports = {
   resolveDeliveryId,
   looksLikePlaceholderTracking,
+  normalizeTracking,
   syncWxExpress,
   logisticsPatchFromSync,
   probeAccessToken,

@@ -34,7 +34,7 @@
       <view class="sl-header">
         <text>优先派送</text>
         <view class="sl-carrier">
-          <text>{{order.logistics.carrier || '顺丰速运'}}</text>
+          <text>{{order.logistics.carrier || '快递'}}</text>
           <view class="sl-icon"><image src="/subpackages/business/assets/icons/plane.png" mode="aspectFit" class="icon-gold"></image></view>
         </view>
       </view>

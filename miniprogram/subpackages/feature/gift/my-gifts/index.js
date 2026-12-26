@@ -790,12 +790,14 @@ Page({
     if (!this.data.allowed) return
     const soft = !!(opts && opts.soft) && reset && (this.data.list || []).length > 0
     if (reset) {
-      if (soft) this.setData({ softRefreshing: true, errorMsg: '', page: 1 })
-      else this.setData({ loading: true, errorMsg: '', page: 1 })
+      if (soft) this.setData({ softRefreshing: true, loadingMore: false, errorMsg: '' })
+      else this.setData({ loading: true, loadingMore: false, errorMsg: '' })
     } else {
       this.setData({ loadingMore: true })
     }
 
+    // 连点分栏 / 段位只认最后一次；没翻成的页不计入页码
+    const seq = (this._listSeq = (this._listSeq || 0) + 1)
     const page = reset ? 1 : (this.data.page || 1) + 1
     const tab = this.data.flowTab
     const segment = this.data.activeSegment || 'all'
@@ -813,6 +815,7 @@ Page({
           recipientName: recipientName || undefined
         }
       })
+      if (seq !== this._listSeq) return
       const result = (call && call.result) || {}
       if (!result.success) {
         if (result.code === 'GIFT_CLOSED') {
@@ -835,6 +838,7 @@ Page({
         if (img && String(img).startsWith('cloud://')) fileIds.push(img)
       })
       const urlMap = await batchTempFileURLs(fileIds)
+      if (seq !== this._listSeq) return
       const mapped = rows.map((item) => {
         const raw = item.productImage || ''
         const productImage =
@@ -896,6 +900,7 @@ Page({
       this.updateHeroSummary({ flowBadge, upcomingHotCount })
     } catch (e) {
       console.warn('gift listMine', e)
+      if (seq !== this._listSeq) return
       this.setData({
         loading: false,
         loadingMore: false,

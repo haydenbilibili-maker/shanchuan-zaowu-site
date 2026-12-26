@@ -9,6 +9,7 @@
  *  L5 伴宠工单 / 定制订单 / 采集日志 / 养护藏品 / 图鉴：首次失败给重试；看过内容后再失败，旧内容留着；返回刷新不闪骨架
  *     预约记录 / 客服选单 / 首页品类 / 定制选品：失败分支排在空状态之前
  *  L6 提示后延时离开走 utils/util 的 leaveLater（到点时顾客已离开就不再退一步）；存量登记只减不增
+ *  L7 购物车：刷新保留勾选、旧分类晚到不盖、连点件数只存最后一次、刷新失败留清单；礼簿 / 送礼选品：连点只认最后一次，翻页失败不跳页
  * --selftest：内存注入，不写盘
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -21,6 +22,7 @@ const SRC = {
   paged: rd('utils/pagedGet.js'), articles: rd('subpackages/feature/articles/index.js'),
   videos: rd('subpackages/content/videos/index.js'), wish: rd('subpackages/extra/user/wishlist/index.js'), limits: {},
   pets: rd('subpackages/feature/custom/pet/list/index.js'), orders: rd('subpackages/feature/custom/orders/index.js'), log: rd('subpackages/feature/collection/log/index.js'),
+  cart: rd('pages/cart/index.js'), gifts: rd('subpackages/feature/gift/my-gifts/index.js'), hub: rd('subpackages/feature/gift/hub/index.js'),
   care: rd('subpackages/feature/care/my/index.js'), careUtil: rd('subpackages/feature/utils/careSpecimens.js'), atlas: rd('subpackages/feature/collection/index.js'), util: rd('utils/util.js'),
   views: Object.fromEntries(['subpackages/business/booking', 'subpackages/extra/user/support', 'pages/index', 'subpackages/feature/custom', 'subpackages/feature/custom/pet/list', 'subpackages/feature/custom/orders', 'subpackages/feature/collection/log', 'subpackages/feature/care'].map((d) => [d, rd(d + '/index.wxml')]))
 }
@@ -222,6 +224,88 @@ async function checkLeave(S, need) {
   }
 }
 
+/** 后定义的回包先放行，检查旧回包有没有盖上来 */
+function gated() { const held = []; const f = () => (f.on ? new Promise((r) => held.push(r)) : Promise.resolve()); f.held = held; f.on = false; return f }
+async function checkCommerce(S, need) {
+  // 购物车
+  const saved = []
+  let down = false
+  const gate = gated()
+  const items = (k) => ['a', 'b'].map((x) => ({ _id: `${k}-${x}`, productId: x, count: 1, stock: 99, price: 10 }))
+  const cart = grab(S.cart, {
+    callFunction: async ({ name, data }) => {
+      if (data.action === 'updateCart') { saved.push([data.id, data.count]); return { result: { success: true } } }
+      if (name !== 'getCartList') return { result: {} }
+      await gate()
+      if (down) throw new Error('net')
+      return { result: { success: true, data: items(data.folder) } }
+    }
+  })
+  cart._loadCollectionClient = async () => { throw new Error('net') }
+  const pick = (id) => cart.data.cartList.find((i) => i.id === id)
+  const home = cart.data.currentFolder
+  await cart.loadCollection()
+  need(cart.data.cartList.length === 2, 'L7 购物车没读出来')
+  cart.data.cartList[1].selected = true
+  await cart.loadCollection()
+  need(pick(`${home}-b`) && pick(`${home}-b`).selected && !pick(`${home}-a`).selected, 'L7 购物车刷新后勾选丢了')
+  for (let i = 0; i < 4; i++) cart.changeCount(tap({ index: 0, type: 'add' }))
+  await cart._flushCounts()
+  need(saved.length === 1 && saved[0].join() === `${home}-a,5`, 'L7 连点件数没有只存最后一次：' + JSON.stringify(saved))
+  down = true; await cart.loadCollection(); down = false
+  need(cart.data.cartList.length === 2 && !cart.data.loadError, 'L7 购物车刷新失败把清单弄丢了')
+  gate.on = true
+  const first = cart.loadCollection(); await settle()
+  cart.data.currentFolder = 'fav'
+  const second = cart.loadCollection(); await settle()
+  gate.held[1](); await second; const now = JSON.stringify(cart.data.cartList.map((i) => i.id)); gate.held[0](); await first
+  need(JSON.stringify(cart.data.cartList.map((i) => i.id)) === now, 'L7 购物车旧分类晚到，盖住了新的')
+
+  // 礼簿
+  const g = gated()
+  const gifts = grab(S.gifts, { callFunction: async ({ data }) => { await g(); if (down) throw new Error('net'); return { result: { success: true, hasMore: true, list: [{ id: `${data.segment}-${data.page}`, productImage: '' }] } } } })
+  gifts.data.allowed = true
+  gifts.data.activeSegment = 'x'; await gifts.loadList(true); await gifts.loadList(false)
+  down = true; await gifts.loadList(true, { soft: true }); await gifts.loadList(false); down = false
+  await gifts.loadList(false)
+  need(gifts.data.list.map((i) => i.id).join() === 'x-1,x-2,x-3', 'L7 礼簿翻页失败后跳页或重复')
+  g.on = true
+  const p1 = gifts.loadList(true); gifts.data.activeSegment = 'y'; const p2 = gifts.loadList(true)
+  g.held[1](); await p2; g.held[0](); await p1
+  need(gifts.data.list[0].id === 'y-1', 'L7 礼簿旧段位晚到，盖住了新段位')
+
+  // 送礼选品
+  const h = gated(); h.on = true
+  const hub = grab(S.hub, { callFunction: async ({ data }) => { await h(); return { result: { success: true, data: [{ _id: data.scene, price: 1 }] } } } })
+  hub.data.activeScene = 's1'; const a = hub.loadSceneProducts(true)
+  hub.data.activeScene = 's2'; const b = hub.loadSceneProducts(true)
+  h.held[1](); await b; h.held[0](); await a
+  need(hub.data.products[0]._id === 's2', 'L7 选品旧场景晚到，盖住了新场景')
+}
+/** 只为真跑单个方法：依赖一律给空实现，页面数据按原样 */
+function grab(src, cloud) {
+  const nil = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : nil), apply: () => undefined })
+  const mods = { withAppModal: (d) => d, batchTempFileURLs: async () => ({}), decorateFlowItem: (x) => x, isProtectedProduct: () => false, sensitiveEnabledOf: () => false }
+  const lib = new Proxy({}, { get: (t, k) => {
+    return k in mods ? mods[k] : nil
+  } })
+  const wx = new Proxy({ cloud: { ...cloud, database: () => nil }, getStorageSync: () => '' }, { get: (t, k) => (k in t ? t[k] : () => undefined) })
+  let def
+  new Function('Page', 'wx', 'require', 'getApp', 'console', src)((d) => { def = d }, wx, () => lib, () => ({ globalData: {} }), { error() {}, warn() {}, log() {} })
+  const pg = Object.create(def)
+  pg.data = JSON.parse(JSON.stringify(def.data))
+  pg.setData = function (o, cb) {
+    for (const [k, v] of Object.entries(o)) {
+      const ks = k.replace(/\[(\d+)\]/g, '.$1').split('.')
+      const last = ks.pop()
+      ks.reduce((x, y) => x[y], this.data)[last] = v
+    }
+    if (cb) cb.call(this)
+  }
+  for (const k of ['calculateTotal', 'updateTabBarBadge', 'remeasureScroll', 'showAppToast', 'updateHeroSummary', 'loadCheckoutAddon']) pg[k] = async () => {}
+  return pg
+}
+
 function limitsOf(src) {
   const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
   const big = [...code.matchAll(/\.limit\((\d+)\)\s*\.get\(\)/g)].filter((m) => +m[1] > 20).length
@@ -233,7 +317,7 @@ function limitsOf(src) {
 async function check(S) {
   const e = []
   const need = (ok, m) => { if (!ok) e.push(m) }
-  for (const f of [checkArticles, checkVideos, checkWish, checkKeep, checkLeave]) { try { await f(S, need) } catch (x) { e.push(`${f.name} 中断：${x.message}`) } }
+  for (const f of [checkArticles, checkVideos, checkWish, checkKeep, checkLeave, checkCommerce]) { try { await f(S, need) } catch (x) { e.push(`${f.name} 中断：${x.message}`) } }
   for (const [f, src] of Object.entries(S.limits)) {
     const n = limitsOf(src)
     need(n === 0, `L4 ${f} 有 ${n} 处整列读取只拿得到 20 条，改用 utils/pagedGet`)
@@ -265,6 +349,13 @@ if (process.argv.includes('--selftest')) {
     ['预约失败分支没了', { ...SRC, views: { ...SRC.views, 'subpackages/business/booking': SRC.views['subpackages/business/booking'].replaceAll('bookingsError', 'nope') } }],
     ['离开后仍多退一页', rep('util', 'top.route !== page.route) return', 'false) return')],
     ['新写 setTimeout 返回', { ...SRC, limits: { ...SRC.limits, 'subpackages/x.js': 'setTimeout(() => wx.navigateBack(), 9)' } }],
+    ['购物车丢勾选', rep('cart', 'selected: picked.has(id) &&', 'selected: false &&')],
+    ['购物车旧分类盖住', rep('cart', "      if (seq !== this._cartSeq) return;\n      this._cartFolder", '      this._cartFolder')],
+    ['件数逐次存', rep('cart', 'this._countTimer = setTimeout(() => this._flushCounts(), 400)', 'this._flushCounts()')],
+    ['购物车失败清空', rep('cart', 'if (samePlace && this.data.cartList.length) {', 'if (false) {')],
+    ['礼簿旧段位盖住', { ...SRC, gifts: SRC.gifts.replaceAll('if (seq !== this._listSeq) return', '') }],
+    ['礼簿失败回到第 1 页', rep('gifts', "softRefreshing: true, loadingMore: false, errorMsg: ''", "softRefreshing: true, page: 1, errorMsg: ''")],
+    ['选品旧场景盖住', rep('hub', 'if (seq !== this._sceneSeq) return', '')],
     ['新写 limit(100)', { ...SRC, limits: { ...SRC.limits, 'pages/x.js': "db.collection('a').limit(100).get()" } }]
   ]
   let miss = (await check(SRC)).length ? 1 : 0
@@ -275,5 +366,5 @@ if (process.argv.includes('--selftest')) {
 }
 const errs = await check(SRC)
 errs.forEach((x) => console.error('✗ ' + x))
-console.log(errs.length ? `列表可靠性：${errs.length} 处不符` : '✓ 列表可靠性：换分类不错乱、失败可重试、超过 20 条取得全、失败不说成空、离开后不多退')
+console.log(errs.length ? `列表可靠性：${errs.length} 处不符` : '✓ 列表可靠性：换分类不错乱、购物车勾选与件数不丢、失败可重试、超过 20 条取得全、失败不说成空、离开后不多退')
 process.exit(errs.length ? 1 : 0)

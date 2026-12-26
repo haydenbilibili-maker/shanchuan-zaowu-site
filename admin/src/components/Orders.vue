@@ -217,11 +217,11 @@
         <el-form ref="shipFormRef" :model="shipForm" :rules="shipRules" label-position="top">
             <el-form-item label="物流公司" prop="carrier">
                 <el-select v-model="shipForm.carrier" style="width:100%">
-                    <el-option value="顺丰速运"/><el-option value="中通快递"/><el-option value="圆通速递"/><el-option value="EMS"/><el-option value="京东物流"/>
+                    <el-option v-for="c in ORDER_CARRIERS" :key="c" :value="c"/>
                 </el-select>
             </el-form-item>
             <el-form-item label="快递单号" prop="trackingNumber">
-                <el-input v-model="shipForm.trackingNumber" placeholder="请扫描或手动输入真实运单号" clearable @keyup.enter="confirmShip" />
+                <el-input v-model="shipForm.trackingNumber" placeholder="请扫描或手动输入真实运单号" clearable @update:model-value="pickCarrier(shipForm, $event)" @keyup.enter="confirmShip" />
             </el-form-item>
             <!-- 发货包装图片（**选填**）：上传后会随「山海有信」私信一起发给顾客。
                  不传 = 与改造前完全一致；故这里没有任何必填校验。 -->
@@ -261,17 +261,17 @@
         <el-form label-position="top">
             <el-form-item label="统一物流公司（可按单覆盖）">
                 <el-select v-model="batchShipCarrier" style="width:100%" @change="applyBatchCarrier">
-                    <el-option value="顺丰速运"/><el-option value="中通快递"/><el-option value="圆通速递"/><el-option value="EMS"/><el-option value="京东物流"/>
+                    <el-option v-for="c in ORDER_CARRIERS" :key="c" :value="c"/>
                 </el-select>
             </el-form-item>
             <div v-for="row in batchShipRows" :key="row.id" style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-bottom:10px;align-items:end;">
                 <el-form-item :label="row.label" style="margin-bottom:0;">
                     <el-select v-model="row.carrier" style="width:100%">
-                        <el-option value="顺丰速运"/><el-option value="中通快递"/><el-option value="圆通速递"/><el-option value="EMS"/><el-option value="京东物流"/>
+                        <el-option v-for="c in ORDER_CARRIERS" :key="c" :value="c"/>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="运单号" style="margin-bottom:0;" required>
-                    <el-input v-model="row.trackingNumber" placeholder="真实运单号" clearable />
+                    <el-input v-model="row.trackingNumber" placeholder="真实运单号" clearable @update:model-value="pickCarrier(row, $event)" />
                 </el-form-item>
             </div>
         </el-form>
@@ -303,6 +303,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { safeWarn } from '../utils/safeStorage.js'
 import { excludeExchangeOrders } from '../utils/orderFilters'
 import { formatOrderAddress } from '../utils/orderAddress.js'
+import { ORDER_CARRIERS, normalizeTracking, carrierOfTracking } from '../utils/shipCarrier'
 import { cdnRevealDocs } from '../utils/cloudbaseCdnDb.js'
 import OrderAI from './ai/OrderAI.vue'
 
@@ -425,9 +426,15 @@ const handleBatchShip = () => {
   batchShipVisible.value = true
 }
 
+/** 扫码枪 / 粘贴填进单号时按前缀选中快递公司；认不出的保持原选择 */
+const pickCarrier = (row, value) => {
+  const known = carrierOfTracking(value)
+  if (known && known !== carrierOfTracking(row._seenTracking)) row.carrier = known
+  row._seenTracking = value
+}
 const applyBatchCarrier = (carrier) => {
   const next = carrier || '顺丰速运'
-  batchShipRows.value = batchShipRows.value.map((row) => ({ ...row, carrier: next }))
+  batchShipRows.value = batchShipRows.value.map((row) => ({ ...row, carrier: carrierOfTracking(row.trackingNumber) || next }))
 }
 
 const confirmBatchShip = async () => {
@@ -437,7 +444,7 @@ const confirmBatchShip = async () => {
     return
   }
   const invalid = rows.find((row) => {
-    const tracking = String(row.trackingNumber || '').trim().replace(/\s/g, '')
+    const tracking = normalizeTracking(row.trackingNumber)
     return !tracking || tracking.length < 6
   })
   if (invalid) {
@@ -449,7 +456,7 @@ const confirmBatchShip = async () => {
   const shippedIds = new Set()
   try {
     for (const row of rows) {
-      const tracking = String(row.trackingNumber || '').trim().replace(/\s/g, '')
+      const tracking = normalizeTracking(row.trackingNumber)
       const result = await callCloudFunction('managerShipOrder', {
         orderId: row.id,
         carrier: row.carrier || batchShipCarrier.value || '顺丰速运',
@@ -673,7 +680,7 @@ const confirmShip = async () => {
         const payload = {
             orderId: shipForm.value.id,
             carrier: shipForm.value.carrier || '顺丰速运',
-            trackingNumber: String(shipForm.value.trackingNumber || '').trim()
+            trackingNumber: normalizeTracking(shipForm.value.trackingNumber)
         }
         // 包装图片（选填）：**没传就不带这个字段**，云端不写字段，
         // 于是「没传图」与改造前逐字节一致（需求：非必须）。

@@ -80,7 +80,6 @@ Page(withAppModal({
     coupons: [],
     selectedCoupon: null,
     showCouponModal: false,
-    startX: 0, startY: 0,
     
     // 🟢 成功动画控制
     showSuccessAnim: false,
@@ -217,33 +216,34 @@ Page(withAppModal({
     ]).finally(() => wx.stopPullDownRefresh());
   },
 
-  touchstart: function (e) {
-    this._swipeAxis = '';
-    this.data.cartList.forEach(v => { v.isTouchMove = false; });
-    this.setData({
-      startX: e.changedTouches[0].clientX,
-      startY: e.changedTouches[0].clientY,
-      cartList: this.data.cartList
+  /** 左滑移除：只在开合状态真的变了时写那一行，拖动过程不重写整张列表 */
+  _setSwiped(idx, open) {
+    const patch = {};
+    this.data.cartList.forEach((v, i) => {
+      const next = i === idx ? open : false;
+      if (!!v.isTouchMove !== next) patch[`cartList[${i}].isTouchMove`] = next;
     });
+    if (Object.keys(patch).length) this.setData(patch);
   },
-  touchmove: function (e) {
-    const idx = e.currentTarget.dataset.index;
-    const startX = this.data.startX;
-    const startY = this.data.startY;
-    const touchMoveX = e.changedTouches[0].clientX;
-    const touchMoveY = e.changedTouches[0].clientY;
-    const dx = startX - touchMoveX;
-    const dy = touchMoveY - startY;
-    if (!this._swipeAxis) {
+  touchstart(e) {
+    const t = e.changedTouches[0];
+    const idx = Number(e.currentTarget.dataset.index);
+    this._swipe = { x: t.clientX, y: t.clientY, axis: '' };
+    const cur = this.data.cartList[idx];
+    this._setSwiped(idx, !!(cur && cur.isTouchMove));
+  },
+  touchmove(e) {
+    const s = this._swipe;
+    if (!s) return;
+    const t = e.changedTouches[0];
+    const dx = s.x - t.clientX;
+    const dy = t.clientY - s.y;
+    if (!s.axis) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      this._swipeAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      s.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     }
-    if (this._swipeAxis !== 'x') return;
-    const item = this.data.cartList[idx];
-    if (!item) return;
-    if (dx > 30) item.isTouchMove = true;
-    if (dx < -30) item.isTouchMove = false;
-    this.setData({ cartList: this.data.cartList });
+    if (s.axis !== 'x' || Math.abs(dx) <= 30) return;
+    this._setSwiped(Number(e.currentTarget.dataset.index), dx > 0);
   },
 
   calculateTotal() {
@@ -320,9 +320,16 @@ Page(withAppModal({
     }
   },
 
+  /**
+   * 拉取购物车。已有内容时原地更新（不闪骨架、不丢滚动位置），勾选按条目保留；
+   * 只认最后一次请求，切分类时旧结果不会盖住新分类。
+   */
   async loadCollection() {
-    this.setData({ loading: true });
     const folder = this.data.currentFolder;
+    const seq = (this._cartSeq = (this._cartSeq || 0) + 1);
+    const samePlace = this._cartFolder === folder;
+    if (!samePlace || !this.data.cartList.length) this.setData({ loading: true });
+    await this._flushCounts();
 
     try {
       let list = [];
@@ -350,10 +357,15 @@ Page(withAppModal({
         invalidCount = result.invalidCount;
       }
 
-      list = (list || []).map((item) => ({
-        ...item,
-        id: item._id || item.productId || item.id
-      }))
+      if (seq !== this._cartSeq) return;
+      this._cartFolder = folder;
+      const picked = new Set(this.data.cartList.filter((i) => i.selected).map((i) => i.id));
+      list = (list || []).map((item) => {
+        const id = item._id || item.productId || item.id;
+        const editing = (this._pendingCounts || {})[id];
+        if (editing) item = { ...item, count: editing };
+        return { ...item, id, selected: picked.has(id) && item.stock > 0 && !item.invalid };
+      })
 
       this.setData({ cartList: list, loading: false, loadError: false, invalidCount }, () => {
         this.updateTabBarBadge(list.length)
@@ -367,6 +379,14 @@ Page(withAppModal({
       })
     } catch (err) {
       console.error('loadCollection', err);
+      if (seq !== this._cartSeq) return;
+      // 已经看着的清单留着：刷新失败不该把购物车变成「加载失败」
+      if (samePlace && this.data.cartList.length) {
+        this.setData({ loading: false });
+        this.showAppToast({ overline: 'OFFLINE', title: '没能更新，先看上次的清单' });
+        return;
+      }
+      this._cartFolder = folder;
       this.setData({ loading: false, loadError: true, cartList: [] }, () => {
         this.remeasureScroll()
       });
@@ -640,10 +660,14 @@ Page(withAppModal({
       const packed = await fetchMyCoupons({ usableOnly: true })
       const validList = packed.list || []
       
-      this.setData({ coupons: validList })
+      const chosen = this.data.selectedCoupon
+      // 选中的券已用掉 / 过期：撤下，别让合计按它继续减
+      const gone = chosen && !validList.some((c) => c._id === chosen._id)
+      this.setData(gone ? { coupons: validList, selectedCoupon: null } : { coupons: validList })
       
       // 自动匹配最优券
-      if (validList.length > 0 && parseFloat(String(this.data.originalPrice).replace(/,/g, '')) > 0) {
+      // 顾客自己选过（含「不使用礼券」）就不再替他换
+      if (!this._couponChosen && validList.length > 0 && parseFloat(String(this.data.originalPrice).replace(/,/g, '')) > 0) {
         this.autoSelectBestCoupon()
       } else {
         this.calculateTotal()
@@ -723,10 +747,25 @@ Page(withAppModal({
     this.setData({ cartList: newList, allSelected: newStatus }, () => this.calculateTotal());
   },
   changeCount(e) { wx.vibrateShort({ type: 'light' }); const { index, type } = e.currentTarget.dataset; const item = this.data.cartList[index]; let newCount = item.count; if (type === 'add') { if (newCount >= item.stock) return wx.showToast({title:'库存不足',icon:'none'}); newCount++; } else { if (newCount <= 1) return; newCount--; } this.setData({ [`cartList[${index}].count`]: newCount }, () => this.calculateTotal());
-    wx.cloud.callFunction({
-      name: 'toggleCollection',
-      data: { engage: 'cartItem', action: 'updateCart', id: item._id, count: newCount }
-    }).catch((e) => console.warn('cart count sync', e)); },
+    // 连点只存最后一次：逐次发送时先后到达不定，库里可能停在中间的件数
+    this._pendingCounts = { ...(this._pendingCounts || {}), [item._id]: newCount };
+    clearTimeout(this._countTimer);
+    this._countTimer = setTimeout(() => this._flushCounts(), 400); },
+  /** 把还没存的件数立刻存掉（停手 400ms / 离开页面 / 重新拉取前） */
+  async _flushCounts() {
+    clearTimeout(this._countTimer);
+    const pending = this._pendingCounts || {};
+    this._pendingCounts = {};
+    // 排在上一批之后发，保证后改的件数后到
+    this._countSaving = (this._countSaving || Promise.resolve()).then(() => Promise.all(
+      Object.keys(pending).map((id) => wx.cloud.callFunction({
+        name: 'toggleCollection',
+        data: { engage: 'cartItem', action: 'updateCart', id, count: pending[id] }
+      }).catch((err) => console.warn('cart count sync', err)))
+    ));
+    await this._countSaving;
+  },
+  onHide() { this._flushCounts(); },
   deleteItem(e) {
     wx.vibrateShort({ type: 'medium' });
     const idx = e.currentTarget.dataset.index;
@@ -750,8 +789,7 @@ Page(withAppModal({
         }
         this.loadCollection();
       } else {
-        this.data.cartList[idx].isTouchMove = false;
-        this.setData({ cartList: this.data.cartList });
+        this._setSwiped(-1, false);
       }
     });
   },
@@ -792,6 +830,7 @@ Page(withAppModal({
   selectCoupon(e) {
     const idx = parseInt(e.currentTarget.dataset.index, 10);
     if (idx === -1) {
+      this._couponChosen = true;
       this.setData({ selectedCoupon: null });
     } else {
       const coupon = this.data.coupons[idx];
@@ -802,6 +841,7 @@ Page(withAppModal({
         this.showAppToast({ overline: 'COUPON', title: coupon._reason || `满 ¥${coupon.minSpend} 可用` });
         return;
       }
+      this._couponChosen = true;
       this.setData({ selectedCoupon: coupon });
     }
     this.calculateTotal();
