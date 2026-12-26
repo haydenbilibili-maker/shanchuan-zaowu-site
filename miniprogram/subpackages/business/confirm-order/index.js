@@ -1,4 +1,5 @@
 const db = wx.cloud.database()
+const { plainError } = require('../../../utils/plainError')
 const { leaveLater } = require('../../../utils/util')
 const { buildCouponSheet } = require('./couponSheetView')
 const { formatPrice } = require('../../../utils/util')
@@ -1823,7 +1824,7 @@ Page(withAppModal({
         }, paidRite ? 1700 : 1200)
       } catch (payErr) {
         wx.hideLoading()
-        const msg = payErr.message || '支付失败'
+        const msg = plainError(payErr, '支付没有完成，请稍后再试')
         const payStep = (payErr.cancelled || msg.indexOf('已取消支付') === 0)
           ? 'cancel'
           : (/支付未开通|暂不可用|支付服务不可用|钱包余额已退回/.test(msg) ? 'unavailable' : 'fail')

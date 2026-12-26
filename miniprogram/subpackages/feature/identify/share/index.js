@@ -1,4 +1,6 @@
 // P2：Canvas 合成分享海报（中文 + 标本图 + 小程序码）
+const { plainError } = require('../../../../utils/plainError')
+const { askSetting } = require('../../../../utils/appModal')
 const { drawBrandSeal } = require('../../utils/brandSeal')
 const W = 750
 const H = 1200
@@ -169,7 +171,7 @@ Page({
       await this.drawPoster()
     } catch (e) {
       console.error(e)
-      this.setData({ generating: false, genText: e.message || '加载失败' })
+      this.setData({ generating: false, genText: plainError(e, '加载失败') })
       // 海报失败时仍尝试公开，方便用户改用右上角转发
       this.markShared()
       wx.showToast({ title: '素材获取失败', icon: 'none' })
@@ -378,9 +380,10 @@ Page({
       filePath: p,
       success: () => wx.showToast({ title: '已保存', icon: 'success' }),
       fail: (err) => {
-        if (err.errMsg && err.errMsg.includes('auth')) {
-          wx.openSetting({})
-        } else {
+        const msg = String((err && err.errMsg) || '')
+        if (/auth|deny|permission/i.test(msg)) {
+          askSetting('请在设置中允许保存到相册，再回来保存海报。')
+        } else if (!/cancel/i.test(msg)) {
           wx.showToast({ title: '保存失败', icon: 'none' })
         }
       }

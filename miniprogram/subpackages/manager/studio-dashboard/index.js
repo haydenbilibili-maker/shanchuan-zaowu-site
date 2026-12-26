@@ -2,6 +2,7 @@
  * 工作室仪表盘 — 超管（getStudioDashboard）
  * 信号灯 + 预算进度 / 结构占比 / 采购趋势
  */
+const { staffError } = require('../../../utils/plainError')
 const { guardStaffPage } = require('../utils/staffAuth')
 const { formatCloudFnError } = require('../utils/memberScan')
 
@@ -397,7 +398,7 @@ Page({
     } catch (e) {
       // 失败时保留上一份成功数据；无历史数据则走页内错误态，不假装「暂无 KPI」
       this.setData({
-        loadError: (e && e.message) || formatCloudFnError(e, '仪表盘加载失败')
+        loadError: staffError(e, '仪表盘加载失败')
       })
     } finally {
       this.setData({ loading: false })

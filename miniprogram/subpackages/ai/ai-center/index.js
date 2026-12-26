@@ -17,6 +17,7 @@
  *   - 只存本机，不上云；
  *   - 兼容上一版单会话（`ai_center_session_v1_<roleId>` 的数组），首次读取时迁移成一条会话。
  */
+const { staffError } = require('../../../utils/plainError')
 const { ROLES, byId } = require('./roles')
 const { tasksOf } = require('./tasks')
 const V = require('./centerView')
@@ -210,7 +211,7 @@ Page({
       this.applyPatrol(body.patrol, body.rules)
       this.showTip(n ? `巡检完成：发现 ${n} 个问题，已发 ${body.sent || 0} 封工作信息（同一问题每天只发一次）` : '巡检完成：暂时没发现需要提醒的问题')
     } catch (err) {
-      this.showTip(`没巡检成：${(err && err.message) || '稍后再试'}`)
+      this.showTip(`没巡检成：${staffError(err, '稍后再试')}`)
     }
     this.setData({ patrolBusy: false })
   },
@@ -227,7 +228,7 @@ Page({
       this.showTip(enabled ? '已开启：每天 9:30 与 17:30 自动巡检' : '已关闭自动巡检，仍可手动巡检')
     } catch (err) {
       this.setData({ patrol: Object.assign({}, this.data.patrol, { enabled: !enabled }) })
-      this.showTip(`没改成：${(err && err.message) || '稍后再试'}`)
+      this.showTip(`没改成：${staffError(err, '稍后再试')}`)
     }
     this.setData({ patrolBusy: false })
   },
@@ -272,7 +273,7 @@ Page({
       this._briefAt = 0
       this.loadBrief()
     } catch (err) {
-      this.showTip(`没存上：${(err && err.message) || '稍后再试'}`)
+      this.showTip(`没存上：${staffError(err, '稍后再试')}`)
     }
     this.setData({ patrolBusy: false })
   },
@@ -317,7 +318,7 @@ Page({
       this.setData({ memo: body.memo || [], memoEdit: false })
       this.showTip('团队备忘已保存：七位同事接下来都会按它给建议')
     } catch (err) {
-      this.showTip(`没存上：${(err && err.message) || '稍后再试'}`)
+      this.showTip(`没存上：${staffError(err, '稍后再试')}`)
     }
     this.setData({ memoBusy: false })
   },

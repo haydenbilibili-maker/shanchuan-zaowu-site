@@ -475,6 +475,8 @@ function bootOrdersPage(js, total) {
   }
   const stubs = {
     '../utils/payment': { payForOrder: async () => ({}) },
+    '../utils/payPending': { payPendingState: () => '' },
+    '../../../utils/plainError': { plainError: (e, f) => f },
     '../utils/careHelper': { confirmReceiptOnOrder: async () => ({}) },
     '../../../utils/appModal': { withAppModal: (o) => o },
     '../../../utils/orderScope': { ensureOpenId: async () => 'oMe', isOrderOwnedBy: (o, id) => !!o && o._openid === id, isGiftReceiverOf: () => false },
@@ -724,7 +726,7 @@ const INJECTIONS = [
   ['B19 不按偏移分页', F.ordersJs, (s) => s.replace('.skip(i * OWNED_PAGE)', '')],
   ['B19 改回加大 limit', F.ordersJs, (s) => s.replace('Array.from({ length: n }, (_, i) => buildQuery().skip(i * OWNED_PAGE).limit(OWNED_PAGE).get())', '[buildQuery().limit(OWNED_PAGE * n).get()]')],
   ['B19 触底先置 loadingMore', F.ordersJs, (s) => s.replace('  onReachBottom() {\n    return this.loadMoreOwned();', '  async onReachBottom() {\n    this.setData({ loadingMore: true });\n    try { await this.loadMoreOwned(); } finally { this.setData({ loadingMore: false }); }')],
-  ['B19 下拉刷新不从头', F.ordersJs, (s) => s.replace('    this.setData({ ownedPages: 1 });\n    this.loadOrders().then', '    this.loadOrders().then')],
+  ['B19 下拉刷新不从头', F.ordersJs, (s) => s.replace('    this.setData({ ownedPages: 1 });\n    this.loadOrders().finally', '    this.loadOrders().finally')],
   ['B19 切页签不从头', F.ordersJs, (s) => s.replace("loading: true, ownedPages: 1, ownedHasMore: false });", 'loading: true });')],
   ['B19 评价批查只覆盖末页', F.ordersJs, (s) => s.replace('      this.loadReviewStates(list);', '      this.loadReviewStates(list.slice(-20));')]
 ]

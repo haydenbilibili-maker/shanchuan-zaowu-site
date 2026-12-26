@@ -1,6 +1,8 @@
 // pages/order-detail/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { plainError } = require('../../../utils/plainError');
+const { payPendingState } = require('../utils/payPending');
 const { withAppModal } = require('../../../utils/appModal');
 // 发货包装实拍（可选）：订单文档里存的是 cloud fileID，**必须换成免签名 https 才能渲染**
 // —— 真机 `<image src="cloud://…">` 是空白（本仓 utils/imageUrl.js 头注记录过这个坑，
@@ -38,6 +40,9 @@ const {
   needsUnboxEvidence
 } = require('../utils/refundPolicy');
 const { batchTempFileURLs } = require('../../../utils/util');
+
+/** 金额两位小数；历史订单里可能是带逗号的字符串 */
+const yuan = (v) => (parseFloat(String(v == null ? 0 : v).replace(/,/g, '')) || 0).toFixed(2);
 
 function formatAddressLine(addr) {
   if (!addr) return '';
@@ -87,6 +92,8 @@ function buildTrackHint({ canOpenWxTrack, trackingNumber, logistics, ensureResul
 
 Page(withAppModal({
   data: {
+    /** 微信已付款、订单还没变：waiting 等到账 / closed 订单已关闭 */
+    payWait: '',
     // 页面数据容器
     order: {},
     orderId: '',
@@ -205,7 +212,13 @@ Page(withAppModal({
   },
 
   onShow() {
+    this._pageHidden = false;
     const order = this.data.order || {};
+    // 等到账时离开过：回来重新看
+    if (this.data.payWait === 'waiting') {
+      this._payWaitTries = 0;
+      this._refreshOnShow = true;
+    }
     // 从自取凭证页返回：状态可能刚被专员核销，主动拉一次最新订单
     if (this._refreshOnShow) {
       this._refreshOnShow = false;
@@ -294,10 +307,12 @@ Page(withAppModal({
       let sClass = 'normal';
       let sText = '处理中';
       let isExpired = false;
+      const payWait = isGiver ? payPendingState(data) : '';
 
       if (data.status === 'pending_pay' && data.payExpireTime) {
         isExpired = new Date(data.payExpireTime).getTime() < Date.now();
-        if (isExpired) {
+        // 微信已扣款、到账通知还没到：绝不替顾客取消
+        if (isExpired && payWait !== 'waiting') {
           await this.voidExpiredOrder(id);
           data.status = 'void';
         }
@@ -437,6 +452,10 @@ Page(withAppModal({
           _id: data._id,
           archiveDate: dateStr,
           serialNo: serialNo,
+          // 账单行统一两位小数，与合计对得齐
+          customExtraPrice: yuan(data.customExtraPrice),
+          refundDeduct: yuan(data.refundDeduct),
+          refundFee: data.refundFee ? yuan(data.refundFee) : '',
           packagePhotos,
           
           // 确保金额显示为两位小数（受赠人隐价时不展示）
@@ -647,10 +666,12 @@ Page(withAppModal({
           .slice(0, 48),
         // 受赠人看到的入口应回**自己拆信那一页**（receive），送礼人才看封缄页（success）
         giftEnvelopeLabel: isReceiver ? '再拆一次这封礼笺' : '查看礼赠信封',
-        stampClass: sClass,
-        stampText: sText,
+        payWait,
+        stampClass: payWait === 'waiting' ? 'warn' : sClass,
+        stampText: payWait === 'waiting' ? '付款确认中' : sText,
         // 邮戳规范（2026-12-01）：按状态取油墨与形状，见 ./postmark.js
         postmark: resolvePostmark(data, {
+          payWaiting: payWait === 'waiting',
           isGiftOrder: data.source === 'gift' || !!data.giftMeta,
           giftAwaiting: giftAwaitingForStamp,
           depositLabel: (data._depositTag || data._depositPayLabel) ? sText : ''
@@ -658,7 +679,7 @@ Page(withAppModal({
         depositTag: data._depositTag || '',
         payBtnLabel: data._depositPayLabel || '',
         isDepositOrder: !!(data.orderType === 'deposit' || data.source === 'deposit'),
-        depositCredit: data.depositCredit != null ? data.depositCredit : 0,
+        depositCredit: yuan(data.depositCredit),
         isExpired: isExpired,
         loading: false,
         loadError: false,
@@ -687,6 +708,8 @@ Page(withAppModal({
       if ((data.status === 'received' || data.status === 'signed') && !isVoucherOrder) {
         this.loadReviewStatus(id);
       }
+
+      this.watchPayWait(id, payWait);
 
       // 6. 启动解密动画 (延迟 300ms 让页面先渲染，提升体验)
       setTimeout(() => {
@@ -735,19 +758,7 @@ Page(withAppModal({
       return;
     }
 
-    // 上一次支付后仍在确认中（回调延迟）：短时间内禁止再次发起支付，避免重复扣款
-    if (this._payCooldownUntil && Date.now() < this._payCooldownUntil) {
-      const secs = Math.ceil((this._payCooldownUntil - Date.now()) / 1000);
-      this.modal({
-        title: '支付结果确认中',
-        overline: 'PAYMENT PENDING',
-        content: `这笔订单的支付结果仍在确认（约 ${secs} 秒后可重试）。请勿重复支付；确认后下拉刷新即可看到最新状态。`,
-        showCancel: false
-      });
-      return;
-    }
-
-    if (this.data.order.payExpireTime && new Date(this.data.order.payExpireTime).getTime() < Date.now()) {
+    if (!this.data.payWait && this.data.order.payExpireTime && new Date(this.data.order.payExpireTime).getTime() < Date.now()) {
       wx.showToast({ title: '订单已过期', icon: 'none' });
       this.loadOrderDetail(orderId);
       return;
@@ -760,20 +771,17 @@ Page(withAppModal({
       const payResult = await payForOrder(orderId);
       const pending = !!(payResult && payResult.pendingConfirm);
       wx.showToast({
-        title: pending ? '支付确认中，请稍后下拉刷新' : '支付成功',
+        title: pending ? '已付款，等待到账确认' : '支付成功',
         icon: pending ? 'none' : 'success'
       });
-      if (pending) {
-        // 2 分钟冷却：给支付回调留出重试与补单时间
-        this._payCooldownUntil = Date.now() + 2 * 60 * 1000;
-      } else {
-        this._payCooldownUntil = 0;
-      }
       this.loadOrderDetail(orderId);
     } catch (err) {
       if (err.message === '已取消支付') return;
-      const msg = err.message || '支付失败';
-      if (/支付未开通|暂不可用|支付服务不可用|支付参数|预支付/.test(msg)) {
+      const msg = plainError(err, '支付没有完成，请稍后再试');
+      if (err.code === 'PAY_CONFIRMING') {
+        this.modal({ title: '已付款，等待确认', overline: 'PAYMENT PENDING', content: msg, showCancel: false });
+        this.loadOrderDetail(orderId);
+      } else if (/支付未开通|暂不可用|支付服务不可用|支付参数|预支付/.test(msg)) {
         this.modal({
           title: '暂无法支付',
           overline: 'PAYMENT UNAVAILABLE',
@@ -786,6 +794,27 @@ Page(withAppModal({
     } finally {
       this.setData({ paying: false });
     }
+  },
+
+  /** 已付款等到账：停在本页时每 5 秒看一次，最多 6 次；到账后页面自己变，不用顾客反复下拉 */
+  watchPayWait(orderId, payWait) {
+    clearTimeout(this._payWaitTimer);
+    if (payWait !== 'waiting') { this._payWaitTries = 0; return; }
+    if (this._pageHidden || (this._payWaitTries || 0) >= 6) return;
+    this._payWaitTimer = setTimeout(() => {
+      this._payWaitTries = (this._payWaitTries || 0) + 1;
+      this.loadOrderDetail(orderId);
+    }, 5000);
+  },
+
+  onHide() {
+    this._pageHidden = true;
+    clearTimeout(this._payWaitTimer);
+  },
+
+  onUnload() {
+    this._pageHidden = true;
+    clearTimeout(this._payWaitTimer);
   },
 
   async voidExpiredOrder(orderId) {
@@ -1383,7 +1412,8 @@ Page(withAppModal({
 
   async nudgeGift() {
     const id = this.data.orderId || (this.data.order && this.data.order._id);
-    if (!id) return;
+    if (!id || this._nudging) return;
+    this._nudging = true;
     try {
       const res = await wx.cloud.callFunction({
         name: 'manageGift',
@@ -1393,6 +1423,8 @@ Page(withAppModal({
       wx.showToast({ title: result.msg || (result.success ? '已轻轻提醒' : '此刻未能提醒'), icon: 'none' });
     } catch (e) {
       wx.showToast({ title: '网络异常', icon: 'none' });
+    } finally {
+      this._nudging = false;
     }
   },
 

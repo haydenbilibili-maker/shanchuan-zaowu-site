@@ -151,6 +151,7 @@ Page({
   },
 
   async loadList() {
+    const seq = (this._listSeq = (this._listSeq || 0) + 1) // 只认最后一次
     this.setData({ loading: true, listError: false, tipText: '', pendingRemoveId: '' })
     try {
       const entityId = this.data.entityFilterIds[this.data.entityFilterIndex] || ''
@@ -162,13 +163,14 @@ Page({
         periodMonth: this.data.monthFilter || undefined,
         limit: 80
       })
-      const list = []
-      for (const row of result.list || []) {
+      if (seq !== this._listSeq) return
+      // 票据预览一起取，原来一条一条排队
+      const list = await Promise.all((result.list || []).map(async (row) => {
         const ids = Array.isArray(row.receiptFileIds) && row.receiptFileIds.length
           ? row.receiptFileIds
           : (row.receiptFileId ? [row.receiptFileId] : [])
         const receiptPreviews = await this.resolvePreviews(ids)
-        list.push({
+        return {
           ...row,
           typeTone: TYPE_TONE[row.costType] || 'muted',
           amountText: this.money(row.amount),
@@ -182,8 +184,9 @@ Page({
           updatedAtText: this.formatTime(row.updatedAt),
           receiptPreviews,
           receiptCount: receiptPreviews.length
-        })
-      }
+        }
+      }))
+      if (seq !== this._listSeq) return
       const summaryRaw = result.summary || { totalAmount: 0, count: 0, byEntity: [], byType: [] }
       this.setData({
         listError: false,
@@ -204,13 +207,14 @@ Page({
       })
     } catch (e) {
       // 失败不清空列表、不把错误伪装成「柜中暂无」
+      if (seq !== this._listSeq) return
       this.setData({
         listError: true,
         tipTone: 'warn',
         tipText: formatCloudFnError(e, '清单未能展开')
       })
     } finally {
-      this.setData({ loading: false })
+      if (seq === this._listSeq) this.setData({ loading: false })
     }
   },
 
@@ -238,7 +242,7 @@ Page({
     const first = (this.data.entities || [])[0]
     const now = new Date()
     const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-    const day = now.toISOString().slice(0, 10)
+    const day = `${month}-${String(now.getDate()).padStart(2, '0')}`
     this.setData({
       showForm: true,
       editingId: '',

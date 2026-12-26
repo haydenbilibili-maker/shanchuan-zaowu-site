@@ -33,6 +33,8 @@ App({
         env: CLOUD_ENV,
         traceUser: true,
       });
+      // 云函数回了平台英文原文时，统一换成中文，页面照旧弹 msg
+      try { require('./utils/plainError').installPlainCloudMsg(); } catch (e) { /* ignore */ }
       // 手写体（网络字体）：必须在 cloud.init **之后**加载（downloadFile 依赖 cloud 初始化）
       // iOS 的 WeChat WebView 不暴露中文手写族 → 只能走 loadFontFace（见 utils/handFont.js）
       this.ensureHandFontWithRetry()

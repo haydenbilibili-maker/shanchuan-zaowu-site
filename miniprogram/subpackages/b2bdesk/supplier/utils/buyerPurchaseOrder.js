@@ -4,6 +4,8 @@
  * 单价与金额由服务端按 price_list_items 计算，客户端只提交 skuId + 数量。
  * 不调用 makeOrder/payOrder/payCallback。
  */
+const { staffError } = require('../../../../utils/plainError')
+
 const COL = 'purchase_orders'
 const FN = 'payB2bPurchase'
 
@@ -185,7 +187,7 @@ async function payBuyerOrder(purchaseOrderId, opts) {
       return {
         success: false,
         code: e.code || 'PAY_FAIL',
-        msg: e.message || '支付失败',
+        msg: staffError(e, '支付失败'),
         paymentStatus: 'unpaid'
       }
     }

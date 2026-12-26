@@ -6,6 +6,7 @@ const { fetchStoreCatalog, mapStoreOptions } = require('../../../utils/storeCata
 const { ensureOpenId } = require('../../../utils/orderScope');
 const { withAppModal } = require('../../../utils/appModal');
 const { pageShareAppMessage } = require('../../../utils/brandShareCard')
+const { guardLeave } = require('../../../utils/util')
 const app = getApp();
 
 const STATUS_SHORT = {
@@ -47,6 +48,8 @@ Page(withAppModal({
     receiptStoreIndex: 0,
 
     orderBindEnabled: false,
+    /** 小票认领开关没取到（区别于后台确实关闭） */
+    receiptLoadError: false,
     /** 外部订单开关**加载失败**（区别于「后台确实关闭」） */
     orderBindLoadError: false,
     orderBindPlatforms: [],
@@ -105,6 +108,13 @@ Page(withAppModal({
     }
   },
 
+  /** 小票、外部订单两张表单任一填过还没提交：返回前先问一句 */
+  syncLeaveGuard() {
+    const { receiptForm, orderBindForm, receiptLocalPaths } = this.data;
+    const typed = [receiptForm, orderBindForm].some((f) => Object.values(f || {}).some((v) => String(v || '').trim()));
+    guardLeave(this, typed || !!(receiptLocalPaths || []).length);
+  },
+
   loadActiveHistory() {
     if (this.data.mode === 'receipt') this.loadReceiptClaimMine();
     else this.loadOrderBindMine();
@@ -114,6 +124,7 @@ Page(withAppModal({
     const mode = String((e.currentTarget.dataset && e.currentTarget.dataset.mode) || '');
     if (!mode || mode === this.data.mode) return;
     if (mode === 'receipt' && !this.data.receiptClaimEnabled) {
+      if (this.data.receiptLoadError) { this.refreshAll(); return; }
       wx.showToast({ title: '小票认领暂未开放', icon: 'none' });
       return;
     }
@@ -147,11 +158,13 @@ Page(withAppModal({
       const result = (res && res.result) || {};
       this.setData({
         receiptClaimEnabled: !!result.enabled,
+        receiptLoadError: false,
         receiptClaimRuleText: result.ruleText || '',
         receiptClaimNotice: result.notice || ''
       });
     } catch (e) {
       console.warn('loadReceiptClaimOptions', e);
+      this.setData({ receiptLoadError: true });
     }
   },
 
@@ -180,6 +193,7 @@ Page(withAppModal({
     const field = e.currentTarget.dataset.field;
     if (!field) return;
     this.setData({ [`receiptForm.${field}`]: e.detail.value });
+    this.syncLeaveGuard();
   },
 
   chooseReceiptImages() {
@@ -195,6 +209,7 @@ Page(withAppModal({
         this.setData({
           receiptLocalPaths: (this.data.receiptLocalPaths || []).concat(paths).slice(0, 3)
         });
+        this.syncLeaveGuard();
       }
     });
   },
@@ -205,6 +220,7 @@ Page(withAppModal({
     const list = (this.data.receiptLocalPaths || []).slice();
     list.splice(idx, 1);
     this.setData({ receiptLocalPaths: list });
+    this.syncLeaveGuard();
   },
 
   previewReceiptImage(e) {
@@ -246,10 +262,10 @@ Page(withAppModal({
     }
     const store = (this.data.storeOptions || [])[this.data.receiptStoreIndex] || {};
     this.setData({ receiptSubmitting: true });
-    wx.showLoading({ title: '上传中…' });
+    wx.showLoading({ title: '上传中…', mask: true });
     try {
       const images = await this.uploadReceiptImages();
-      wx.showLoading({ title: '提交中…' });
+      wx.showLoading({ title: '提交中…', mask: true });
       const res = await wx.cloud.callFunction({
         name: 'claimStoreReceipt',
         data: {
@@ -283,6 +299,7 @@ Page(withAppModal({
         receiptForm: { amount: '', remark: '' },
         receiptLocalPaths: []
       });
+      this.syncLeaveGuard();
       this.loadReceiptClaimMine();
     } catch (e) {
       wx.hideLoading();
@@ -344,6 +361,7 @@ Page(withAppModal({
     const field = e.currentTarget.dataset.field;
     if (!field) return;
     this.setData({ [`orderBindForm.${field}`]: e.detail.value });
+    this.syncLeaveGuard();
   },
 
   async submitOrderBind() {
@@ -365,7 +383,7 @@ Page(withAppModal({
       return;
     }
     this.setData({ orderBindSubmitting: true });
-    wx.showLoading({ title: '提交中…' });
+    wx.showLoading({ title: '提交中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'bindPlatformOrder',
@@ -397,6 +415,7 @@ Page(withAppModal({
         showCancel: false
       });
       this.setData({ orderBindForm: { orderNo: '', amount: '', remark: '' } });
+      this.syncLeaveGuard();
       this.loadOrderBindMine();
     } catch (e) {
       wx.hideLoading();

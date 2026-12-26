@@ -1,5 +1,5 @@
 // subpackages/feature/custom/index.js
-const { leaveLater } = require('../../../utils/util')
+const { leaveLater, backOr } = require('../../../utils/util')
 const { pagedGet } = require('../../../utils/pagedGet')
 const imageUrl = require('../../../utils/imageUrl')
 const db = wx.cloud.database()
@@ -239,10 +239,12 @@ Page({
         name: 'customDraft',
         data: { action: 'get', draftId }
       })
-      if (!res.result || !res.result.success || !res.result.draft) return
+      if (!res.result || !res.result.success || !res.result.draft) return false
       await this.applyDraftPayload(res.result.draft)
+      return true
     } catch (e) {
       console.error('applyDraftById', e)
+      return false
     }
   },
 
@@ -297,12 +299,14 @@ Page({
   },
 
   async loadProducts() {
+    const seq = (this._productsSeq = (this._productsSeq || 0) + 1) // 只认最后一次
     try {
       const where = { isOffShelf: _.neq(true) }
       if (this.data.activeCategory) {
         where.category = this.data.activeCategory
       }
       const products = await pagedGet(() => db.collection('products').where(where).orderBy('createTime', 'desc'), 40)
+      if (seq !== this._productsSeq) return
       // 缩略图：云文件 ID 必须换 https（custom 的 wxml 直绑 images[0]）
       const withCover = products.map((p) => (p ? {
         ...p,
@@ -314,6 +318,7 @@ Page({
         filteredProducts: this.applyProductFilter(withCover, this.data.searchKeyword)
       })
     } catch (e) {
+      if (seq !== this._productsSeq) return
       console.error('loadProducts', e)
       this.setData({ products: [], filteredProducts: [], productsError: true })
     }
@@ -331,7 +336,7 @@ Page({
           showCancel: false,
           confirmText: '返回',
           confirmColor: '#C4A76C',
-          success: () => wx.navigateBack()
+          success: () => backOr('/pages/atelier/index')
         }, this)
         return
       }
@@ -384,7 +389,10 @@ Page({
     const id = e.currentTarget.dataset.id
     if (!id) return
     wx.showLoading({ title: '加载方案…' })
-    this.applyDraftById(id).finally(() => wx.hideLoading())
+    this.applyDraftById(id).then((ok) => {
+      wx.hideLoading()
+      if (!ok) wx.showToast({ title: '方案没有打开，请稍后再试', icon: 'none' })
+    })
   },
 
   deleteDraft(e) {
@@ -662,20 +670,26 @@ Page({
     wx.navigateTo({ url: `/subpackages/business/ar/index?${q.join('&')}` })
   },
 
+  /** 去预约 / 询价前先存方案；没存上给提示并返回空 */
+  async saveDraftForJump() {
+    wx.showLoading({ title: '保存方案…', mask: true })
+    const saved = await this.saveDraft(false)
+    wx.hideLoading()
+    const draftId = (saved && saved.draftId) || this.data.draftId
+    if (!draftId) {
+      wx.showToast({ title: '保存失败', icon: 'none' })
+    }
+    return draftId
+  },
+
   async goBookStoreVisit() {
     if (!this.data.selectedProduct) {
       wx.showToast({ title: '请先完成定制方案', icon: 'none' })
       return
     }
     if (!this.validateStep(4)) return
-    wx.showLoading({ title: '保存方案…' })
-    const saved = await this.saveDraft(false)
-    wx.hideLoading()
-    const draftId = (saved && saved.draftId) || this.data.draftId
-    if (!draftId) {
-      wx.showToast({ title: '保存失败', icon: 'none' })
-      return
-    }
+    const draftId = await this.saveDraftForJump()
+    if (!draftId) return
     trackBehavior('custom_book_store', 'draft', draftId)
     wx.navigateTo({
       url: `/subpackages/business/booking/index?from=custom&draftId=${draftId}&tab=0`
@@ -688,14 +702,8 @@ Page({
       return
     }
     if (!this.validateStep(4)) return
-    wx.showLoading({ title: '保存方案…' })
-    const saved = await this.saveDraft(false)
-    wx.hideLoading()
-    const draftId = (saved && saved.draftId) || this.data.draftId
-    if (!draftId) {
-      wx.showToast({ title: '保存失败', icon: 'none' })
-      return
-    }
+    const draftId = await this.saveDraftForJump()
+    if (!draftId) return
     trackBehavior('custom_inquiry_enter', 'type', 'enterprise')
     wx.navigateTo({
       url: `/subpackages/feature/custom/inquiry/index?type=enterprise&draftId=${draftId}`
@@ -751,10 +759,10 @@ Page({
       return
     }
     if (this.data.isDirty && this.data.selectedProduct) {
-      this.promptSaveDraft(() => wx.navigateBack())
+      this.promptSaveDraft(() => backOr('/pages/atelier/index'))
       return
     }
-    wx.navigateBack()
+    backOr('/pages/atelier/index')
   },
 
   onShareAppMessage() {

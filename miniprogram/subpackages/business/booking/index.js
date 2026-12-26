@@ -84,6 +84,8 @@ Page(withAppModal({
     
     // 活动列表
     activities: [],
+    /** 课程 / 活动没取到（区别于真的没有排期） */
+    activitiesError: false,
     courses: [],    // 手作课程
     selectedActivityId: null,  // 选中的活动/课程ID
     selectedActivityType: null, // 选中的类型：course 或 activity
@@ -271,14 +273,23 @@ Page(withAppModal({
       selectedActivityId: null,
       selectedActivityType: null
     })
-    await this.loadActivities()
-    await this.loadBookingAvailability()
+    // 三样一起取：原来排队等，换店后好几秒里时段还是上一家店的
     const day = this.data.weekDays[this.data.selectedDateIndex]
-    if (day) await this.loadTimeSlotsForDate(day.fullDate)
+    await Promise.all([
+      day ? this.loadTimeSlotsForDate(day.fullDate) : null,
+      this.loadActivities(),
+      this.loadBookingAvailability()
+    ])
     trackBehavior('booking_store_switch', 'store', storeId, { from: this.data.storeId })
   },
 
   async loadTimeSlotsForDate(dateStr) {
+    // 连着点两天时，先点那天的结果晚到，不能盖住现在选中的这天；换了日期，上一天选的时段也要作废
+    const seq = (this._slotSeq = (this._slotSeq || 0) + 1)
+    if (this.data.selectedTimeIndex !== -1) {
+      this.setData({ selectedTimeIndex: -1 })
+      this.updateTicketTime(-1)
+    }
     if (!dateStr || !this.data.storeId) {
       this.initTimeSlots()
       return
@@ -296,6 +307,7 @@ Page(withAppModal({
               : 'museum_visit'
         }
       })
+      if (seq !== this._slotSeq) return
       const r = res.result
       if (r && r.success && r.data) {
         if (r.data.closed || r.data.dayFull) {
@@ -317,6 +329,7 @@ Page(withAppModal({
     } catch (e) {
       console.warn('loadTimeSlotsForDate', e)
     }
+    if (seq !== this._slotSeq) return
     this.initTimeSlots()
   },
 
@@ -343,6 +356,7 @@ Page(withAppModal({
   },
 
   async loadActivities() {
+    const seq = (this._actSeq = (this._actSeq || 0) + 1)
     try {
       const storeId = this.data.storeId
       let all = []
@@ -362,11 +376,16 @@ Page(withAppModal({
         const full = max > 0 && Number.isFinite(left) && left <= 0
         return { ...a, _full: full, _seat: full ? '已满' : max > 0 && Number.isFinite(left) ? `余 ${left} 位` : '' }
       })
+      if (seq !== this._actSeq) return;
       const courses = all.filter(item => item.type === 'handcraft_course' || item.type === 'course');
       const events = all.filter(item => item.type === 'special_activity');
       
-      this.setData({ courses: courses, activities: events });
-    } catch (err) { console.error('加载活动失败', err); }
+      this.setData({ courses: courses, activities: events, activitiesError: false });
+    } catch (err) {
+      console.error('加载活动失败', err);
+      // 没取到不等于没有排期：给重新加载，不说「暂无」
+      if (seq === this._actSeq) this.setData({ activitiesError: true });
+    }
   },
   
   onInput(e) {
@@ -458,7 +477,7 @@ Page(withAppModal({
     });
     if (!phoneOk) return;
     if (!this.data.contactName || !this.data.contactPhone) return wx.showToast({ title: '请完善信息', icon: 'none' });
-    if (String(this.data.contactPhone || '').length < 11) return wx.showToast({ title: '手机号格式误', icon: 'none' });
+    if (!/^1\d{10}$/.test(String(this.data.contactPhone || '').trim())) return wx.showToast({ title: '请填写 11 位手机号', icon: 'none' });
 
     wx.vibrateShort({ type: 'heavy' }); 
     wx.showLoading({ title: '请柬制作中…', mask: true });
@@ -568,8 +587,8 @@ Page(withAppModal({
       return;
     }
     
-    if (this.data.contactPhone.length < 11) {
-      wx.showToast({ title: '手机号格式错误', icon: 'none' });
+    if (!/^1\d{10}$/.test(String(this.data.contactPhone).trim())) {
+      wx.showToast({ title: '请填写 11 位手机号', icon: 'none' });
       return;
     }
 
@@ -604,7 +623,7 @@ Page(withAppModal({
 
   // 🟢 4. 执行活动报名
   async doBookActivity(item) {
-    wx.showLoading({ title: '支付处理中…' });
+    wx.showLoading({ title: '支付处理中…', mask: true });
     
     try {
       const bookingData = {
@@ -848,28 +867,37 @@ Page(withAppModal({
       const storeId = this.data.storeId
       if (!storeId) return
 
-      const unavailableDates = []
-      const fullDates = []
+      const seq = (this._availSeq = (this._availSeq || 0) + 1)
       const today = new Date()
-
-      for (let i = 0; i < 14; i++) {
+      const dates = Array.from({ length: 14 }, (_, i) => {
         const date = new Date(today)
         date.setDate(today.getDate() + i)
-        const dateStr = this.formatDate(date)
+        return this.formatDate(date)
+      })
+      const state = {}
+      const checkOne = async (dateStr) => {
         try {
           const res = await wx.cloud.callFunction({
             name: 'getBookingAvailability',
             data: { storeId, date: dateStr, type: 'museum_visit' }
           })
           const d = res.result && res.result.data
-          if (d && d.closed) unavailableDates.push(dateStr)
-          else if (d && d.dayFull) fullDates.push(dateStr)
+          if (d && d.closed) state[dateStr] = 'closed'
+          else if (d && d.dayFull) state[dateStr] = 'full'
         } catch (e) {
           // 可用性查询失败时不默认把周末标为店休（门店全年营业）
         }
       }
+      // 14 天每次并行查 4 天（原来一天一天排队）
+      for (let i = 0; i < dates.length; i += 4) {
+        await Promise.all(dates.slice(i, i + 4).map(checkOne))
+        if (seq !== this._availSeq) return
+      }
 
-      this.setData({ fullDates, unavailableDates });
+      this.setData({
+        fullDates: dates.filter((d) => state[d] === 'full'),
+        unavailableDates: dates.filter((d) => state[d] === 'closed')
+      });
     } catch (err) {
       console.error('加载预约可用性失败:', err);
     }
@@ -902,7 +930,7 @@ Page(withAppModal({
       return;
     }
 
-    wx.showLoading({ title: '加入候补…' });
+    wx.showLoading({ title: '加入候补…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'addToWaitlist',

@@ -3,6 +3,8 @@
  * 会员码由 getMemberPass issue 生成，TTL 60 秒，格式为 JSON 或自定义 scheme URI
  */
 
+const { staffError } = require('../../../utils/plainError');
+
 const FIELD_PATH = '/subpackages/extra/staff/field/index';
 const PENDING_TTL_MS = 60 * 1000;
 
@@ -65,14 +67,14 @@ function formatCloudFnError(e, fallback) {
       console.error('[cloud-fn] 线上云函数缺少该 action（版本过旧）：', e.msg);
       return '云函数版本过旧，请重新部署';
     }
-    if (e.msg) return String(e.msg).slice(0, 64);
+    if (e.msg) return staffError(e.msg, fallback).slice(0, 64);
   }
   const msg = (e && (e.errMsg || e.message)) || '';
   if (/501000|FUNCTION_NOT_FOUND|FunctionName parameter could not be found|FUNCTION_NOT_EXIST/i.test(msg)) {
     return '云函数未部署，请先在开发者工具上传部署';
   }
   if (/504003|timeout|TIMEOUT/i.test(msg)) return '请求超时，请稍后重试';
-  return msg.slice(0, 48) || fallback || '操作失败';
+  return staffError(e, fallback || '操作失败').slice(0, 64);
 }
 
 function setPendingScan(payload) {

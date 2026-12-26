@@ -5,6 +5,7 @@ const { buildSessionFrom } = require('../utils/supportHelper')
 const { ensureSession } = require('../../../utils/userSession')
 const { FRAMER_RECRUIT_BANNER_FILE_ID } = require('../../../config/cdn')
 const { pageShareTimeline } = require('../../../utils/brandShareCard')
+const { guardLeave } = require('../../../utils/util')
 
 const SUPPORT_TOPIC = 'framer_recruit'
 const RECRUIT_PATH = '/subpackages/business/framer-recruit/index'
@@ -260,6 +261,7 @@ Page({
     const field = e.currentTarget.dataset.field
     if (!field) return
     this.setData({ [`form.${field}`]: e.detail.value })
+    if (!this.data.submitted) guardLeave(this, true)
   },
 
   toggleCategory(e) {
@@ -336,6 +338,7 @@ Page({
         return
       }
       trackBehavior('framer_recruit_submit', 'channel', 'form')
+      guardLeave(this, false)
       this.setData({ submitted: true })
       wx.showToast({ title: '意向已提交', icon: 'success' })
     } catch (e) {

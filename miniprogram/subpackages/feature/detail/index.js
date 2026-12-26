@@ -1,6 +1,7 @@
 // subpackages/feature/detail/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { plainError } = require('../../../utils/plainError');
 const { getFirstImage, batchTempFileURLs } = require('../../../utils/util');
 const {
   peekProductDetail,
@@ -12,7 +13,7 @@ const {
   seedProductPreview
 } = require('../../../utils/productDetailCache');
 const { sanitizeLatinName } = require('../../../utils/latinDisplay');
-const { withAppModal } = require('../../../utils/appModal');
+const { withAppModal, askSetting } = require('../../../utils/appModal');
 const {
   isSensitiveBlurProduct,
   shouldVeilSensitive,
@@ -807,7 +808,7 @@ Page(withAppModal({
       } else if (err.errMsg && err.errMsg.includes('permission')) {
         errorMsg = '权限不足，请检查数据库权限';
       } else if (err.message) {
-        errorMsg = err.message;
+        errorMsg = plainError(err, errorMsg);
       }
 
       this.setData({
@@ -1325,7 +1326,7 @@ Page(withAppModal({
     const couponId = e.currentTarget.dataset.id;
     const claimed = e.currentTarget.dataset.claimed;
     if (!couponId || claimed) return;
-    wx.showLoading({ title: '领取中…' });
+    wx.showLoading({ title: '领取中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'receiveCoupon',
@@ -2051,7 +2052,7 @@ Page(withAppModal({
     const price = sku ? sku.price : p.price;
     const count = this.data.buyCount || 1;
 
-    wx.showLoading({ title: '加入中…' });
+    wx.showLoading({ title: '加入中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'toggleCollection',
@@ -2473,17 +2474,18 @@ Page(withAppModal({
         });
         this.loadEngagementState(p._id);
       } catch (payErr) {
-        const msg = (payErr && payErr.message) || '支付未完成';
-        if (msg !== '已取消支付' && !(payErr && payErr.cancelled)) {
+        const msg = plainError(payErr, '支付未完成');
+        if (payErr && payErr.code === 'PAY_CONFIRMING') {
+          this.modal({ title: '已付款，等待确认', overline: 'PAYMENT PENDING', content: msg, showCancel: false, confirmText: '知道了' });
+        } else if (msg !== '已取消支付' && !(payErr && payErr.cancelled)) {
           wx.showToast({ title: msg.slice(0, 40), icon: 'none' });
         }
       }
     } catch (e) {
       wx.hideLoading();
       console.error('handleDeposit', e);
-      const msg = (e && (e.message || e.errMsg)) || '';
       wx.showToast({
-        title: msg ? String(msg).slice(0, 40) : '操作失败，请重试',
+        title: plainError(e, '操作失败，请重试').slice(0, 40),
         icon: 'none'
       });
     } finally {
@@ -2946,7 +2948,7 @@ Page(withAppModal({
     } catch (e) {
       console.error('createPoster', e);
       wx.hideLoading();
-      wx.showToast({ title: (e && e.message) || '知识卡生成失败', icon: 'none' });
+      wx.showToast({ title: plainError(e, '知识卡生成失败'), icon: 'none' });
     } finally {
       this._posterBusy = false;
     }
@@ -3089,12 +3091,7 @@ Page(withAppModal({
       fail: (err) => {
         const msg = (err && err.errMsg) || '';
         if (/auth|authorize|permission/i.test(msg)) {
-          this.modal({
-            title: '需要相册权限',
-            overline: 'ALBUM ACCESS',
-            content: '请在设置中允许保存到相册，以便收藏知识卡。',
-            confirmText: '去设置'
-          }).then((r) => { if (r.confirm) wx.openSetting({}); });
+          askSetting('请在设置中允许保存到相册，以便收藏知识卡。');
           return;
         }
         wx.showToast({ title: '保存失败', icon: 'none' });

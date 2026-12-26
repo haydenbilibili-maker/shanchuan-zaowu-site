@@ -1,6 +1,7 @@
 const { formatCloudFnError } = require('../../utils/storePoints')
 const { initStaffStores, applyStoreChange, formatTime, statusTextReimburse, resolveStoreFromQuery } = require('../utils/pageSetup')
 const { monthSummary, applyStamps, money } = require('./reimburseLedger')
+const { guardLeave } = require('../../../../utils/util')
 
 Page({
   data: {
@@ -56,7 +57,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadList().then(() => wx.stopPullDownRefresh())
+    this.loadList().finally(() => wx.stopPullDownRefresh())
   },
 
   onStoreChange(e) {
@@ -67,6 +68,13 @@ Page({
     const field = e.currentTarget.dataset.field
     if (!field) return
     this.setData({ [`form.${field}`]: e.detail.value })
+    this.syncLeaveGuard()
+  },
+
+  /** 金额、说明、凭证任一填过还没提交：返回前先问一句 */
+  syncLeaveGuard() {
+    const { form, images } = this.data
+    guardLeave(this, !!(form.amount || form.remark || (images || []).length))
   },
 
   onCategoryChange(e) {
@@ -96,6 +104,7 @@ Page({
           wx.hideLoading()
           const ids = ups.map((u) => u.fileID).filter(Boolean)
           this.setData({ images: (this.data.images || []).concat(ids).slice(0, 5) })
+          this.syncLeaveGuard()
         }).catch((err) => {
           wx.hideLoading()
           wx.showToast({ title: formatCloudFnError(err, '上传失败'), icon: 'none' })
@@ -109,6 +118,7 @@ Page({
     const images = (this.data.images || []).slice()
     if (idx >= 0) images.splice(idx, 1)
     this.setData({ images })
+    this.syncLeaveGuard()
   },
 
   async loadList() {
@@ -160,6 +170,7 @@ Page({
         return
       }
       this.setData({ submitting: false, form: { amount: '', remark: '' }, images: [] })
+      this.syncLeaveGuard()
       wx.showToast({ title: '已提交，待店长审批', icon: 'none' })
       this.loadList()
     }).catch((err) => {

@@ -2,7 +2,7 @@
 const { findStore, enrichZone, enrichStore, getZonesForStore } = require('../../../utils/storeHelper')
 const { hydrateZoneMedia } = require('../../../utils/storeMedia')
 const { trackBehavior } = require('../../../utils/trackBehavior')
-const { getFirstImage, leaveLater } = require('../../../utils/util')
+const { getFirstImage, leaveLater, backOr } = require('../../../utils/util')
 const { navigateToProductDetail } = require('../../../utils/productDetailNav')
 const { withAppModal } = require('../../../utils/appModal')
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
@@ -47,7 +47,7 @@ Page(withAppModal({
 
     if (!zoneId || !storeId) {
       wx.showToast({ title: '展陈信息不完整', icon: 'none' })
-      leaveLater(this, () => wx.navigateBack(), 1500)
+      leaveLater(this, () => backOr('/subpackages/business/store/index'), 1500)
       return
     }
 
@@ -144,15 +144,11 @@ Page(withAppModal({
   async fetchRelatedProducts(zone) {
     const ids = zone.relatedProductIds || []
     if (ids.length) {
-      const rows = []
-      for (const id of ids.slice(0, 6)) {
-        try {
-          const doc = await db.collection('products').doc(id).get()
-          if (doc.data && doc.data.isOffShelf !== true) {
-            rows.push(this.normalizeProduct(doc.data))
-          }
-        } catch (e) {}
-      }
+      // 一起取，顺序仍按配置；某件取不到就跳过
+      const docs = await Promise.all(ids.slice(0, 6).map((id) => db.collection('products').doc(id).get().catch(() => ({}))))
+      const rows = docs
+        .filter((doc) => doc.data && doc.data.isOffShelf !== true)
+        .map((doc) => this.normalizeProduct(doc.data))
       if (rows.length) return rows
     }
     const keyword = CATEGORY_KEYWORDS[zone.categoryTag]
@@ -195,13 +191,8 @@ Page(withAppModal({
   async fetchRelatedWikis(zone) {
     const ids = zone.relatedWikiIds || []
     if (ids.length) {
-      const rows = []
-      for (const id of ids.slice(0, 3)) {
-        try {
-          const doc = await db.collection('cms_wikis').doc(id).get()
-          if (doc.data) rows.push(this.normalizeWiki(doc.data))
-        } catch (e) {}
-      }
+      const docs = await Promise.all(ids.slice(0, 3).map((id) => db.collection('cms_wikis').doc(id).get().catch(() => ({}))))
+      const rows = docs.filter((doc) => doc.data).map((doc) => this.normalizeWiki(doc.data))
       if (rows.length) return rows
     }
     const keyword = CATEGORY_KEYWORDS[zone.categoryTag]
@@ -290,7 +281,7 @@ Page(withAppModal({
   },
 
   goBack() {
-    wx.navigateBack()
+    backOr('/subpackages/business/store/index')
   },
 
   previewImage(e) {

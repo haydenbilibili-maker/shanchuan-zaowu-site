@@ -10,6 +10,8 @@
  * 演示数据仅超管 preview + demo 开关；正式 supplier 账号永远读云端（无行则空态）。
  */
 
+const { staffError } = require('../../../../utils/plainError')
+
 const PARTY = 'supplier_fulfillment'
 
 /** desk tab → 履约 status 集合 */
@@ -88,7 +90,7 @@ async function listSupplierOrders(opts) {
       ok: false,
       list: [],
       code: 'QUERY_FAIL',
-      msg: (e && (e.errMsg || e.message)) || '读取供货需求失败'
+      msg: staffError(e, '读取供货需求失败')
     }
   }
 }

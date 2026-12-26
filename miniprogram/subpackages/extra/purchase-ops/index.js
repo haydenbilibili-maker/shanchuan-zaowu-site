@@ -449,6 +449,7 @@ Page({
   },
 
   async loadList() {
+    const seq = (this._listSeq = (this._listSeq || 0) + 1) // 只认最后一次
     this.setData({ loading: true, listError: false, tipText: '', pendingRemoveId: '' })
     try {
       const result = await this.callFn({
@@ -462,6 +463,7 @@ Page({
         dateTo: this.data.dateTo || undefined,
         limit: 80
       })
+      if (seq !== this._listSeq) return
       const selectedMap = this.data.selectedMap || {}
       const list = (result.list || []).map((row) => {
         const next = this.nextStatuses(row)
@@ -498,13 +500,14 @@ Page({
         canWrite: !result.readOnly
       })
     } catch (e) {
+      if (seq !== this._listSeq) return
       this.setData({
         listError: true,
         tipTone: 'warn',
         tipText: formatCloudFnError(e, '清单未能展开')
       })
     } finally {
-      this.setData({ loading: false })
+      if (seq === this._listSeq) this.setData({ loading: false })
     }
   },
 
@@ -644,7 +647,7 @@ Page({
         unit: '件',
         unitPrice: '',
         supplier: '',
-        purchaseDate: new Date().toISOString().slice(0, 10),
+        purchaseDate: require('../../../utils/activityExpiry').todayKey(),
         status: 'draft',
         note: ''
       }

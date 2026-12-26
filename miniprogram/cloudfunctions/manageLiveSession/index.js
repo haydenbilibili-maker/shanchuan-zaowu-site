@@ -1447,7 +1447,7 @@ async function notifyReminders(session) {
         await cloud.openapi.subscribeMessage.send({
           touser: row.openid,
           templateId: tmplId,
-          page: `/subpackages/feature/live/watch/index?sessionId=${encodeURIComponent(session._id)}`,
+          page: `/subpackages/content/live/watch/index?sessionId=${encodeURIComponent(session._id)}`,
           data: {
             thing1: { value: String(session.title || '馆内直播').slice(0, 20) },
             time2: { value: String(timeLabel).slice(0, 20) },

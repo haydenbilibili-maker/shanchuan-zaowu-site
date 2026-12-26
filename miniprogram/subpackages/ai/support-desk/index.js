@@ -110,16 +110,18 @@ Page({
   },
 
   async load(opts = {}) {
-    if (this.data.loading) return
+    const seq = (this._loadSeq = (this._loadSeq || 0) + 1) // 只认最后一次
     const tab = this.data.tab
     this.setData({ loading: true })
     this.loadPendingCount()
     try {
       const page = await this.fetchPage(0)
+      if (seq !== this._loadSeq) return
       if (tab !== this.data.tab) { this.setData({ loading: false }); return } // 期间切了档
       this._allRows = view.markRepeat(view.sortRows(page.list, tab))
       this.setData({ loading: false, hasMore: page.hasMore, rows: view.filterRows(this._allRows, this.data.query) })
     } catch (e) {
+      if (seq !== this._loadSeq) return
       this.setData({ loading: false })
       if (!opts.silent) this.showHint('留言读取失败，稍后再试', 'warn')
     }
@@ -291,14 +293,15 @@ Page({
   async addNote() {
     const id = this.data.openId
     const note = String(this.data.noteText || '').trim()
-    if (!id || !note) return
+    if (!id || !note || this._noting) return
+    this._noting = true
     try {
       const res = await wx.cloud.callFunction({ name: 'messageAdmin', data: { action: 'addSupportNote', ticketId: id, note } })
       const out = (res && res.result) || {}
       if (!out.success) { this.showHint(out.msg || '备注失败', 'warn'); return }
       this.setData({ noteText: '', notes: view.notesView(out.notes) })
       this.showHint('备注已保存（仅员工可见）', 'ok')
-    } catch (e) { this.showHint('备注失败，稍后再试', 'warn') }
+    } catch (e) { this.showHint('备注失败，稍后再试', 'warn') } finally { this._noting = false }
   },
 
   openOrderDetail(e) {

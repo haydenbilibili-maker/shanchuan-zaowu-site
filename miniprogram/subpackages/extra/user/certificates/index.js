@@ -131,12 +131,13 @@ Page({
       const givenCount = sealedList.filter((c) => c.kind === 'gift_voucher').length;
       const filter = givenCount ? this.data.filter : 'all';
       this.setData({ certificates: sealedList, holderCount: list.length - givenCount, givenCount, loadError: false, filter, visible: filterCerts(sealedList, filter) });
+      wx.hideLoading();
     } catch (e) {
       console.error(e);
+      wx.hideLoading(); // 先收遮罩再提示，否则提示会被一起关掉
       this.setData({ certificates: [], visible: [], loadError: true });
       wx.showToast({ title: '证书档案读取失败', icon: 'none' });
     } finally {
-      wx.hideLoading();
       this.setData({ loading: false });
     }
   },

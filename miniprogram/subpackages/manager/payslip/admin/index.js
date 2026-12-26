@@ -65,7 +65,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    Promise.all([this.loadStaffOptions(), this.loadList()]).then(() => wx.stopPullDownRefresh())
+    Promise.all([this.loadStaffOptions(), this.loadList()]).finally(() => wx.stopPullDownRefresh())
   },
 
   async loadStaffOptions() {
@@ -88,6 +88,7 @@ Page({
   },
 
   async loadList() {
+    const seq = (this._listSeq = (this._listSeq || 0) + 1) // 只认最后一次
     this.setData({ loading: true })
     try {
       const res = await wx.cloud.callFunction({
@@ -98,12 +99,14 @@ Page({
           limit: 80
         }
       })
+      if (seq !== this._listSeq) return
       const result = (res && res.result) || {}
       this.setData({
         loading: false,
         list: result.list || []
       })
     } catch (e) {
+      if (seq !== this._listSeq) return
       this.setData({ loading: false, list: [] })
       wx.showToast({ title: formatCloudFnError(e, '加载失败'), icon: 'none' })
     }

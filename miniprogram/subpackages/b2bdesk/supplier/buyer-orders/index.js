@@ -2,6 +2,7 @@
  * 采购商 · 我的采购单（source=buyer_workbench）
  * 支付旁路：payB2bPurchase；禁止跳转工作室页。
  */
+const { staffError } = require('../../../../utils/plainError')
 const { guardManagerPage } = require('../../../../utils/managerAuth')
 const { guardSupplierWorkspace } = require('../utils/supplierGate')
 const { cartCount, readCart } = require('../utils/buyerCart')
@@ -247,7 +248,7 @@ Page({
       result = {
         success: false,
         code: 'CALL_FAIL',
-        msg: (err && err.message) || '支付服务暂不可用'
+        msg: staffError(err, '支付服务暂不可用')
       }
     }
     wx.hideLoading()
@@ -310,7 +311,7 @@ Page({
     try {
       result = await requestB2bPay(id, { action: 'markOfflinePending' })
     } catch (err) {
-      result = { success: false, msg: (err && err.message) || '登记失败' }
+      result = { success: false, msg: staffError(err, '登记失败') }
     }
     wx.hideLoading()
     this.patchRow(id, { paying: false })
@@ -332,7 +333,7 @@ Page({
     try {
       result = await requestB2bPay(id, { action: 'markPaidPreview' })
     } catch (err) {
-      result = { success: false, msg: (err && err.message) || '标记失败' }
+      result = { success: false, msg: staffError(err, '标记失败') }
     }
     wx.hideLoading()
     this.patchRow(id, { paying: false })

@@ -4,6 +4,7 @@
  * 财务、库存、商品、内容、数据看板等核心功能留在店长后台
  */
 const db = wx.cloud.database();
+const { staffError } = require('../../../../utils/plainError')
 const { hasPermission, goApprovals } = require('../../utils/staffAuth');
 const { classifyScan, formatCloudFnError, takePendingScan } = require('../../utils/memberScan');
 const { LEVEL_BENEFITS } = require('../../../../utils/profileConstants');
@@ -294,7 +295,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.refreshAll().then(() => wx.stopPullDownRefresh());
+    this.refreshAll().finally(() => wx.stopPullDownRefresh());
   },
 
   async refreshAll() {
@@ -522,7 +523,7 @@ Page({
 
   async verifyMemberPass(payload) {
     this._retryMemberPayload = payload || {};
-    wx.showLoading({ title: '核验中…' });
+    wx.showLoading({ title: '核验中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'getMemberPass',
@@ -1043,7 +1044,7 @@ Page({
         pointsStatus = 'failed';
         pointsTitle = '积分申请失败';
         pointsLamp = 'danger';
-        tip = result.pointsGrantTip || result.pointsGrantMsg || '可到消费赠分补录';
+        tip = staffError(result.pointsGrantTip || result.pointsGrantMsg, '券已核销，积分没有记上。请到消费赠分补录，不要重复核销');
         showGrantLink = true;
       } else if (result.pointsGrantPending || result.pointsGrantSubmitted) {
         pointsStatus = 'pending';

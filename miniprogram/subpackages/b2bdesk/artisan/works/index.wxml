@@ -77,7 +77,7 @@
           <text>{{item.selected ? '已选' : '选择'}}</text>
         </view>
         <view class="cover">
-          <image src="{{item.coverImage}}" mode="aspectFill" />
+          <image lazy-load src="{{item.coverImage}}" mode="aspectFill" />
         </view>
         <view class="work-main">
           <view class="work-head">

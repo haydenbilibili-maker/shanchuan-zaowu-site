@@ -1,6 +1,7 @@
 // pages/category/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { plainError } = require('../../utils/plainError')
 const { trackBehavior } = require('../../utils/trackBehavior');
 const {
   filterCanonicalRoots,
@@ -778,7 +779,7 @@ Page({
       });
       if (!firstScreen) {
         wx.showToast({
-          title: err.message && err.message.length < 20 ? err.message : '馆藏加载失败，请检查云环境',
+          title: plainError(err, '馆藏加载失败，请稍后重试'),
           icon: 'none',
           duration: 3000
         });

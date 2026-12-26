@@ -473,6 +473,7 @@ const coreMethods = {
 
   async loadList() {
     // 不清空 ok 成功条：写入后要靠它告诉用户「已进单据列表」
+    const seq = (this._listSeq = (this._listSeq || 0) + 1) // 只认最后一次
     const keepOkTip = this.data.listTipTone === 'ok' && this.data.listTip
     this.setData({ loading: true, listError: false, removePendingId: '' })
     try {
@@ -486,6 +487,7 @@ const coreMethods = {
         dateTo: this.data.dateTo || undefined,
         limit: 80
       })
+      if (seq !== this._listSeq) return
       const list = this.pinHighlighted((result.list || []).map((row) => this.decorateRow(row)))
       const patch = {
         list,
@@ -502,11 +504,12 @@ const coreMethods = {
       return { ok: true, list, summary: patch.summary }
     } catch (e) {
       // 失败保留上次列表，勿伪装空柜
+      if (seq !== this._listSeq) return
       const msg = formatCloudFnError(e, '出货单未能展开')
       this.setData({ listError: true, listTip: msg, listTipTone: 'warn' })
       return { ok: false, msg, list: this.data.list || [] }
     } finally {
-      this.setData({ loading: false })
+      if (seq === this._listSeq) this.setData({ loading: false })
     }
   },
 

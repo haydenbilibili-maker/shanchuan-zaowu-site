@@ -515,7 +515,7 @@ Page({
   },
 
   async loadList() {
-    if (this.data.loading) return;
+    const seq = (this._listSeq = (this._listSeq || 0) + 1); // 只认最后一次
     this.setData({ loading: true, listError: false, tipText: '' });
     try {
       const result = await this.callFn({
@@ -523,6 +523,7 @@ Page({
         keyword: this.data.keyword,
         segment: this.data.segment
       });
+      if (seq !== this._listSeq) return;
       const tip = result.dataCapped
         ? `采样达上限 ${result.fetchCap}，RFM 可能偏低`
         : `算法依据 orders + user_behaviors`;
@@ -538,6 +539,7 @@ Page({
         footerTip: `共 ${result.totalMatched || 0} / ${result.totalLoaded || 0} 位 · ${tip}`
       });
     } catch (e) {
+      if (seq !== this._listSeq) return;
       this.setData({
         loading: false,
         listError: true,

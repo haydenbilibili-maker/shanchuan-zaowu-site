@@ -2,7 +2,9 @@
 const app = getApp();
 const db = wx.cloud.database();
 const _ = db.command;
+const { plainError } = require('../../../utils/plainError');
 const { payForOrder } = require('../utils/payment');
+const { payPendingState } = require('../utils/payPending');
 const { resolvePostmark } = require('../order-detail/postmark');
 const { confirmReceiptOnOrder } = require('../utils/careHelper');
 const { withAppModal } = require('../../../utils/appModal');
@@ -119,7 +121,7 @@ Page(withAppModal({
   
   onPullDownRefresh() {
     this.setData({ ownedPages: 1 });
-    this.loadOrders().then(() => wx.stopPullDownRefresh());
+    this.loadOrders().finally(() => wx.stopPullDownRefresh());
   },
 
   /** 触底加载更多（每次多取一页 20 条，直到某页不足 20 条） */
@@ -245,7 +247,8 @@ Page(withAppModal({
       merged.forEach((item) => {
         if (item.status === ORDER_STATUS.PENDING_PAY && item.payExpireTime) {
           const expired = new Date(item.payExpireTime).getTime() < now;
-          if (expired) {
+          // 微信已扣款、到账通知还没到：留在列表里，绝不替顾客取消
+          if (expired && payPendingState(item) !== 'waiting') {
             // 仅买家可取消自己的待付单
             if (isOrderOwnedBy(item, openid)) {
               wx.cloud.callFunction({
@@ -276,8 +279,6 @@ Page(withAppModal({
       if (seq !== this._ordersSeq) return;
       this.setData({ loading: false, loadError: true, orders: [] });
       wx.showToast({ title: '订单加载失败', icon: 'none' });
-    } finally {
-      wx.hideLoading();
     }
   },
   
@@ -388,6 +389,12 @@ Page(withAppModal({
         base.payBtnLabel = '付尾款';
       }
     }
+    if (item.status === ORDER_STATUS.PENDING_PAY && payPendingState(item) === 'waiting') {
+      base.statusStr = '付款确认中';
+      base.statusEn = 'CONFIRMING';
+      base.payBtnLabel = '查询到账';
+      base.payWaiting = true;
+    }
     if (item.source === 'gift' || item.giftMeta) {
       const dt = giftMeta.deliveryType || '';
       if (isReceiver) {
@@ -418,6 +425,7 @@ Page(withAppModal({
     }
     // 2026-12-01 邮戳体系统一：与订单详情同一函数算邮戳（一单一戳，列表不另起一套颜色）
     base.postmark = resolvePostmark(item, {
+      payWaiting: !!base.payWaiting,
       isGiftOrder: item.source === 'gift' || !!item.giftMeta,
       giftAwaiting: /填址/.test(base.statusStr || ''),
       depositLabel: (depositDisp && depositDisp.label) || ''
@@ -539,13 +547,17 @@ Page(withAppModal({
     wx.vibrateShort({ type: 'medium' });
     this.setData({ payingId: id });
     try {
-      await payForOrder(id);
-      wx.showToast({ title: '支付成功', icon: 'success' });
+      const payResult = await payForOrder(id);
+      const pending = !!(payResult && payResult.pendingConfirm);
+      wx.showToast({ title: pending ? '已付款，等待到账确认' : '支付成功', icon: pending ? 'none' : 'success' });
       this.loadOrders();
     } catch (err) {
       if (err.message === '已取消支付') return;
-      const msg = err.message || '支付失败';
-      if (/支付未开通|暂不可用|支付服务不可用/.test(msg)) {
+      const msg = plainError(err, '支付没有完成，请稍后再试');
+      if (err.code === 'PAY_CONFIRMING') {
+        this.modal({ title: '已付款，等待确认', overline: 'PAYMENT PENDING', content: msg, showCancel: false });
+        this.loadOrders();
+      } else if (/支付未开通|暂不可用|支付服务不可用/.test(msg)) {
         this.modal({
           title: '暂无法支付',
           overline: 'PAYMENT UNAVAILABLE',
@@ -592,12 +604,12 @@ Page(withAppModal({
       wx.showLoading({ title: '确认签收…', mask: true });
       try {
         await confirmReceiptOnOrder(id, order);
+        wx.hideLoading();
         await this.loadOrders();
       } catch (err) {
         console.error(err);
+        wx.hideLoading(); // 先收遮罩再提示，否则提示会被一起关掉
         wx.showToast({ title: '操作失败，请重试', icon: 'none' });
-      } finally {
-        wx.hideLoading();
       }
     });
   },

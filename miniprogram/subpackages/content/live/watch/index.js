@@ -189,8 +189,8 @@ Page({
     const title = (session && session.title) || (upcoming && upcoming.title) || '山海造物 · 馆内直播'
     const imageUrl = (session && session.coverUrl) || (upcoming && upcoming.coverUrl) || ''
     const path = id
-      ? `/subpackages/feature/live/watch/index?sessionId=${encodeURIComponent(id)}`
-      : '/subpackages/feature/live/watch/index'
+      ? `/subpackages/content/live/watch/index?sessionId=${encodeURIComponent(id)}`
+      : '/subpackages/content/live/watch/index'
     const share = { title, path }
     if (imageUrl && /^https:\/\//i.test(imageUrl)) share.imageUrl = imageUrl
     return share

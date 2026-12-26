@@ -734,6 +734,7 @@ Page({
   },
 
   async submitFeedback() {
+    if (this.data.feedbackSubmitting) return
     const zh = (this.data.feedbackZh || '').trim()
     if (!zh) {
       wx.showToast({ title: '请填写您认为正确的中文名', icon: 'none' })

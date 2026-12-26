@@ -1133,7 +1133,7 @@ Page(withAppModal({
   
   onPullDownRefresh() {
     this._forceRefresh = true;
-    this.initUserData().then(() => wx.stopPullDownRefresh());
+    this.initUserData().finally(() => wx.stopPullDownRefresh());
   },
 
   // 陀螺仪光效
@@ -1399,7 +1399,7 @@ Page(withAppModal({
       if (r.isBirthdayToday && r.alreadyGranted) {
         const key = `birthday_card_seen_${r.year || new Date().getFullYear()}`;
         const seen = wx.getStorageSync(key);
-        const today = new Date().toISOString().slice(0, 10);
+        const today = require('../../utils/activityExpiry').todayKey();
         if (seen !== today) {
           wx.setStorageSync(key, today);
           this.setData({

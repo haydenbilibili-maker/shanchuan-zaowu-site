@@ -326,7 +326,7 @@
   bottom: 0;
   display: flex;
   gap: 16rpx;
-  padding: 16rpx 28rpx 28rpx;
+  padding: 16rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
   background: rgba(20, 18, 15, 0.98);
   z-index: 21;
 }

@@ -100,7 +100,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadAll().then(() => wx.stopPullDownRefresh())
+    this.loadAll().finally(() => wx.stopPullDownRefresh())
   },
 
   onMode(e) {

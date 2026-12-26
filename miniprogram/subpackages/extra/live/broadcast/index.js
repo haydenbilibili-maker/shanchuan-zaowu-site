@@ -3,7 +3,7 @@ const { guardLiveHostWorkspace } = require('../../utils/staffAuth')
 const { formatCloudFnError } = require('../../utils/memberScan')
 const { batchTempFileURLs, getFirstImage } = require('../../../../utils/util')
 const { writeLiveSnapshot, decorateShelfList } = require('../sessionSync')
-const { openAppModal } = require('../../../../utils/appModal')
+const { openAppModal, askSetting } = require('../../../../utils/appModal')
 
 function detectSimulator() {
   try {
@@ -259,12 +259,13 @@ Page({
           }
         })
       }
+      wx.hideLoading() // 先收遮罩再提示，否则提示会被一起关掉
       wx.showToast({ title: '封面已就绪', icon: 'success' })
     } catch (e) {
+      wx.hideLoading()
       if (e && e.errMsg && /cancel/i.test(e.errMsg)) return
       wx.showToast({ title: '封面上传失败', icon: 'none' })
     } finally {
-      wx.hideLoading()
       this.setData({ busy: false })
     }
   },
@@ -455,15 +456,7 @@ Page({
     const cam = await tryAuth('scope.camera')
     const mic = await tryAuth('scope.record')
     if (!cam || !mic) {
-      const go = await new Promise((resolve) => {
-        openAppModal({
-          title: '需要摄像头与麦克风',
-          content: '开播需授权摄像头和麦克风，请在设置中开启。',
-          confirmText: '去设置',
-          success: (r) => resolve(!!r.confirm)
-        }, this)
-      })
-      if (go) wx.openSetting({})
+      askSetting('开播需授权摄像头和麦克风，请在设置中开启。', { title: '需要摄像头与麦克风' })
       return false
     }
     return true
@@ -858,6 +851,7 @@ Page({
   },
 
   async searchProducts() {
+    const seq = (this._productsSeq = (this._productsSeq || 0) + 1) // 只认最后一次
     this.setData({ productLoading: true })
     try {
       const res = await wx.cloud.callFunction({
@@ -870,6 +864,7 @@ Page({
           sortBy: 'new'
         }
       })
+      if (seq !== this._productsSeq) return
       const result = (res && res.result) || {}
       const list = Array.isArray(result.list) ? result.list : []
       const shelfSet = new Set((this.data.shelfItems || []).map((i) => i && i._id))
@@ -882,15 +877,17 @@ Page({
         already: shelfSet.has(p._id)
       }))
       const urlMap = await batchTempFileURLs(mapped.map((i) => i.cover))
+      if (seq !== this._productsSeq) return
       const productCandidates = mapped.map((i) => ({
         ...i,
         cover: (i.cover && urlMap[i.cover]) || i.cover
       }))
       this.setData({ productCandidates })
     } catch (e) {
+      if (seq !== this._productsSeq) return
       wx.showToast({ title: '藏品列表加载失败', icon: 'none' })
     } finally {
-      this.setData({ productLoading: false })
+      if (seq === this._productsSeq) this.setData({ productLoading: false })
     }
   },
 

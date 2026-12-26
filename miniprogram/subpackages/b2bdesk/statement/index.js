@@ -34,7 +34,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.load().then(() => wx.stopPullDownRefresh())
+    this.load().finally(() => wx.stopPullDownRefresh())
   },
 
   onUnload() {

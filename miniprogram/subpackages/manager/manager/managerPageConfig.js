@@ -1,4 +1,5 @@
 // pages/manager/index.js
+const { staffError } = require('../../../utils/plainError')
 const imageUrl = require('../../../utils/imageUrl')
 // 装裱方式 / 制作工艺的选项表——与 C 端、ERP 同一份（字段维护面板直接用，勿另抄一份）
 const TAXONOMY = require('../../../config/productTaxonomy')
@@ -1207,7 +1208,7 @@ function formatCloudFnError(e, fallback) {
     if (code === 'FORBIDDEN') return e.msg || '无操作权限'
     if (code === 'ADMIN_UNCONFIGURED') return e.msg || '管理员尚未配置'
     if (code === 'NOT_LOGGED_IN') return '请先登录'
-    if (e.msg) return String(e.msg).slice(0, 64)
+    if (e.msg) return staffError(e.msg, fallback).slice(0, 64)
   }
   let msg = (e && (e.errMsg || e.message || e.msg)) || ''
   if (!msg && e && typeof e === 'object' && e.errCode) {
@@ -1229,7 +1230,7 @@ function formatCloudFnError(e, fallback) {
   if (/504003|timeout|TIMEOUT/i.test(msg)) {
     return '请求超时，请稍后重试'
   }
-  return msg.slice(0, 48) || fallback || '操作失败'
+  return staffError(e, fallback || '操作失败').slice(0, 64)
 }
 
 /**
@@ -2312,7 +2313,7 @@ const managerPageConfig = {
       this.loadActivities().finally(() => wx.stopPullDownRefresh());
       return;
     }
-    this.refreshData().then(() => wx.stopPullDownRefresh());
+    this.refreshData().finally(() => wx.stopPullDownRefresh());
   },
 
   onReachBottom() {
@@ -3356,26 +3357,22 @@ const managerPageConfig = {
         if (this.data.productLibTab === 'category') await this.loadCategoriesManage();
       }
       if(idx === 2) {
-        await this.loadOrders();
-        await this.loadShippedOrders();
-        await this.loadCompletedOrders();
-        await this.loadRefunds();
-        await this.loadPendingPayOrders();
-        await this.loadOpsOrderCounts();
+        // 各档互不依赖，一起取（与工作台首页同一写法）
+        await Promise.all([this.loadOrders(), this.loadShippedOrders(), this.loadCompletedOrders(),
+          this.loadRefunds(), this.loadPendingPayOrders(), this.loadOpsOrderCounts()]);
       }
       if(idx === 3) await this.loadBookings();
       if(idx === 4) await this.loadBanners();
       if(idx === 5) await this.loadFramers();
-      if(idx === 6) { await this.loadRewards(); await this.loadVipLevels(); }
+      if(idx === 6) await Promise.all([this.loadRewards(), this.loadVipLevels()]);
       if(idx === 7) await this.loadActivities();
       if(idx === 8) await this.loadRevenues();
       if(idx === 9) {
-        await this.loadArticles();
-        await this.loadExhibitions();
+        await Promise.all([this.loadArticles(), this.loadExhibitions()]);
       }
       // 2026-11-25：用户评价从「内容管理」子 Tab 提为一级磁贴（tab 17）
       if(idx === 17) await Promise.all([this.loadComments(), this.loadCommentStats()]);
-      if(idx === 10) { await this.loadCustomOrders(); await this.loadCustomConfigs(); await this.loadCustomInquiries(); await this.loadPetMemorialOrders(); }
+      if(idx === 10) await Promise.all([this.loadCustomOrders(), this.loadCustomConfigs(), this.loadCustomInquiries(), this.loadPetMemorialOrders()]);
       if(idx === 14) { await this.loadFramerRecruitApps(); }
       if(idx === 11) {
         await this.loadYouxinSegments();
@@ -4766,7 +4763,7 @@ const managerPageConfig = {
     });
   },
   async verifyMemberPassScan(payload) {
-    wx.showLoading({ title: '核验中…' });
+    wx.showLoading({ title: '核验中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'getMemberPass',
@@ -5120,7 +5117,7 @@ const managerPageConfig = {
       success: async (r) => {
         if (!r.confirm) return;
         this.setData({ reviewShelfRunning: 'off' });
-        wx.showLoading({ title: '下架中…' });
+        wx.showLoading({ title: '下架中…', mask: true });
         try {
           const res = await wx.cloud.callFunction({ name: 'manageProductReview', data: { action: 'offShelfForReview' } });
           wx.hideLoading();
@@ -5159,7 +5156,7 @@ const managerPageConfig = {
       success: async (r) => {
         if (!r.confirm) return;
         this.setData({ reviewShelfRunning: 'on' });
-        wx.showLoading({ title: '恢复中…' });
+        wx.showLoading({ title: '恢复中…', mask: true });
         try {
           const res = await wx.cloud.callFunction({ name: 'manageProductReview', data: { action: 'restoreAfterReview' } });
           wx.hideLoading();
@@ -5409,7 +5406,7 @@ const managerPageConfig = {
     for (let i = 0; i < ids.length; i += CHUNK) {
       const chunk = ids.slice(i, i + CHUNK);
       wx.showLoading({
-        title: `${onShelf ? '上架' : '下架'}中 ${Math.min(i + chunk.length, ids.length)}/${ids.length}`
+        title: `${onShelf ? '上架' : '下架'}中 ${Math.min(i + chunk.length, ids.length)}/${ids.length}`, mask: true
       });
       const results = await Promise.all(chunk.map((id) => wx.cloud.callFunction({
         name: 'manageApprovals',
@@ -5619,7 +5616,7 @@ const managerPageConfig = {
       });
       if (!ok) return;
 
-      wx.showLoading({ title: '清理中…' });
+      wx.showLoading({ title: '清理中…', mask: true });
       let cleared = 0;
       for (let i = 0; i < ids.length; i += 100) {
         const chunk = ids.slice(i, i + 100);
@@ -5643,7 +5640,7 @@ const managerPageConfig = {
     const id = e.currentTarget.dataset.id;
     if (!id) return this.showHubTip('藏品信息缺失', 'warn');
     const onShelf = !!e.detail.value;
-    wx.showLoading({ title: onShelf ? '提交上架…' : '下架中…' });
+    wx.showLoading({ title: onShelf ? '提交上架…' : '下架中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'manageApprovals',
@@ -6443,7 +6440,7 @@ const managerPageConfig = {
     if (!String(p.title || '').trim()) return this.showHubTip('请先填写名称', 'warn');
     if (this.data.aiAssisting) return;
     this.setData({ aiAssisting: true });
-    wx.showLoading({ title: '一键补齐中…' });
+    wx.showLoading({ title: '一键补齐中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'assistProductCopy',
@@ -7626,7 +7623,7 @@ const managerPageConfig = {
         console.warn('[manager] ensureWxExpress', err)
         ensureResult = {
           success: false,
-          msg: (err && (err.errMsg || err.message)) || '同步物流失败'
+          msg: staffError(err, '同步物流失败')
         }
       }
     }
@@ -10058,7 +10055,7 @@ bindSubCatChange(e) {
     this.setData({ newCatParentIndex: parseInt(e.detail.value, 10) || 0 });
   },
   async syncCategoriesFromSeed() {
-    wx.showLoading({ title: '同步分类…' });
+    wx.showLoading({ title: '同步分类…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'seedCategories',
@@ -10158,7 +10155,7 @@ bindSubCatChange(e) {
       confirmColor: '#C4A76C',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '删除中…' });
+        wx.showLoading({ title: '删除中…', mask: true });
         try {
           if (level === 1) {
             await callStoreContent({
@@ -10182,7 +10179,7 @@ bindSubCatChange(e) {
   },
 
   async fillL2LatinNames() {
-    wx.showLoading({ title: '补齐拉丁名…' });
+    wx.showLoading({ title: '补齐拉丁名…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'seedCategories',
@@ -10210,7 +10207,7 @@ bindSubCatChange(e) {
       confirmColor: '#C4A76C',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '修复中…' });
+        wx.showLoading({ title: '修复中…', mask: true });
         try {
           const r = await wx.cloud.callFunction({
             name: 'seedCategories',
@@ -10332,7 +10329,7 @@ bindSubCatChange(e) {
       confirmColor: '#C4A76C',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '关联中…' });
+        wx.showLoading({ title: '关联中…', mask: true });
         try {
           const r = await wx.cloud.callFunction({
             name: 'seedCategories',
@@ -10385,7 +10382,7 @@ bindSubCatChange(e) {
       confirmColor: '#C4A76C',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '撤销中…' });
+        wx.showLoading({ title: '撤销中…', mask: true });
         try {
           const r = await wx.cloud.callFunction({
             name: 'seedCategories',
@@ -10458,7 +10455,7 @@ bindSubCatChange(e) {
     } 
   },
   async seedCommunityTestData() {
-    wx.showLoading({ title: '导入中…' })
+    wx.showLoading({ title: '导入中…', mask: true })
     try {
       const result = await callCommunitySeedAction('seed')
       wx.hideLoading()
@@ -10485,7 +10482,7 @@ bindSubCatChange(e) {
       confirmColor: '#D64045',
       success: async (res) => {
         if (!res.confirm) return
-        wx.showLoading({ title: '清除中…' })
+        wx.showLoading({ title: '清除中…', mask: true })
         try {
           const result = await callCommunitySeedAction('clear')
           wx.hideLoading()
@@ -10526,7 +10523,7 @@ bindSubCatChange(e) {
   },
   async seedCareGuidesFromDefaults() {
     const { GUIDES, CATEGORY_META } = require('../utils/careDefaults');
-    wx.showLoading({ title: '同步中…' });
+    wx.showLoading({ title: '同步中…', mask: true });
     try {
       const items = Object.values(GUIDES).map((g) => {
         const meta = CATEGORY_META[g.category] || {};
@@ -10680,7 +10677,7 @@ bindSubCatChange(e) {
       confirmColor: '#D64045',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '删除中…' });
+        wx.showLoading({ title: '删除中…', mask: true });
         try {
           await callStoreContent({ action: 'remove', collection: 'care_guides', id });
           wx.hideLoading();
@@ -10700,7 +10697,7 @@ bindSubCatChange(e) {
     });
   },
   async processCareRemindersNow() {
-    wx.showLoading({ title: '处理中…' });
+    wx.showLoading({ title: '处理中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'sendCareReminder',
@@ -10806,7 +10803,7 @@ bindSubCatChange(e) {
       });
       if (!confirm) return;
     }
-    wx.showLoading({ title: '处理中…' });
+    wx.showLoading({ title: '处理中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'moderateComment',
@@ -11152,9 +11149,11 @@ bindSubCatChange(e) {
     if(!c.title) return this.showHubTip('标题必填','warn');
     wx.showLoading({title:'保存…', mask:true});
     let img = c.coverImage;
-    if(img && !img.startsWith('cloud') && !img.startsWith('http')) {
-      const up = await wx.cloud.uploadFile({cloudPath:`content/${Date.now()}.png`,filePath:img});
-      img = up.fileID;
+    if(img && !img.startsWith('cloud') && !img.startsWith('http')) try {
+      img = (await wx.cloud.uploadFile({cloudPath:`content/${Date.now()}.png`,filePath:img})).fileID;
+    } catch (e) {
+      wx.hideLoading(); // 不收遮罩，断网时整页点不动
+      return this.showHubTip('封面没有传上去，内容还在，请再点一次保存', 'warn');
     }
     const tags = c.tagsStr ? c.tagsStr.split(/[,，]/).map(s => s.trim()).filter(s => s) : [];
     const relatedSkus = normalizeRelatedSkus(c.relatedSkus, c.relatedProductIds);
@@ -11202,7 +11201,7 @@ bindSubCatChange(e) {
       confirmColor: '#ff4d4f',
       success: async (res) => { 
         if (res.confirm) {
-          wx.showLoading({ title: '删除中…' });
+          wx.showLoading({ title: '删除中…', mask: true });
           try {
             const collection = type === 'exhibition' ? 'cms_wikis' : 'articles';
             await callStoreContent({ action: 'remove', collection, id });
@@ -11228,7 +11227,7 @@ bindSubCatChange(e) {
       success: async (res) => {
         const filePath = res.tempFilePaths && res.tempFilePaths[0];
         if (!filePath) return;
-        wx.showLoading({ title: '上传中…' });
+        wx.showLoading({ title: '上传中…', mask: true });
         try {
           const up = await wx.cloud.uploadFile({
             cloudPath: `banners/booking-hero-${Date.now()}.png`,
@@ -11504,7 +11503,7 @@ bindSubCatChange(e) {
   },
 
   async seedMessageTemplates() {
-    wx.showLoading({ title: '初始化…' });
+    wx.showLoading({ title: '初始化…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'dispatchMessage',
@@ -11581,7 +11580,7 @@ bindSubCatChange(e) {
         if (form.scope !== 'segment' || !lastResult.hasMore) break;
         sendOffset = lastResult.nextOffset || 0;
         guard += 1;
-        wx.showLoading({ title: `发送中 ${lastResult.stats ? lastResult.stats.sent : 0}…` });
+        wx.showLoading({ title: `发送中 ${lastResult.stats ? lastResult.stats.sent : 0}…`, mask: true });
       } while (guard < 20);
 
       wx.hideLoading();
@@ -11845,7 +11844,7 @@ bindSubCatChange(e) {
     if (!(s.name || '').trim()) {
       return this.showHubTip('请填写门店名称', 'warn');
     }
-    wx.showLoading({ title: '保存中…' });
+    wx.showLoading({ title: '保存中…', mask: true });
     try {
       const visitTips = (s.visitTipsText || '')
         .split('\n')
@@ -12568,7 +12567,7 @@ bindSubCatChange(e) {
       if (rollback) this._applyPfLocalValue(id, rollback.field, rollback.prev)
       const s3 = Object.assign({}, this.data.pfSavingIds || {})
       delete s3[id]
-      const f3 = Object.assign({}, this.data.pfFailed || {}, { [id]: { patch, msg: String((err && err.message) || err) } })
+      const f3 = Object.assign({}, this.data.pfFailed || {}, { [id]: { patch, msg: staffError(err, '保存失败') } })
       this.setData({ pfSavingIds: s3, pfFailed: f3, pfFailedCount: Object.keys(f3).length }, () => this.applyProductFieldFilter())
       this.showAppToast({ overline: 'FIELDS', title: '这一件没保存上', desc: String((err && err.message) || err) })
     }
@@ -12790,7 +12789,7 @@ bindSubCatChange(e) {
     }
     if (!charged.length) charged.push(...DEFAULT_CHARGED_CRAFT_TYPES)
     this.setData({ shippingSaving: true })
-    wx.showLoading({ title: '保存中…' })
+    wx.showLoading({ title: '保存中…', mask: true })
     try {
       const res = await wx.cloud.callFunction({
         name: 'getShippingRules',
@@ -12948,7 +12947,7 @@ bindSubCatChange(e) {
     }
     if (this.data.contentFlagsSaving) return
     this.setData({ contentFlagsSaving: true })
-    wx.showLoading({ title: '保存中…' })
+    wx.showLoading({ title: '保存中…', mask: true })
     try {
       const res = await wx.cloud.callFunction({
         name: 'getContentDisplayFlags',

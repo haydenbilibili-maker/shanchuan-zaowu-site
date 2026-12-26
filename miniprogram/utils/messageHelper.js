@@ -564,7 +564,7 @@ function inferActionUrl(msg = {}) {
     return 'pages/user/index';
   }
   if (type === 'live_reminder') {
-    return id ? `subpackages/feature/live/watch/index?sessionId=${id}` : '';
+    return id ? `subpackages/content/live/watch/index?sessionId=${id}` : '';
   }
   if (type.indexOf('invoice_request_') === 0) {
     return '';

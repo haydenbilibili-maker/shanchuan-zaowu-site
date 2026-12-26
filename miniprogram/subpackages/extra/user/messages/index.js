@@ -346,7 +346,7 @@ Page({
   onPullDownRefresh() {
     const tasks = [this.loadUnreadBreakdown(), this.loadMessages(true)];
     if (this.data.workflowMode) tasks.push(this.loadCategoryBadges());
-    Promise.all(tasks).then(() => wx.stopPullDownRefresh());
+    Promise.all(tasks).finally(() => wx.stopPullDownRefresh());
   },
 
   onRefresh() {
@@ -471,7 +471,8 @@ Page({
 
   async loadMessages(reset = false, options = {}) {
     const { silent = false } = options;
-    if (this._fetching) return;
+    if (!reset && this._fetching) return;
+    const seq = (this._listSeq = (this._listSeq || 0) + 1); // 只认最后一次
     if (!reset && !this.data.hasMore) return;
 
     this._fetching = true;
@@ -494,6 +495,7 @@ Page({
           pageSize: 20
         }
       });
+      if (seq !== this._listSeq) return;
 
       if (res && res.result && res.result.success) {
         const raw = Array.isArray(res.result.messages) ? res.result.messages : [];
@@ -550,13 +552,14 @@ Page({
         }
       }
     } catch (e) {
+      if (seq !== this._listSeq) return;
       console.error('加载消息列表异常:', e);
       if (!silent) {
         wx.showToast({ title: '加载失败，请稍后重试', icon: 'none' });
       }
       this.setData({ loading: false, loadingMore: false, loadError: reset ? true : this.data.loadError });
     } finally {
-      this._fetching = false;
+      if (seq === this._listSeq) this._fetching = false;
     }
   },
 
@@ -731,11 +734,12 @@ Page({
 
   async deleteMessageById(messageId) {
     try {
-      wx.showLoading({ title: '删除中' });
+      wx.showLoading({ title: '删除中', mask: true });
       const res = await wx.cloud.callFunction({
         name: 'getUserMessages',
         data: { action: 'deleteMessage', messageId }
       });
+      wx.hideLoading(); // 先收遮罩再提示，否则提示会被一起关掉
 
       if (res && res.result && res.result.success) {
         this.applyLocalDelete(messageId);
@@ -745,9 +749,8 @@ Page({
         wx.showToast({ title: '删除失败', icon: 'none' });
       }
     } catch (e) {
-      wx.showToast({ title: '删除失败', icon: 'none' });
-    } finally {
       wx.hideLoading();
+      wx.showToast({ title: '删除失败', icon: 'none' });
     }
   },
 
@@ -764,7 +767,7 @@ Page({
     // 2026-11-24 修「点了无反应」：原来 showToast 之后 finally 里又 hideLoading —— 微信里 loading 与 toast 共用一个浮层，
     // hideLoading 会把刚弹出的「已全部读过 / 操作失败」一并关掉。现在先关 loading 再提示；未读数以云端回报为准。
     this._markingAll = true;
-    wx.showLoading({ title: '处理中' });
+    wx.showLoading({ title: '处理中', mask: true });
     let res = null;
     let failed = false;
     try {
