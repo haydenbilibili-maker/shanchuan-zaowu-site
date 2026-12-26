@@ -1,4 +1,5 @@
 // pages/manager/index.js
+const { staffError } = require('../../../utils/plainError')
 const imageUrl = require('../../../utils/imageUrl')
 // 装裱方式 / 制作工艺的选项表——与 C 端、ERP 同一份（字段维护面板直接用，勿另抄一份）
 const TAXONOMY = require('../../../config/productTaxonomy')
@@ -1207,7 +1208,7 @@ function formatCloudFnError(e, fallback) {
     if (code === 'FORBIDDEN') return e.msg || '无操作权限'
     if (code === 'ADMIN_UNCONFIGURED') return e.msg || '管理员尚未配置'
     if (code === 'NOT_LOGGED_IN') return '请先登录'
-    if (e.msg) return String(e.msg).slice(0, 64)
+    if (e.msg) return staffError(e.msg, fallback).slice(0, 64)
   }
   let msg = (e && (e.errMsg || e.message || e.msg)) || ''
   if (!msg && e && typeof e === 'object' && e.errCode) {
@@ -1229,7 +1230,7 @@ function formatCloudFnError(e, fallback) {
   if (/504003|timeout|TIMEOUT/i.test(msg)) {
     return '请求超时，请稍后重试'
   }
-  return msg.slice(0, 48) || fallback || '操作失败'
+  return staffError(e, fallback || '操作失败').slice(0, 64)
 }
 
 /**
@@ -7626,7 +7627,7 @@ const managerPageConfig = {
         console.warn('[manager] ensureWxExpress', err)
         ensureResult = {
           success: false,
-          msg: (err && (err.errMsg || err.message)) || '同步物流失败'
+          msg: staffError(err, '同步物流失败')
         }
       }
     }
@@ -12568,7 +12569,7 @@ bindSubCatChange(e) {
       if (rollback) this._applyPfLocalValue(id, rollback.field, rollback.prev)
       const s3 = Object.assign({}, this.data.pfSavingIds || {})
       delete s3[id]
-      const f3 = Object.assign({}, this.data.pfFailed || {}, { [id]: { patch, msg: String((err && err.message) || err) } })
+      const f3 = Object.assign({}, this.data.pfFailed || {}, { [id]: { patch, msg: staffError(err, '保存失败') } })
       this.setData({ pfSavingIds: s3, pfFailed: f3, pfFailedCount: Object.keys(f3).length }, () => this.applyProductFieldFilter())
       this.showAppToast({ overline: 'FIELDS', title: '这一件没保存上', desc: String((err && err.message) || err) })
     }

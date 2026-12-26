@@ -16,3 +16,5 @@ npm run test:order-money-safety
 npm run test:coupon-campaign-window
 # 2026-10-29：券夹「可领取」区块（无可领券不渲染 / 已领满无领取按钮 / 不静默发券 / receiveCoupon manual / 就地反馈 / 云函数可领口径与 receiveCoupon 同源且只写行为表）
 npm run test:wallet-claim-block
+# 2026-12-26：微信已付款、订单未确认时不得再次唤起支付（列表 / 详情 / 定金同一份记号）；平台英文报错不露给顾客与店员
+npm run check:pay-pending

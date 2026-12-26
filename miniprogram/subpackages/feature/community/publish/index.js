@@ -1,5 +1,6 @@
 // subpackages/feature/community/publish/index.js
 const app = getApp()
+const { plainError } = require('../../../../utils/plainError')
 const { getWindowInfo } = require('../../../../utils/systemInfo')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { buildPublishPayload, CATEGORY_VALUES, CATEGORY_NAMES } = require('../../utils/communityPublish')
@@ -296,7 +297,7 @@ Page({
     } catch (e) {
       wx.hideLoading()
       console.error('publish failed', e)
-      wx.showToast({ title: e.message || '发布失败', icon: 'none' })
+      wx.showToast({ title: plainError(e, '发布失败，请重试'), icon: 'none' })
       releaseSubmit()
     }
   },

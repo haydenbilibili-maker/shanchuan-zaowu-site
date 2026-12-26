@@ -1,6 +1,7 @@
 // pages/order-detail/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { plainError } = require('../../../utils/plainError');
 const { withAppModal } = require('../../../utils/appModal');
 // 发货包装实拍（可选）：订单文档里存的是 cloud fileID，**必须换成免签名 https 才能渲染**
 // —— 真机 `<image src="cloud://…">` 是空白（本仓 utils/imageUrl.js 头注记录过这个坑，
@@ -735,18 +736,6 @@ Page(withAppModal({
       return;
     }
 
-    // 上一次支付后仍在确认中（回调延迟）：短时间内禁止再次发起支付，避免重复扣款
-    if (this._payCooldownUntil && Date.now() < this._payCooldownUntil) {
-      const secs = Math.ceil((this._payCooldownUntil - Date.now()) / 1000);
-      this.modal({
-        title: '支付结果确认中',
-        overline: 'PAYMENT PENDING',
-        content: `这笔订单的支付结果仍在确认（约 ${secs} 秒后可重试）。请勿重复支付；确认后下拉刷新即可看到最新状态。`,
-        showCancel: false
-      });
-      return;
-    }
-
     if (this.data.order.payExpireTime && new Date(this.data.order.payExpireTime).getTime() < Date.now()) {
       wx.showToast({ title: '订单已过期', icon: 'none' });
       this.loadOrderDetail(orderId);
@@ -760,20 +749,17 @@ Page(withAppModal({
       const payResult = await payForOrder(orderId);
       const pending = !!(payResult && payResult.pendingConfirm);
       wx.showToast({
-        title: pending ? '支付确认中，请稍后下拉刷新' : '支付成功',
+        title: pending ? '已付款，等待到账确认' : '支付成功',
         icon: pending ? 'none' : 'success'
       });
-      if (pending) {
-        // 2 分钟冷却：给支付回调留出重试与补单时间
-        this._payCooldownUntil = Date.now() + 2 * 60 * 1000;
-      } else {
-        this._payCooldownUntil = 0;
-      }
       this.loadOrderDetail(orderId);
     } catch (err) {
       if (err.message === '已取消支付') return;
-      const msg = err.message || '支付失败';
-      if (/支付未开通|暂不可用|支付服务不可用|支付参数|预支付/.test(msg)) {
+      const msg = plainError(err, '支付没有完成，请稍后再试');
+      if (err.code === 'PAY_CONFIRMING') {
+        this.modal({ title: '已付款，等待确认', overline: 'PAYMENT PENDING', content: msg, showCancel: false });
+        this.loadOrderDetail(orderId);
+      } else if (/支付未开通|暂不可用|支付服务不可用|支付参数|预支付/.test(msg)) {
         this.modal({
           title: '暂无法支付',
           overline: 'PAYMENT UNAVAILABLE',

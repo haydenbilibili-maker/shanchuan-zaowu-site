@@ -1,4 +1,5 @@
 // AI 鉴定入口：拍照 / 相册 → 云函数 identifySpecimen（DashScope 真实识别）
+const { plainError } = require('../../../utils/plainError')
 const { leaveLater } = require('../../../utils/util')
 const { compressToMaxSize, isAllowedImage } = require('../utils/identifyImage')
 const { identifyFailureCopy } = require('../utils/identifyFailure')
@@ -353,7 +354,7 @@ Page({
     } catch (e) {
       if (e.errMsg && e.errMsg.includes('cancel')) return
       console.error(e)
-      wx.showToast({ title: e.message || '操作失败', icon: 'none' })
+      wx.showToast({ title: plainError(e, '操作失败，请重试'), icon: 'none' })
     }
   },
 
@@ -364,7 +365,7 @@ Page({
     } catch (e) {
       if (e.errMsg && e.errMsg.includes('cancel')) return
       console.error(e)
-      wx.showToast({ title: e.message || '操作失败', icon: 'none' })
+      wx.showToast({ title: plainError(e, '操作失败，请重试'), icon: 'none' })
     }
   },
 
@@ -397,7 +398,7 @@ Page({
     } catch (err) {
       this.stopClock()
       this.setData({ busy: false, watching: false, uploadProgress: 0, loadingStep: 0 })
-      wx.showToast({ title: err.message || '压缩失败', icon: 'none' })
+      wx.showToast({ title: plainError(err, '照片处理失败，请换一张'), icon: 'none' })
       return
     }
 

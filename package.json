@@ -357,6 +357,8 @@
     "check:workstream-ownership": "node scripts/check-workstream-ownership.mjs",
     "check:workstream-ownership:selftest": "node scripts/check-workstream-ownership.mjs --selftest",
     "check:order-status-enum": "node miniprogram/scripts/check-order-status-enum.mjs",
+    "check:pay-pending": "node miniprogram/scripts/check-pay-pending.mjs",
+    "check:pay-pending:selftest": "node miniprogram/scripts/check-pay-pending.mjs --selftest",
     "check:order-status-enum:selftest": "node miniprogram/scripts/check-order-status-enum.mjs --selftest",
     "check:order-transition-guard": "node miniprogram/scripts/check-order-transition-guard.mjs",
     "check:order-transition-guard:selftest": "node miniprogram/scripts/check-order-transition-guard.mjs --selftest",

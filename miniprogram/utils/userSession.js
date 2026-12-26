@@ -5,6 +5,7 @@
  * 直至用户主动「重新进入」才恢复静默登录。
  */
 
+const { plainError } = require('./plainError')
 const { resolveAuthState } = require('./profileHelper')
 
 const LOCAL_LOGGED_OUT_KEY = 'sc_local_logged_out'
@@ -170,7 +171,7 @@ async function fetchUserSession(app) {
     const target = app || getAppSafe()
     const stale = target && target.globalData && target.globalData.userSession
     if (stale && stale.success) return stale
-    return { success: false, msg: e.message || '会话加载失败' }
+    return { success: false, msg: plainError(e, '会话加载失败') }
   }
 }
 

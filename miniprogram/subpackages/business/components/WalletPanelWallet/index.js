@@ -3,6 +3,7 @@ const {
   getCachedContentDisplayFlags,
   toastStoredValueClosed
 } = require('../../../../utils/contentDisplayFlags')
+const { plainError } = require('../../../../utils/plainError')
 const { leaveLater } = require('../../../../utils/util')
 /** 组件没有 route，按宿主页判断顾客是否还在（只有钱包页用它） */
 const HOST = { route: 'subpackages/business/wallet-hub/index' }
@@ -795,7 +796,8 @@ const _pageCfg = {
               if (err.errMsg && err.errMsg.includes('cancel')) {
                 reject(new Error('已取消支付'))
               } else {
-                reject(new Error(err.errMsg || '支付失败'))
+                console.warn('[wallet] requestPayment fail', err)
+                reject(new Error('微信支付没有完成，请稍后再试'))
               }
             }
           })
@@ -805,11 +807,17 @@ const _pageCfg = {
         // 充值入账由支付回调完成，回调可能有延迟：短轮询重试，避免「已付款但余额未到账」
         let confirmedResult = {}
         for (let attempt = 0; attempt < 3; attempt += 1) {
-          const confirmRes = await wx.cloud.callFunction({
-            name: 'manageStoredValue',
-            data: { action: 'confirmRecharge', orderId: created.orderId }
-          })
-          confirmedResult = (confirmRes && confirmRes.result) || {}
+          // 钱已付：确认这一步出错只能说「稍后更新」，说成失败顾客会再充一次
+          try {
+            const confirmRes = await wx.cloud.callFunction({
+              name: 'manageStoredValue',
+              data: { action: 'confirmRecharge', orderId: created.orderId }
+            })
+            confirmedResult = (confirmRes && confirmRes.result) || {}
+          } catch (confirmErr) {
+            console.warn('[wallet] confirmRecharge', confirmErr)
+            confirmedResult = { pendingConfirm: true }
+          }
           if (confirmedResult.success) break
           const pending =
             confirmedResult.pendingConfirm === true ||
@@ -861,7 +869,7 @@ const _pageCfg = {
     } catch (e) {
       wx.hideLoading()
       this.setData({ paying: false })
-      const msg = (e && e.message) || '充值失败'
+      const msg = plainError(e, '充值没有完成，请稍后再试')
       if (msg !== '已取消支付') {
         wx.showToast({ title: msg, icon: 'none' })
       }

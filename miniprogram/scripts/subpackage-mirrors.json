@@ -1,5 +1,10 @@
 [
   {
+    "source": "subpackages/business/utils/payPending.js",
+    "mirror": "subpackages/feature/utils/payPending.js",
+    "identical": true
+  },
+  {
     "source": "subpackages/feature/gift/giftShareCard.js",
     "mirror": "subpackages/manager/utils/giftShareCard.js",
     "identical": true

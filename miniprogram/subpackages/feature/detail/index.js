@@ -1,6 +1,7 @@
 // subpackages/feature/detail/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { plainError } = require('../../../utils/plainError');
 const { getFirstImage, batchTempFileURLs } = require('../../../utils/util');
 const {
   peekProductDetail,
@@ -807,7 +808,7 @@ Page(withAppModal({
       } else if (err.errMsg && err.errMsg.includes('permission')) {
         errorMsg = '权限不足，请检查数据库权限';
       } else if (err.message) {
-        errorMsg = err.message;
+        errorMsg = plainError(err, errorMsg);
       }
 
       this.setData({
@@ -2473,17 +2474,18 @@ Page(withAppModal({
         });
         this.loadEngagementState(p._id);
       } catch (payErr) {
-        const msg = (payErr && payErr.message) || '支付未完成';
-        if (msg !== '已取消支付' && !(payErr && payErr.cancelled)) {
+        const msg = plainError(payErr, '支付未完成');
+        if (payErr && payErr.code === 'PAY_CONFIRMING') {
+          this.modal({ title: '已付款，等待确认', overline: 'PAYMENT PENDING', content: msg, showCancel: false, confirmText: '知道了' });
+        } else if (msg !== '已取消支付' && !(payErr && payErr.cancelled)) {
           wx.showToast({ title: msg.slice(0, 40), icon: 'none' });
         }
       }
     } catch (e) {
       wx.hideLoading();
       console.error('handleDeposit', e);
-      const msg = (e && (e.message || e.errMsg)) || '';
       wx.showToast({
-        title: msg ? String(msg).slice(0, 40) : '操作失败，请重试',
+        title: plainError(e, '操作失败，请重试').slice(0, 40),
         icon: 'none'
       });
     } finally {
@@ -2946,7 +2948,7 @@ Page(withAppModal({
     } catch (e) {
       console.error('createPoster', e);
       wx.hideLoading();
-      wx.showToast({ title: (e && e.message) || '知识卡生成失败', icon: 'none' });
+      wx.showToast({ title: plainError(e, '知识卡生成失败'), icon: 'none' });
     } finally {
       this._posterBusy = false;
     }

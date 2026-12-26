@@ -7,6 +7,7 @@
  * - find：找会员授予（查 users）
  * - roster：筛选馆长名单（查 honorary_curators）
  */
+const { staffError } = require('../../../utils/plainError')
 const { guardStaffPage } = require('../utils/staffAuth');
 const { formatCloudFnError } = require('../utils/memberScan');
 
@@ -304,7 +305,7 @@ Page({
       this.setData({
         findLoading: false,
         findSearched: true,
-        findMsg: e.msg || e.message || '查找失败',
+        findMsg: staffError(e, '查找失败'),
         candidates: [],
         findCanGrantWithoutUser: false,
         tipTone: 'warn',

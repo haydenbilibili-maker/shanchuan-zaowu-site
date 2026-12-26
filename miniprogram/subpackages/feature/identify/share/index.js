@@ -1,4 +1,5 @@
 // P2：Canvas 合成分享海报（中文 + 标本图 + 小程序码）
+const { plainError } = require('../../../../utils/plainError')
 const { drawBrandSeal } = require('../../utils/brandSeal')
 const W = 750
 const H = 1200
@@ -169,7 +170,7 @@ Page({
       await this.drawPoster()
     } catch (e) {
       console.error(e)
-      this.setData({ generating: false, genText: e.message || '加载失败' })
+      this.setData({ generating: false, genText: plainError(e, '加载失败') })
       // 海报失败时仍尝试公开，方便用户改用右上角转发
       this.markShared()
       wx.showToast({ title: '素材获取失败', icon: 'none' })

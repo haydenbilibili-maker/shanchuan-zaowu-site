@@ -11,6 +11,7 @@ const {
   SERVICE_NOTICE_PLATES,
   DEFAULT_CRAFTS
 } = require('../../utils/petMemorialDefaults')
+const { plainError } = require('../../../../utils/plainError')
 const { leaveLater } = require('../../../../utils/util')
 const { buildOrderPayload, buildSummaryLines } = require('../../utils/petMemorialHelper')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
@@ -385,7 +386,7 @@ Page({
       })
     } catch (e) {
       console.error('submitOrder error:', e)
-      wx.showToast({ title: (e && e.errMsg) || '提交失败', icon: 'none', duration: 3000 })
+      wx.showToast({ title: plainError(e, '提交失败，请重试'), icon: 'none', duration: 3000 })
     } finally {
       this.setData({ submitting: false })
     }

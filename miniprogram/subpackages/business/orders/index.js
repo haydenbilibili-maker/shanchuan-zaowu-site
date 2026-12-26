@@ -2,6 +2,7 @@
 const app = getApp();
 const db = wx.cloud.database();
 const _ = db.command;
+const { plainError } = require('../../../utils/plainError');
 const { payForOrder } = require('../utils/payment');
 const { resolvePostmark } = require('../order-detail/postmark');
 const { confirmReceiptOnOrder } = require('../utils/careHelper');
@@ -539,13 +540,17 @@ Page(withAppModal({
     wx.vibrateShort({ type: 'medium' });
     this.setData({ payingId: id });
     try {
-      await payForOrder(id);
-      wx.showToast({ title: '支付成功', icon: 'success' });
+      const payResult = await payForOrder(id);
+      const pending = !!(payResult && payResult.pendingConfirm);
+      wx.showToast({ title: pending ? '已付款，等待到账确认' : '支付成功', icon: pending ? 'none' : 'success' });
       this.loadOrders();
     } catch (err) {
       if (err.message === '已取消支付') return;
-      const msg = err.message || '支付失败';
-      if (/支付未开通|暂不可用|支付服务不可用/.test(msg)) {
+      const msg = plainError(err, '支付没有完成，请稍后再试');
+      if (err.code === 'PAY_CONFIRMING') {
+        this.modal({ title: '已付款，等待确认', overline: 'PAYMENT PENDING', content: msg, showCancel: false });
+        this.loadOrders();
+      } else if (/支付未开通|暂不可用|支付服务不可用/.test(msg)) {
         this.modal({
           title: '暂无法支付',
           overline: 'PAYMENT UNAVAILABLE',

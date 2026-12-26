@@ -3,6 +3,9 @@
  * 支持「我的钱包」：全额钱包 / 余额+微信；用户取消或失败时回账。
  */
 
+const { plainError } = require('../../../utils/plainError')
+const { isPayPending, markPayPending, clearPayPending } = require('./payPending')
+
 async function refundWalletForOrder(orderId) {
   if (!orderId) return { success: false }
   try {
@@ -17,7 +20,7 @@ async function refundWalletForOrder(orderId) {
     return (res && res.result) || { success: false }
   } catch (e) {
     console.warn('refundWalletForOrder', e)
-    return { success: false, msg: e.message || '回账失败' }
+    return { success: false, msg: plainError(e, '回账失败') }
   }
 }
 
@@ -26,6 +29,26 @@ async function payForOrder(orderId, options = {}) {
 
   if (!orderId) {
     throw new Error('订单 ID 无效')
+  }
+
+  // 微信已经报过付款成功：先去确认，绝不再唤起一次支付
+  if (isPayPending(orderId)) {
+    wx.showLoading({ title: '确认支付结果…', mask: true })
+    let confirmed = null
+    try {
+      const res = await wx.cloud.callFunction({ name: 'confirmPayment', data: { orderId } })
+      confirmed = (res && res.result) || null
+    } catch (e) {
+      console.warn('[payment] confirm pending', e)
+    }
+    wx.hideLoading()
+    if (confirmed && confirmed.success) {
+      clearPayPending(orderId)
+      return confirmed
+    }
+    const err = new Error('这笔订单微信已付款，正在等待到账确认，请不要重复支付。超过 10 分钟仍未变化，请联系门店核对。')
+    err.code = 'PAY_CONFIRMING'
+    throw err
   }
 
   wx.showLoading({ title: '唤起支付…', mask: true })
@@ -70,7 +93,7 @@ async function payForOrder(orderId, options = {}) {
     } catch (e) {
       wx.hideLoading()
       // 扣款已完成但履约失败：不自动回账（避免与异步履约竞态）；提示用户刷新订单
-      throw new Error(e.message || '钱包已扣款，订单确认中，请稍后查看订单')
+      throw new Error(plainError(e, '钱包已扣款，订单确认中，请稍后查看订单'))
     }
   }
 
@@ -136,6 +159,7 @@ async function payForOrder(orderId, options = {}) {
       throw payErr
     }
 
+    markPayPending(orderId)
     wx.showLoading({ title: '确认支付结果…', mask: true })
     try {
       // 支付回调可能有延迟（或历史事故期间缺失）：短轮询重试，避免「已付款仍显示待支付」
@@ -147,6 +171,7 @@ async function payForOrder(orderId, options = {}) {
         })
         const result = (confirmRes && confirmRes.result) || {}
         if (result.success) {
+          clearPayPending(orderId)
           wx.hideLoading()
           return result
         }

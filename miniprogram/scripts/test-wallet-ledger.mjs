@@ -339,6 +339,7 @@ const page = (() => {
       if (key.includes('userSession')) return { isLocalLoggedOut: () => false, resumeLocalSession: noop, ensureSession: async () => ({}) }
       if (key.endsWith('utils/util')) return { leaveLater: () => {} }
       if (key.endsWith('utils/pagedGet')) return { pagedGet: async () => [] }
+      if (key.includes('plainError')) return { plainError: (e, f) => f }
       throw new Error('unstubbed require ' + id)
     },
     (cfg) => { captured.config = cfg },
@@ -422,6 +423,7 @@ function makeCtx(initial) {
       if (key.includes('userSession')) return { isLocalLoggedOut: () => false, resumeLocalSession: () => {}, ensureSession: async () => ({}) }
       if (key.endsWith('utils/util')) return { leaveLater: () => {} }
       if (key.endsWith('utils/pagedGet')) return { pagedGet: async () => [] }
+      if (key.includes('plainError')) return { plainError: (e, f) => f }
       throw new Error('unstubbed require ' + id)
     },
     (cfg) => { captured.config = cfg },

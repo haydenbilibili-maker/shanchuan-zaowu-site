@@ -1,6 +1,7 @@
 // subpackages/feature/collection-detail/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { plainError } = require('../../../utils/plainError')
 const { leaveLater } = require('../../../utils/util');
 const { navigateToProductDetail } = require('../../../utils/productDetailNav');
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
@@ -174,7 +175,7 @@ Page({
       this.setData({
         isLoading: false,
         loadError: true,
-        errorMsg: (e && e.message) || '加载失败，请检查网络后重试'
+        errorMsg: plainError(e, '加载失败，请检查网络后重试')
       });
     } finally {
       wx.hideLoading();

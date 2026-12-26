@@ -9,6 +9,7 @@
  * 门禁：磁贴仅超管可见；页内 guardStaffPage('super_admin')；云函数 requireSuperAdmin 再执法。
  * 蓝图：miniprogram/docs/超管工作台_AI鉴定监测_2026-09-29.md
  */
+const { staffError } = require('../../../utils/plainError')
 const { guardStaffPage } = require('../utils/staffAuth')
 
 const FN = 'aiIdentifyMonitor'
@@ -383,7 +384,7 @@ Page({
       if (!this.data.detail || this.data.detail.id !== id) return
       this.setData({ detail: decorateDetail(d), detailLoading: false })
     } catch (err) {
-      this.setData({ detailLoading: false, detailError: err.message || String(err) })
+      this.setData({ detailLoading: false, detailError: staffError(err, '读取失败') })
     }
   },
 
