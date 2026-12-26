@@ -4,6 +4,7 @@
   "description": "博物日历一分钟影片：登记每天对应的视频号视频；日历只读已到日子的",
   "main": "index.js",
   "dependencies": {
+    "sax": "1.6.0",
     "wx-server-sdk": "~3.0.1"
   }
 }

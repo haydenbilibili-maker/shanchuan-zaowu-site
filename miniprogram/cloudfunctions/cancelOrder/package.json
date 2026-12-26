@@ -4,6 +4,7 @@
   "description": "取消待付款订单",
   "main": "index.js",
   "dependencies": {
+    "sax": "1.6.0",
     "wx-server-sdk": "~3.0.1"
   }
 }

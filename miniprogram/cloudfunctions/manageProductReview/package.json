@@ -4,6 +4,7 @@
   "description": "藏品「版本审核」快照上架/下架：白名单 + 审核下架 + 审核上架（仅超管）",
   "main": "index.js",
   "dependencies": {
+    "sax": "1.6.0",
     "wx-server-sdk": "~3.0.1"
   }
 }
