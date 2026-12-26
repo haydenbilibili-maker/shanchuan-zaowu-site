@@ -112,7 +112,8 @@ function checkFilms(S, e) {
   const byDay = {}
   S.data.DAYS.forEach((d) => { byDay[d.d] = d })
   const keys = Object.keys(S.films)
-  if (keys.length < 31) e.push(`K19 故事只有 ${keys.length} 集（至少 1 月 31 集）`)
+  const missing = S.data.DAYS.filter((d) => /^0[12]/.test(d.d) && !S.films[d.d]).map((d) => d.d)
+  if (missing.length) e.push(`K19 1、2 月缺故事：${missing.join()}`)
   keys.forEach((k) => {
     const f = S.films[k]
     if (!byDay[k]) return e.push(`K19 ${k} 不在日历里`)
@@ -529,6 +530,7 @@ if (process.argv.includes('--selftest')) {
     ['博物君日签卡同步引日历分包', { ...S, mgJs: S.mgJs.replace("require.async('../../content/calendar/utils/calendarData.js')", "require('../../content/calendar/utils/calendarData.js')") }],
     ['日历关了博物君仍出日签卡', { ...S, mgJs: S.mgJs.replace('showNatureCalendar === false) return', 'showNatureCalendar === false) {}') }],
     ['问过以后仍出日签卡', { ...S, mgWxml: S.mgWxml.replace('wx:if="{{cal && !hasAsked && !closed}}"', 'wx:if="{{cal}}"') }],
+    ['2 月缺一集故事', { ...S, films: Object.fromEntries(Object.entries(S.films).filter(([k]) => k !== '0214')) }],
     ['故事缺答案', { ...S, films: { ...S.films, '0105': { ...S.films['0105'], a: '' } } }],
     ['故事缺出处', { ...S, films: { ...S.films, '0109': { ...S.films['0109'], src: [] } } }],
     ['没有影片就不出故事', { ...S, filmUtil: { filmOf: (a, d) => { const r = S.filmUtil.filmOf(a, d); return r && r.feedId ? r : null } } }],
