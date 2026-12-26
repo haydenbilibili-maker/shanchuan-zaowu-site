@@ -208,22 +208,14 @@ import { Refresh } from '@element-plus/icons-vue'
 import {
   COLLECTIONS,
   fetchCollectionSorted,
-  fetchCollectionWhere,
+  fetchCollectionLimit,
   cdnUpdate,
   cdnAdd,
   callCloudFunction,
 } from '../cloud'
 import { isMaskedPii } from '../utils/cloudbaseCdnDb.js'
+import { ORDER_REFUND_STATUSES, mapOrderStatusToRefundStatus, mergeRefundRows } from '../utils/refundRows.js'
 import { ElMessage, ElMessageBox } from 'element-plus'
-
-/** 订单侧历史退款相关状态（小程序申请 / 店长退款 / 云函数完成后写入） */
-const ORDER_REFUND_STATUSES = [
-  'refunding',       // 小程序申请退款
-  'aftersales',      // 售后中
-  'refund_approved', // Admin 批准后（订单侧）
-  'refund_rejected',
-  'refunded',        // 历史已退款（关键：此前审核页未拉取）
-]
 
 const list = ref([])
 const loading = ref(false)
@@ -314,22 +306,6 @@ const emptyHint = computed(() => {
   return `暂无「${STATUS[statusFilter.value]?.text || statusFilter.value}」记录`
 })
 
-function mapOrderStatusToRefundStatus(orderStatus) {
-  switch (orderStatus) {
-    case 'refunding':
-    case 'aftersales':
-      return 'pending'
-    case 'refund_approved':
-      return 'approved'
-    case 'refund_rejected':
-      return 'rejected'
-    case 'refunded':
-      return 'refunded'
-    default:
-      return 'pending'
-  }
-}
-
 function normalizeRefundDoc(doc) {
   const amount = Number(doc.amount ?? doc.refundAmount ?? doc.refundFee ?? 0)
   return {
@@ -356,7 +332,7 @@ function orderToRefundRow(o) {
     orderNo: o.orderNo || o._id,
     amount,
     refundAmount: amount,
-    reason: o.refundReason || o.refundDesc || '客户申请退款',
+    reason: o.refundReason || o.refundDesc || o.refundRequestNote || '客户申请退款',
     description: o.refundDesc || '',
     userName: o.address?.name || o.userName || '',
     contactPhone: o.address?.phone || '',
@@ -371,27 +347,15 @@ function orderToRefundRow(o) {
   }
 }
 
-function sortByTimeDesc(a, b) {
-  return (Number(b.createTime) || 0) - (Number(a.createTime) || 0)
-}
-
-/** 合并 refunds 单据 + 订单回流；同一 orderId 优先正式 refunds 文档 */
-function mergeRefundRows(refundDocs, orderDocs) {
-  const byKey = new Map()
-  for (const row of (orderDocs || []).map(orderToRefundRow)) {
-    byKey.set(row.orderId || row._id, row)
-  }
-  for (const row of (refundDocs || []).map(normalizeRefundDoc)) {
-    byKey.set(row.orderId || row._id, row)
-  }
-  return [...byKey.values()].sort(sortByTimeDesc)
-}
-
 async function loadOrderRefunds() {
   const chunks = await Promise.all(
     ORDER_REFUND_STATUSES.map((status) =>
       // 不吞错：某个状态查询失败会让该状态的退款单在列表里凭空消失
-      fetchCollectionWhere(COLLECTIONS.ORDERS, { status }, 100),
+      fetchCollectionLimit(COLLECTIONS.ORDERS, {
+        limit: 200,
+        where: { status },
+        orderBy: [{ field: 'createTime', direction: 'desc' }],
+      }),
     ),
   )
   const map = new Map()
@@ -410,7 +374,7 @@ const refresh = async () => {
       // 不再 .catch(() => [])：静默吞错会让接口挂掉时显示成「今天没有退款要审」（审计 P1）
       fetchCollectionSorted(COLLECTIONS.REFUNDS, {
         limit: 300,
-        sortFn: sortByTimeDesc,
+        orderBy: [{ field: 'createTime', direction: 'desc' }],
       }),
       loadOrderRefunds(),
     ])
@@ -420,7 +384,7 @@ const refresh = async () => {
       orders: orderDocs.length,
     }
 
-    let rows = mergeRefundRows(refundDocs, orderDocs)
+    let rows = mergeRefundRows(refundDocs.map(normalizeRefundDoc), orderDocs.map(orderToRefundRow))
     if (statusFilter.value !== 'all') {
       rows = rows.filter((r) => r.status === statusFilter.value)
     }
@@ -467,6 +431,10 @@ const approve = (row) => {
   )
     .then(async () => {
       const patch = { status: 'approved', approvedTime: Date.now() }
+      // 再次申请时沿用旧审批单，金额与原因要改成本次的
+      if (!row._fromOrder && row.relatedOrder) {
+        Object.assign(patch, { amount: Number(row.amount || 0), reason: row.reason || '', description: row.description || '' })
+      }
       try {
         // 订单保持 refunding / aftersales（refundOrder 执行的合法入口）；refund_approved 是契约 C3 的幽灵状态，不写订单
         await ensureRefundDoc(row, patch)
@@ -496,7 +464,8 @@ const reject = (row) => {
         rejectTime: Date.now(),
       }
       try {
-        if (row._fromOrder && row.orderId) {
+        // 审批单行也要退回订单状态：否则页面显示已拒绝，顾客那边仍停在退款中
+        if (row.orderId) {
           // 服务端状态机：退回申请前状态（statusBeforeRefund 等），并校验订单确在退款申请中
           const res = await callCloudFunction('refundOrder', { action: 'staffReject', orderId: row.orderId, reason: value })
           if (!res || res.success === false) throw new Error(res?.msg || '拒绝失败')
@@ -543,7 +512,12 @@ const execRefund = (row) => {
           return
         }
         const patch = { status: 'refunded', refundedTime: Date.now() }
-        await ensureRefundDoc(row, patch)
+        try {
+          await ensureRefundDoc(row, patch)
+        } catch (e) {
+          // 钱已经退了，只是审批单没更新；不能报「退款失败」诱导重复操作
+          console.error('退款已执行，审批单状态未更新', e)
+        }
         ElMessage.success(result.msg || '退款已提交')
         refresh()
       } catch (e) {

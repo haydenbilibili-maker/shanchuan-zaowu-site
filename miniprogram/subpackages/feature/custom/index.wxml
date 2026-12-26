@@ -115,7 +115,8 @@ module.exports.priceDelta = function(item) {
             </view>
           </view>
         </view>
-        <view class="empty-hint" wx:if="{{products.length === 0}}">暂无可用藏品，请稍后再来或联系专员</view>
+        <view class="empty-hint" wx:if="{{productsError}}" bindtap="loadProducts" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">藏品没有取回来，<text class="empty-hint-act">点这里重新加载</text></view>
+        <view class="empty-hint" wx:elif="{{products.length === 0}}">暂无可用藏品，请稍后再来或联系专员</view>
         <view class="empty-hint" wx:elif="{{filteredProducts.length === 0 && searchKeyword}}">未找到「{{searchKeyword}}」，试试其他关键词或切换品类</view>
       </view>
 

@@ -113,8 +113,9 @@ async function waitPeerFulfill(db, orderId, openid) {
   return null
 }
 
-async function tryClaimPending(db, orderId) {
+async function tryClaimPending(db, orderId, extraWhere) {
   const claim = await db.collection('orders').where({
+    ...(extraWhere || {}),
     _id: orderId,
     status: 'pending_pay'
   }).update({
@@ -175,6 +176,8 @@ async function claimPayTimeoutVoid(db, _, orderId) {
  * @param {string} [opts.source] 调用方标签（payCallback / confirmPayment），用于日志与分佣来源
  * @param {boolean} [opts.honorPaidEvidenceOnTimeout=true] 超时但已有微信流水号时是否按已付款继续履约；
  *   超管补履约（adminFulfill）对过期单的既有语义是「作废」，传 false
+ * @param {object} [opts.claimWhere] 抢占 pending_pay 时的附加条件；全额钱包支付传 { walletDebitStatus: 'held' }，
+ *   与钱包回账互斥（回账先开始则抢不到，不会「钱退了又发货」）
  */
 async function fulfillOrder(db, _, orderId, openid, opts = {}) {
   const source = String(opts.source || 'fulfillOrder')
@@ -227,7 +230,7 @@ async function fulfillOrder(db, _, orderId, openid, opts = {}) {
       }).catch(() => {})
     }
 
-    const claimed = await tryClaimPending(db, orderId)
+    const claimed = await tryClaimPending(db, orderId, opts.claimWhere)
     if (!claimed) {
       const peer = await waitPeerFulfill(db, orderId, openid)
       if (peer) return peer

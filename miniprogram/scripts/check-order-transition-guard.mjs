@@ -95,13 +95,13 @@ export const TRANSITIONS = [
   { id: 'T8', file: 'miniprogram/cloudfunctions/confirmPayment/fulfillOrder.js', from: 'pending_pay', to: 'fulfilling', verb: 'update', trigger: 'confirmPayment/fulfillOrder.tryClaimPending',
     anchor: /status:\s*'fulfilling',\s*\n\s*fulfillStartedAt:\s*db\.serverDate\(\)/,
     atomic: {
-      chain: /\.collection\('orders'\)\.where\(\{\s*_id:\s*orderId,\s*status:\s*'pending_pay'\s*\}\)\.update\(\{\s*data:\s*\{\s*status:\s*'fulfilling'/,
+      chain: /\.collection\('orders'\)\.where\(\{\s*(?:\.\.\.\(extraWhere \|\| \{\}\),\s*)?_id:\s*orderId,\s*status:\s*'pending_pay'\s*\}\)\.update\(\{\s*data:\s*\{\s*status:\s*'fulfilling'/,
       guard: /return\s+updatedCount\(claim\)\s*>\s*0/
     } },
   { id: "T8'", file: 'miniprogram/cloudfunctions/payCallback/fulfillOrder.js', from: 'pending_pay', to: 'fulfilling', verb: 'update', trigger: 'payCallback/fulfillOrder.tryClaimPending',
     anchor: /status:\s*'fulfilling',\s*\n\s*fulfillStartedAt:\s*db\.serverDate\(\)/,
     atomic: {
-      chain: /\.collection\('orders'\)\.where\(\{\s*_id:\s*orderId,\s*status:\s*'pending_pay'\s*\}\)\.update\(\{\s*data:\s*\{\s*status:\s*'fulfilling'/,
+      chain: /\.collection\('orders'\)\.where\(\{\s*(?:\.\.\.\(extraWhere \|\| \{\}\),\s*)?_id:\s*orderId,\s*status:\s*'pending_pay'\s*\}\)\.update\(\{\s*data:\s*\{\s*status:\s*'fulfilling'/,
       guard: /return\s+updatedCount\(claim\)\s*>\s*0/
     } },
 
@@ -143,7 +143,11 @@ export const TRANSITIONS = [
 
   // ── 签收 shipped → received ────────────────────────────────────────
   { id: 'T15', file: 'miniprogram/cloudfunctions/confirmOrderReceipt/index.js', from: 'shipped', to: 'received', verb: 'update', trigger: 'confirmOrderReceipt（买家确认收货）',
-    anchor: /\.doc\(orderId\)\.update\(\{\s*data:\s*\{\s*status:\s*'received',/ },
+    anchor: /\.update\(\{\s*data:\s*\{\s*status:\s*'received',/,
+    atomic: {
+      chain: /\.collection\('orders'\)\.where\(\{\s*_id:\s*orderId,\s*status:\s*'shipped'\s*\}\)\.update\(\{\s*data:\s*\{\s*status:\s*'received'/,
+      guard: /signed\.stats\.updated\s*!==\s*1/
+    } },
   { id: 'T16', file: 'miniprogram/cloudfunctions/sweepExpiredOrders/index.js', from: 'shipped', to: 'received', verb: 'update', trigger: 'sweepExpiredOrders.autoReceiveShipped（定时自动签收）',
     anchor: /status:\s*'received',\s*\n\s*receiveTime:\s*db\.serverDate\(\),\s*\n\s*autoReceived:\s*true,/,
     atomic: {
@@ -181,7 +185,7 @@ export const TRANSITIONS = [
   { id: 'T-gift-addr', file: 'miniprogram/cloudfunctions/manageGift/index.js', from: 'paid_awaiting_address', to: 'paid', verb: 'update', trigger: 'manageGift.submitAddress（填址完成强制离开待填址）',
     anchors: [/status:\s*'paid',\s*\n\s*address:\s*addressDoc,/, /status:\s*'paid',\s*\n\s*address:\s*_\.set\(addressDoc\),/] },
   { id: 'T-gift-heal', file: 'miniprogram/cloudfunctions/manageGift/index.js', from: 'paid_awaiting_address', to: 'paid', verb: 'update', trigger: 'manageGift.ensureGiftAddressStatusPaid（脏数据兜底）',
-    anchor: /\.doc\(orderId\)\.update\(\{\s*data:\s*\{\s*status:\s*'paid'\s*\}\s*\}\)/ },
+    anchor: /\.where\(\{\s*_id:\s*orderId,\s*status:\s*'paid_awaiting_address'\s*\}\)\.update\(\{\s*data:\s*\{\s*status:\s*'paid'\s*\}\s*\}\)/ },
 
   // ── 兑换单 ─────────────────────────────────────────────────────────
   { id: 'T-exchange', file: 'miniprogram/cloudfunctions/exchangeCoupon/index.js', from: '∅', to: 'exchanged', verb: 'add', trigger: 'exchangeCoupon（券兑换建单）',

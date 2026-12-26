@@ -1,6 +1,8 @@
 // pages/booking/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { pagedGet } = require('../../../utils/pagedGet')
+const { leaveLater } = require('../../../utils/util');
 const { buildPreviewSummary, buildDraftTitle } = require('../utils/customHelper');
 const { buildSummaryLines } = require('../utils/petMemorialHelper');
 const { findStore, getPreferredStoreId, getWorkshopStore, enrichStore } = require('../../../utils/storeHelper');
@@ -178,7 +180,7 @@ Page(withAppModal({
     if (options.from === 'custom') {
       if (!options.draftId) {
         wx.showToast({ title: '定制方案缺失', icon: 'none' })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/atelier/index' }) })
         }, 1200)
       } else {
@@ -190,7 +192,7 @@ Page(withAppModal({
     if (options.from === 'pet') {
       if (!options.orderId) {
         wx.showToast({ title: '工单信息缺失', icon: 'none' })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/atelier/index' }) })
         }, 1200)
       } else {
@@ -345,15 +347,13 @@ Page(withAppModal({
       const storeId = this.data.storeId
       let all = []
       try {
-        const res = await db
+        all = await pagedGet(() => db
           .collection('activities')
           .where({ status: 'open', storeId, date: db.command.gte(todayKey()) })
-          .orderBy('date', 'asc')
-          .get()
-        all = res.data || []
+          .orderBy('date', 'asc'), 60)
       } catch (err) {
-        const res = await db.collection('activities').where({ status: 'open', date: db.command.gte(todayKey()) }).orderBy('date', 'asc').get()
-        all = (res.data || []).filter((item) => !item.storeId || item.storeId === storeId)
+        const rows = await pagedGet(() => db.collection('activities').where({ status: 'open', date: db.command.gte(todayKey()) }).orderBy('date', 'asc'), 60)
+        all = rows.filter((item) => !item.storeId || item.storeId === storeId)
       }
       // 名额以 createBooking 原子扣减后的 remain 为准；maxPeople 为 0 = 不限
       all = all.filter((a) => !isActivityExpired(a)).map((a) => {
@@ -520,7 +520,7 @@ Page(withAppModal({
 
         if (this.data.isPetIntakeBooking && this.data.petMemorialOrderId) {
           wx.showToast({ title: '交接预约成功', icon: 'success' });
-          setTimeout(() => {
+          leaveLater(this, () => {
             wx.redirectTo({
               url: `/subpackages/feature/custom/pet/status/index?id=${this.data.petMemorialOrderId}`
             });
@@ -701,24 +701,25 @@ Page(withAppModal({
     if (this.data.loadingBookings) return;
     this.setData({ loadingBookings: true });
     try {
-      const res = await db.collection('bookings')
+      const rows = await pagedGet(() => db.collection('bookings')
         .orderBy('date', 'desc')
-        .orderBy('time', 'asc')
-        .get();
+        .orderBy('time', 'asc'), 100);
 
       const upcoming = [];
       const history = [];
-      (res.data || []).forEach((raw) => {
+      rows.forEach((raw) => {
         const item = decorateBookingRow(raw);
         if (item.status === 'confirmed') upcoming.push(item);
         else history.push(item);
       });
 
-      this.setData({ upcomingBookings: upcoming, historyBookings: history });
+      this.setData({ upcomingBookings: upcoming, historyBookings: history, bookingsError: false });
     } catch (err) {
       console.error('加载预约历史失败', err);
-      this.setData({ upcomingBookings: [], historyBookings: [] });
-      wx.showToast({ title: '预约记录加载失败', icon: 'none' });
+      // 没取到 ≠ 没有预约：旧记录留着，一条都没有时给重试
+      const had = this.data.upcomingBookings.length + this.data.historyBookings.length > 0;
+      this.setData({ bookingsError: !had });
+      if (had) wx.showToast({ title: '预约记录刷新失败', icon: 'none' });
     } finally {
       this.setData({ loadingBookings: false });
     }

@@ -23,6 +23,7 @@ Page({
     seasonalTip: null,
     loading: true,
     pageReady: false,
+    specimensError: false,
     expandedTip: 'light',
     seasonEyebrow: ''
   },
@@ -65,11 +66,12 @@ Page({
       const all = await loadUserSpecimens(app, { limit: 50 })
       this.setData({
         recentSpecimens: all.slice(0, 3),
-        specimenTotal: all.length
+        specimenTotal: all.length,
+        specimensError: false
       })
     } catch (e) {
       console.warn('refreshSpecimens', e)
-      this.setData({ recentSpecimens: [], specimenTotal: 0 })
+      this.setData({ specimensError: !this.data.recentSpecimens.length })
     }
   },
 

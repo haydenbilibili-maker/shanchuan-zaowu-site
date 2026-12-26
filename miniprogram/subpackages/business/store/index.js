@@ -10,6 +10,7 @@ const {
   getTodayDateStr,
   closedReasonLabel
 } = require('../../../utils/storeHelper')
+const { pagedGet } = require('../../../utils/pagedGet')
 const { DEFAULT_STORES, DEFAULT_STORE_ID } = require('../../../utils/storeDefaults')
 const { trackBehavior } = require('../../../utils/trackBehavior')
 const { navigateToProductDetail } = require('../../../utils/productDetailNav')
@@ -19,7 +20,7 @@ const { BRAND_WEBSITE } = require('../utils/brand')
 const { withAppModal } = require('../../../utils/appModal')
 const { findNearestStore, formatDistance } = require('../../../utils/storeGeo')
 const { todayKey, isActivityExpired } = require('../../../utils/activityExpiry')
-const { getFirstImage, formatPrice } = require('../../../utils/util')
+const { getFirstImage, formatPrice, leaveLater } = require('../../../utils/util')
 const { getAuthorizedLocation } = require('../../../utils/locationAuth')
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
@@ -78,7 +79,7 @@ Page(withAppModal({
       if (cached && cached.flags && cached.flags.showStore === false) {
         this.setData({ entryBlocked: true, loading: false })
         toastStoreClosed()
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: '/pages/user/index' })
           })
@@ -89,7 +90,7 @@ Page(withAppModal({
       if (!flags.showStore) {
         this.setData({ entryBlocked: true, loading: false })
         toastStoreClosed()
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: '/pages/user/index' })
           })
@@ -513,8 +514,8 @@ Page(withAppModal({
           .get()
         all = res.data || []
       } catch (e) {
-        const res = await db.collection('activities').where({ status: 'open', date: db.command.gte(todayKey()) }).orderBy('date', 'asc').limit(30).get()
-        all = (res.data || []).filter((item) => !item.storeId || item.storeId === storeId)
+        const rows = await pagedGet(() => db.collection('activities').where({ status: 'open', date: db.command.gte(todayKey()) }).orderBy('date', 'asc'), 60)
+        all = rows.filter((item) => !item.storeId || item.storeId === storeId)
       }
       const storeActivities = all.filter((a) => !isActivityExpired(a)).slice(0, 4)
       this.setData({

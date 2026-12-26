@@ -229,7 +229,10 @@
                <view class="sk-card"></view><view class="sk-card"></view><view class="sk-card"></view>
             </view>
             <block wx:else>
-              <view class="orb-empty" wx:if="{{orbProducts.length === 0}}">
+              <view class="orb-empty" wx:if="{{orbError}}" catchtap="retryOrbData" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
+                <text>没有取回来，点这里重试</text>
+              </view>
+              <view class="orb-empty" wx:elif="{{orbProducts.length === 0}}">
                 <text>该品类暂无上架藏品</text>
               </view>
               <!-- 需求 11：横滑容器是 flex 行，故用包裹层承载 flex-shrink:0（不能直接用 block） -->

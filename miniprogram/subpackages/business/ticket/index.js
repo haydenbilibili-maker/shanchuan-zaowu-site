@@ -1,5 +1,6 @@
 // pages/ticket/index.js
 const db = wx.cloud.database();
+const { leaveLater } = require('../../../utils/util');
 const { drawMemberQr } = require('../utils/qrCanvas');
 const { withAppModal } = require('../../../utils/appModal');
 const { postmarkDate } = require('../order-detail/postmark');
@@ -69,8 +70,10 @@ Page(withAppModal({
 
   // 🟢 显示改期弹窗
   showReschedule() {
-    if (this.data.booking.status !== 'confirmed') {
-      wx.showToast({ title: '该预约无法改期', icon: 'none' });
+    const { status, activityId } = this.data.booking;
+    if (status !== 'confirmed' || activityId) {
+      const title = status !== 'confirmed' ? '该预约无法改期' : '活动场次固定，如需改期请取消后重新报名';
+      wx.showToast({ title, icon: 'none' });
       return;
     }
     this.setData({ showRescheduleModal: true });
@@ -125,7 +128,9 @@ Page(withAppModal({
     }
 
     // 计算是否可以免费取消
-    const bookingDateTime = new Date(`${this.data.booking.date} ${this.data.booking.time}`);
+    // iOS 不认「2026-12-26 10:00」，要用斜杠；时间可能是「14:00-16:00」，只取开始
+    const startHm = (String(this.data.booking.time || '').match(/\d{1,2}:\d{2}/) || ['00:00'])[0];
+    const bookingDateTime = new Date(`${String(this.data.booking.date || '').replace(/-/g, '/')} ${startHm}`);
     const now = new Date();
     const hoursDiff = (bookingDateTime - now) / (1000 * 60 * 60);
     const canFreeCancel = hoursDiff >= 24;
@@ -161,7 +166,7 @@ Page(withAppModal({
       const result = (res && res.result) || {};
       if (result.success) {
         wx.showToast({ title: result.msg || '已取消', icon: 'success' });
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack();
         }, 1500);
       } else {

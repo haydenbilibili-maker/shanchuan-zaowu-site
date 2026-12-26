@@ -425,7 +425,9 @@ async function verifyPickup(event, openid) {
     claimedByStaff: openid
   }
 
-  await db.collection('orders').doc(order._id).update({
+  // 条件更新：扫码与退款 / 重复扫码并发时只认一次，也不把退款中的单写回已领取
+  const pickable = { _id: order._id, status: order.status, 'giftMeta.claimStatus': _.neq('claimed') }
+  const picked = await db.collection('orders').where(pickable).update({
     data: {
       status: 'received',
       receiveTime: db.serverDate(),
@@ -434,6 +436,7 @@ async function verifyPickup(event, openid) {
       pointsGrantRequestedAt: db.serverDate()
     }
   })
+  if (!updatedCount(picked)) return { success: false, msg: '订单状态已变化，请重新扫码核对' }
 
   // 领取/核销完成等同签收：按线上订单规则给下单人赠分（同一订单幂等）
   const giftGrant = await grantGiftReceiptPoints(order._id)
@@ -638,9 +641,8 @@ async function acceptGift(event, openid) {
 async function ensureGiftAddressStatusPaid(orderId) {
   if (!orderId) return
   try {
-    await db.collection('orders').doc(orderId).update({
-      data: { status: 'paid' }
-    })
+    // 只从「待填址」翻到已付款；已进入退款 / 已退款的单不能被翻回来
+    await db.collection('orders').where({ _id: orderId, status: 'paid_awaiting_address' }).update({ data: { status: 'paid' } })
   } catch (e) {
     console.error('ensureGiftAddressStatusPaid failed', orderId, e)
   }
@@ -707,6 +709,10 @@ async function submitAddress(event, openid) {
     }
     return { success: true, already: true, msg: '地址已提交' }
   }
+  // 与代填同口径：退款中 / 已退款 / 已关闭的礼赠不再收地址，否则会被写回「已付款」继续发货
+  if (!PROXY_ADDRESS_STATUS.includes(String(order.status || ''))) {
+    return { success: false, code: 'BAD_STATUS', msg: '这份礼赠当前不可填写地址，请联系送礼人确认' }
+  }
 
   const addr = event.address || {}
   const name = String(addr.name || '').trim().slice(0, 40)
@@ -736,29 +742,37 @@ async function submitAddress(event, openid) {
     'giftMeta.receiverPhoneMasked': phoneMasked
   }
 
+  // 条件写入：读到之后若已进入退款 / 过期流程，或别人刚收下，都不再覆盖
+  const openWhere = {
+    _id: order._id,
+    status: _.in(PROXY_ADDRESS_STATUS),
+    'giftMeta.addressStatus': _.neq('submitted'),
+    'giftMeta.receiverOpenid': _.or(_.exists(false), _.in(['', null, openid]))
+  }
+  let won = null
   try {
     if (order.address == null) {
       try {
-        await db.collection('orders').doc(order._id).update({
+        await db.collection('orders').where(openWhere).update({
           data: { address: _.remove() }
         })
       } catch (e0) {
         /* 字段本就不存在时忽略 */
       }
     }
-    await db.collection('orders').doc(order._id).update({ data: metaPatch })
+    won = await db.collection('orders').where(openWhere).update({ data: metaPatch })
   } catch (e) {
     const errMsg = String((e && (e.message || e.errMsg)) || '')
     console.error('submitAddress update failed', order._id, errMsg, e)
     try {
-      await db.collection('orders').doc(order._id).update({
+      await db.collection('orders').where(openWhere).update({
         data: { address: _.remove() }
       })
     } catch (eRemove) {
       /* ignore */
     }
     try {
-      await db.collection('orders').doc(order._id).update({
+      won = await db.collection('orders').where(openWhere).update({
         data: {
           status: 'paid',
           address: _.set(addressDoc),
@@ -778,6 +792,15 @@ async function submitAddress(event, openid) {
         msg: '此刻未能记下地址，请稍后再试'
       }
     }
+  }
+
+  if (!updatedCount(won)) {
+    const latest = await loadOrder(order._id)
+    const latestMeta = (latest && latest.giftMeta) || {}
+    if (latestMeta.addressStatus === 'submitted' && latestMeta.receiverOpenid === openid) {
+      return { success: true, already: true, msg: '地址已提交' }
+    }
+    return { success: false, code: 'BAD_STATUS', msg: '礼赠状态刚刚有变，请刷新后再试' }
   }
 
   // 二次确认：地址已提交则 status 必须离开 paid_awaiting_address
@@ -1180,7 +1203,12 @@ async function expireSweep(event, openid) {
       const meta = order.giftMeta || {}
       if (meta.addressStatus === 'submitted') continue
 
-      await db.collection('orders').doc(order._id).update({
+      // 条件更新：扫描到这里时受礼人可能刚好填完地址，不能再作废退款
+      const expired = await db.collection('orders').where({
+        _id: order._id,
+        status: 'paid_awaiting_address',
+        'giftMeta.addressStatus': _.neq('submitted')
+      }).update({
         data: {
           status: 'expired_refunding',
           giftMeta: {
@@ -1191,6 +1219,7 @@ async function expireSweep(event, openid) {
           cancelReason: 'gift_address_timeout'
         }
       })
+      if (!updatedCount(expired)) continue
       marked += 1
       await runGiftExpireRefund(order, { notifyOnFail: true })
     }
@@ -1270,15 +1299,15 @@ async function nudgeSweep(event, openid) {
       let patch = null
       let dayIndex = 0
       if (day >= 6 && !meta.nudgeAutoDay6) {
-        patch = { ...meta, nudgeAutoDay6: true, lastAutoNudgeAt: db.serverDate() }
+        patch = { nudgeAutoDay6: true, lastAutoNudgeAt: db.serverDate() }
         dayIndex = 6
       } else if (day >= 3 && !meta.nudgeAutoDay3) {
-        patch = { ...meta, nudgeAutoDay3: true, lastAutoNudgeAt: db.serverDate() }
+        patch = { nudgeAutoDay3: true, lastAutoNudgeAt: db.serverDate() }
         dayIndex = 3
       }
       if (!patch) continue
 
-      await db.collection('orders').doc(order._id).update({ data: { giftMeta: patch } })
+      await db.collection('orders').doc(order._id).update({ data: { giftMeta: patch } }) // 嵌套对象为合并更新，只写这两个字段
 
       const giver = order._openid || order.openid
       if (giver) {
@@ -1337,14 +1366,14 @@ async function nudgeSweep(event, openid) {
         let patch = null
         let dayIndex = 0
         if (day >= 6 && !meta.nudgeAutoDay6) {
-          patch = { ...meta, nudgeAutoDay6: true, lastAutoNudgeAt: db.serverDate() }
+          patch = { nudgeAutoDay6: true, lastAutoNudgeAt: db.serverDate() }
           dayIndex = 6
         } else if (day >= 3 && !meta.nudgeAutoDay3) {
-          patch = { ...meta, nudgeAutoDay3: true, lastAutoNudgeAt: db.serverDate() }
+          patch = { nudgeAutoDay3: true, lastAutoNudgeAt: db.serverDate() }
           dayIndex = 3
         }
         if (!patch) continue
-        await db.collection('orders').doc(order._id).update({ data: { giftMeta: patch } })
+        await db.collection('orders').doc(order._id).update({ data: { giftMeta: patch } }) // 嵌套对象为合并更新，只写这两个字段
         const giver = order._openid || order.openid
         if (giver) {
           await dispatchInAppMessage(db, {

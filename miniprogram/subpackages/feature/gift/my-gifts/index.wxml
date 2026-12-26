@@ -17,7 +17,7 @@
           </view>
           <view class="role-chip {{item.flowTab}}">{{item.roleLabel}}</view>
           <view class="voice-badge" wx:if="{{item.hasVoice}}">
-            <image class="voice-icon" src="/subpackages/feature/assets/icons/audio.png" mode="aspectFit"></image>
+            <image class="voice-icon icon-gold" src="/subpackages/feature/assets/icons/audio.png" mode="aspectFit"></image>
           </view>
         </view>
         <view class="body">

@@ -24,7 +24,7 @@
  *      年初冬至补上 2026 年那 10 天；翻页连点只认最后一次且离开页面清定时器；问博物君只填不发、闭馆不出；重触感只给首次盖戳
  *  K18 温故一题 / 我的观察 / 博物君日签卡（2026-12-07 夜）：365 天每天一道题、出自之前翻过的页（不出当天）、恰一个正确项、三项不重复、同一天同一题；
  *      观察笔记只存本机（不上云、不进日签图）；博物君里的日签卡按需加载、带超时、看日历开关、问题只预填不自动发。
- *  K17 天象（2026-12-07 夜）：北京日出日落对照天文台公布值（夏至 / 冬至 / 春分 / 秋分，容差 3 分钟）；朔望落在初一 / 十五；
+ *  K17 天象（2026-12-07 夜）：北京日出日落对照天文台公布值（夏至 / 冬至 / 春分 / 秋分，容差 1 分钟）；朔恒在初一，望按真实时刻（十五至十七）；
  *      月历每格都有节气色带、同季相邻节气深浅交替；本月昼长 1–5 月变长、7–11 月变短；日签图片天象行不压节气块
  *
  * 用法：node miniprogram/scripts/check-calendar-data.mjs [--selftest]
@@ -301,10 +301,15 @@ function check(S) {
     const REF = [[6, 21, '04:46', '19:46'], [12, 22, '07:33', '16:53'], [3, 21, '06:18', '18:26'], [9, 23, '06:02', '18:12']]
     REF.forEach(([m, d, r, st]) => {
       const t = sky.sunTimes(2027, m, d)
-      if (Math.abs(toMin(t.rise) - toMin(r)) > 3 || Math.abs(toMin(t.set) - toMin(st)) > 3) e.push(`K17 ${m} 月 ${d} 日北京日出日落 ${t.rise}/${t.set}，与公布值 ${r}/${st} 相差超过 3 分钟`)
+      if (Math.abs(toMin(t.rise) - toMin(r)) > 1 || Math.abs(toMin(t.set) - toMin(st)) > 1) e.push(`K17 ${m} 月 ${d} 日北京日出日落 ${t.rise}/${t.set}，与公布值 ${r}/${st} 相差超过 1 分钟`)
     })
-    const ph = (l) => (sky.moonPhase(l) || {}).key
-    if (ph('正月初一') !== 'new' || ph('八月十五') !== 'full' || ph('三月初七') !== '' || sky.moonPhase('')) e.push('K17 朔望应落在初一 / 十五')
+    // 望不能按农历十五推：2027 年中秋（9-15）次日才是望，12 月的望在十七
+    const nm = (d) => (sky.moonPhase(d) || {}).name
+    const MOON = [['2027-01-08', '新月'], ['2027-01-22', '满月'], ['2027-02-06', '新月'], ['2027-02-21', '满月'], ['2027-09-15', '盈凸月'], ['2027-09-16', '满月'], ['2027-12-14', '满月'], ['2027-12-20', '下弦月'], ['2027-12-31', '蛾眉月']]
+    MOON.forEach(([d, n]) => { if (nm(d) !== n) e.push(`K17 ${d} 应是${n}，实际${nm(d)}`) })
+    const all = S.data.DAYS.map((x) => ({ l: x.l, p: sky.moonPhase(`2027-${x.d.slice(0, 2)}-${x.d.slice(2)}`) }))
+    if (all.some((x) => !x.p || (x.p.key === 'new') !== /初一$/.test(x.l) || (x.p.key === 'full' && (!/十[五六七]$/.test(x.l) || x.p.lit < 0.97)))) e.push('K17 朔应恒在初一，望应在十五至十七且近乎全亮')
+    if (sky.moonPhase('') || sky.moonPhase('2028-01-01')) e.push('K17 没有数据的日期不该编月相')
     const cd = S.calData
     let noBand = 0
     let altBad = 0
@@ -434,7 +439,8 @@ if (process.argv.includes('--selftest')) {
     ['章谱少一枚', { ...S, stampBook: { ...S.stampBook, badges: (st, t) => S.stampBook.badges(st, t).slice(1) } }],
     ['集章册页面代盖', { ...S, stampsPage: S.stampsPage.replace('onGoToday() {', "onGoToday() {\n    wx.cloud.callFunction({ name: 'manageAtlas', data: { action: 'collectCalendarDay' } })") }],
     ['日出算偏', { ...S, sky: { ...S.sky, sunTimes: (y, m, d) => { const t = S.sky.sunTimes(y, m, d); return { ...t, rise: '05:30' } } } }],
-    ['朔望错位', { ...S, sky: { ...S.sky, moonPhase: (l) => { const p = S.sky.moonPhase(l); return p && p.n === 2 ? { ...p, key: 'new' } : p && p.n === 1 ? { ...p, key: '' } : p } } }],
+    ['朔望错位', { ...S, sky: { ...S.sky, moonPhase: (d) => { const p = S.sky.moonPhase(d); return p && p.key === 'new' ? { ...p, key: '' } : p } } }],
+    ['满月退回按十五推', { ...S, sky: { ...S.sky, moonPhase: (d) => (d === '2027-09-15' ? { ...S.sky.moonPhase(d), name: '满月', key: 'full' } : S.sky.moonPhase(d)) } }],
     ['色带不分段', { ...S, calData: { ...S.calData, monthGrid: (m) => { const g = S.calData.monthGrid(m); return { ...g, cells: g.cells.map((c) => (c.band ? { ...c, band: c.band.replace(/b1$/, 'b0') } : c)) } } } }],
     ['天象行压节气块', { ...S, cardSrc: S.cardSrc.replace('else outlineSeal(ctx, m, 376,', 'else outlineSeal(ctx, m, 360,') }],
     ['三候错一天', { ...S, calData: { termInfo: (d) => { const t = S.calData.termInfo(d); return d === '2027-03-21' ? { ...t, nth: 2 } : t } } }],

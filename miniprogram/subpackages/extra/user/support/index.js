@@ -560,10 +560,11 @@ Page({
 
   /** 打开「选择咨询的具体订单」面板（最近 20 单；由云函数只读返回，客户端不直读 orders） */
   async openOrderPicker() {
-    this.setData({ orderPickerOpen: true, orderPickerLoading: true, orderOptions: [], orderShown: [], orderQuery: '' });
+    this.setData({ orderPickerOpen: true, orderPickerLoading: true, orderPickerError: false, orderOptions: [], orderShown: [], orderQuery: '' });
     try {
       const res = await wx.cloud.callFunction({ name: 'getUserSession', data: { action: 'recentOrders' } });
       const out = (res && res.result) || {};
+      if (!out.success) throw new Error('recentOrders failed');
       const orders = out.orders || [];
       // 商品图换临时链接（失败就不出图，行仍可选）
       let urlMap = {};
@@ -571,7 +572,7 @@ Page({
       const rows = orderPick.toRows(orders, urlMap);
       this.setData({ orderPickerLoading: false, orderOptions: rows, orderShown: rows });
     } catch (e) {
-      this.setData({ orderPickerLoading: false, orderOptions: [], orderShown: [] });
+      this.setData({ orderPickerLoading: false, orderPickerError: true });
     }
   },
 

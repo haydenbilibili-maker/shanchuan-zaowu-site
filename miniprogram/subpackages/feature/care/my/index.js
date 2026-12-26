@@ -23,15 +23,18 @@ Page({
   },
 
   async loadList() {
-    this.setData({ loading: true, loadError: false })
+    if (this._loading) return
+    this._loading = true
+    this.setData({ loading: !this.data.specimens.length, loadError: false })
     try {
       const specimens = await loadUserSpecimens(app, { limit: 50 })
       this.setData({ specimens, loadError: false })
     } catch (e) {
       console.warn('care/my loadList', e)
-      this.setData({ specimens: [], loadError: true })
-      wx.showToast({ title: '藏品加载失败', icon: 'none' })
+      if (this.data.specimens.length) wx.showToast({ title: '藏品刷新失败，稍后再试', icon: 'none' })
+      else this.setData({ loadError: true })
     } finally {
+      this._loading = false
       this.setData({ loading: false })
       setTimeout(() => this.setData({ pageReady: true }), 50)
     }

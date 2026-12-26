@@ -333,7 +333,7 @@
         <text class="gift-note">{{termGift.note}}</text>
         <text class="gift-go">{{termGift.product ? '以这件藏品礼赠 ›' : '去礼赠挑一件 ›'}}</text>
       </view>
-      <image class="gift-img" wx:if="{{termGift.product && termGift.product.image}}" src="{{termGift.product.image}}" mode="aspectFill" data-list="gift" binderror="onRelImgError" />
+      <shan-img ext-class="gift-img" wx:if="{{termGift.product && termGift.product.image}}" src="{{termGift.product.image}}" mode="aspectFill" data-list="gift" bind:error="onRelImgError" />
     </view>
 
     <!-- 馆藏里的它：同种在前，同类在后，照实标注。只露一件，其余点开才出；交节日让位给节气礼盒，一屏只推一样东西 -->
@@ -341,7 +341,7 @@
       <text class="related-t">馆藏里的它</text>
       <block wx:for="{{related}}" wx:key="_id">
         <view class="rel-item" wx:if="{{index === 0 || relatedAll}}" data-id="{{item._id}}" bindtap="onOpenProduct" hover-class="tap-press-soft" hover-stay-time="80">
-          <image class="rel-img" src="{{item.image}}" mode="aspectFill" lazy-load wx:if="{{item.image}}" data-index="{{index}}" binderror="onRelImgError" />
+          <shan-img ext-class="rel-img" src="{{item.image}}" mode="aspectFill" wx:if="{{item.image}}" data-index="{{index}}" bind:error="onRelImgError" />
           <view class="rel-img rel-img-empty" wx:else></view>
           <view class="rel-body">
             <text class="rel-tag {{item.tagKin ? 'is-kin' : ''}}">{{item.tag}}</text>
@@ -404,7 +404,7 @@
       </view>
       <view class="pick-grid" wx:if="{{monthPicks.length}}">
         <view class="pick" wx:for="{{monthPicks}}" wx:key="_id" data-id="{{item._id}}" bindtap="onOpenProduct" hover-class="tap-press-soft" hover-stay-time="80">
-          <image class="pick-img" src="{{item.image}}" mode="aspectFill" lazy-load wx:if="{{item.image}}" data-index="{{index}}" data-list="month" binderror="onRelImgError" />
+          <shan-img ext-class="pick-img" src="{{item.image}}" mode="aspectFill" wx:if="{{item.image}}" data-index="{{index}}" data-list="month" bind:error="onRelImgError" />
           <view class="pick-img rel-img-empty" wx:else></view>
           <text class="pick-title">{{item.title}}</text>
           <text class="pick-price" wx:if="{{item.price}}">¥{{item.price}}</text>

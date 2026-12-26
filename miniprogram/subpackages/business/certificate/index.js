@@ -1,6 +1,7 @@
 // pages/certificate/index.js
 const app = getApp();
 const db = wx.cloud.database();
+const { leaveLater } = require('../../../utils/util')
 const { ensureOpenId, canAccessOrder, denyOrderAccess } = require('../../../utils/orderScope');
 const { buildGuideUrl, resolveCareCategory } = require('../utils/careDefaults');
 const { resolveCareContext } = require('../utils/careHelper');
@@ -136,7 +137,7 @@ Page({
       if (!canAccessOrder(order, openid)) {
         wx.showToast({ title: '无权查看此证书', icon: 'none' });
         this.setData({ isMinting: false });
-        setTimeout(() => wx.navigateBack(), 1500);
+        leaveLater(this, () => wx.navigateBack(), 1500);
         return;
       }
 

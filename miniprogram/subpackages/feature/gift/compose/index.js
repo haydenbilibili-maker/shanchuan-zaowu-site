@@ -1,5 +1,6 @@
 // 礼赠编排页 · 先付后填址主路径骨架（支付半接通现有结算）
 const db = wx.cloud.database()
+const { leaveLater } = require('../../../../utils/util')
 const { getFirstImage } = require('../../../../utils/util')
 const { navigateToConfirmOrder } = require('../../../../utils/checkout')
 const {
@@ -684,7 +685,7 @@ Page({
       if (!flags.showGift) {
         toastGiftClosed()
         this.setData({ checking: false, allowed: false })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: '/pages/category/index' })
           })
@@ -716,7 +717,7 @@ Page({
     } catch (e) {
       toastGiftClosed()
       this.setData({ checking: false, allowed: false, loading: false })
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => wx.switchTab({ url: '/pages/category/index' })
         })

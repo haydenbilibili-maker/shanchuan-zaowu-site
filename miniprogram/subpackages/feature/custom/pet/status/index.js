@@ -84,7 +84,9 @@ Page({
       this.setData({ loading: false, loadError: true, missingId: true })
       return
     }
-    this.setData({ loading: true, loadError: false })
+    // 返回与操作后刷新时，已显示的工单留着，不整页换成「加载中」
+    const had = !!this.data.order
+    this.setData({ loading: !had, loadError: false })
     try {
       const res = await wx.cloud.callFunction({
         name: 'petMemorialOrder',
@@ -93,13 +95,13 @@ Page({
       const order = res.result && res.result.order
       if (!order) {
         wx.showToast({ title: '工单不存在', icon: 'none' })
-        this.setData({ loading: false, loadError: true })
+        this.setData({ loading: false, loadError: true, order: null })
         return
       }
       this.applyOrder(order)
     } catch (e) {
-      wx.showToast({ title: '工单加载失败', icon: 'none' })
-      this.setData({ loading: false, loadError: true })
+      wx.showToast({ title: had ? '工单刷新失败，稍后再试' : '工单加载失败', icon: 'none' })
+      this.setData({ loading: false, loadError: !had })
     }
   },
 

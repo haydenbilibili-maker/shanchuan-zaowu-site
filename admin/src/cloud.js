@@ -420,12 +420,13 @@ export const getCollectionData = async (collectionName, options = {}) => {
 };
 
 /**
- * 拉取集合并在客户端排序（仅 CDN SDK，不回退 bundle）
+ * 拉取集合并在客户端排序（仅 CDN SDK，不回退 bundle）。
+ * 读取失败默认抛出：吞成空数组会让列表显示「暂无数据」，并让「先查重再写入」误判为没有记录。
  */
 export const fetchCollectionSorted = async (collectionName, options = {}) => {
-  const { limit = 500, sortFn, where, throwOnError = false } = options;
+  const { limit = 500, sortFn, where, orderBy, throwOnError = true } = options;
   try {
-    let rows = await fetchCollectionLimit(collectionName, { limit, where });
+    let rows = await fetchCollectionLimit(collectionName, { limit, where, orderBy });
     if (sortFn && rows.length) {
       rows = [...rows].sort(sortFn);
     }

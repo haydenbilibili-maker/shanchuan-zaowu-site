@@ -429,7 +429,7 @@ function selftest() {
     { name: '过期判据只看开始时间', file: EXP, from: 'const cut = hm[1] || hm[0]', to: 'const cut = hm[0]', expect: '结束时间' },
     { name: '云函数副本漂移', file: `${CB}/activityExpiry.js`, from: 'const TZ = 8 * 3600 * 1000', to: 'const TZ = 8 * 3600 * 1000 // drift', expect: '逐字' },
     { name: '首页查询去掉日期条件', file: HOME, from: 'where({ status, date: _.gte(todayKey()) })', to: 'where({ status })', expect: '首页' },
-    { name: '门店页兜底分支去掉日期条件', file: STORE_JS, from: "where({ status: 'open', date: db.command.gte(todayKey()) }).orderBy('date', 'asc').limit(30)", to: "where({ status: 'open' }).orderBy('date', 'asc').limit(30)", expect: '门店页' },
+    { name: '门店页兜底分支去掉日期条件', file: STORE_JS, from: "where({ status: 'open', date: db.command.gte(todayKey()) }).orderBy('date', 'asc'), 60)", to: "where({ status: 'open' }).orderBy('date', 'asc'), 60)", expect: '门店页' },
     { name: '预约页不传 activityId', file: BOOK_JS, from: '        activityId: item._id\n', to: '\n', expect: 'activityId' },
     { name: '预约页满员不拦', file: BOOK_JS, from: "if (item.status !== 'open' || item._full)", to: "if (item.status !== 'open')", expect: '名额已满' },
     { name: '搜索不滤过期', file: SEARCH_JS, from: '(actRes.data || []).filter((a) => !isActivityExpired(a))', to: '(actRes.data || [])', expect: '搜索' },

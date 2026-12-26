@@ -42,7 +42,7 @@
                 v-model="row.threshold" 
                 :min="0" 
                 size="small"
-                @change="updateLevel(row)"
+                @change="updateLevelInline(row)"
               />
             </template>
           </el-table-column>
@@ -55,7 +55,7 @@
                 :step="0.01"
                 :precision="2"
                 size="small"
-                @change="updateLevel(row)"
+                @change="updateLevelInline(row)"
               />
               <span style="margin-left: 5px; color: #999;">
                 ({{ formatDiscount(row.discountRate) }})
@@ -68,7 +68,7 @@
                 v-model="row.icon" 
                 placeholder="图标路径"
                 size="small"
-                @change="updateLevel(row)"
+                @change="updateLevelInline(row)"
               />
             </template>
           </el-table-column>
@@ -245,11 +245,27 @@ const updateLevel = async (level) => {
     }
   } catch (error) {
     console.error('更新等级失败:', error)
+    throw error
+  }
+}
+
+/** 表格内直接改动的保存：失败必须提示并还原成库里的值，不能让页面停在「看起来已改」 */
+const updateLevelInline = async (level) => {
+  try {
+    await updateLevel(level)
+  } catch (error) {
+    ElMessage.error('保存失败，已恢复原值：' + (error?.message || '请重试'))
+    await loadLevels()
   }
 }
 
 // 新增等级
 const addLevel = () => {
+  // 等级没读出来时新增会从 1 级算起，覆盖已有的 1 级配置
+  if (!levels.value.length) {
+    ElMessage.warning('等级配置还没加载成功，请先刷新')
+    return
+  }
   const maxLevel = levels.value.length > 0 
     ? Math.max(...levels.value.map(l => l.level)) 
     : 0
@@ -264,7 +280,7 @@ const addLevel = () => {
   }
   
   levels.value.push(newLevel)
-  updateLevel(newLevel)
+  updateLevelInline(newLevel)
 }
 
 // 编辑等级权益
@@ -296,8 +312,8 @@ const saveLevelBenefits = async () => {
           .map(remapBirthdayBenefitText)
           .filter(Boolean)
       }
-      levels.value[index] = { ...editingLevel.value }
       await updateLevel(editingLevel.value)
+      levels.value[index] = { ...editingLevel.value }
       ElMessage.success('权益配置已保存')
       levelDialogVisible.value = false
     }

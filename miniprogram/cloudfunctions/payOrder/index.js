@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
+const _ = db.command
 
 /** 云环境 ID，与 app.js 中 wx.cloud.init env 一致；接入真实支付时在云开发控制台配置商户号 */
 const ENV_ID = process.env.TCB_ENV || process.env.SCF_NAMESPACE || 'cloud1-8gnkty5bfff9f0bf'
@@ -126,6 +127,7 @@ function buildFreshOrderNo(order) {
  * 每次发起支付前刷新商户订单号，避免二次支付 OUT_TRADE_NO_USED
  * 导致空 package，客户端再误报缺 total_fee。
  * payCallback 按 orders.orderNo === outTradeNo 查找，必须同步更新 orderNo。
+ * 换掉的旧单号全部留在 outTradeNoHistory：旧预支付单仍可能付款成功，回调要能找回这张订单。
  */
 async function rotateOrderNoForPay(orderId, order) {
   const attempt = (Number(order.payAttempt) || 0) + 1
@@ -137,6 +139,7 @@ async function rotateOrderNoForPay(orderId, order) {
       payAttempt: attempt,
       previousOrderNo,
       outTradeNo: orderNo,
+      outTradeNoHistory: _.push([orderNo]),
       updateTime: db.serverDate()
     }
   })

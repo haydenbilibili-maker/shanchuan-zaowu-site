@@ -54,6 +54,10 @@ exports.main = async (event, context) => {
     try {
       const exist = await db.collection('point_records').where({ dedupeKey }).limit(1).get()
       if (exist.data && exist.data.length) {
+        // 上次扣分后没兑成（已退回）：不能当作「已兑换」告诉顾客成功
+        if (exist.data[0].status === 'reverted') {
+          return { success: false, code: 'REQUEST_REVERTED', msg: '上次兑换没有成功，积分已退回，请重新兑换' }
+        }
         return { success: true, duplicated: true, msg: '该权益已兑换，未重复扣分' }
       }
     } catch (e) {
@@ -133,7 +137,18 @@ exports.main = async (event, context) => {
 
     // 2) 扣积分
     if (userDocId) {
-      await db.collection('users').doc(userDocId).update({ data: { usedPoints: _.inc(cost) } })
+      // 已用积分自读取后没变才扣：同时发起多笔兑换时，不会拿同一份余额各扣一次
+      const spent = await db.collection('users').where({
+        _id: userDocId,
+        usedPoints: userRes.data[0].usedPoints == null ? _.in([null]) : userRes.data[0].usedPoints
+      }).update({ data: { usedPoints: _.inc(cost) } })
+      if (!spent || !spent.stats || spent.stats.updated !== 1) {
+        if (recordId) {
+          await db.collection('point_records').doc(recordId)
+            .update({ data: { status: 'reverted', title: `兑换未完成 · ${title}` } }).catch(() => {})
+        }
+        return { success: false, code: 'BALANCE_CHANGED', msg: '积分刚刚有变动，请重新兑换' }
+      }
     } else {
       await db.collection('users').add({
         data: { _openid: openid, usedPoints: cost, bonusPoints: 0, createTime: db.serverDate() }

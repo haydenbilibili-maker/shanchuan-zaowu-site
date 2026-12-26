@@ -7,6 +7,14 @@ cloud.init({
 
 const db = cloud.database();
 
+/** 预约开始时刻：日期时间都是北京时间（云函数默认 UTC，直接 new Date 会差 8 小时）；没写时间按当天 0 点 */
+function bookingStartMs(date, time) {
+  const d = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(String(date || '').trim());
+  if (!d) return NaN;
+  const t = /(\d{1,2}):(\d{2})/.exec(String(time || '')) || [];
+  return Date.UTC(+d[1], +d[2] - 1, +d[3], +(t[1] || 0) - 8, +(t[2] || 0));
+}
+
 /**
  * 取消预约
  * @param {Object} event - 事件参数
@@ -42,9 +50,7 @@ exports.main = async (event, context) => {
     }
 
     // 4. 检查取消规则（提前X小时可免费取消）
-    const bookingDateTime = new Date(`${booking.date} ${booking.time}`);
-    const now = new Date();
-    const hoursDiff = (bookingDateTime - now) / (1000 * 60 * 60);
+    const hoursDiff = (bookingStartMs(booking.date, booking.time) - Date.now()) / (1000 * 60 * 60);
     
     const FREE_CANCEL_HOURS = 24; // 提前24小时可免费取消
     const canFreeCancel = hoursDiff >= FREE_CANCEL_HOURS;
@@ -113,7 +119,10 @@ exports.main = async (event, context) => {
 
     return {
       success: true,
-      msg: canFreeCancel ? '取消成功，全额退款' : `取消成功，退款${refundAmount.toFixed(2)}元（扣除手续费${cancelFee.toFixed(2)}元）`,
+      // 免费预约没有款项，不提退款
+      msg: !(booking.price > 0)
+        ? '预约已取消'
+        : canFreeCancel ? '取消成功，全额退款' : `取消成功，退款${refundAmount.toFixed(2)}元（扣除手续费${cancelFee.toFixed(2)}元）`,
       refundAmount: refundAmount,
       cancelFee: cancelFee
     };

@@ -83,7 +83,8 @@ Page(withAppModal({
       this.applyGuestAddressState()
       return
     }
-    this.setData({ loading: true, needLogin: false })
+    // 已有地址时原地更新，返回本页不闪「加载地址…」
+    this.setData({ loading: !this.data.addresses.length, needLogin: false })
     try {
       const result = await this.callManageAddress({ action: 'list' })
       if (isLocalLoggedOut()) {
@@ -283,16 +284,18 @@ Page(withAppModal({
       return
     }
 
-    await this.saveAddressPayload({
+    const saved = await this.saveAddressPayload({
       name: form.name.trim(),
       phone: form.phone.trim(),
       region: form.region,
       detail: form.detail.trim()
     }, !!form.setAsDefault)
 
-    this.setData({ showManualForm: false })
+    // 没存成功就留着表单，不让顾客重填
+    if (saved) this.setData({ showManualForm: false })
   },
 
+  /** @returns {Promise<boolean>} 是否已存到账号里 */
   async saveAddressPayload(raw, asDefault) {
     this.setData({ saving: true })
     wx.showLoading({ title: '保存中…', mask: true })
@@ -309,43 +312,22 @@ Page(withAppModal({
       if (result.success) {
         wx.showToast({ title: '已保存', icon: 'success' })
         this.loadAddresses()
-        return
+        return true
       }
 
-      throw new Error(result.msg || '保存失败')
+      wx.showToast({ title: result.msg || '保存失败，请稍后重试', icon: 'none', duration: 2500 })
+      return false
     } catch (e) {
       wx.hideLoading()
       this.setData({ saving: false })
       console.error('saveAddressPayload', e)
 
-      const entry = {
-        _id: `local_${Date.now()}`,
-        name: (raw.name || raw.userName || '').trim(),
-        phone: (raw.phone || raw.telNumber || '').trim(),
-        region: Array.isArray(raw.region)
-          ? raw.region.filter(Boolean)
-          : [raw.provinceName, raw.cityName, raw.countyName].filter(Boolean),
-        detail: (raw.detail || raw.detailInfo || '').trim(),
-        isDefault: asDefault || this.data.addresses.length === 0
-      }
-
-      if (entry.name && entry.phone && entry.detail) {
-        let list = [...this.data.addresses]
-        if (entry.isDefault) {
-          list = list.map((a) => ({ ...a, isDefault: false }))
-        }
-        list.unshift(entry)
-        this.saveLocalAddresses(list)
-        this.setData({ addresses: list })
-        wx.showToast({ title: '已保存（本地）', icon: 'success' })
-        return
-      }
-
       wx.showToast({
-        title: '保存失败，请稍后重试',
+        title: '没存上，请检查网络后再试',
         icon: 'none',
         duration: 2500
       })
+      return false
     }
   },
 
@@ -355,7 +337,7 @@ Page(withAppModal({
       wx.showToast({ title: '地址信息缺失', icon: 'none' })
       return
     }
-    wx.showLoading({ title: '设置中…' })
+    wx.showLoading({ title: '设置中…', mask: true })
     try {
       const result = await this.callManageAddress({ action: 'setDefault', addressId: id })
       wx.hideLoading()

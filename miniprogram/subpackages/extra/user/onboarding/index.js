@@ -388,10 +388,11 @@ Page({
   },
 
   async loadSession() {
-    const session = await ensureSession(app)
+    const session = await ensureSession(app).catch(() => ({}))
     if (!session.success || !session.user) {
       const prefilled = resolvePrefillNickName(app)
-      if (prefilled) this.setData({ nickName: prefilled })
+      // 账号没查到也能授权继续，别让说明一直停在「正在确认账号…」
+      this.setData({ nickName: prefilled || this.data.nickName, heroDesc: '勾选协议并授权手机号即可继续。' })
       return
     }
     const u = session.user
@@ -728,7 +729,8 @@ Page({
           success: true,
           registerGift: payload.registerGift || {},
           reward: payload.reward || {},
-          user: payload.user
+          user: payload.user,
+          isNewUser: payload.isNewUser
         }
       }
     }

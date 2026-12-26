@@ -27,6 +27,9 @@ function withResume(list, map) {
   })
 }
 
+/** 一次至少凑够几条再停：双列三行，保证能滑动、能触底 */
+const ENOUGH = 6
+
 const TYPE_LABELS = {
   all: '全部',
   craft: '制作过程',
@@ -76,7 +79,7 @@ Page({
   },
 
   onReachBottom() {
-    if (!this.data.loading && !this.data.noMore) {
+    if (!this.data.loading && !this.data.noMore && !this.data.loadError) {
       this.loadVideos(false)
     }
   },
@@ -87,63 +90,56 @@ Page({
     })
   },
 
-  // 加载视频列表
+  /**
+   * 加载视频列表。refresh = 从第一页重取。
+   * 类型是按标题 / 标签在本机判的，一页里可能一条都不是所选类型 —— 接着往后翻，凑够一屏或到底为止；
+   * 只认最后一次发起的请求，加载途中换分类不会留下空白页。
+   */
   async loadVideos(refresh = false) {
-    if (refresh) {
-      this.setData({ page: 1, noMore: false, videos: [] })
-    }
-
-    if (this.data.loading) return
-    this.setData({ loading: true })
+    if (!refresh && this.data.loading) return
+    const seq = this._seq = (this._seq || 0) + 1
+    this.setData({ loading: true, loadError: false })
 
     try {
-      const { activeCategory, page, pageSize } = this.data
-      
-      // 构建查询条件
-      let query = {
-        videoUrl: _.exists(true),
-        status: 'published'
+      const { activeCategory, pageSize } = this.data
+      let page = refresh ? 1 : this.data.page
+      let noMore = false
+      const picked = []
+      while (!noMore && picked.length < ENOUGH) {
+        const res = await db.collection('articles')
+          .where({ videoUrl: _.exists(true), status: 'published' })
+          .orderBy('_createTime', 'desc')
+          .skip((page - 1) * pageSize)
+          .limit(pageSize)
+          .get()
+        if (seq !== this._seq) return
+        const rows = ((res && res.data) || []).map((item) => this._mapVideo(item))
+        picked.push(...rows.filter((item) => activeCategory === 'all' || item.videoType === activeCategory))
+        page += 1
+        noMore = rows.length < pageSize
       }
-      
-      // 根据分类筛选（这里可以根据视频的category或tags来判断）
-      // 暂时通过tags或category来判断视频类型
-      
-      const res = await db.collection('articles')
-        .where(query)
-        .orderBy('_createTime', 'desc')
-        .skip((page - 1) * pageSize)
-        .limit(pageSize)
-        .get()
 
-      const mapped = ((res && res.data) || []).map(item => {
-        const videoType = this.getVideoType(item)
-        const images = Array.isArray(item.images) ? item.images : []
-        return {
-          ...item,
-          coverImage: item.coverImage || images[0] || FALLBACK_COVER,
-          stats: item.stats || { views: 0, likes: 0 },
-          videoType,
-          typeLabel: TYPE_LABELS[videoType] || '标本展示',
-          duration: item.duration || '00:00',
-          playCount: item.playCount || (item.stats && item.stats.views) || 0
-        }
-      })
-      const picked = activeCategory === 'all'
-        ? mapped
-        : mapped.filter((item) => item.videoType === activeCategory)
       const videos = withResume(picked, readResume())
-
-      this.setData({
-        videos: refresh ? videos : this.data.videos.concat(videos),
-        page: page + 1,
-        noMore: mapped.length < pageSize,
-        loading: false,
-        loadError: false
-      })
+      this.setData({ videos: refresh ? videos : this.data.videos.concat(videos), page, noMore, loading: false })
     } catch (e) {
+      if (seq !== this._seq) return
       console.error('加载视频失败:', e)
-      wx.showToast({ title: '加载失败', icon: 'none' })
+      this._retryRefresh = refresh
       this.setData({ loading: false, loadError: true })
+    }
+  },
+
+  _mapVideo(item) {
+    const videoType = this.getVideoType(item)
+    const images = Array.isArray(item.images) ? item.images : []
+    return {
+      ...item,
+      coverImage: item.coverImage || images[0] || FALLBACK_COVER,
+      stats: item.stats || { views: 0, likes: 0 },
+      videoType,
+      typeLabel: TYPE_LABELS[videoType] || '标本展示',
+      duration: item.duration || '00:00',
+      playCount: item.playCount || (item.stats && item.stats.views) || 0
     }
   },
 
@@ -173,7 +169,7 @@ Page({
     const category = e.currentTarget.dataset.category
     if (category === this.data.activeCategory) return
     
-    this.setData({ activeCategory: category })
+    this.setData({ activeCategory: category, videos: [], noMore: false })
     this.loadVideos(true)
   },
 
@@ -197,7 +193,7 @@ Page({
   },
 
   retryLoad() {
-    this.loadVideos(true)
+    this.loadVideos(this._retryRefresh || !this.data.videos.length)
   },
 
   onShareAppMessage() { return pageShareAppMessage('山海造物 · 影像', '/subpackages/content/videos/index') },

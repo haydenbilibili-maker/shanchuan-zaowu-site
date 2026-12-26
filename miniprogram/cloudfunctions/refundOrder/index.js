@@ -115,7 +115,36 @@ async function notifyGiftReceiverRefund(order, orderId) {
   })
 }
 
+/** 退款执行超过这个时长仍未收尾，视为中断，允许重新执行 */
+const REFUND_RUN_STALE_MS = 60 * 1000
+
+/**
+ * 退款执行入口：先条件更新占位，同一订单同一时刻只有一次在退
+ * （连点、两位店长同时点、审批与直退并行，都只有一次真正退款、加回库存）。
+ */
 async function executeRefund(orderId, order, openid, actorMeta, options = {}) {
+  const startedAt = order.refundRunAt ? new Date(order.refundRunAt).getTime() : 0
+  if (startedAt && Date.now() - startedAt < REFUND_RUN_STALE_MS) {
+    return { success: false, code: 'REFUND_RUNNING', msg: '退款正在处理，请稍后刷新查看' }
+  }
+  const runNo = Number(order.refundRunNo) || 0
+  const claim = await db.collection('orders').where({
+    _id: orderId,
+    status: order.status,
+    refundRunNo: order.refundRunNo == null ? _.exists(false) : order.refundRunNo
+  }).update({ data: { refundRunNo: runNo + 1, refundRunAt: db.serverDate() } })
+  if (!claim || !claim.stats || claim.stats.updated !== 1) {
+    return { success: false, code: 'REFUND_RUNNING', msg: '退款正在处理，请稍后刷新查看' }
+  }
+  try {
+    return await runRefund(orderId, order, openid, actorMeta, options)
+  } finally {
+    await db.collection('orders').doc(orderId).update({ data: { refundRunAt: _.remove() } })
+      .catch((e) => console.warn('refundOrder release claim failed', orderId, e && e.message))
+  }
+}
+
+async function runRefund(orderId, order, openid, actorMeta, options = {}) {
   let split = calcRefundYuan(order)
   if (options.forceFullRefund) {
     const paid = split.paid
@@ -144,7 +173,8 @@ async function executeRefund(orderId, order, openid, actorMeta, options = {}) {
   let wxRefundResult = null
 
   if (isWechatPaid) {
-    if (!SUB_MCH_ID || !order.orderNo) {
+    const paidOutTradeNo = order.paidOutTradeNo || order.orderNo
+    if (!SUB_MCH_ID || !paidOutTradeNo) {
       return {
         success: false,
         msg: '退款未开通，请稍后重试或联系门店',
@@ -155,16 +185,28 @@ async function executeRefund(orderId, order, openid, actorMeta, options = {}) {
     if (wxRefundFen > wxTotalFee) {
       return { success: false, msg: '微信退款额异常', code: 'INVALID_WX_REFUND' }
     }
-    refundNo = `REF${String(order.orderNo).slice(-12)}${Date.now()}`.slice(0, 32)
+    // 退款单号固定（单号 + 金额）：重试沿用同一个，微信侧幂等，不会退两次
+    refundNo = `REF${String(paidOutTradeNo).slice(-20)}${wxRefundFen}`.slice(0, 32)
     try {
       wxRefundResult = await cloud.cloudPay.refund({
         envId: ENV_ID,
         subMchId: SUB_MCH_ID,
-        outTradeNo: order.orderNo,
+        outTradeNo: paidOutTradeNo,
         outRefundNo: refundNo,
         totalFee: wxTotalFee,
         refundFee: wxRefundFen
       })
+      // 微信业务失败不抛错、只在返回体里写 FAIL（如商户余额不足）：不能当成已退
+      const failed = ['returnCode', 'resultCode'].some((k) => wxRefundResult && wxRefundResult[k] && wxRefundResult[k] !== 'SUCCESS')
+      if (!wxRefundResult || failed) {
+        const reason = (wxRefundResult && (wxRefundResult.errCodeDes || wxRefundResult.returnMsg || wxRefundResult.errCode)) || '无返回'
+        console.error('cloudPay.refund rejected:', orderId, wxRefundResult)
+        return {
+          success: false,
+          msg: `微信未受理退款：${reason}。订单仍为退款中，处理后可再次执行`,
+          code: 'REFUND_REJECTED'
+        }
+      }
       refundMock = false
     } catch (payErr) {
       console.error('cloudPay.refund failed:', payErr)
@@ -210,7 +252,16 @@ async function executeRefund(orderId, order, openid, actorMeta, options = {}) {
     console.error('wallet refund failed after wechat refund', orderId, walletResult)
   }
 
-  for (const item of order.products || []) {
+  // 定金单从未占过库存：退款不加回，改为作废对应定金意向（否则退了定金仍可抵尾款）
+  const isDeposit = order.orderType === 'deposit' || order.source === 'deposit'
+  if (isDeposit && order.depositIntentId) {
+    await db.collection('deposit_intents').where({
+      _id: order.depositIntentId,
+      status: _.in(['deposit_paid', 'awaiting_balance'])
+    }).update({ data: { status: 'cancelled', note: '定金已退款', updateTime: db.serverDate() } })
+      .catch((e) => console.error('定金退款后作废意向失败', order.depositIntentId, e && e.message))
+  }
+  for (const item of isDeposit ? [] : order.products || []) {
     await restoreStock(db, _, item.id, item.skuId || '', item.count || 1)
   }
 
@@ -464,7 +515,11 @@ async function requestRefundByBuyer(orderId, openid, note, evidence) {
     updateData.pickupReturnStoreName = order.storeName || ''
   }
 
-  await db.collection('orders').doc(orderId).update({ data: updateData })
+  // 条件更新：读到之后状态若已被发货 / 签收改动，按新状态重新申请，不覆盖
+  const applied = await db.collection('orders').where({ _id: orderId, status: order.status }).update({ data: updateData })
+  if (!applied || !applied.stats || applied.stats.updated !== 1) {
+    return { success: false, msg: '订单状态已变化，请刷新后重新申请' }
+  }
 
   return {
     success: true,
@@ -807,7 +862,8 @@ exports.main = async (event) => {
     }
 
     const admin = await isUserAdmin(db, openid, { adminOpsKey })
-    const fromApproval = !!(event && event._fromApproval)
+    // 「审批已通过」只认审批中心的云函数互调；小程序直调自带该字段不算数，否则可绕过上级审批
+  const fromApproval = !!(event && event._fromApproval) && isNonClientSource()
 
     let staffActor = null
     if (!admin) {

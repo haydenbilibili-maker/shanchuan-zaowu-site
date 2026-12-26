@@ -143,7 +143,7 @@ function monthGrid(month, notes) {
       jieqi: d.j || '',
       band: bandOf(d.t),
       note: !!(notes && notes[d.d]),
-      moon: (moonPhase(d.l) || {}).key || ''
+      moon: (moonPhase(dateOfIndex(i)) || {}).key || ''
     })
   })
   // 本月昼长：月初 → 月末，长了还是短了

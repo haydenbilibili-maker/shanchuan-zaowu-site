@@ -789,7 +789,7 @@ function checks(s) {
       /bindtap="onFrameTap"[\s\S]*?<view class="frame-cta" aria-hidden="true">[\s\S]*?<\/view>\n  <\/view>\n\n  <view class="actions">/.test(s.identifyWxml))
 
   // R2-2 搜索：相关推荐图片失败退回占位块；标签不再重复「换个词试试」
-  const relImgs = s.searchWxml.match(/wx:if="\{\{item\.image && !item\.imgBroken\}\}"[\s\S]*?binderror="onRelatedImgError"/g) || []
+  const relImgs = s.searchWxml.match(/wx:if="\{\{item\.image && !item\.imgBroken\}\}"[\s\S]*?bind:?error="onRelatedImgError"/g) || []
   add('R2-2 搜索相关卡两处图片都有 binderror 并按 imgBroken 退占位',
     relImgs.length === 2 && /imgBroken`\]: true/.test(methodBody(s.searchJs, 'onRelatedImgError')))
   add('R2-2 搜索相关区标签为「相近线索」', /<text class="related-label">相近线索<\/text>/.test(s.searchWxml))
@@ -1337,7 +1337,7 @@ if (process.argv.includes('--selftest')) {
     ['最近鉴定缩略图去掉 binderror', 'identifyWxml', (t) => t.replace(' binderror="onRecentThumbError"', '')],
     ['鉴定台多一颗实心金', 'identifyWxss', (t) => t.replace('.album-link {\n', '.album-link {\n  background: var(--brass-400);\n')],
     ['框外又加回拍照按钮', 'identifyWxml', (t) => t.replace('<view class="actions">\n', '<view class="actions">\n    <button class="btn primary" bindtap="onTakePhoto" disabled="{{busy}}">拍照鉴定</button>\n')],
-    ['搜索相关卡图片去掉 binderror', 'searchWxml', (t) => t.replace('binderror="onRelatedImgError"', '')],
+    ['搜索相关卡图片去掉 binderror', 'searchWxml', (t) => t.replace('bind:error="onRelatedImgError"', '')],
     ['搜索相关标签改回「换个词试试」', 'searchWxml', (t) => t.replace('<text class="related-label">相近线索</text>', '<text class="related-label">换个词试试</text>')],
     ['立即购买去按压态', 'detailWxml', (t) => t.replace('bindtap="handleBuyNow" hover-class="tap-press" hover-stay-time="80"', 'bindtap="handleBuyNow"')],
     ['底栏重新放回定制', 'detailWxml', (t) => t.replace('<view class="add-cart-btn" bindtap="handleBuy"', '<view class="custom-btn"><text class="btn-sub">定制</text></view>\n      <view class="add-cart-btn" bindtap="handleBuy"')],

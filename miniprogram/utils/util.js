@@ -123,7 +123,22 @@ const resolveShareImage = async (src) => {
   }
 }
 
+/**
+ * 提示几百毫秒后再离开当前页（toast → 返回 / 跳转）。
+ * 到点时顾客可能已经自己返回或去了别的页，那就什么也不做，不替他再退一步。
+ * 按栈顶路由判断，回包晚于离开（onUnload 之后才排上）也拦得住。
+ */
+function leaveLater(page, go, ms) {
+  return setTimeout(() => {
+    const stack = getCurrentPages()
+    const top = stack[stack.length - 1]
+    if (top && page && page.route && top.route !== page.route) return
+    go()
+  }, ms)
+}
+
 module.exports = {
+  leaveLater,
   formatTime,
   getFirstImage,
   batchTempFileURLs,

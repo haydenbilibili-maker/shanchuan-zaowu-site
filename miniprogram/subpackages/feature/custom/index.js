@@ -1,4 +1,6 @@
 // subpackages/feature/custom/index.js
+const { leaveLater } = require('../../../utils/util')
+const { pagedGet } = require('../../../utils/pagedGet')
 const imageUrl = require('../../../utils/imageUrl')
 const db = wx.cloud.database()
 const _ = db.command
@@ -105,7 +107,7 @@ Page({
     if (!flags.showSpecimenCustom) {
       this.setData({ loading: false, entryBlocked: true })
       toastSpecimenCustomClosed()
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => wx.switchTab({ url: '/pages/atelier/index' })
         })
@@ -300,24 +302,20 @@ Page({
       if (this.data.activeCategory) {
         where.category = this.data.activeCategory
       }
-      const res = await db.collection('products')
-        .where(where)
-        .orderBy('createTime', 'desc')
-        .limit(40)
-        .get()
-      const products = res.data || []
+      const products = await pagedGet(() => db.collection('products').where(where).orderBy('createTime', 'desc'), 40)
       // 缩略图：云文件 ID 必须换 https（custom 的 wxml 直绑 images[0]）
       const withCover = products.map((p) => (p ? {
         ...p,
         images: (Array.isArray(p.images) ? p.images : []).map((u) => imageUrl.thumbUrl(u))
       } : p))
       this.setData({
+        productsError: false,
         products: withCover,
         filteredProducts: this.applyProductFilter(withCover, this.data.searchKeyword)
       })
     } catch (e) {
       console.error('loadProducts', e)
-      this.setData({ products: [], filteredProducts: [] })
+      this.setData({ products: [], filteredProducts: [], productsError: true })
     }
   },
 

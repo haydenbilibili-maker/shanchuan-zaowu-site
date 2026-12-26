@@ -11,6 +11,7 @@ Page({
   data: {
     statusBarHeight: 0,
     loading: true,
+    loadError: false,
     allowed: true,
     canApply: true,
     orders: []
@@ -38,21 +39,23 @@ Page({
   },
 
   async loadOrders() {
-    this.setData({ loading: true })
+    // 从详情页返回时旧列表留着，不再闪一次骨架
+    this.setData({ loading: !this.data.orders.length, loadError: false })
     try {
       const res = await wx.cloud.callFunction({
         name: 'petMemorialOrder',
         data: { action: 'list' }
       })
-      const list = (res.result && res.result.list) || []
+      if (!res.result || !res.result.success) throw new Error((res.result && res.result.msg) || 'list failed')
+      const list = res.result.list || []
       this.setData({
         loading: false,
         orders: list.map(mapOrderListItem).filter(Boolean)
       })
     } catch (e) {
       console.error('loadOrders', e)
-      this.setData({ loading: false, orders: [] })
-      wx.showToast({ title: '工单加载失败', icon: 'none' })
+      if (this.data.orders.length) wx.showToast({ title: '工单刷新失败，稍后再试', icon: 'none' })
+      this.setData({ loading: false, loadError: !this.data.orders.length })
     }
   },
 

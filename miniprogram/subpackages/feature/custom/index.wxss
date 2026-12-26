@@ -352,6 +352,7 @@ view, text, image { box-sizing: border-box; }
 .product-price { font-family: var(--font-mono); font-size: var(--fs-26); color: var(--brass-200); }
 
 .empty-hint { padding: 60rpx; text-align: center; font-size: var(--fs-26); color: var(--color-text-secondary, #A09A90); }
+.empty-hint-act { color: var(--color-primary, #C4A76C); }
 
 /* —— 第 2 步：工作台 —— */
 .workbench {

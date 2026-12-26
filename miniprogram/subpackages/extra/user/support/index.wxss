@@ -650,6 +650,7 @@ page {
 .hero-order-x { flex-shrink: 0; font-size: var(--fs-20); color: var(--color-text-secondary, #A09A90); padding: 0 4rpx; }
 
 .order-picker-body { max-height: 60vh; padding: 0 0 24rpx; }
+.order-picker-act { color: var(--color-primary, #C4A76C); }
 .order-picker-tip { padding: 24rpx; font-size: var(--fs-22); color: var(--color-text-secondary, #A09A90); }
 /* 选择咨询订单（2026-11-26 二改：按商品认单） */
 .op-sheet { padding-bottom: env(safe-area-inset-bottom); }

@@ -1,5 +1,6 @@
 // 鉴定结果页：云库记录展示；支持小程序码 scene 扫码进入与纠错反馈
 const app = getApp()
+const { leaveLater } = require('../../../../utils/util')
 const { inferCollectionCategory } = require('../../utils/speciesCategory')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { normalizeProfile, needsProfileEnrich } = require('../../utils/speciesProfile')
@@ -139,7 +140,7 @@ Page({
 
     if (options.mock === '1') {
       wx.showToast({ title: '请拍照或选图进行鉴定', icon: 'none' })
-      setTimeout(() => wx.redirectTo({ url: '/subpackages/feature/identify/index' }), 800)
+      leaveLater(this, () => wx.redirectTo({ url: '/subpackages/feature/identify/index' }), 800)
       return
     }
 

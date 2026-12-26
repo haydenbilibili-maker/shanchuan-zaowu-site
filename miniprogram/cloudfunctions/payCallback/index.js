@@ -186,12 +186,26 @@ exports.main = async (event) => {
       )
       .limit(1)
       .get()
-    if (!orderRes.data.length) {
+    let order = orderRes.data[0]
+    if (!order) {
+      // 顾客重新拉起支付后单号已换，但付的是上一张预支付单：按历史单号找回，不能当成查无此单
+      const usedRes = await db
+        .collection('orders')
+        .where(
+          _.or([
+            { previousOrderNo: outTradeNo },
+            { outTradeNoHistory: outTradeNo }
+          ])
+        )
+        .limit(1)
+        .get()
+      order = usedRes.data[0]
+    }
+    if (!order) {
       console.error('payCallback: order not found', outTradeNo)
       return { errcode: 0, errmsg: 'SUCCESS' }
     }
 
-    const order = orderRes.data[0]
     const callbackFen = resolveCallbackPayFen(event)
     const expectedFen = resolveExpectedPayFen(order)
     // 回调未带金额时，此前 `callbackFen != null &&` 会**整段跳过核对**（静默放行）。
@@ -214,11 +228,25 @@ exports.main = async (event) => {
 
     const transactionId = event.transactionId || event.transaction_id || ''
 
-    if (transactionId) {
+    if (transactionId && order.wxTransactionId && order.wxTransactionId !== transactionId && order.paidOutTradeNo) {
+      // 同一订单两张预支付单都付了款：保留首笔凭据（退款要用），多付的一笔单独留痕待人工退回
+      console.error('payCallback: 同一订单重复付款，需人工退回', order._id, outTradeNo, transactionId)
+      const known = (order.duplicatePayments || []).some((p) => p && p.transactionId === transactionId)
+      if (!known) {
+        await db.collection('orders').doc(order._id).update({
+          data: {
+            duplicatePayments: _.push([{ outTradeNo, transactionId, fen: callbackFen }]),
+            manualRefundRequired: true
+          }
+        })
+      }
+    } else if (transactionId) {
       await db.collection('orders').doc(order._id).update({
         data: {
           wxTransactionId: transactionId,
-          wxPayMode: 'wechat'
+          wxPayMode: 'wechat',
+          // 实际付款的商户单号：orderNo 可能在回调到达前又换过，退款必须用这一个
+          paidOutTradeNo: outTradeNo
         }
       })
     }

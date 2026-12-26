@@ -643,10 +643,11 @@ export async function callCdnFunction(name, data = {}) {
  * 匿名客户端单次常被截断为 20 条：用 skip 循环凑满请求量。
  */
 export async function fetchCollectionLimit(collectionName, options = {}) {
-  const { limit = 500, where = null, batchSize = 20 } = options
+  // orderBy: [{ field, direction }]。条数可能超过 limit 的集合必须传，否则拿到的是最早的一批，新记录会消失
+  const { limit = 500, where = null, batchSize = 20, orderBy = [] } = options
   const maxRows = Math.max(0, parseInt(limit, 10) || 0)
   if (!maxRows) return []
-  if (shouldProxyRead(collectionName)) return secureQueryAll(collectionName, { where, maxRows })
+  if (shouldProxyRead(collectionName)) return secureQueryAll(collectionName, { where, orderBy, maxRows })
   const db = await getCdnDatabase()
   const pageSize = Math.min(Math.max(parseInt(batchSize, 10) || 20, 1), 100)
 
@@ -655,6 +656,7 @@ export async function fetchCollectionLimit(collectionName, options = {}) {
   while (all.length < maxRows) {
     let query = db.collection(collectionName)
     if (where) query = query.where(where)
+    orderBy.forEach((o) => { query = query.orderBy(o.field, o.direction || 'desc') })
     const take = Math.min(pageSize, maxRows - all.length)
     const res = await query.skip(skip).limit(take).get()
     const batch = res.data || []

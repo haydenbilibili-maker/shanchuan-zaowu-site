@@ -6,6 +6,7 @@ const {
   MBTI_OPTIONS,
   ZODIAC_OPTIONS
 } = require('../../../../utils/profileConstants')
+const { leaveLater } = require('../../../../utils/util')
 const { zodiacFromBirthday, calcProfileScore, buildInterestChips, sanitizeNickName } = require('../../../../utils/profileHelper')
 const { ensureSession, fetchUserSession, clearLocalSession } = require('../../../../utils/userSession')
 const { pickAvatarImage, avatarExtFromPath, toastAvatarPickError } = require('../../../../utils/pickAvatar')
@@ -704,7 +705,7 @@ Page({
       wx.vibrateShort({ type: 'light' })
       wx.showToast({ title: '已保存', icon: 'success', duration: 800 })
       // 保存成功后回到「我的」Tab（tabBar 须用 switchTab）
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.switchTab({
           url: '/pages/user/index',
           fail: () => wx.reLaunch({ url: '/pages/user/index' })

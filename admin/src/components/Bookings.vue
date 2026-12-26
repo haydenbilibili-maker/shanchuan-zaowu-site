@@ -262,6 +262,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { Stamp, Refresh } from '@element-plus/icons-vue'
 import { safeWarn } from '../utils/safeStorage.js'
+import { beijingDate } from '../utils/timeMs.js'
 import {
   fetchCollectionLimit,
   fetchCollectionWhere,
@@ -348,7 +349,7 @@ const waitStatusLabel = (s) => WAIT_STATUS[s]?.text || s
 const waitStatusType = (s) => WAIT_STATUS[s]?.type || 'info'
 
 const todayCount = computed(() => {
-  const today = new Date().toISOString().split('T')[0]
+  const today = beijingDate()
   return list.value.filter(b => b.date === today).length
 })
 const pendingCheckIn = computed(() => list.value.filter(b => b.status === 'confirmed').length)
@@ -378,9 +379,11 @@ const refresh = async () => {
       if (statusFilter.value !== 'all') where.status = statusFilter.value
       if (typeFilter.value) where.type = typeFilter.value
 
-      let rows = Object.keys(where).length
-        ? await fetchCollectionWhere('bookings', where, 500)
-        : await fetchCollectionLimit('bookings', { limit: 500 })
+      let rows = await fetchCollectionLimit('bookings', {
+        limit: 500,
+        where: Object.keys(where).length ? where : null,
+        orderBy: [{ field: 'createTime', direction: 'desc' }],
+      })
 
       if (dateRange.value && dateRange.value.length === 2) {
         const [start, end] = dateRange.value
@@ -423,9 +426,14 @@ const convertWait = async (row) => {
 
 const cancelWait = (row) => {
   ElMessageBox.confirm(`取消 ${row.name} 的候补？`, '取消候补', { type: 'warning' }).then(async () => {
-    await cdnUpdate('waitlist', row._id, { status: 'cancelled', cancelTime: Date.now() })
-    ElMessage.success('已取消')
-    refresh()
+    // 写操作单独 try/catch（同 cancelBooking：别让真实失败被「用户取消」吞掉）
+    try {
+      await cdnUpdate('waitlist', row._id, { status: 'cancelled', cancelTime: Date.now() })
+      ElMessage.success('已取消')
+      refresh()
+    } catch (e) {
+      ElMessage.error('取消失败：' + (e?.message || '请重试'))
+    }
   }).catch((e) => {
       if (e !== 'cancel' && e !== 'close') console.error('确认框异常', e)
     })

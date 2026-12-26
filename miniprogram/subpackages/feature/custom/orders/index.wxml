@@ -17,6 +17,8 @@
     <view class="ui-sk-card" wx:for="{{[1,2,3]}}" wx:key="*this" aria-hidden="true"><view class="ui-sk-line wide"></view><view class="ui-sk-line"></view><view class="ui-sk-line bar"></view></view>
   </view>
 
+  <empty-state wx:elif="{{loadError}}" tone="error" title="方案和订单没有取回来" desc="请检查网络后重试，已保存的内容不受影响" action="重新加载" bind:action="loadAll" />
+
   <block wx:else>
     <view class="section" wx:if="{{drafts.length}}">
       <text class="section-label">我的方案</text>
@@ -35,7 +37,7 @@
       </view>
     </view>
 
-    <view class="section">
+    <view class="section" wx:if="{{drafts.length || orders.length}}">
       <text class="section-label">定制订单</text>
       <block wx:if="{{orders.length}}">
         <view

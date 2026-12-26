@@ -152,7 +152,8 @@ async function loadProduct(productId, skuId, snapshot) {
           (Array.isArray(prod.images) && prod.images[0]) || prod.cover || prod.image || ''
       }
       if (!latinName) latinName = prod.latinName || ''
-      if (!(productPrice > 0)) productPrice = Number(prod.price) || 0
+      // 价格只认商品库：客户端快照可被改小，定金与尾款都会跟着变
+      productPrice = Number(prod.price) || 0
       stock = parseInt(prod.stock, 10)
       if (Number.isNaN(stock)) stock = 0
       if (Array.isArray(prod.skus) && prod.skus.length) {

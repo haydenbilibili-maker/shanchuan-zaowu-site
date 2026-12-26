@@ -232,7 +232,7 @@ Page(withAppModal({
       const openid = await ensureOpenId(app);
       if (!openid) {
         this.setData({ loading: false });
-        denyOrderAccess();
+        denyOrderAccess(this);
         return;
       }
 
@@ -247,7 +247,7 @@ Page(withAppModal({
 
       if (!canAccessOrder(data, openid)) {
         this.setData({ loading: false });
-        denyOrderAccess();
+        denyOrderAccess(this);
         return;
       }
 
@@ -284,7 +284,9 @@ Page(withAppModal({
       if (discountAmt < 0) discountAmt = 0;
 
       // 格式化为 2025.11.22
-      const dateStr = dateObj.toLocaleDateString().replace(/\//g, '.');
+      // 不用 toLocaleDateString：各机型的年月日顺序不同
+      const dateStr = [dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate()]
+        .map((n) => String(n).padStart(2, '0')).join('.');
       const orderNoTail = data.orderNo ? String(data.orderNo).slice(-6) : String(data._id || '').slice(-6);
       const serialNo = `ARC-${orderNoTail || '------'}-${dateObj.getFullYear()}`;
 
@@ -717,8 +719,10 @@ Page(withAppModal({
 
     } catch (err) {
       console.error('订单加载失败', err);
-      this.setData({ loading: false, loadError: true, _openTrackOnLoad: false });
-      wx.showToast({ title: '档案读取失败', icon: 'none' });
+      // 已经看着这张订单时，刷新失败只提示，不把整页换成失败态
+      const kept = !!(this.data.order && this.data.order._id);
+      this.setData({ loading: false, loadError: !kept, _openTrackOnLoad: false });
+      wx.showToast({ title: kept ? '没能更新，请稍后下拉刷新' : '档案读取失败', icon: 'none' });
       wx.hideNavigationBarLoading();
     }
   },
@@ -807,7 +811,7 @@ Page(withAppModal({
       danger: true
     }).then(async (res) => {
       if (!res.confirm) return;
-      wx.showLoading({ title: '取消中…' });
+      wx.showLoading({ title: '取消中…', mask: true });
       try {
         const result = await wx.cloud.callFunction({
           name: 'cancelOrder',
@@ -989,6 +993,8 @@ Page(withAppModal({
         const willShowCard = this.data.certRole !== 'giver';
         const care = await confirmReceiptOnOrder(this.data.order._id, orderSnapshot, { prompt: !willShowCard });
         await this.loadOrderDetail(this.data.order._id);
+        // 先收起等待框再提示：hideLoading 会把后弹的 toast 一起关掉
+        wx.hideLoading();
         const points = (care && care.pointsGranted) || 0;
         if (this.data.order.status === 'received' && this.data.certRole !== 'giver') {
           // 亲手签收：旅程「抵达」站当场落「已达」印 + 一张入藏卡（积分写进卡里，不再另弹 toast）
@@ -1016,9 +1022,8 @@ Page(withAppModal({
         }
       } catch (err) {
         console.error(err);
-        wx.showToast({ title: '操作失败，请重试', icon: 'none' });
-      } finally {
         wx.hideLoading();
+        wx.showToast({ title: '操作失败，请重试', icon: 'none' });
       }
     });
   },
@@ -1043,6 +1048,8 @@ Page(withAppModal({
       wx.showToast({ title: '订单信息缺失', icon: 'none' });
       return;
     }
+    // 提交后回来要看到「售后中」，不能还停在可申请
+    this._refreshOnShow = true;
     wx.navigateTo({
       url: `/subpackages/business/aftersale-apply/index?id=${order._id}`,
       fail: () => wx.showToast({ title: '无法打开申请页', icon: 'none' })
@@ -1402,6 +1409,7 @@ Page(withAppModal({
   goFillGiftAddress() {
     const id = this.data.orderId || (this.data.order && this.data.order._id);
     if (!id) return;
+    this._refreshOnShow = true;
     wx.navigateTo({
       url: `/subpackages/feature/gift/address/index?orderId=${encodeURIComponent(id)}`
     });
@@ -1411,6 +1419,7 @@ Page(withAppModal({
   goGiftPickupClaim() {
     const id = this.data.orderId || (this.data.order && this.data.order._id);
     if (!id) return;
+    this._refreshOnShow = true;
     wx.navigateTo({
       url: `/subpackages/feature/gift/success/index?orderId=${id}`
     });

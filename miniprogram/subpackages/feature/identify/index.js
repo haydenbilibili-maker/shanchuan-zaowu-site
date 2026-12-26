@@ -1,4 +1,5 @@
 // AI 鉴定入口：拍照 / 相册 → 云函数 identifySpecimen（DashScope 真实识别）
+const { leaveLater } = require('../../../utils/util')
 const { compressToMaxSize, isAllowedImage } = require('../utils/identifyImage')
 const { identifyFailureCopy } = require('../utils/identifyFailure')
 const { trackBehavior } = require('../../../utils/trackBehavior')
@@ -104,7 +105,7 @@ Page({
     if (!flags.showAiIdentify) {
       this.setData({ entryBlocked: true })
       toastAiIdentifyClosed()
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => wx.switchTab({ url: '/pages/category/index' })
         })

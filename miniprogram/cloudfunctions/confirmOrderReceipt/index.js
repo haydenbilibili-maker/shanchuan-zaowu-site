@@ -138,7 +138,8 @@ exports.main = async (event) => {
       return { success: false, msg: '当前订单状态不可确认收货' }
     }
 
-    await db.collection('orders').doc(orderId).update({
+    // 条件更新：读到 shipped 之后若已转售后 / 退款，不能再被改回已签收
+    const signed = await db.collection('orders').where({ _id: orderId, status: 'shipped' }).update({
       data: {
         status: 'received',
         receiveTime: db.serverDate(),
@@ -146,6 +147,9 @@ exports.main = async (event) => {
         pointsGrantRequestedAt: db.serverDate()
       }
     })
+    if (!signed || !signed.stats || signed.stats.updated !== 1) {
+      return { success: false, msg: '订单状态已变化，请刷新后查看' }
+    }
 
     // 确认收货后按门店同规则赠分（best-effort，不阻塞签收）
     const grant = await grantReceiptPoints(orderId)

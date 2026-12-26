@@ -339,7 +339,8 @@
   <view class="state-block">
     <text class="state-title">礼笺未能开启</text>
     <text class="muted">{{errorMsg || '链接已失效，或这份礼已另有去处'}}</text>
-    <view hover-class="tap-press" hover-stay-time="80" class="btn-ghost state-cta" bindtap="later">回到首页</view>
+    <view hover-class="tap-press" hover-stay-time="80" class="btn-ghost state-cta" wx:if="{{canRetry}}" bindtap="retryOpen">再试一次</view>
+    <view hover-class="tap-press" hover-stay-time="80" class="btn-ghost state-cta" wx:else bindtap="later">回到首页</view>
   </view>
 </view>
 

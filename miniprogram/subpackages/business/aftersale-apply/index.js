@@ -1,5 +1,6 @@
 const app = getApp();
 const db = wx.cloud.database();
+const { leaveLater } = require('../../../utils/util')
 const { ensureOpenId, isOrderOwnedBy, denyOrderAccess } = require('../../../utils/orderScope');
 const { openAppModal } = require('../../../utils/appModal')
 const { pageShareAppMessage } = require('../../../utils/brandShareCard')
@@ -18,6 +19,7 @@ Page({
   data: {
     loading: true,
     ready: false,
+    loadError: false,
     orderId: '',
     orderNo: '',
     needsEvidence: false,
@@ -39,7 +41,7 @@ Page({
     const orderId = String((options && (options.id || options.orderId)) || '').trim();
     if (!orderId) {
       wx.showToast({ title: '缺少订单', icon: 'none' });
-      setTimeout(() => wx.navigateBack({ fail: () => {} }), 400);
+      leaveLater(this, () => wx.navigateBack({ fail: () => {} }), 400);
       return;
     }
     this.setData({ orderId });
@@ -47,14 +49,14 @@ Page({
   },
 
   async loadOrder(orderId) {
-    this.setData({ loading: true, ready: false });
+    this.setData({ loading: true, ready: false, loadError: false });
     try {
       await ensureOpenId(app);
       const res = await db.collection('orders').doc(orderId).get();
       const order = res.data;
       const openid = (app.globalData && app.globalData.openid) || '';
       if (!order || !isOrderOwnedBy(order, openid)) {
-        denyOrderAccess();
+        denyOrderAccess(this);
         return;
       }
       const check = canUserRequestRefund(order);
@@ -109,9 +111,12 @@ Page({
       wx.setNavigationBarTitle({ title: needsEvidence || storeReturn ? '售后申请' : '退款申请' });
     } catch (err) {
       console.error('aftersale-apply load', err);
-      this.setData({ loading: false });
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      this.setData({ loading: false, loadError: true });
     }
+  },
+
+  retryLoad() {
+    this.loadOrder(this.data.orderId);
   },
 
   onNoteInput(e) {
@@ -177,9 +182,17 @@ Page({
     wx.previewImage({ current: urls[idx], urls });
   },
 
+  /** 已传成功的文件记下来：提交失败重试时，不让顾客把几十兆的视频再传一遍 */
+  _uploaded(local, fileID) {
+    this._uploadedIds = this._uploadedIds || {};
+    if (fileID) this._uploadedIds[local] = fileID;
+    return this._uploadedIds[local] || '';
+  },
+
   async uploadVideo() {
     const local = this.data.videoLocalPath;
     if (!local) return '';
+    if (this._uploaded(local)) return this._uploaded(local);
     const openid = await ensureOpenId(app);
     const oid = String(openid || 'guest').slice(-8);
     const extMatch = /\.(\w+)(\?|$)/.exec(local);
@@ -187,7 +200,7 @@ Page({
     const cloudPath = `aftersale/${oid}/${Date.now()}_unbox.${ext}`;
     const up = await wx.cloud.uploadFile({ cloudPath, filePath: local });
     if (!up || !up.fileID) throw new Error('开箱视频上传失败');
-    return up.fileID;
+    return this._uploaded(local, up.fileID);
   },
 
   async uploadImages() {
@@ -197,10 +210,14 @@ Page({
     const oid = String(openid || 'guest').slice(-8);
     const fileIds = [];
     for (let i = 0; i < locals.length; i += 1) {
+      if (this._uploaded(locals[i])) {
+        fileIds.push(this._uploaded(locals[i]));
+        continue;
+      }
       const cloudPath = `aftersale/${oid}/${Date.now()}_${i}.jpg`;
       const up = await wx.cloud.uploadFile({ cloudPath, filePath: locals[i] });
       if (!up || !up.fileID) throw new Error('图片上传失败');
-      fileIds.push(up.fileID);
+      fileIds.push(this._uploaded(locals[i], up.fileID));
     }
     return fileIds;
   },
@@ -245,8 +262,9 @@ Page({
         wx.showToast({ title: result.msg || '提交失败', icon: 'none' });
         return;
       }
-      wx.showToast({ title: result.msg || '已提交', icon: 'success' });
-      setTimeout(() => {
+      // 带对勾的 toast 只显示 7 个字，说明会被截断
+      wx.showToast({ title: result.msg || '已提交', icon: 'none', duration: 2000 });
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => {
             wx.redirectTo({
@@ -254,7 +272,7 @@ Page({
             });
           }
         });
-      }, 500);
+      }, 1200);
     } catch (err) {
       console.error('aftersale submit', err);
       wx.hideLoading();

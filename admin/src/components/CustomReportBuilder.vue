@@ -394,7 +394,10 @@ const buildRealReportData = async (startDate, endDate) => {
 
   const [orders, users, products, finance] = await Promise.all([
     needOrders
-      ? excludeExchangeOrders(await fetchCollectionLimit('orders', { limit: REPORT_ORDER_LIMIT }))
+      ? excludeExchangeOrders(await fetchCollectionLimit('orders', {
+        limit: REPORT_ORDER_LIMIT,
+        orderBy: [{ field: 'createTime', direction: 'desc' }],
+      }))
       : Promise.resolve([]),
     needUsers
       ? fetchCollectionLimit('users', { limit: REPORT_USER_LIMIT })

@@ -6,6 +6,7 @@ const { pickPackagePhotos, DEFAULT_MAX_PHOTOS } = require('./orderSummary')
 const {
   resolveDeliveryId,
   looksLikePlaceholderTracking,
+  normalizeTracking,
   syncWxExpress,
   logisticsPatchFromSync,
   probeAccessToken,
@@ -1721,7 +1722,7 @@ exports.main = async (event) => {
     return { success: false, code: access.code, msg: access.msg }
   }
 
-  const tracking = String(trackingNumber || '').trim().replace(/\s/g, '')
+  const tracking = normalizeTracking(trackingNumber)
 
   // 发货包装图片（可选）：**归一化一次，后面所有分支都用这一份**。
   // 为什么提到 approval 分支之前：敏感发货要写入审批 payload 并等超管放行，
@@ -1789,7 +1790,8 @@ exports.main = async (event) => {
       return { success: false, msg: '订单缺少买家信息，无法通知' }
     }
 
-    const fromApproval = !!(event && event._fromApproval)
+    // 「审批已通过」只认审批中心的云函数互调；小程序直调自带该字段不算数，否则可绕过上级审批
+  const fromApproval = !!(event && event._fromApproval) && isNonClientSource()
     const actor = access.actor || {
       openid: openid || 'admin_web',
       workspaceRole: access.via === 'admin' ? 'super_admin' : '',

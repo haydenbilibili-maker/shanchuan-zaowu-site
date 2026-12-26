@@ -6,6 +6,47 @@ cloud.init({
 });
 
 const db = cloud.database();
+const { getDefaultRules, isDateClosed, slotCapacity } = require('./bookingRules');
+
+const SLOT_TYPES = ['museum_visit', 'custom_confirm', 'pet_intake'];
+
+/** 预约开始时刻：日期时间都是北京时间（云函数默认 UTC，直接 new Date 会差 8 小时） */
+function bookingStartMs(date, time) {
+  const d = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(String(date || '').trim());
+  const t = /(\d{1,2}):(\d{2})/.exec(String(time || ''));
+  if (!d || !t) return NaN;
+  return Date.UTC(+d[1], +d[2] - 1, +d[3], +t[1] - 8, +t[2]);
+}
+
+/** 与 createBooking 同口径：闭馆日与时段名额（不计本单自己）；规则读取失败不拦 */
+async function slotProblem(booking, bookingId, date, time) {
+  if (!SLOT_TYPES.includes(booking.type) || !booking.storeId) return '';
+  try {
+    const res = await db.collection('store_booking_rules').where({ storeId: booking.storeId }).limit(1).get();
+    const defaults = getDefaultRules(booking.storeId);
+    const row = (res.data && res.data[0]) || {};
+    const rules = {
+      ...defaults,
+      ...row,
+      visitSlots: row.visitSlots && row.visitSlots.length ? row.visitSlots : defaults.visitSlots,
+      weekendClosed: false
+    };
+    if (isDateClosed(rules, date)) return '所选日期不可预约';
+    const usedRes = await db.collection('bookings').where({
+      storeId: booking.storeId,
+      date,
+      time,
+      status: db.command.in(['confirmed', 'pending'])
+    }).limit(200).get();
+    const used = (usedRes.data || [])
+      .filter((b) => b._id !== bookingId)
+      .reduce((n, b) => n + (Number(b.people) || 1), 0);
+    if (used + (Number(booking.people) || 1) > slotCapacity(rules, time)) return '该时段名额已满，请选择其他时间';
+  } catch (e) {
+    console.warn('updateBooking slot check skipped', e && e.message);
+  }
+  return '';
+}
 
 /**
  * 更新预约（改期）
@@ -43,17 +84,21 @@ exports.main = async (event, context) => {
     }
 
     // 4. 验证时间（不能改到过去的时间）
-    const newDateTime = new Date(`${newDate} ${newTime}`);
-    const now = new Date();
-    if (newDateTime <= now) {
+    if (!(bookingStartMs(newDate, newTime) > Date.now())) {
       return { success: false, msg: '不能改到过去的时间' };
     }
 
-    // 5. 检查新时间段的可用性（可选，根据业务需求）
-    // 这里可以添加库存检查逻辑
+    // 活动 / 课程场次固定，改期会变成一张不存在的场次票，名额也对不上
+    if (booking.activityId) {
+      return { success: false, msg: '活动场次固定，如需改期请取消后重新报名' };
+    }
 
-    // 6. 更新预约
-    await db.collection('bookings').doc(bookingId).update({
+    // 5. 新时段的闭馆与名额校验
+    const problem = await slotProblem(booking, bookingId, newDate, newTime);
+    if (problem) return { success: false, msg: problem };
+
+    // 6. 更新预约（条件更新：已取消 / 已核销的不再改）
+    const upd = await db.collection('bookings').where({ _id: bookingId, status: 'confirmed' }).update({
       data: {
         date: newDate,
         time: newTime,
@@ -68,6 +113,10 @@ exports.main = async (event, context) => {
         })
       }
     });
+
+    if (!upd || !upd.stats || upd.stats.updated !== 1) {
+      return { success: false, msg: '该预约无法修改' };
+    }
 
     // 7. 发送改期提醒（云端互调用 cloud.callFunction；云函数里没有 wx 全局）。按 bookingId 读库里已改好的日期时间；失败只记日志
     try {

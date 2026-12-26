@@ -244,14 +244,7 @@
                   product-id="{{item._id}}"
                   size="thumb"
                 >
-                  <image
-                    wx:if="{{item.image && !item.imgBroken}}"
-                    src="{{item.image}}"
-                    mode="aspectFit"
-                    lazy-load
-                    binderror="onResultImgError"
-                    data-index="{{index}}"
-                  ></image>
+                  <shan-img wx:if="{{item.image && !item.imgBroken}}" ext-class="ac-img-el" src="{{item.image}}" mode="aspectFit" mark="{{false}}" bind:error="onResultImgError" data-index="{{index}}" />
                   <view class="ac-img-ph" wx:else></view>
                 </sensitive-blur-gate>
               </view>
@@ -320,14 +313,7 @@
                     product-id="{{item._id}}"
                     size="thumb"
                   >
-                    <image
-                      wx:if="{{item.image && !item.imgBroken}}"
-                      src="{{item.image}}"
-                      mode="aspectFit"
-                      lazy-load
-                      binderror="onRelatedImgError"
-                      data-index="{{index}}"
-                    ></image>
+                    <shan-img wx:if="{{item.image && !item.imgBroken}}" ext-class="ac-img-el" src="{{item.image}}" mode="aspectFit" mark="{{false}}" bind:error="onRelatedImgError" data-index="{{index}}" />
                     <view class="ac-img-ph" wx:else></view>
                   </sensitive-blur-gate>
                 </view>
@@ -418,14 +404,7 @@
                       product-id="{{item._id}}"
                       size="thumb"
                     >
-                      <image
-                        wx:if="{{item.image && !item.imgBroken}}"
-                        src="{{item.image}}"
-                        mode="aspectFit"
-                        lazy-load
-                        binderror="onRelatedImgError"
-                        data-index="{{index}}"
-                      ></image>
+                      <shan-img wx:if="{{item.image && !item.imgBroken}}" ext-class="ac-img-el" src="{{item.image}}" mode="aspectFit" mark="{{false}}" bind:error="onRelatedImgError" data-index="{{index}}" />
                       <view class="ac-img-ph" wx:else></view>
                     </sensitive-blur-gate>
                   </view>

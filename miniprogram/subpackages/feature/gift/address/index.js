@@ -1,3 +1,4 @@
+const { leaveLater } = require('../../../../utils/util')
 const { openAppModal } = require('../../../../utils/appModal')
 const {
   fetchContentDisplayFlags,
@@ -37,7 +38,7 @@ Page({
       const { flags } = await fetchContentDisplayFlags()
       if (!flags.showGift) {
         toastGiftClosed()
-        setTimeout(() => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) }), 400)
+        leaveLater(this, () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) }), 400)
         return
       }
       this.setData({ ready: true })
@@ -81,7 +82,9 @@ Page({
 
   async submit() {
     if (this.data.submitting) return
-    const { name, phone, region, detail } = this.data
+    const { phone, region } = this.data
+    const name = String(this.data.name || '').trim()
+    const detail = String(this.data.detail || '').trim()
     if (!name || !phone || !detail || region.length < 2) {
       wx.showToast({ title: '请把去处写完整', icon: 'none' })
       return
@@ -123,6 +126,13 @@ Page({
         showCancel: false,
         confirmColor: '#C4A76C',
         success: () => {
+          // 从礼笺页来的退回那一页（它会自己换成最新状态）；再开一张会让返回键落到「还没填地址」的旧页
+          const stack = getCurrentPages()
+          const prev = stack[stack.length - 2]
+          if (prev && prev.route === 'subpackages/feature/gift/receive/index') {
+            wx.navigateBack()
+            return
+          }
           wx.redirectTo({
             url: `/subpackages/feature/gift/receive/index?orderId=${this.data.orderId}&token=${this.data.token}`
           })

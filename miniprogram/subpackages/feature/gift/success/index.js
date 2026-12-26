@@ -2,6 +2,7 @@ const {
   fetchContentDisplayFlags,
   toastGiftClosed
 } = require('../../../../utils/contentDisplayFlags')
+const { leaveLater } = require('../../../../utils/util')
 const { drawMemberQr } = require('../../utils/qrCanvas')
 const { requestGiftSubscribe, giftSubscribeSkipHint } = require('../../utils/giftSubscribe')
 const { formatDuration, createGiftPlayer, ensureInnerAudioOption } = require('../giftVoice')
@@ -156,6 +157,8 @@ Page({
   onHide() {
     // 离开页面必须停：否则语音会在订单页/后台继续响（收礼页同一口径）
     if (this._voicePlayer) this._voicePlayer.pause()
+    // 转发也会触发 onHide：停笔时把全文写出来，回来不留半截话
+    this.finishTyping()
     this._stopType()
   },
 
@@ -189,11 +192,13 @@ Page({
   },
 
   async bootstrap() {
+    if (this.data.errorMsg) this.setData({ errorMsg: '' })
+    const seen = this.data.ready
     try {
       const { flags } = await fetchContentDisplayFlags()
       if (!flags.showGift) {
         toastGiftClosed()
-        setTimeout(() => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) }), 400)
+        leaveLater(this, () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/user/index' }) }), 400)
         return
       }
       if (!this._orderId) {
@@ -305,7 +310,8 @@ Page({
         token: gift.shareToken || '',
         claimLink: gift.claimMode === 'link',
         cardBodyFull: cardBody,
-        cardBody: '',
+        // 填完地址重新取数时不再从头打一遍字
+        cardBody: seen ? cardBody : '',
         cardSignature,
         hasVoice,
         voiceDurationLabel: hasVoice ? formatDuration(voiceDuration) : '',
@@ -356,7 +362,7 @@ Page({
 
       // 礼笺逐字显示（产品负责人：文字跳出时给打字机音效）。
       // 在 setData 之后启动，避免「先整段闪一下再从头打」。
-      this._startType(cardBody)
+      if (!seen) this._startType(cardBody)
 
       requestGiftSubscribe(deliveryType === 'invite_address' ? 'nudge' : 'fulfill')
         .then((sub) => {
@@ -509,7 +515,7 @@ Page({
 
   async nudge() {
     if (!this._orderId) return
-    wx.showLoading({ title: '轻声提醒中…' })
+    wx.showLoading({ title: '轻声提醒中…', mask: true })
     try {
       await requestGiftSubscribe('nudge')
       const res = await wx.cloud.callFunction({

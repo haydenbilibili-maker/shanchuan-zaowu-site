@@ -118,11 +118,12 @@ exports.main = async (event) => {
     }
 
     const hasWxPayEvidence = !!(order.wxTransactionId || order.wxPayMode === 'wechat')
-    const hasWalletFullPay = order.wxPayMode === 'wallet' || (
+    // 全额钱包：只认「扣款仍在」，不能只看 wxPayMode（回账后该标记可能残留）
+    const hasWalletFullPay =
+      (order.walletDebitStatus === 'held' || order.walletDebitStatus === 'consumed') &&
       Number(order.walletPaidFen) > 0 &&
-      order.paymentBreakdown &&
+      !!order.paymentBreakdown &&
       Number(order.paymentBreakdown.wxpayFen) === 0
-    )
 
     // 无支付凭证时：
     // - 全额钱包已扣：可履约
@@ -150,7 +151,10 @@ exports.main = async (event) => {
       }
     }
 
-    const result = await fulfillOrder(db, _, orderId, openid, { source: 'confirmPayment' })
+    const result = await fulfillOrder(db, _, orderId, openid, {
+      source: 'confirmPayment',
+      ...(hasWalletFullPay && !hasWxPayEvidence ? { claimWhere: { walletDebitStatus: order.walletDebitStatus } } : {})
+    })
     if (result && result.manualRefundRequired) {
       return {
         success: false,

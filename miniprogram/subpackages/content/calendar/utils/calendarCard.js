@@ -191,7 +191,7 @@ function paintPoster(ctx, day, w, h, opt = {}) {
   ctx.fillText(`农历${day.lunar} · ${day.ganzhiYear}`, m, 328)
   // 天象一行（北京）：月相 · 日出 · 日落
   const sun = sunTimes(2027, day.month, day.day)
-  const moon = moonPhase(day.lunar)
+  const moon = moonPhase(day.date)
   ctx.fillStyle = BRASS
   ctx.font = '400 14px sans-serif'
   ctx.fillText(`${moon ? moon.name + ' · ' : ''}日出 ${sun.rise} · 日落 ${sun.set}`, m, 354)

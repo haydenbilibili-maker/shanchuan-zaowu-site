@@ -12,7 +12,7 @@ const { decoratePetOrder, sortPetOrders } = require('../utils/petMemorialNotice'
 const { createPetMemorialActions } = require('./petMemorialActions');
 const { buildCategoryDoc } = require('../utils/categoryDefaults');
 const { loadCategoryPickerTree, buildCategoryManageTree, resolveCanonicalRootName, fetchProductCountsByCategoryId } = require('../../../utils/categoryTree');
-const { parseTrackingFromScan, normalizeTrackingInput } = require('../utils/shipHelper');
+const { parseTrackingFromScan, normalizeTrackingInput, trackingPatch } = require('../utils/shipHelper');
 const { guardManagerPage } = require('../../../utils/managerAuth');
 // 需求 28：祈福墙的商品级开关。载入时用 isWishWallProduct 回填"当前实际是否挂墙"
 // （把「标题含马上有」的过渡兜底也算进去），否则运营一打开就保存会把在墙上的藏品摘下来。
@@ -9769,9 +9769,8 @@ bindSubCatChange(e) {
   bindShipInput(e) {
     const field = e.currentTarget.dataset.field;
     if (!field) return;
-    this.setData({
-      [`tempShip.${field}`]: e.detail.value
-    });
+    const value = e.detail.value;
+    this.setData(field === 'trackingNumber' ? trackingPatch(value, this.data.tempShip) : { [`tempShip.${field}`]: value });
   },
 
   selectShipCarrier(e) {
@@ -9788,8 +9787,8 @@ bindSubCatChange(e) {
           this.showHubTip('剪贴板无有效单号', 'warn');
           return;
         }
-        this.setData({ 'tempShip.trackingNumber': parsed });
-        this.showHubTip('已粘贴单号', 'info');
+        this.setData(trackingPatch(parsed, this.data.tempShip));
+        this.showHubTip(`已粘贴 ${parsed}`, 'info');
       },
       fail: () => this.showHubTip('读取剪贴板失败', 'warn')
     });
@@ -9806,7 +9805,7 @@ bindSubCatChange(e) {
           return;
         }
         wx.vibrateShort({ type: 'light' });
-        this.setData({ 'tempShip.trackingNumber': parsed });
+        this.setData(trackingPatch(parsed, this.data.tempShip));
         this.showHubTip(`已填入 ${parsed}`, 'info');
       },
       fail: (err) => {

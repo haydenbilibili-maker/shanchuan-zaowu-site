@@ -81,6 +81,9 @@ exports.main = async (event) => {
     if (existing && existing.status === 'pending') {
       return fail('上一次兑换正在处理中，请稍后在我的券夹确认')
     }
+    if (existing && existing.status === 'rolled_back') {
+      return fail('上次兑换没有成功，积分已退回，请重新兑换', { code: 'REQUEST_REVERTED' })
+    }
 
     let reward = null
     try {
@@ -165,7 +168,16 @@ exports.main = async (event) => {
     // 2. 扣积分
     const userDocId = balance.userDocId || await ensureUserDoc(db, openid)
     try {
-      await db.collection('users').doc(userDocId).update({ data: { usedPoints: _.inc(cost) } })
+      // 以算余额时读到的已用积分为条件：同时发起多笔兑换，不会拿同一份余额各扣一次
+      const usedNow = balance.user ? balance.user.usedPoints : 0
+      const spent = await db.collection('users').where({
+        _id: userDocId,
+        usedPoints: usedNow == null ? _.in([null]) : usedNow
+      }).update({ data: { usedPoints: _.inc(cost) } })
+      if (!spent || !spent.stats || spent.stats.updated !== 1) {
+        await rollback('balance_changed')
+        return fail('积分刚刚有变动，请重新兑换', { code: 'BALANCE_CHANGED' })
+      }
     } catch (e) {
       await rollback('deduct_failed')
       return fail('积分扣减失败，请重试')

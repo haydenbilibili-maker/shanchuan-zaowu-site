@@ -1,4 +1,5 @@
 // 礼赠主入口 · 场景选礼（与 compose 落笔/录音并行改动隔离）
+const { leaveLater } = require('../../../../utils/util')
 const imageUrl = require('../../../../utils/imageUrl')
 const {
   fetchContentDisplayFlags,
@@ -68,7 +69,7 @@ Page({
       if (!flags.showGift) {
         toastGiftClosed()
         this.setData({ checking: false, allowed: false })
-        setTimeout(() => {
+        leaveLater(this, () => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: '/pages/atelier/index' })
           })
@@ -85,7 +86,7 @@ Page({
     } catch (e) {
       toastGiftClosed()
       this.setData({ checking: false, allowed: false })
-      setTimeout(() => {
+      leaveLater(this, () => {
         wx.navigateBack({
           fail: () => wx.switchTab({ url: '/pages/atelier/index' })
         })
@@ -98,7 +99,10 @@ Page({
     if (!key) return
     if (key === this.data.activeScene) {
       this._seenIds = []
+      this._sceneSeq = (this._sceneSeq || 0) + 1
       this.setData({
+        loadingProducts: false,
+        productsError: '',
         activeScene: '',
         sceneGuide: '',
         products: [],
@@ -129,6 +133,8 @@ Page({
     if (!scene) return
     if (reset) this._seenIds = []
 
+    // 连点场景只认最后一次，收起场景后晚到的结果也不再摊开
+    const seq = (this._sceneSeq = (this._sceneSeq || 0) + 1)
     const excludeIds = (this._seenIds || []).slice()
     this.setData({ loadingProducts: true, productsError: '' })
     try {
@@ -141,6 +147,7 @@ Page({
           excludeIds
         }
       })
+      if (seq !== this._sceneSeq) return
       const result = (call && call.result) || {}
       if (!result.success) {
         throw new Error(result.msg || '选品失败')
@@ -189,6 +196,7 @@ Page({
       })
     } catch (e) {
       console.warn('gift scene products', e)
+      if (seq !== this._sceneSeq) return
       this.setData({
         products: [],
         loadingProducts: false,

@@ -638,7 +638,7 @@ page {
   height: 120rpx;
 }
 
-.ac-img image {
+.ac-img-el {
   width: 100%;
   height: 100%;
   display: block;

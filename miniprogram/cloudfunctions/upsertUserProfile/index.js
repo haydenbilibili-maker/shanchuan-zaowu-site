@@ -403,7 +403,11 @@ async function claimRegisterGift(openid, userDoc) {
 
   if (pointsToGrant > 0) {
     try {
-      await db.collection('users').doc(userDoc._id).update({
+      // 条件更新：注册按钮连点 / 两路同时建档时，积分只加一次
+      const granted = await db.collection('users').where({
+        _id: userDoc._id,
+        registerGiftClaimed: _.neq(true)
+      }).update({
         data: {
           bonusPoints: _.inc(pointsToGrant),
           registerGiftClaimed: true,
@@ -411,6 +415,9 @@ async function claimRegisterGift(openid, userDoc) {
           registerGiftIncomplete: true
         }
       })
+      if (!granted || !granted.stats || granted.stats.updated !== 1) {
+        return { claimed: false, alreadyGranted: true, msg: '礼包正在发放，请稍后刷新' }
+      }
     } catch (e) {
       console.error('register gift inc bonusPoints', e)
       try {

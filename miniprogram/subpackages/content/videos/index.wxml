@@ -29,7 +29,7 @@
     <block wx:for="{{videos}}" wx:key="_id">
       <view class="video-card" hover-class="tap-press-soft" hover-stay-time="80" bindtap="goToVideo" data-id="{{item._id}}">
         <view class="video-cover-wrap">
-          <image class="video-cover" src="{{item.coverImage || fallbackCover}}" mode="aspectFill" lazy-load binderror="onCoverError" data-index="{{index}}"></image>
+          <shan-img ext-class="video-cover" src="{{item.coverImage || fallbackCover}}" mode="aspectFill" bind:error="onCoverError" data-index="{{index}}" />
           <view class="video-play">
             <view class="play-btn">▶</view>
           </view>
@@ -46,7 +46,7 @@
               <text>{{item.playCount || 0}}</text>
             </view>
             <view class="stat-item">
-              <image class="stat-icon" src="/assets/icons/heart.png" mode="aspectFit"></image>
+              <image class="stat-icon icon-gold" src="/assets/icons/heart.png" mode="aspectFit"></image>
               <text>{{item.stats.likes || 0}}</text>
             </view>
           </view>
@@ -60,6 +60,10 @@
     </view>
     <view class="state-box grid-full" wx:if="{{noMore && videos.length > 0}}">
       <text class="state-desc">— 已浏览全部 —</text>
+    </view>
+    <view class="state-box grid-full" wx:if="{{!loading && loadError && videos.length}}">
+      <text class="state-desc">后面的没取到</text>
+      <view class="retry-btn" hover-class="tap-press" hover-stay-time="80" bindtap="retryLoad">重新加载</view>
     </view>
     <view class="state-box grid-full" wx:if="{{!loading && videos.length === 0}}">
       <text class="state-title">{{loadError ? '影像暂时无法读取' : '暂无影像'}}</text>

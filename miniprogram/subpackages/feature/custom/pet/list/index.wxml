@@ -34,6 +34,8 @@
     </view>
   </block>
 
+  <empty-state wx:elif="{{loadError}}" tone="error" title="工单没有取回来" desc="请检查网络后重试，已提交的工单不受影响" action="重新加载" bind:action="loadOrders" />
+
   <empty-state
     wx:else
     eyebrow="PET MEMORY"

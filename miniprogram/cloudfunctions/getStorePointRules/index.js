@@ -121,7 +121,8 @@ async function saveConfig(event, openid) {
   data.updatedBy = openid
   data.updateTime = db.serverDate()
 
-  const fromApproval = !!(event && event._fromApproval)
+  // 「审批已通过」只认审批中心的云函数互调；小程序直调自带该字段不算数，否则可绕过上级审批
+  const fromApproval = !!(event && event._fromApproval) && isNonClientSource()
   const ws = actorWorkspaceRole(guard.actor)
   const approverRole = fromApproval ? null : resolveApproverRole(ACTION.STORE_POINT_RULES, ws)
 
