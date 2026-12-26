@@ -586,13 +586,15 @@ Page({
 
   async confirmRevoke() {
     const target = this.data.revokeTarget;
-    if (!target) return;
+    if (!target || this._revoking) return;
     const amount = Number(this.data.revokeAmount);
     if (!Number.isFinite(amount) || amount <= 0) {
       this.setData({ formTip: '请输入撤销金额' });
       return;
     }
     const reason = this.data.revokeReasons[this.data.revokeReasonIndex];
+    // 部分撤销可以做多次，连点会多扣一次积分
+    this._revoking = true;
     this.setData({ formTip: '处理中…' });
     try {
       const res = await wx.cloud.callFunction({
@@ -617,6 +619,8 @@ Page({
       this.refreshPendingBadge();
     } catch (e) {
       this.setData({ formTip: formatCloudFnError(e, '撤销失败') });
+    } finally {
+      this._revoking = false;
     }
   },
 

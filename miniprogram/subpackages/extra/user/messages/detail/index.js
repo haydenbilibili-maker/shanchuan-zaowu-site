@@ -464,11 +464,12 @@ Page({
     if (!message || !message._id) return;
 
     try {
-      wx.showLoading({ title: '删除中' });
+      wx.showLoading({ title: '删除中', mask: true });
       const res = await wx.cloud.callFunction({
         name: 'getUserMessages',
         data: { action: 'deleteMessage', messageId: message._id }
       });
+      wx.hideLoading(); // 先收遮罩再提示，否则提示会被一起关掉
 
       if (res && res.result && res.result.success) {
         const pages = getCurrentPages();
@@ -488,9 +489,8 @@ Page({
         wx.showToast({ title: '删除失败', icon: 'none' });
       }
     } catch (e) {
-      wx.showToast({ title: '删除失败', icon: 'none' });
-    } finally {
       wx.hideLoading();
+      wx.showToast({ title: '删除失败', icon: 'none' });
     }
   }
 });

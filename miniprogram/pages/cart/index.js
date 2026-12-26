@@ -921,7 +921,7 @@ Page(withAppModal({
       danger: true
     }).then(async (res) => {
       if (!res.confirm) return;
-      wx.showLoading({ title: '清理中…' });
+      wx.showLoading({ title: '清理中…', mask: true });
       try {
         await Promise.all(invalidItems.map(item => wx.cloud.callFunction({
           name: 'toggleCollection',

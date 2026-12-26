@@ -241,7 +241,7 @@ Page({
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: async (res) => {
-        wx.showLoading({ title: '上传中…' })
+        wx.showLoading({ title: '上传中…', mask: true })
         const files = res.tempFiles || []
         const uploaded = []
         try {
@@ -252,12 +252,14 @@ Page({
             })
             uploaded.push(up.fileID)
           }
-          this.setData({ photos: [...this.data.photos, ...uploaded] })
-        } catch (err) {
-          wx.showToast({ title: '上传失败', icon: 'none' })
-        } finally {
           wx.hideLoading()
+        } catch (err) {
+          console.warn('pet photo upload', err)
+          wx.hideLoading() // 先收遮罩再提示，否则提示会被一起关掉
+          wx.showToast({ title: `有 ${files.length - uploaded.length} 张没传上去，请再选一次`, icon: 'none' })
         }
+        // 传到一半断网时，已传好的照片留下
+        if (uploaded.length) this.setData({ photos: [...this.data.photos, ...uploaded] })
       }
     })
   },
@@ -357,6 +359,7 @@ Page({
   },
 
   async submitOrder() {
+    if (this.data.submitting) return
     if (!this.validateStep(5)) return
     this.setData({ submitting: true })
     try {

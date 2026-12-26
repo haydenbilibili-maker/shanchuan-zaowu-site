@@ -1405,7 +1405,8 @@ Page(withAppModal({
 
   async nudgeGift() {
     const id = this.data.orderId || (this.data.order && this.data.order._id);
-    if (!id) return;
+    if (!id || this._nudging) return;
+    this._nudging = true;
     try {
       const res = await wx.cloud.callFunction({
         name: 'manageGift',
@@ -1415,6 +1416,8 @@ Page(withAppModal({
       wx.showToast({ title: result.msg || (result.success ? '已轻轻提醒' : '此刻未能提醒'), icon: 'none' });
     } catch (e) {
       wx.showToast({ title: '网络异常', icon: 'none' });
+    } finally {
+      this._nudging = false;
     }
   },
 

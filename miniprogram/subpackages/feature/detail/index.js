@@ -1326,7 +1326,7 @@ Page(withAppModal({
     const couponId = e.currentTarget.dataset.id;
     const claimed = e.currentTarget.dataset.claimed;
     if (!couponId || claimed) return;
-    wx.showLoading({ title: '领取中…' });
+    wx.showLoading({ title: '领取中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'receiveCoupon',
@@ -2052,7 +2052,7 @@ Page(withAppModal({
     const price = sku ? sku.price : p.price;
     const count = this.data.buyCount || 1;
 
-    wx.showLoading({ title: '加入中…' });
+    wx.showLoading({ title: '加入中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'toggleCollection',

@@ -95,6 +95,7 @@ Page({
   },
 
   async submitInquiry() {
+    if (this.data.submitting) return
     const { quantity, companyName, contactName, contactPhone, message, draftId, customMeta } = this.data
     if (!customMeta) {
       wx.showToast({ title: '定制方案无效', icon: 'none' })

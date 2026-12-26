@@ -239,10 +239,12 @@ Page({
         name: 'customDraft',
         data: { action: 'get', draftId }
       })
-      if (!res.result || !res.result.success || !res.result.draft) return
+      if (!res.result || !res.result.success || !res.result.draft) return false
       await this.applyDraftPayload(res.result.draft)
+      return true
     } catch (e) {
       console.error('applyDraftById', e)
+      return false
     }
   },
 
@@ -384,7 +386,10 @@ Page({
     const id = e.currentTarget.dataset.id
     if (!id) return
     wx.showLoading({ title: '加载方案…' })
-    this.applyDraftById(id).finally(() => wx.hideLoading())
+    this.applyDraftById(id).then((ok) => {
+      wx.hideLoading()
+      if (!ok) wx.showToast({ title: '方案没有打开，请稍后再试', icon: 'none' })
+    })
   },
 
   deleteDraft(e) {
@@ -662,20 +667,26 @@ Page({
     wx.navigateTo({ url: `/subpackages/business/ar/index?${q.join('&')}` })
   },
 
+  /** 去预约 / 询价前先存方案；没存上给提示并返回空 */
+  async saveDraftForJump() {
+    wx.showLoading({ title: '保存方案…', mask: true })
+    const saved = await this.saveDraft(false)
+    wx.hideLoading()
+    const draftId = (saved && saved.draftId) || this.data.draftId
+    if (!draftId) {
+      wx.showToast({ title: '保存失败', icon: 'none' })
+    }
+    return draftId
+  },
+
   async goBookStoreVisit() {
     if (!this.data.selectedProduct) {
       wx.showToast({ title: '请先完成定制方案', icon: 'none' })
       return
     }
     if (!this.validateStep(4)) return
-    wx.showLoading({ title: '保存方案…' })
-    const saved = await this.saveDraft(false)
-    wx.hideLoading()
-    const draftId = (saved && saved.draftId) || this.data.draftId
-    if (!draftId) {
-      wx.showToast({ title: '保存失败', icon: 'none' })
-      return
-    }
+    const draftId = await this.saveDraftForJump()
+    if (!draftId) return
     trackBehavior('custom_book_store', 'draft', draftId)
     wx.navigateTo({
       url: `/subpackages/business/booking/index?from=custom&draftId=${draftId}&tab=0`
@@ -688,14 +699,8 @@ Page({
       return
     }
     if (!this.validateStep(4)) return
-    wx.showLoading({ title: '保存方案…' })
-    const saved = await this.saveDraft(false)
-    wx.hideLoading()
-    const draftId = (saved && saved.draftId) || this.data.draftId
-    if (!draftId) {
-      wx.showToast({ title: '保存失败', icon: 'none' })
-      return
-    }
+    const draftId = await this.saveDraftForJump()
+    if (!draftId) return
     trackBehavior('custom_inquiry_enter', 'type', 'enterprise')
     wx.navigateTo({
       url: `/subpackages/feature/custom/inquiry/index?type=enterprise&draftId=${draftId}`

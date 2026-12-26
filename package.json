@@ -359,6 +359,8 @@
     "check:order-status-enum": "node miniprogram/scripts/check-order-status-enum.mjs",
     "check:pay-pending": "node miniprogram/scripts/check-pay-pending.mjs",
     "check:pay-pending:selftest": "node miniprogram/scripts/check-pay-pending.mjs --selftest",
+    "check:tap-feedback": "node miniprogram/scripts/check-tap-feedback.mjs",
+    "check:tap-feedback:selftest": "node miniprogram/scripts/check-tap-feedback.mjs --selftest",
     "check:order-status-enum:selftest": "node miniprogram/scripts/check-order-status-enum.mjs --selftest",
     "check:order-transition-guard": "node miniprogram/scripts/check-order-transition-guard.mjs",
     "check:order-transition-guard:selftest": "node miniprogram/scripts/check-order-transition-guard.mjs --selftest",

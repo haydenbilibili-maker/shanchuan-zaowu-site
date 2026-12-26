@@ -169,7 +169,8 @@
               </view>
             </view>
           </block>
-          <empty-state wx:if="{{courses.length === 0}}" size="inline" eyebrow="COURSES" title="暂无课程排期" desc="新一期排好后会出现在这里" />
+          <empty-state wx:if="{{activitiesError && courses.length === 0}}" size="inline" tone="error" title="课程排期没有取回来" desc="请检查网络后重试" action="重新加载" bind:action="loadActivities" />
+          <empty-state wx:elif="{{courses.length === 0}}" size="inline" eyebrow="COURSES" title="暂无课程排期" desc="新一期排好后会出现在这里" />
         </view>
       </block>
 
@@ -186,7 +187,8 @@
               </view>
             </view>
           </block>
-          <empty-state wx:if="{{activities.length === 0}}" size="inline" eyebrow="EVENTS" title="暂无活动安排" desc="特别活动开放报名时会出现在这里" />
+          <empty-state wx:if="{{activitiesError && activities.length === 0}}" size="inline" tone="error" title="活动安排没有取回来" desc="请检查网络后重试" action="重新加载" bind:action="loadActivities" />
+          <empty-state wx:elif="{{activities.length === 0}}" size="inline" eyebrow="EVENTS" title="暂无活动安排" desc="特别活动开放报名时会出现在这里" />
         </view>
       </block>
 

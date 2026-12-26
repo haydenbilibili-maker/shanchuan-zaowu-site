@@ -47,6 +47,8 @@ Page(withAppModal({
     receiptStoreIndex: 0,
 
     orderBindEnabled: false,
+    /** 小票认领开关没取到（区别于后台确实关闭） */
+    receiptLoadError: false,
     /** 外部订单开关**加载失败**（区别于「后台确实关闭」） */
     orderBindLoadError: false,
     orderBindPlatforms: [],
@@ -114,6 +116,7 @@ Page(withAppModal({
     const mode = String((e.currentTarget.dataset && e.currentTarget.dataset.mode) || '');
     if (!mode || mode === this.data.mode) return;
     if (mode === 'receipt' && !this.data.receiptClaimEnabled) {
+      if (this.data.receiptLoadError) { this.refreshAll(); return; }
       wx.showToast({ title: '小票认领暂未开放', icon: 'none' });
       return;
     }
@@ -147,11 +150,13 @@ Page(withAppModal({
       const result = (res && res.result) || {};
       this.setData({
         receiptClaimEnabled: !!result.enabled,
+        receiptLoadError: false,
         receiptClaimRuleText: result.ruleText || '',
         receiptClaimNotice: result.notice || ''
       });
     } catch (e) {
       console.warn('loadReceiptClaimOptions', e);
+      this.setData({ receiptLoadError: true });
     }
   },
 
@@ -246,10 +251,10 @@ Page(withAppModal({
     }
     const store = (this.data.storeOptions || [])[this.data.receiptStoreIndex] || {};
     this.setData({ receiptSubmitting: true });
-    wx.showLoading({ title: '上传中…' });
+    wx.showLoading({ title: '上传中…', mask: true });
     try {
       const images = await this.uploadReceiptImages();
-      wx.showLoading({ title: '提交中…' });
+      wx.showLoading({ title: '提交中…', mask: true });
       const res = await wx.cloud.callFunction({
         name: 'claimStoreReceipt',
         data: {
@@ -365,7 +370,7 @@ Page(withAppModal({
       return;
     }
     this.setData({ orderBindSubmitting: true });
-    wx.showLoading({ title: '提交中…' });
+    wx.showLoading({ title: '提交中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'bindPlatformOrder',

@@ -420,7 +420,7 @@ const _pageCfg = {
   async doExchangeCoupon(rewardId, title, clientRequestId) {
     if (this.data.exchanging) return;
     this.setData({ exchanging: true });
-    wx.showLoading({ title: '兑换中…' });
+    wx.showLoading({ title: '兑换中…', mask: true });
     try {
       const requestId = String(clientRequestId || '').trim() || newRequestId();
       const res = await wx.cloud.callFunction({

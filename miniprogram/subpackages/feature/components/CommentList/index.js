@@ -115,7 +115,9 @@ Component({
     // 点赞评价
     async onLikeComment(e) {
       const { id, liked } = e.currentTarget.dataset
-      
+      if (this._liking) return // 连点会点赞又取消
+      this._liking = true
+
       try {
         const res = await wx.cloud.callFunction({
           name: 'likeComment',
@@ -156,6 +158,8 @@ Component({
           title: '操作失败',
           icon: 'none'
         })
+      } finally {
+        this._liking = false
       }
     },
 

@@ -291,14 +291,15 @@ Page({
   async addNote() {
     const id = this.data.openId
     const note = String(this.data.noteText || '').trim()
-    if (!id || !note) return
+    if (!id || !note || this._noting) return
+    this._noting = true
     try {
       const res = await wx.cloud.callFunction({ name: 'messageAdmin', data: { action: 'addSupportNote', ticketId: id, note } })
       const out = (res && res.result) || {}
       if (!out.success) { this.showHint(out.msg || '备注失败', 'warn'); return }
       this.setData({ noteText: '', notes: view.notesView(out.notes) })
       this.showHint('备注已保存（仅员工可见）', 'ok')
-    } catch (e) { this.showHint('备注失败，稍后再试', 'warn') }
+    } catch (e) { this.showHint('备注失败，稍后再试', 'warn') } finally { this._noting = false }
   },
 
   openOrderDetail(e) {

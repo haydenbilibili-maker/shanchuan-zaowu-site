@@ -29,6 +29,10 @@
     </view>
   </view>
 
+  <view class="empty-block" wx:elif="{{optionsReady && (receiptLoadError || orderBindLoadError)}}" bindtap="refreshAll" hover-class="tap-press-soft" hover-stay-time="80">
+    <text class="empty-title">认领入口没有取回来</text>
+    <text class="empty-desc">请检查网络，点这里重新加载。</text>
+  </view>
   <view class="empty-block" wx:elif="{{optionsReady}}">
     <text class="empty-title">认领暂未开放</text>
     <text class="empty-desc">门店小票与外部订单认领当前均未开启，请稍后再试或联系店员。</text>

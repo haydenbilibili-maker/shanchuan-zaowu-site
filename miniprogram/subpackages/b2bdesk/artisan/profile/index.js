@@ -321,15 +321,16 @@ Page({
       const res = await wx.cloud.callFunction({ name: 'manageStaff', data: { action: 'getArtisanProfile' } })
       const result = (res && res.result) || {}
       if (!result.success) {
+        wx.hideLoading() // 先收遮罩再提示：两者共用一个浮层，反过来提示会被一起关掉
         wx.showToast({ title: formatCloudFnError(result, result.msg || '加载失败'), icon: 'none' })
         return
       }
       await this.applyProfile(result.profile || {})
+      wx.hideLoading()
     } catch (e) {
       console.warn('loadProfile', e)
-      wx.showToast({ title: '加载失败', icon: 'none' })
-    } finally {
       wx.hideLoading()
+      wx.showToast({ title: '加载失败', icon: 'none' })
     }
   },
 

@@ -4767,7 +4767,7 @@ const managerPageConfig = {
     });
   },
   async verifyMemberPassScan(payload) {
-    wx.showLoading({ title: '核验中…' });
+    wx.showLoading({ title: '核验中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'getMemberPass',
@@ -5121,7 +5121,7 @@ const managerPageConfig = {
       success: async (r) => {
         if (!r.confirm) return;
         this.setData({ reviewShelfRunning: 'off' });
-        wx.showLoading({ title: '下架中…' });
+        wx.showLoading({ title: '下架中…', mask: true });
         try {
           const res = await wx.cloud.callFunction({ name: 'manageProductReview', data: { action: 'offShelfForReview' } });
           wx.hideLoading();
@@ -5160,7 +5160,7 @@ const managerPageConfig = {
       success: async (r) => {
         if (!r.confirm) return;
         this.setData({ reviewShelfRunning: 'on' });
-        wx.showLoading({ title: '恢复中…' });
+        wx.showLoading({ title: '恢复中…', mask: true });
         try {
           const res = await wx.cloud.callFunction({ name: 'manageProductReview', data: { action: 'restoreAfterReview' } });
           wx.hideLoading();
@@ -5410,7 +5410,7 @@ const managerPageConfig = {
     for (let i = 0; i < ids.length; i += CHUNK) {
       const chunk = ids.slice(i, i + CHUNK);
       wx.showLoading({
-        title: `${onShelf ? '上架' : '下架'}中 ${Math.min(i + chunk.length, ids.length)}/${ids.length}`
+        title: `${onShelf ? '上架' : '下架'}中 ${Math.min(i + chunk.length, ids.length)}/${ids.length}`, mask: true
       });
       const results = await Promise.all(chunk.map((id) => wx.cloud.callFunction({
         name: 'manageApprovals',
@@ -5620,7 +5620,7 @@ const managerPageConfig = {
       });
       if (!ok) return;
 
-      wx.showLoading({ title: '清理中…' });
+      wx.showLoading({ title: '清理中…', mask: true });
       let cleared = 0;
       for (let i = 0; i < ids.length; i += 100) {
         const chunk = ids.slice(i, i + 100);
@@ -5644,7 +5644,7 @@ const managerPageConfig = {
     const id = e.currentTarget.dataset.id;
     if (!id) return this.showHubTip('藏品信息缺失', 'warn');
     const onShelf = !!e.detail.value;
-    wx.showLoading({ title: onShelf ? '提交上架…' : '下架中…' });
+    wx.showLoading({ title: onShelf ? '提交上架…' : '下架中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'manageApprovals',
@@ -6444,7 +6444,7 @@ const managerPageConfig = {
     if (!String(p.title || '').trim()) return this.showHubTip('请先填写名称', 'warn');
     if (this.data.aiAssisting) return;
     this.setData({ aiAssisting: true });
-    wx.showLoading({ title: '一键补齐中…' });
+    wx.showLoading({ title: '一键补齐中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'assistProductCopy',
@@ -10059,7 +10059,7 @@ bindSubCatChange(e) {
     this.setData({ newCatParentIndex: parseInt(e.detail.value, 10) || 0 });
   },
   async syncCategoriesFromSeed() {
-    wx.showLoading({ title: '同步分类…' });
+    wx.showLoading({ title: '同步分类…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'seedCategories',
@@ -10159,7 +10159,7 @@ bindSubCatChange(e) {
       confirmColor: '#C4A76C',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '删除中…' });
+        wx.showLoading({ title: '删除中…', mask: true });
         try {
           if (level === 1) {
             await callStoreContent({
@@ -10183,7 +10183,7 @@ bindSubCatChange(e) {
   },
 
   async fillL2LatinNames() {
-    wx.showLoading({ title: '补齐拉丁名…' });
+    wx.showLoading({ title: '补齐拉丁名…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'seedCategories',
@@ -10211,7 +10211,7 @@ bindSubCatChange(e) {
       confirmColor: '#C4A76C',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '修复中…' });
+        wx.showLoading({ title: '修复中…', mask: true });
         try {
           const r = await wx.cloud.callFunction({
             name: 'seedCategories',
@@ -10333,7 +10333,7 @@ bindSubCatChange(e) {
       confirmColor: '#C4A76C',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '关联中…' });
+        wx.showLoading({ title: '关联中…', mask: true });
         try {
           const r = await wx.cloud.callFunction({
             name: 'seedCategories',
@@ -10386,7 +10386,7 @@ bindSubCatChange(e) {
       confirmColor: '#C4A76C',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '撤销中…' });
+        wx.showLoading({ title: '撤销中…', mask: true });
         try {
           const r = await wx.cloud.callFunction({
             name: 'seedCategories',
@@ -10459,7 +10459,7 @@ bindSubCatChange(e) {
     } 
   },
   async seedCommunityTestData() {
-    wx.showLoading({ title: '导入中…' })
+    wx.showLoading({ title: '导入中…', mask: true })
     try {
       const result = await callCommunitySeedAction('seed')
       wx.hideLoading()
@@ -10486,7 +10486,7 @@ bindSubCatChange(e) {
       confirmColor: '#D64045',
       success: async (res) => {
         if (!res.confirm) return
-        wx.showLoading({ title: '清除中…' })
+        wx.showLoading({ title: '清除中…', mask: true })
         try {
           const result = await callCommunitySeedAction('clear')
           wx.hideLoading()
@@ -10527,7 +10527,7 @@ bindSubCatChange(e) {
   },
   async seedCareGuidesFromDefaults() {
     const { GUIDES, CATEGORY_META } = require('../utils/careDefaults');
-    wx.showLoading({ title: '同步中…' });
+    wx.showLoading({ title: '同步中…', mask: true });
     try {
       const items = Object.values(GUIDES).map((g) => {
         const meta = CATEGORY_META[g.category] || {};
@@ -10681,7 +10681,7 @@ bindSubCatChange(e) {
       confirmColor: '#D64045',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '删除中…' });
+        wx.showLoading({ title: '删除中…', mask: true });
         try {
           await callStoreContent({ action: 'remove', collection: 'care_guides', id });
           wx.hideLoading();
@@ -10701,7 +10701,7 @@ bindSubCatChange(e) {
     });
   },
   async processCareRemindersNow() {
-    wx.showLoading({ title: '处理中…' });
+    wx.showLoading({ title: '处理中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'sendCareReminder',
@@ -10807,7 +10807,7 @@ bindSubCatChange(e) {
       });
       if (!confirm) return;
     }
-    wx.showLoading({ title: '处理中…' });
+    wx.showLoading({ title: '处理中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'moderateComment',
@@ -11205,7 +11205,7 @@ bindSubCatChange(e) {
       confirmColor: '#ff4d4f',
       success: async (res) => { 
         if (res.confirm) {
-          wx.showLoading({ title: '删除中…' });
+          wx.showLoading({ title: '删除中…', mask: true });
           try {
             const collection = type === 'exhibition' ? 'cms_wikis' : 'articles';
             await callStoreContent({ action: 'remove', collection, id });
@@ -11231,7 +11231,7 @@ bindSubCatChange(e) {
       success: async (res) => {
         const filePath = res.tempFilePaths && res.tempFilePaths[0];
         if (!filePath) return;
-        wx.showLoading({ title: '上传中…' });
+        wx.showLoading({ title: '上传中…', mask: true });
         try {
           const up = await wx.cloud.uploadFile({
             cloudPath: `banners/booking-hero-${Date.now()}.png`,
@@ -11507,7 +11507,7 @@ bindSubCatChange(e) {
   },
 
   async seedMessageTemplates() {
-    wx.showLoading({ title: '初始化…' });
+    wx.showLoading({ title: '初始化…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'dispatchMessage',
@@ -11584,7 +11584,7 @@ bindSubCatChange(e) {
         if (form.scope !== 'segment' || !lastResult.hasMore) break;
         sendOffset = lastResult.nextOffset || 0;
         guard += 1;
-        wx.showLoading({ title: `发送中 ${lastResult.stats ? lastResult.stats.sent : 0}…` });
+        wx.showLoading({ title: `发送中 ${lastResult.stats ? lastResult.stats.sent : 0}…`, mask: true });
       } while (guard < 20);
 
       wx.hideLoading();
@@ -11848,7 +11848,7 @@ bindSubCatChange(e) {
     if (!(s.name || '').trim()) {
       return this.showHubTip('请填写门店名称', 'warn');
     }
-    wx.showLoading({ title: '保存中…' });
+    wx.showLoading({ title: '保存中…', mask: true });
     try {
       const visitTips = (s.visitTipsText || '')
         .split('\n')
@@ -12793,7 +12793,7 @@ bindSubCatChange(e) {
     }
     if (!charged.length) charged.push(...DEFAULT_CHARGED_CRAFT_TYPES)
     this.setData({ shippingSaving: true })
-    wx.showLoading({ title: '保存中…' })
+    wx.showLoading({ title: '保存中…', mask: true })
     try {
       const res = await wx.cloud.callFunction({
         name: 'getShippingRules',
@@ -12951,7 +12951,7 @@ bindSubCatChange(e) {
     }
     if (this.data.contentFlagsSaving) return
     this.setData({ contentFlagsSaving: true })
-    wx.showLoading({ title: '保存中…' })
+    wx.showLoading({ title: '保存中…', mask: true })
     try {
       const res = await wx.cloud.callFunction({
         name: 'getContentDisplayFlags',

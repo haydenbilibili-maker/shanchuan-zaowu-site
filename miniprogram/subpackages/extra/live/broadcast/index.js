@@ -259,12 +259,13 @@ Page({
           }
         })
       }
+      wx.hideLoading() // 先收遮罩再提示，否则提示会被一起关掉
       wx.showToast({ title: '封面已就绪', icon: 'success' })
     } catch (e) {
+      wx.hideLoading()
       if (e && e.errMsg && /cancel/i.test(e.errMsg)) return
       wx.showToast({ title: '封面上传失败', icon: 'none' })
     } finally {
-      wx.hideLoading()
       this.setData({ busy: false })
     }
   },

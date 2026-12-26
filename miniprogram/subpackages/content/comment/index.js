@@ -350,7 +350,7 @@ Page({
   },
 
   async uploadImages(filePaths) {
-    wx.showLoading({ title: '上传中…' })
+    wx.showLoading({ title: '上传中…', mask: true })
     try {
       const uploadPromises = filePaths.map((filePath) => {
         const cloudPath = `comments/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`

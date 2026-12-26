@@ -42,6 +42,7 @@ Page(withAppModal({
     wx.showLoading({ title: '获取票据…' });
     try {
       const res = await db.collection('bookings').doc(id).get();
+      wx.hideLoading(); // 先收遮罩再提示，否则提示会被一起关掉
       const booking = res.data || {};
       if (!booking._id) {
         this.setData({ loadError: true, booking: {} });
@@ -58,9 +59,10 @@ Page(withAppModal({
       });
     } catch (err) {
       console.warn('[ticket] loadBooking', err);
+      wx.hideLoading();
       this.setData({ loadError: true, booking: {} });
       wx.showToast({ title: '票据没取到，请检查网络后重试', icon: 'none' });
-    } finally { wx.hideLoading(); }
+    }
   },
   goBack() {
     wx.navigateBack({
@@ -94,7 +96,7 @@ Page(withAppModal({
     const dateObj = this.data.weekDays[this.data.selectedDateIndex];
     const timeObj = this.data.timeSlots[this.data.selectedTimeIndex];
     
-    wx.showLoading({ title: '改期中…' });
+    wx.showLoading({ title: '改期中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'updateBooking',
@@ -152,7 +154,7 @@ Page(withAppModal({
 
   // 🟢 执行取消
   async doCancel() {
-    wx.showLoading({ title: '取消中…' });
+    wx.showLoading({ title: '取消中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'cancelBooking',

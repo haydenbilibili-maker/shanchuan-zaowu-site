@@ -279,8 +279,6 @@ Page(withAppModal({
       if (seq !== this._ordersSeq) return;
       this.setData({ loading: false, loadError: true, orders: [] });
       wx.showToast({ title: '订单加载失败', icon: 'none' });
-    } finally {
-      wx.hideLoading();
     }
   },
   
@@ -606,12 +604,12 @@ Page(withAppModal({
       wx.showLoading({ title: '确认签收…', mask: true });
       try {
         await confirmReceiptOnOrder(id, order);
+        wx.hideLoading();
         await this.loadOrders();
       } catch (err) {
         console.error(err);
+        wx.hideLoading(); // 先收遮罩再提示，否则提示会被一起关掉
         wx.showToast({ title: '操作失败，请重试', icon: 'none' });
-      } finally {
-        wx.hideLoading();
       }
     });
   },

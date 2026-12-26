@@ -143,6 +143,7 @@ Page({
         name: 'getArticles',
         data: { action: 'get_detail', articleId: id }
       })
+      wx.hideLoading() // 先收遮罩再提示，否则提示会被一起关掉
 
       if (res.result && res.result.success) {
         const article = normalizeArticle(res.result.data)
@@ -164,10 +165,9 @@ Page({
       }
     } catch (e) {
       console.error('加载文章失败:', e)
+      wx.hideLoading()
       this.setData({ loadError: true })
       wx.showToast({ title: '加载失败', icon: 'none' })
-    } finally {
-      wx.hideLoading()
     }
   },
 
@@ -225,6 +225,8 @@ Page({
   // 收藏/取消收藏（经 toggleCollection，避免直写）
   async toggleCollect() {
     if (blockIfSinglePage()) return // 朋友圈单页预览：无登录态，先去完整小程序
+    if (this._collecting) return // 连点会收藏又取消
+    this._collecting = true
     try {
       const user = app.globalData.userInfo
       if (!user) {
@@ -263,12 +265,16 @@ Page({
     } catch (e) {
       console.error('收藏操作失败:', e)
       wx.showToast({ title: '操作失败', icon: 'none' })
+    } finally {
+      this._collecting = false
     }
   },
 
   // 点赞/取消点赞（经云函数；articles.write:false 不可客户端改 stats）
   async toggleLike() {
     if (blockIfSinglePage()) return // 朋友圈单页预览：无登录态，先去完整小程序
+    if (this._liking) return // 连点会点赞又取消，数字也会加两次
+    this._liking = true
     try {
       const user = app.globalData.userInfo
       if (!user) {
@@ -305,6 +311,8 @@ Page({
     } catch (e) {
       console.error('点赞操作失败:', e)
       wx.showToast({ title: '操作失败', icon: 'none' })
+    } finally {
+      this._liking = false
     }
   },
 

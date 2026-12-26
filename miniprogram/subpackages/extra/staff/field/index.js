@@ -523,7 +523,7 @@ Page({
 
   async verifyMemberPass(payload) {
     this._retryMemberPayload = payload || {};
-    wx.showLoading({ title: '核验中…' });
+    wx.showLoading({ title: '核验中…', mask: true });
     try {
       const res = await wx.cloud.callFunction({
         name: 'getMemberPass',

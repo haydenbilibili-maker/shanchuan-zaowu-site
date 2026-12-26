@@ -731,11 +731,12 @@ Page({
 
   async deleteMessageById(messageId) {
     try {
-      wx.showLoading({ title: '删除中' });
+      wx.showLoading({ title: '删除中', mask: true });
       const res = await wx.cloud.callFunction({
         name: 'getUserMessages',
         data: { action: 'deleteMessage', messageId }
       });
+      wx.hideLoading(); // 先收遮罩再提示，否则提示会被一起关掉
 
       if (res && res.result && res.result.success) {
         this.applyLocalDelete(messageId);
@@ -745,9 +746,8 @@ Page({
         wx.showToast({ title: '删除失败', icon: 'none' });
       }
     } catch (e) {
-      wx.showToast({ title: '删除失败', icon: 'none' });
-    } finally {
       wx.hideLoading();
+      wx.showToast({ title: '删除失败', icon: 'none' });
     }
   },
 
@@ -764,7 +764,7 @@ Page({
     // 2026-11-24 修「点了无反应」：原来 showToast 之后 finally 里又 hideLoading —— 微信里 loading 与 toast 共用一个浮层，
     // hideLoading 会把刚弹出的「已全部读过 / 操作失败」一并关掉。现在先关 loading 再提示；未读数以云端回报为准。
     this._markingAll = true;
-    wx.showLoading({ title: '处理中' });
+    wx.showLoading({ title: '处理中', mask: true });
     let res = null;
     let failed = false;
     try {
