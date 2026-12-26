@@ -13,7 +13,7 @@ const {
   seedProductPreview
 } = require('../../../utils/productDetailCache');
 const { sanitizeLatinName } = require('../../../utils/latinDisplay');
-const { withAppModal } = require('../../../utils/appModal');
+const { withAppModal, askSetting } = require('../../../utils/appModal');
 const {
   isSensitiveBlurProduct,
   shouldVeilSensitive,
@@ -3091,12 +3091,7 @@ Page(withAppModal({
       fail: (err) => {
         const msg = (err && err.errMsg) || '';
         if (/auth|authorize|permission/i.test(msg)) {
-          this.modal({
-            title: '需要相册权限',
-            overline: 'ALBUM ACCESS',
-            content: '请在设置中允许保存到相册，以便收藏知识卡。',
-            confirmText: '去设置'
-          }).then((r) => { if (r.confirm) wx.openSetting({}); });
+          askSetting('请在设置中允许保存到相册，以便收藏知识卡。');
           return;
         }
         wx.showToast({ title: '保存失败', icon: 'none' });

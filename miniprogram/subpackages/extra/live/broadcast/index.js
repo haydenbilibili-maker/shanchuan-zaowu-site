@@ -3,7 +3,7 @@ const { guardLiveHostWorkspace } = require('../../utils/staffAuth')
 const { formatCloudFnError } = require('../../utils/memberScan')
 const { batchTempFileURLs, getFirstImage } = require('../../../../utils/util')
 const { writeLiveSnapshot, decorateShelfList } = require('../sessionSync')
-const { openAppModal } = require('../../../../utils/appModal')
+const { openAppModal, askSetting } = require('../../../../utils/appModal')
 
 function detectSimulator() {
   try {
@@ -456,15 +456,7 @@ Page({
     const cam = await tryAuth('scope.camera')
     const mic = await tryAuth('scope.record')
     if (!cam || !mic) {
-      const go = await new Promise((resolve) => {
-        openAppModal({
-          title: '需要摄像头与麦克风',
-          content: '开播需授权摄像头和麦克风，请在设置中开启。',
-          confirmText: '去设置',
-          success: (r) => resolve(!!r.confirm)
-        }, this)
-      })
-      if (go) wx.openSetting({})
+      askSetting('开播需授权摄像头和麦克风，请在设置中开启。', { title: '需要摄像头与麦克风' })
       return false
     }
     return true

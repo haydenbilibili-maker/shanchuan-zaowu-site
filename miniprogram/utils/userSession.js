@@ -73,9 +73,10 @@ function clearLocalSession(app) {
   try {
     wx.removeStorageSync('member_vip_card_snapshot_v1')
   } catch (e) { /* ignore */ }
-  try {
-    wx.removeStorageSync('user_addresses_local')
-  } catch (e) { /* ignore */ }
+  // 与个人有关的本机缓存：藏家护照、待填的礼单、上次识别的照片、搜索与浏览记录
+  ;['user_addresses_local', 'collector_journey_v1', 'gift_compose_prefills', 'identify_last_local_preview', 'search_history', 'visit_history'].forEach((key) => {
+    try { wx.removeStorageSync(key) } catch (e) { /* ignore */ }
+  })
   try {
     wx.removeStorageSync(ONBOARDING_RETURN_KEY)
   } catch (e) { /* ignore */ }

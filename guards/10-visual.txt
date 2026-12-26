@@ -44,3 +44,6 @@ npm run check:list-reliability
 
 # 2026-12-26：连点不重复提交、失败提示不被遮罩关掉、预约换日期不串时段、切档只认最后一次；12 个内存注入
 npm run check:tap-feedback
+
+# 2026-12-26：今天的日期不差一天、分享卡片进来返回有去处、填到一半先提醒、权限被拒能去设置；9 个内存注入
+npm run check:leave-safety

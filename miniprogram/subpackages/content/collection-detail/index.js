@@ -2,7 +2,7 @@
 const app = getApp();
 const db = wx.cloud.database();
 const { plainError } = require('../../../utils/plainError')
-const { leaveLater } = require('../../../utils/util');
+const { leaveLater, backOr } = require('../../../utils/util');
 const { navigateToProductDetail } = require('../../../utils/productDetailNav');
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
@@ -63,7 +63,7 @@ Page({
     } else {
       this.setData({ isLoading: false });
       wx.showToast({ title: '内容不存在', icon: 'none' });
-      leaveLater(this, () => wx.navigateBack(), 1500);
+      leaveLater(this, () => backOr('/pages/index/index'), 1500);
     }
   },
 
@@ -200,7 +200,7 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack();
+    backOr('/pages/index/index');
   },
 
   // 预览画廊大图

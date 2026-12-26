@@ -37,7 +37,7 @@
         <view class="cart-list">
           <view class="cart-row" wx:for="{{items}}" wx:key="skuId">
             <view class="cart-thumb" wx:if="{{item.thumbUrl}}">
-              <image src="{{item.thumbUrl}}" mode="aspectFill" />
+              <image lazy-load src="{{item.thumbUrl}}" mode="aspectFill" />
             </view>
             <view class="cart-thumb ph" wx:else>
               <text>无图</text>

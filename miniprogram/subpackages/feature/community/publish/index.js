@@ -7,6 +7,7 @@ const { buildPublishPayload, CATEGORY_VALUES, CATEGORY_NAMES } = require('../../
 const { ensureOpenId } = require('../../../../utils/orderScope')
 const { openAppModal } = require('../../../../utils/appModal')
 const { pageShareAppMessage } = require('../../../../utils/brandShareCard')
+const { backOr, guardLeave } = require('../../../../utils/util')
 
 Page({
   data: {
@@ -61,7 +62,7 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({ fail: () => wx.redirectTo({ url: '/subpackages/feature/community/index' }) })
+    backOr('/subpackages/feature/community/index')
   },
 
   onInput(e) {
@@ -128,6 +129,7 @@ Page({
       canSubmit = !!v && !!(t || c)
     }
     this.setData({ canSubmit })
+    guardLeave(this, !!(images.length || t || c || v), '笔记还没有发布，确定离开？')
   },
 
   async _ensureLogin() {
@@ -275,6 +277,7 @@ Page({
         throw new Error(posted.msg || '发布失败')
       }
 
+      guardLeave(this, false)
       trackBehavior('community_publish_success', 'community', type, { title: data.title })
 
       wx.hideLoading()

@@ -1,6 +1,6 @@
 // pages/ticket/index.js
 const db = wx.cloud.database();
-const { leaveLater } = require('../../../utils/util');
+const { leaveLater, backOr } = require('../../../utils/util');
 const { drawMemberQr } = require('../utils/qrCanvas');
 const { withAppModal } = require('../../../utils/appModal');
 const { postmarkDate } = require('../order-detail/postmark');
@@ -169,7 +169,7 @@ Page(withAppModal({
       if (result.success) {
         wx.showToast({ title: result.msg || '已取消', icon: 'success' });
         leaveLater(this, () => {
-          wx.navigateBack();
+          backOr('/subpackages/business/booking/index?tab=3&from=ticket');
         }, 1500);
       } else {
         wx.showToast({ title: result.msg || '取消失败', icon: 'none' });

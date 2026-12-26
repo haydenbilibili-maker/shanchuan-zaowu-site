@@ -72,7 +72,7 @@ function buildViewReview(selected) {
   }
 }
 
-const { leaveLater } = require('../../../utils/util')
+const { leaveLater, backOr, guardLeave } = require('../../../utils/util')
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
 
 Page({
@@ -275,6 +275,12 @@ Page({
     return !!(this.data.canReview || this.data.appendMode)
   },
 
+  /** 写了字或传了图还没提交：返回前先问一句 */
+  syncLeaveGuard() {
+    const has = String(this.data.content || '').trim() || (this.data.images || []).length
+    guardLeave(this, !!has, '写好的内容还没有提交，确定离开？')
+  },
+
   startAppend() {
     const view = this.data.viewReview
     if (!view || !view.canAppend || this.data.submitting) return
@@ -288,6 +294,7 @@ Page({
     const dirty = String(this.data.content || '').trim() || (this.data.images || []).length
     const leave = () => {
       this.setData({ appendMode: false, content: '', images: [] })
+      this.syncLeaveGuard()
       this.syncTitle()
     }
     if (!dirty) return leave()
@@ -320,6 +327,7 @@ Page({
 
   onContentInput(e) {
     this.setData({ content: e.detail.value })
+    this.syncLeaveGuard()
   },
 
   /** 常用说法：接在已写内容后面（中间补一个逗号），不超过 500 字；已经写过这一句就不重复 */
@@ -331,6 +339,7 @@ Page({
     const next = (cur.trim() ? `${cur.replace(/[，,。\s]+$/, '')}，${p}` : p).slice(0, 500)
     wx.vibrateShort({ type: 'light' })
     this.setData({ content: next })
+    this.syncLeaveGuard()
   },
 
   chooseImage() {
@@ -359,6 +368,7 @@ Page({
       const results = await Promise.all(uploadPromises)
       const fileIds = results.map((res) => res.fileID)
       this.setData({ images: [...this.data.images, ...fileIds] })
+      this.syncLeaveGuard()
       wx.hideLoading()
     } catch (e) {
       console.error('上传图片失败:', e)
@@ -408,12 +418,12 @@ Page({
   goOrderDetail() {
     const orderId = this.data.orderId
     if (!orderId) {
-      wx.navigateBack()
+      backOr('/pages/user/index')
       return
     }
     wx.redirectTo({
       url: `/subpackages/business/order-detail/index?id=${orderId}`,
-      fail: () => wx.navigateBack()
+      fail: () => backOr('/pages/user/index')
     })
   },
 
@@ -464,6 +474,7 @@ Page({
 
       if (res.result && res.result.success) {
         wx.vibrateShort({ type: 'heavy' })
+        guardLeave(this, false)
         const shown = res.result.status === 'approved'
         wx.showToast({
           title: shown ? '评价已展示' : '已提交，正在检测内容，稍后展示',
@@ -472,7 +483,7 @@ Page({
         })
         leaveLater(this, () => {
           if (this.data.orderId) this.goOrderDetail()
-          else wx.navigateBack()
+          else backOr('/pages/index/index')
         }, 1600)
       } else {
         wx.showToast({
@@ -524,6 +535,7 @@ Page({
         if (r.status === 'approved') this.tip('追评已展示', '会出现在藏品页你的评价下方')
         else this.tip('追评已提交', '内容检测通过后展示在藏品页')
         this.setData({ submitting: false, appendMode: false, content: '', images: [] })
+        this.syncLeaveGuard()
         await this.prepareProductReview()
         this.syncTitle()
         return

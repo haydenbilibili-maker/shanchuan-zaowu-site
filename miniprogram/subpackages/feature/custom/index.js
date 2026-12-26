@@ -1,5 +1,5 @@
 // subpackages/feature/custom/index.js
-const { leaveLater } = require('../../../utils/util')
+const { leaveLater, backOr } = require('../../../utils/util')
 const { pagedGet } = require('../../../utils/pagedGet')
 const imageUrl = require('../../../utils/imageUrl')
 const db = wx.cloud.database()
@@ -336,7 +336,7 @@ Page({
           showCancel: false,
           confirmText: '返回',
           confirmColor: '#C4A76C',
-          success: () => wx.navigateBack()
+          success: () => backOr('/pages/atelier/index')
         }, this)
         return
       }
@@ -759,10 +759,10 @@ Page({
       return
     }
     if (this.data.isDirty && this.data.selectedProduct) {
-      this.promptSaveDraft(() => wx.navigateBack())
+      this.promptSaveDraft(() => backOr('/pages/atelier/index'))
       return
     }
-    wx.navigateBack()
+    backOr('/pages/atelier/index')
   },
 
   onShareAppMessage() {

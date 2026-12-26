@@ -1,6 +1,8 @@
 // subpackages/business/ar/index.js
 const { getFrameStyle, getFrameOptions, DEFAULT_FRAME_ID } = require('../utils/customFrameStyles')
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
+const { backOr } = require('../../../utils/util')
+const { askSetting } = require('../../../utils/appModal')
 
 Page({
   data: {
@@ -152,12 +154,35 @@ Page({
         wx.showToast({ title: '已保存', icon: 'success' })
         setTimeout(() => this.setData({ tempPhoto: '' }), 1500)
       },
-      fail: () => wx.showToast({ title: '需要相册权限', icon: 'none' })
+      fail: (err) => {
+        const msg = String((err && err.errMsg) || '')
+        if (/cancel/i.test(msg)) return
+        if (/auth|deny|permission/i.test(msg)) askSetting('请在设置中允许保存到相册，再回来保存影像。')
+        else wx.showToast({ title: '没有保存成功，请再试一次', icon: 'none' })
+      }
     })
   },
 
-  goBack() { wx.navigateBack() },
-  error(e) { console.log(e.detail) },
+  goBack() { backOr('/pages/atelier/index') },
+  /** 相机打不开（多半是没给权限）：告诉顾客去哪里开，不留一屏黑 */
+  error(e) {
+    console.warn('[ar] camera', e && e.detail)
+    if (this._cameraAsked) return
+    this._cameraAsked = true
+    askSetting('试摆要用到相机，请在设置中允许使用相机。', {
+      title: '相机没有打开',
+      onBack: (auth) => {
+        this._cameraAsked = false
+        if (auth['scope.camera']) this._reopenCamera()
+      },
+      onCancel: () => this.goBack()
+    })
+  },
+
+  /** 相机组件不会自己恢复：卸下再挂一次 */
+  _reopenCamera() {
+    this.setData({ isStaticPreview: true }, () => this.setData({ isStaticPreview: false }))
+  },
   onShareAppMessage() { return pageShareAppMessage("山海造物 · AR 体验", "/subpackages/business/ar/index") },
   onShareTimeline() { return pageShareTimeline("山海造物 · AR 体验") }
 })

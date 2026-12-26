@@ -6,6 +6,7 @@ const { pagedGet } = require('../../../../utils/pagedGet')
 const { trackBehavior } = require('../../../../utils/trackBehavior');
 const { getPageNavInsets } = require('../../utils/pageNav');
 const { ensureOpenId } = require('../../../../utils/orderScope');
+const { backOr, guardLeave } = require('../../../../utils/util');
 const { GMV_STATUSES, orderStatusLabel } = require('../../utils/orderStatus__from-feature');
 
 function formatOrderTime(value) {
@@ -193,6 +194,7 @@ Page({
     const field = e.currentTarget.dataset.field;
     if (!field) return;
     this.setData({ [field]: e.detail.value });
+    guardLeave(this, true);
   },
 
   selectInvoiceType(e) {
@@ -254,6 +256,7 @@ Page({
       wx.hideLoading();
 
       if (res.result && res.result.success) {
+        guardLeave(this, false);
         this.setData({
           invoiceTitle: '',
           invoiceTaxNo: '',
@@ -277,13 +280,7 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({
-      fail: () =>
-        wx.redirectTo({
-          url: '/subpackages/extra/user/support/index',
-          fail: () => wx.switchTab({ url: '/pages/user/index' })
-        })
-    });
+    backOr('/subpackages/extra/user/support/index');
   },
 
   noop() {}

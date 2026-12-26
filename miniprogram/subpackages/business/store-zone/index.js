@@ -2,7 +2,7 @@
 const { findStore, enrichZone, enrichStore, getZonesForStore } = require('../../../utils/storeHelper')
 const { hydrateZoneMedia } = require('../../../utils/storeMedia')
 const { trackBehavior } = require('../../../utils/trackBehavior')
-const { getFirstImage, leaveLater } = require('../../../utils/util')
+const { getFirstImage, leaveLater, backOr } = require('../../../utils/util')
 const { navigateToProductDetail } = require('../../../utils/productDetailNav')
 const { withAppModal } = require('../../../utils/appModal')
 const { pageShareAppMessage, pageShareTimeline } = require('../../../utils/brandShareCard')
@@ -47,7 +47,7 @@ Page(withAppModal({
 
     if (!zoneId || !storeId) {
       wx.showToast({ title: '展陈信息不完整', icon: 'none' })
-      leaveLater(this, () => wx.navigateBack(), 1500)
+      leaveLater(this, () => backOr('/subpackages/business/store/index'), 1500)
       return
     }
 
@@ -281,7 +281,7 @@ Page(withAppModal({
   },
 
   goBack() {
-    wx.navigateBack()
+    backOr('/subpackages/business/store/index')
   },
 
   previewImage(e) {

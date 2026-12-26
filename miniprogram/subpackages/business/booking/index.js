@@ -477,7 +477,7 @@ Page(withAppModal({
     });
     if (!phoneOk) return;
     if (!this.data.contactName || !this.data.contactPhone) return wx.showToast({ title: '请完善信息', icon: 'none' });
-    if (String(this.data.contactPhone || '').length < 11) return wx.showToast({ title: '手机号格式误', icon: 'none' });
+    if (!/^1\d{10}$/.test(String(this.data.contactPhone || '').trim())) return wx.showToast({ title: '请填写 11 位手机号', icon: 'none' });
 
     wx.vibrateShort({ type: 'heavy' }); 
     wx.showLoading({ title: '请柬制作中…', mask: true });
@@ -587,8 +587,8 @@ Page(withAppModal({
       return;
     }
     
-    if (this.data.contactPhone.length < 11) {
-      wx.showToast({ title: '手机号格式错误', icon: 'none' });
+    if (!/^1\d{10}$/.test(String(this.data.contactPhone).trim())) {
+      wx.showToast({ title: '请填写 11 位手机号', icon: 'none' });
       return;
     }
 

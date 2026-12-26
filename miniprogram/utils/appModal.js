@@ -105,4 +105,22 @@ function openAppModal(options, ctx) {
   return undefined
 }
 
-module.exports = { withAppModal, openAppModal, APP_MODAL_HOST_ID: HOST_ID }
+/**
+ * 权限被拒后请顾客去设置页打开。wx.openSetting 只认点按手势，AppModal 的回调是异步的、不算手势，
+ * 所以这里固定用系统弹窗（check:pop-spec 不许在 openAppModal 回调里开设置页）。
+ * onBack(authSetting)：从设置页回来；onCancel：没有去设置。
+ */
+function askSetting(content, { title, onBack, onCancel } = {}) {
+  nativeModal({
+    title: title || '需要相册权限',
+    content,
+    confirmText: '去设置',
+    success: (res) => {
+      const back = (s) => { if (onBack) onBack((s && s.authSetting) || {}) }
+      if (res.confirm) wx.openSetting({ success: back, fail: back })
+      else if (onCancel) onCancel()
+    }
+  })
+}
+
+module.exports = { withAppModal, openAppModal, askSetting, APP_MODAL_HOST_ID: HOST_ID }

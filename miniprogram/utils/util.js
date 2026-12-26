@@ -137,8 +137,38 @@ function leaveLater(page, go, ms) {
   }, ms)
 }
 
+const TAB_PAGE = /^\/pages\/(index|category|atelier|cart|user)\/index$/
+
+/**
+ * 返回上一页；从分享卡片、扫码直接打开时没有上一页，改去 url。
+ * 按页面栈判断，不靠 navigateBack 的 fail：开了离开提醒时顾客选「不离开」也可能走 fail，那时不能替他跳走。
+ */
+function backOr(url) {
+  if (getCurrentPages().length > 1) {
+    wx.navigateBack()
+    return
+  }
+  const home = () => wx.switchTab({ url: '/pages/index/index' })
+  if (TAB_PAGE.test(url)) wx.switchTab({ url })
+  else wx.redirectTo({ url, fail: home })
+}
+
+/**
+ * 填了内容还没提交时，返回前先问一句；on 为假则解除。
+ * 提交成功后必须解除，否则随后的 navigateBack 也会弹。
+ */
+function guardLeave(page, on, message) {
+  if (!!page._leaveGuarded === !!on) return
+  page._leaveGuarded = !!on
+  if (on) {
+    if (wx.enableAlertBeforeUnload) wx.enableAlertBeforeUnload({ message: message || '填写的内容还没有提交，确定离开？' })
+  } else if (wx.disableAlertBeforeUnload) wx.disableAlertBeforeUnload()
+}
+
 module.exports = {
   leaveLater,
+  backOr,
+  guardLeave,
   formatTime,
   getFirstImage,
   batchTempFileURLs,

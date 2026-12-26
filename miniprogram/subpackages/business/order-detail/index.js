@@ -41,6 +41,9 @@ const {
 } = require('../utils/refundPolicy');
 const { batchTempFileURLs } = require('../../../utils/util');
 
+/** 金额两位小数；历史订单里可能是带逗号的字符串 */
+const yuan = (v) => (parseFloat(String(v == null ? 0 : v).replace(/,/g, '')) || 0).toFixed(2);
+
 function formatAddressLine(addr) {
   if (!addr) return '';
   const region = Array.isArray(addr.region)
@@ -449,6 +452,10 @@ Page(withAppModal({
           _id: data._id,
           archiveDate: dateStr,
           serialNo: serialNo,
+          // 账单行统一两位小数，与合计对得齐
+          customExtraPrice: yuan(data.customExtraPrice),
+          refundDeduct: yuan(data.refundDeduct),
+          refundFee: data.refundFee ? yuan(data.refundFee) : '',
           packagePhotos,
           
           // 确保金额显示为两位小数（受赠人隐价时不展示）
@@ -672,7 +679,7 @@ Page(withAppModal({
         depositTag: data._depositTag || '',
         payBtnLabel: data._depositPayLabel || '',
         isDepositOrder: !!(data.orderType === 'deposit' || data.source === 'deposit'),
-        depositCredit: data.depositCredit != null ? data.depositCredit : 0,
+        depositCredit: yuan(data.depositCredit),
         isExpired: isExpired,
         loading: false,
         loadError: false,

@@ -242,7 +242,7 @@ Page({
     const first = (this.data.entities || [])[0]
     const now = new Date()
     const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-    const day = now.toISOString().slice(0, 10)
+    const day = `${month}-${String(now.getDate()).padStart(2, '0')}`
     this.setData({
       showForm: true,
       editingId: '',

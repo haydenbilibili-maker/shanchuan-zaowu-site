@@ -647,7 +647,7 @@ Page({
         unit: '件',
         unitPrice: '',
         supplier: '',
-        purchaseDate: new Date().toISOString().slice(0, 10),
+        purchaseDate: require('../../../utils/activityExpiry').todayKey(),
         status: 'draft',
         note: ''
       }

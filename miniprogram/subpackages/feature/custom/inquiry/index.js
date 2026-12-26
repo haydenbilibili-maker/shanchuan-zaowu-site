@@ -3,6 +3,7 @@ const { buildInquirySummary, buildDraftTitle } = require('../../utils/customHelp
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { openAppModal } = require('../../../../utils/appModal')
 const { pageShareAppMessage, pageShareTimeline } = require('../../../../utils/brandShareCard')
+const { backOr } = require('../../../../utils/util')
 
 Page({
   data: {
@@ -105,7 +106,7 @@ Page({
       wx.showToast({ title: '请填写联系人', icon: 'none' })
       return
     }
-    if (!contactPhone || String(contactPhone).length < 11) {
+    if (!/^1\d{10}$/.test(String(contactPhone || '').trim())) {
       wx.showToast({ title: '请填写正确手机号', icon: 'none' })
       return
     }
@@ -135,7 +136,7 @@ Page({
         title: '意向已提交',
         content: '专员将在 1-2 个工作日内与您联系报价，请留意山海有信通知。',
         showCancel: false,
-        success: () => wx.navigateBack()
+        success: () => backOr('/pages/atelier/index')
       }, this)
     } catch (e) {
       wx.showToast({ title: '提交失败', icon: 'none' })

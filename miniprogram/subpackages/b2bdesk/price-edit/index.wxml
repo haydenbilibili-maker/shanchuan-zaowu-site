@@ -31,7 +31,7 @@
       <view class="gallery">
         <view wx:for="{{gallery}}" wx:key="raw" class="g-tile {{index === picked ? 'on' : ''}}" hover-class="card-press" hover-stay-time="80" data-index="{{index}}" bindtap="onTileTap">
           <view class="g-box">
-            <image wx:if="{{item.thumb}}" class="g-img" src="{{item.thumb}}" mode="aspectFill" data-index="{{index}}" binderror="onTileError" />
+            <image lazy-load wx:if="{{item.thumb}}" class="g-img" src="{{item.thumb}}" mode="aspectFill" data-index="{{index}}" binderror="onTileError" />
             <view wx:else class="g-broken"><text class="g-broken-text">图片打不开</text></view>
             <view wx:if="{{index === 0}}" class="g-cover"><text class="g-cover-text">封面</text></view>
             <view class="g-no"><text class="g-no-text">{{index + 1}}</text></view>

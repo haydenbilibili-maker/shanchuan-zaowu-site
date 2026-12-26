@@ -12,7 +12,7 @@ const {
   DEFAULT_CRAFTS
 } = require('../../utils/petMemorialDefaults')
 const { plainError } = require('../../../../utils/plainError')
-const { leaveLater } = require('../../../../utils/util')
+const { leaveLater, backOr, guardLeave } = require('../../../../utils/util')
 const { buildOrderPayload, buildSummaryLines } = require('../../utils/petMemorialHelper')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { getCustomNavLayout } = require('../../utils/customNav')
@@ -187,6 +187,7 @@ Page({
   onInput(e) {
     const field = e.currentTarget.dataset.field
     this.setData({ [field]: e.detail.value })
+    guardLeave(this, true)
     if (this.data.currentStep === 5) this.refreshPreview()
   },
 
@@ -259,7 +260,10 @@ Page({
           wx.showToast({ title: `有 ${files.length - uploaded.length} 张没传上去，请再选一次`, icon: 'none' })
         }
         // 传到一半断网时，已传好的照片留下
-        if (uploaded.length) this.setData({ photos: [...this.data.photos, ...uploaded] })
+        if (uploaded.length) {
+          this.setData({ photos: [...this.data.photos, ...uploaded] })
+          guardLeave(this, true)
+        }
       }
     })
   },
@@ -320,7 +324,7 @@ Page({
         wx.showToast({ title: '请填写联系人姓名', icon: 'none' })
         return false
       }
-      if (!this.data.contactPhone || String(this.data.contactPhone).length < 11) {
+      if (!/^1\d{10}$/.test(String(this.data.contactPhone || '').trim())) {
         wx.showToast({ title: '请留下 11 位手机号', icon: 'none' })
         return false
       }
@@ -374,6 +378,7 @@ Page({
         console.error('petMemorialOrder submit failed:', result)
         return
       }
+      guardLeave(this, false)
       trackBehavior('pet_memorial_submit', 'order', result.orderNo)
       if (!result.orderId) {
         wx.showToast({ title: '已提交，请到工单列表查看', icon: 'none' })
@@ -407,7 +412,7 @@ Page({
       this.goPrev()
       return
     }
-    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/atelier/index' }) })
+    backOr('/pages/atelier/index')
   },
   onShareAppMessage() { return pageShareAppMessage("山海造物 · 伴宠标本", "/subpackages/feature/custom/pet/index") },
   onShareTimeline() { return pageShareTimeline("山海造物 · 伴宠标本") }

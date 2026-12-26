@@ -1,14 +1,14 @@
 // pages/certificate/index.js
 const app = getApp();
 const db = wx.cloud.database();
-const { leaveLater } = require('../../../utils/util')
+const { leaveLater, backOr } = require('../../../utils/util')
 const { ensureOpenId, canAccessOrder, denyOrderAccess } = require('../../../utils/orderScope');
 const { buildGuideUrl, resolveCareCategory } = require('../utils/careDefaults');
 const { resolveCareContext } = require('../utils/careHelper');
 const { isGiftOrder, resolveCertRole, giftCertInfo, certSerial, receiverOf, certIssuedAt } = require('../utils/giftHolder');
 const { drawCertificate } = require('./certDraw');
 const { printWaitMs, PRINT_HOLD_MS } = require('./certPrintTiming');
-const { openAppModal } = require('../../../utils/appModal')
+const { openAppModal, askSetting } = require('../../../utils/appModal')
 
 function formatCertDay(ms) {
   const d = ms ? new Date(ms) : new Date();
@@ -137,7 +137,7 @@ Page({
       if (!canAccessOrder(order, openid)) {
         wx.showToast({ title: '无权查看此证书', icon: 'none' });
         this.setData({ isMinting: false });
-        leaveLater(this, () => wx.navigateBack(), 1500);
+        leaveLater(this, () => backOr('/pages/user/index'), 1500);
         return;
       }
 
@@ -310,7 +310,12 @@ Page({
     wx.saveImageToPhotosAlbum({
       filePath,
       success: () => wx.showToast({ title: '已保存', icon: 'success' }),
-      fail: () => openAppModal({ title: '提示', content: '需相册权限', showCancel:false }, this)
+      fail: (err) => {
+        const msg = String((err && err.errMsg) || '');
+        if (/cancel/i.test(msg)) return;
+        if (/auth|deny|permission/i.test(msg)) askSetting('请在设置中允许保存到相册，再回来保存证书。');
+        else openAppModal({ title: '没有保存成功', content: '请稍后再试一次。', showCancel: false }, this);
+      }
     });
   },
   goToCare() {

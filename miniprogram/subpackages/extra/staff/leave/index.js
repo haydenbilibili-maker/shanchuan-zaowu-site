@@ -8,6 +8,7 @@ const {
   resolveStoreFromQuery
 } = require('../utils/pageSetup')
 const { buildSpan } = require('./leaveSpan')
+const { guardLeave } = require('../../../../utils/util')
 
 function todayKey() {
   const d = new Date()
@@ -146,6 +147,7 @@ Page({
     const field = e.currentTarget.dataset.field
     if (!field) return
     this.setData({ [`form.${field}`]: e.detail.value })
+    guardLeave(this, !!String(this.data.form.reason || '').trim())
   },
 
   updateDurationPreview() {
@@ -220,6 +222,7 @@ Page({
         wx.showToast({ title: formatCloudFnError(result, result.msg || '提交失败'), icon: 'none' })
         return
       }
+      guardLeave(this, false)
       this.setData({
         submitting: false,
         form: {

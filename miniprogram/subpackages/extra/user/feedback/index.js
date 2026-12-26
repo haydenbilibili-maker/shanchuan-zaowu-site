@@ -1,5 +1,5 @@
 // subpackages/extra/user/feedback/index.js
-const { leaveLater } = require('../../../../utils/util')
+const { leaveLater, backOr, guardLeave } = require('../../../../utils/util')
 const { trackBehavior } = require('../../../../utils/trackBehavior')
 const { getPageNavInsets } = require('../../utils/pageNav')
 const { measureFixedScroll } = require('../../../../utils/scrollArea')
@@ -63,6 +63,7 @@ Page({
 
   onMessageInput(e) {
     this.setData({ messageText: e.detail.value })
+    guardLeave(this, !!String(e.detail.value || '').trim())
   },
 
   onPhoneInput(e) {
@@ -119,6 +120,7 @@ Page({
       wx.hideLoading()
       const result = res.result || {}
       if (result.success) {
+        guardLeave(this, false)
         trackBehavior('feedback_submit', 'category', this.data.activeCategory)
         this.setData({
           messageText: '',
@@ -150,8 +152,6 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({
-      fail: () => wx.switchTab({ url: '/pages/user/index' })
-    })
+    backOr('/pages/user/index')
   }
 })

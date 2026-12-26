@@ -1,5 +1,6 @@
 // P2：Canvas 合成分享海报（中文 + 标本图 + 小程序码）
 const { plainError } = require('../../../../utils/plainError')
+const { askSetting } = require('../../../../utils/appModal')
 const { drawBrandSeal } = require('../../utils/brandSeal')
 const W = 750
 const H = 1200
@@ -379,9 +380,10 @@ Page({
       filePath: p,
       success: () => wx.showToast({ title: '已保存', icon: 'success' }),
       fail: (err) => {
-        if (err.errMsg && err.errMsg.includes('auth')) {
-          wx.openSetting({})
-        } else {
+        const msg = String((err && err.errMsg) || '')
+        if (/auth|deny|permission/i.test(msg)) {
+          askSetting('请在设置中允许保存到相册，再回来保存海报。')
+        } else if (!/cancel/i.test(msg)) {
           wx.showToast({ title: '保存失败', icon: 'none' })
         }
       }
