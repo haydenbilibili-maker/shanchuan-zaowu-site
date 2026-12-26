@@ -27,6 +27,9 @@
  *  K17 天象（2026-12-07 夜）：北京日出日落对照天文台公布值（夏至 / 冬至 / 春分 / 秋分，容差 1 分钟）；朔恒在初一，望按真实时刻（十五至十七）；
  *      月历每格都有节气色带、同季相邻节气深浅交替；本月昼长 1–5 月变长、7–11 月变短；日签图片天象行不压节气块
  *
+ *  K19 一分钟物种故事（2026-12-26）：每集日期在日历里、问题 / 故事 / 答案 / 片长 / 出处齐全；没有影片也能读故事、读不到云端不报错；
+ *      真跑云端规则：没到日子（北京时间）的影片不给参数、同一条视频不挂两天、日期与 ID 不对整批不存；保存先验权限；
+ *      影片用同主体视频号内嵌、放不出有重试与去视频号两条路；收起弹层即移除播放器；集合三处同步、ERP 两份放行名单一致
  * 用法：node miniprogram/scripts/check-calendar-data.mjs [--selftest]
  */
 import { existsSync, readFileSync } from 'node:fs'
@@ -104,8 +107,59 @@ function expectedHou() {
   return out
 }
 
+/** K19 一分钟物种故事 */
+function checkFilms(S, e) {
+  const byDay = {}
+  S.data.DAYS.forEach((d) => { byDay[d.d] = d })
+  const keys = Object.keys(S.films)
+  if (keys.length < 31) e.push(`K19 故事只有 ${keys.length} 集（至少 1 月 31 集）`)
+  keys.forEach((k) => {
+    const f = S.films[k]
+    if (!byDay[k]) return e.push(`K19 ${k} 不在日历里`)
+    if (!f.q || !f.a || !(f.s || []).length || f.s.length < 4) e.push(`K19 ${k} 问题 / 故事 / 答案不全`)
+    if (!(f.t >= 30 && f.t <= 120)) e.push(`K19 ${k} 片长 ${f.t} 秒不像一分钟`)
+    if (!(f.by || []).length || !(f.src || []).length) e.push(`K19 ${k} 缺影像署名或资料出处`)
+    if (/明天，再翻一页/.test([f.q, f.a].concat(f.s).join(''))) e.push(`K19 ${k} 片尾招呼语混进了故事`)
+  })
+  // 页面视图：没有影片只读故事；登记了没到日子标 soon；到了给参数；没有故事也没有影片不出
+  const V = S.filmUtil.filmOf
+  const none = V({ days: {}, films: {} }, '0101')
+  if (!none || none.feedId || none.soon || !none.q || V(undefined, '0101') === null) e.push('K19 没有影片时应照常给故事')
+  if (!(V({ days: { '0101': true }, films: {} }, '0101') || {}).soon) e.push('K19 已登记没到日子应标 soon')
+  if ((V({ days: {}, films: { '0101': { feedId: 'abcdef', finder: 'sphx' } } }, '0101') || {}).feedId !== 'abcdef') e.push('K19 到了日子应给影片')
+  if (V({ days: {}, films: {} }, '1230') !== null) e.push('K19 两样都没有应不出这一行')
+  // 云端规则
+  const C = S.filmCore
+  const rows = [{ _id: '0102', feedId: 'feed-two' }, { _id: '0101', feedId: 'feed-one' }]
+  const at = (s) => C.publicFilms(rows, Date.parse(s))
+  const days = (r) => r.films.map((f) => f.mmdd).join()
+  if (days(at('2026-12-31T15:59:00Z')) !== '' || at('2026-12-31T15:59:00Z').days.length !== 2) e.push('K19 元旦前不该给影片参数，但要给出登记过的日子')
+  if (days(at('2026-12-31T16:00:00Z')) !== '0101') e.push('K19 北京时间元旦零点应放出第一集，且只放第一集')
+  if (days(at('2028-02-01T00:00:00Z')) !== '0101,0102') e.push('K19 2027 年过后应全部可看')
+  const throws = (fn) => { try { fn(); return false } catch (x) { return x instanceof C.FilmError } }
+  if (!throws(() => C.cleanItems([{ mmdd: '0230', feedId: 'feed-xx' }]))) e.push('K19 2 月 30 日也收')
+  if (!throws(() => C.cleanItems([{ mmdd: '0101', feedId: 'https://x.com/1?a=2' }]))) e.push('K19 贴成链接也收')
+  if (!throws(() => C.assertNoClash([{ mmdd: '0103', feedId: 'feed-one' }], rows))) e.push('K19 同一条视频挂在两天上')
+  if (throws(() => C.assertNoClash([{ mmdd: '0103', feedId: 'feed-one' }, { mmdd: '0101', feedId: '' }], rows))) e.push('K19 视频换到另一天应放行')
+  if (C.STORE_FINDER !== S.filmFinder) e.push('K19 本馆视频号与商品实拍视频不是同一个')
+  const guardAt = S.filmFn.indexOf('await assertStaff(')
+  if (guardAt < 0 || S.filmFn.indexOf('await save(ev') < guardAt || !/if \(!guard\.ok\) return fail/.test(S.filmFn)) e.push('K19 保存前没有验权限')
+  // 页面接线
+  const w = S.dayWxml
+  if (!/<view class="film" wx:if="\{\{film\}\}" bindtap="onOpenFilm"/.test(w)) e.push('K19 日签上没有一分钟故事入口')
+  if (!/wx:if="\{\{filmOpen && film\}\}"/.test(w)) e.push('K19 弹层应随 filmOpen 移除，否则收起后还有声音')
+  if (!/<channel-video wx:if="\{\{!filmErr\}\}"[^>]*feed-id="\{\{film\.feedId\}\}"[^>]*finder-user-name="\{\{film\.finder\}\}"[^>]*binderror="onFilmError"/.test(w)) e.push('K19 影片没有用视频号内嵌，或放不出时没有接住')
+  if (!/bindtap="onFilmRetry"/.test(w) || !/bindtap="onFilmJump"/.test(w)) e.push('K19 影片放不出时要能重试、能去视频号')
+  if (!/cell-film" wx:if="\{\{filmDays\[item\.mmdd\]\}\}"/.test(w)) e.push('K19 月历没有影片标记')
+  if (!/filmOpen: false,\n      filmErr: '',\n      isToday/.test(S.dayJs)) e.push('K19 翻到别的日子时没有收起影片')
+  const [cloud, cdn, proxy, rc, rule, schema] = S.filmReg
+  if (!/'calendar_films'/.test(cloud) || !schema || !/"read": false/.test(rule) || !/"write": false/.test(rule)) e.push('K19 calendar_films 三处登记不全，或规则没有全拒')
+  if (![cdn, proxy].every((t) => /'manageCalendarFilms'/.test(t)) || !/"manageCalendarFilms"/.test(rc)) e.push('K19 ERP 放行名单或部署清单漏了 manageCalendarFilms')
+}
+
 function check(S) {
   const e = []
+  checkFilms(S, e)
   const days = S.data.DAYS || []
   // K1
   if (days.length !== 365) e.push(`K1 天数 ${days.length} ≠ 365`)
@@ -377,6 +431,13 @@ const S = {
   homeJs: readFileSync(join(MP, 'pages/index/index.js'), 'utf8'),
   cardSrc: readFileSync(join(MP, 'subpackages/content/calendar/utils/calendarCard.js'), 'utf8'),
   card: loadCjs('subpackages/content/calendar/utils/calendarCard.js'),
+  films: loadTree('subpackages/content/calendar/data/films2027.js').FILMS,
+  filmUtil: loadTree('subpackages/content/calendar/utils/films.js'),
+  filmCore: loadCjs('cloudfunctions/manageCalendarFilms/filmCore.js'),
+  filmFn: readFileSync(join(MP, 'cloudfunctions/manageCalendarFilms/index.js'), 'utf8'),
+  filmFinder: loadCjs('cloudfunctions/manageProducts/externalVideos.js').STORE_FINDERS[0],
+  filmReg: ['admin/src/cloud.js', 'admin/src/utils/cloudbaseCdnDb.js', 'functions/_lib/cloudbaseCallFn.mjs', 'miniprogram/cloudbaserc.json', 'cloudbase/rules/calendar_films.json', 'cloudbase/schema/calendar_films.md']
+    .map((f) => (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), 'utf8') : '')),
   calData: loadTree('subpackages/content/calendar/utils/calendarData.js'),
   sky: loadTree('subpackages/content/calendar/utils/sky.js'),
   dayJs: readFileSync(join(MP, 'subpackages/content/calendar/index/index.js'), 'utf8'),
@@ -468,6 +529,18 @@ if (process.argv.includes('--selftest')) {
     ['博物君日签卡同步引日历分包', { ...S, mgJs: S.mgJs.replace("require.async('../../content/calendar/utils/calendarData.js')", "require('../../content/calendar/utils/calendarData.js')") }],
     ['日历关了博物君仍出日签卡', { ...S, mgJs: S.mgJs.replace('showNatureCalendar === false) return', 'showNatureCalendar === false) {}') }],
     ['问过以后仍出日签卡', { ...S, mgWxml: S.mgWxml.replace('wx:if="{{cal && !hasAsked && !closed}}"', 'wx:if="{{cal}}"') }],
+    ['故事缺答案', { ...S, films: { ...S.films, '0105': { ...S.films['0105'], a: '' } } }],
+    ['故事缺出处', { ...S, films: { ...S.films, '0109': { ...S.films['0109'], src: [] } } }],
+    ['没有影片就不出故事', { ...S, filmUtil: { filmOf: (a, d) => { const r = S.filmUtil.filmOf(a, d); return r && r.feedId ? r : null } } }],
+    ['没到日子就给影片', { ...S, filmCore: { ...S.filmCore, publicFilms: (r) => S.filmCore.publicFilms(r, Date.parse('2028-01-01')) } }],
+    ['按世界时算日子', { ...S, filmCore: { ...S.filmCore, publicFilms: (r, n) => S.filmCore.publicFilms(r, n - 8 * 3600000) } }],
+    ['同一条视频挂两天', { ...S, filmCore: { ...S.filmCore, assertNoClash: () => {} } }],
+    ['保存不验权限', { ...S, filmFn: S.filmFn.replace('if (!guard.ok) return fail', 'if (false) return fail') }],
+    ['换了别家视频号', { ...S, filmCore: { ...S.filmCore, STORE_FINDER: 'sphother' } }],
+    ['影片放不出没人管', { ...S, dayWxml: S.dayWxml.replace(' binderror="onFilmError"', '') }],
+    ['收起后播放器还在', { ...S, dayWxml: S.dayWxml.replace('wx:if="{{filmOpen && film}}"', 'hidden="{{!filmOpen}}"') }],
+    ['翻页不收影片', { ...S, dayJs: S.dayJs.replace("filmOpen: false,\n      filmErr: '',\n      isToday", 'isToday') }],
+    ['ERP 放行名单漏一份', { ...S, filmReg: S.filmReg.map((t, i) => (i === 2 ? t.replace("'manageCalendarFilms'", "''") : t)) }],
     ['日历深链不拦', { ...S, calendarPage: S.calendarPage.replace('if (flags && flags.showNatureCalendar === false) {', 'if (false) {') }]
   ]
   let ok = true
@@ -486,4 +559,4 @@ if (errs.length) {
   console.error(`✗ 博物日历数据 ${errs.length} 处问题：\n  - ` + errs.slice(0, 40).join('\n  - '))
   process.exit(1)
 }
-console.log('✓ 博物日历：365 天连续、一天一种不重复、图鉴 165 日与云端副本一致、节气候应与农历节日核对通过；2.0 笔记 / 365 幅图版 / 戳印 / 关联词 / 集章册 / 今日一题 / 观察笔记契约通过')
+console.log('✓ 博物日历：365 天连续、一天一种不重复、图鉴 165 日与云端副本一致、节气候应与农历节日核对通过；2.0 笔记 / 365 幅图版 / 戳印 / 关联词 / 集章册 / 今日一题 / 观察笔记 / 一分钟物种故事契约通过')

@@ -19,7 +19,9 @@
  *   · 我的观察：每天一条私人物候笔记（≤ 120 字），只存本机；月历格上一枚 ✎
  *   · 问博物君：两句与当天物种相关的问题，点了带着问题打开博物君（只填进输入框，不自动发；闭馆时不出）
  *   · 手绘图版（2026-12-25）：当天有标本师手绘就替换线描（没加载出来仍是线描），点开看装裱后的原作；月历点小圆点
- * 入口：?date=YYYY-MM-DD 打开指定日；&from=gift 为礼赠打开；不带参数打开今天（2027 年前为 1 月 1 日预览）。
+ *   · 一分钟物种故事（2026-12-26）：《博物日历》视频节目的当天一集，影片在本馆视频号内嵌播放，下面是同一集的文字；
+ *     还没有影片的日子只读故事，两样都没有就不出这一行；月历点小三角
+ * 入口：?date=YYYY-MM-DD 打开指定日；&from=gift 为礼赠打开；&film=1 直接翻到当天的一分钟故事；不带参数打开今天（2027 年前为 1 月 1 日预览）。
  */
 const { todayCst, clampDate, indexOfDate, dateOfIndex, dayView, monthGrid, termInfo, asksFor, YEAR } = require('../utils/calendarData')
 const { renderCalendarCard } = require('../utils/calendarCard')
@@ -30,6 +32,7 @@ const { readStamps, mergeStamps, streaks, newBadges } = require('../utils/stampB
 const { sunTimes, moonPhase, moonSvg } = require('../utils/sky')
 const { quizFor } = require('../utils/dayQuiz')
 const { loadHandPlates, handOf } = require('../utils/handPlates')
+const { loadFilms, filmOf } = require('../utils/films')
 
 /** 今日一题与我的观察：只存本机（观察是私人笔记，不上云、不进分享图） */
 const QUIZ_KEY = 'calendar_quiz_2027'
@@ -60,6 +63,12 @@ Page({
     handOpen: false,
     handDays: {},
     hasHand: false,
+    film: null,
+    filmDays: {},
+    hasFilm: false,
+    filmOpen: false,
+    /** 影片没放出来：'' | 'play'（内嵌失败）| 'jump'（视频号也没打开） */
+    filmErr: '',
     postmark: null,
     stamped: false,
     stampFresh: false,
@@ -122,6 +131,8 @@ Page({
       this.showDate(date)
       this.collectToday()
       this.loadHands()
+      this.loadFilmList()
+      if (query && query.film === '1' && this.data.film) this.setData({ filmOpen: true })
     })
   },
 
@@ -159,6 +170,52 @@ Page({
       if (!hand) return
       this.setData({ hand, handReady: false })
       this.prepareShareImage(day)
+    })
+  },
+
+  /** 哪天有影片 + 已到日子的影片；读不到就只有文字故事，不提示 */
+  loadFilmList() {
+    loadFilms().then((r) => {
+      this._films = r
+      this.setData({ filmDays: r.days, hasFilm: Object.keys(r.days).length > 0 })
+      const day = this.data.day
+      if (day) this.setData({ film: filmOf(r, day.mmdd) })
+    })
+  },
+
+  onOpenFilm() {
+    if (this.data.film) this.setData({ filmOpen: true, filmErr: '' })
+  },
+
+  /** 收起即停：播放器随弹层一起移除 */
+  onCloseFilm() {
+    this.setData({ filmOpen: false, filmErr: '' })
+  },
+
+  onFilmError(e) {
+    console.warn('[calendar] film', e && e.detail)
+    this.setData({ filmErr: 'play' })
+  },
+
+  /** 重试：播放器重新建一遍 */
+  onFilmRetry() {
+    this.setData({ filmErr: '' })
+  },
+
+  onFilmJump() {
+    const f = this.data.film
+    if (!f || !f.feedId) return
+    if (!wx.openChannelsActivity) {
+      this.setData({ filmErr: 'jump' })
+      return
+    }
+    wx.openChannelsActivity({
+      finderUserName: f.finder,
+      feedId: f.feedId,
+      fail: (err) => {
+        if (/cancel/.test((err && err.errMsg) || '')) return
+        this.setData({ filmErr: 'jump' })
+      }
     })
   },
 
@@ -218,6 +275,9 @@ Page({
       hand: handOf(this._hands, day.mmdd),
       handReady: false,
       handOpen: false,
+      film: filmOf(this._films, day.mmdd),
+      filmOpen: false,
+      filmErr: '',
       isToday,
       stamped,
       stampFresh: false,
@@ -664,9 +724,11 @@ Page({
 
   onShareAppMessage() {
     const d = this.data.day
+    // 正看着一分钟故事时转发：标题用这一集的问题，朋友打开直接是这一集
+    const f = this.data.filmOpen && this.data.film && this.data.film.q ? this.data.film : null
     return shareImagePayload(this, {
-      title: `${d.month}月${d.day}日 · ${d.term} · ${d.nameZh}｜送你一天的山海`,
-      path: `/subpackages/content/calendar/index/index?date=${d.date}&from=gift`
+      title: f ? `${f.q}｜${d.month}月${d.day}日 · ${d.nameZh}` : `${d.month}月${d.day}日 · ${d.term} · ${d.nameZh}｜送你一天的山海`,
+      path: `/subpackages/content/calendar/index/index?date=${d.date}&from=gift${f ? '&film=1' : ''}`
     }, () => renderCalendarCard('#calendarCanvas', this, d, 'share', { stamped: this.data.stamped, hand: this.data.hand }))
   },
 

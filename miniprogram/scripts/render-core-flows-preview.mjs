@@ -304,6 +304,22 @@ const atlasChapterDemo = { id: 'mountain', name: '守山者', items: atlasMounta
   .sort((a, b) => a.no.localeCompare(b.no)).map((c) => ({ id: c.id, no: c.no, unlocked: c.unlocked, label: c.unlocked ? c.nameZh : '', plate: c.unlocked ? c.plate : '', current: c.no === '033' })) }
 atlasChapterDemo.got = atlasChapterDemo.items.filter((c) => c.unlocked).length
 atlasChapterDemo.total = atlasChapterDemo.items.length
+/** 博物日历：在桩环境里跑真的 Page，拿 showDate 之后的 data（withFilm = 1 月 1–5 日已放、6–8 日已登记） */
+function calendarScene(date, withFilm, act) {
+  let page = null
+  const wx = { getStorageSync: () => '', setStorageSync: () => {}, setNavigationBarTitle: () => {}, vibrateShort: () => {}, cloud: { callFunction: () => new Promise(() => {}) } }
+  loadCjsModule(join(MP, 'subpackages/content/calendar/index/index.js'), { globals: { wx, Page: (o) => { page = o }, setTimeout: () => 0, clearTimeout: () => {}, getApp: () => ({ globalData: {} }) } })
+  page.setData = (patch) => Object.keys(patch).forEach((k) => { const ks = k.split('.'); const last = ks.pop(); ks.reduce((o, x) => o[x], page.data)[last] = patch[k] })
+  Object.assign(page, { _today: '2027-01-05', _stamps: { '0104': 1 } })
+  const days = withFilm ? ['0101', '0102', '0103', '0104', '0105', '0106', '0107', '0108'] : []
+  page._films = { days: Object.fromEntries(days.map((d) => [d, true])), films: Object.fromEntries(days.slice(0, 5).map((d) => [d, { mmdd: d, feedId: 'export/demo', finder: 'sphdemo' }])) }
+  page.setData({ filmDays: page._films.days, hasFilm: days.length > 0 })
+  page.showDate(date)
+  if (act) act(page)
+  return page.data
+}
+const CAL_FILM_CSS = `.ui-pop-mask.is-deep { display: block !important; } .fv-scroll { height: 1110px !important; overflow: hidden; } .ui-pop-sheet { max-height: 1410px !important; }`
+
 const SCENES = [
   { name: 'wl-main', h: 2500, wxml: 'subpackages/feature/wish-labels/index', data: wlBase },
   { name: 'wl-compose', h: 1500, wxml: 'subpackages/feature/wish-labels/index', data: { ...wlBase, composeOpen: true, draft: '马上有好睡眠', draftCount: 6, posting: false, voicePath: '' } },
@@ -551,6 +567,14 @@ const SCENES = [
       rewards: [{ _id: 'r1', title: '黄铜书签', description: '蚀刻闪蝶纹样', cost: 800, stock: 12, type: 'physical', image: P[3] }, { _id: 'r2', title: '¥30 礼券', description: '全场满 199 可用', cost: 3000, stock: 99, type: 'coupon', image: P[4] }]
     }
   },
+  // 2026-12-26 博物日历 · 一分钟物种故事：真跑页面逻辑取数据
+  { name: 'calendar-day', h: 2400, wxml: 'subpackages/content/calendar/index/index', data: calendarScene('2027-01-04', true) },
+  { name: 'calendar-day-story', h: 2400, wxml: 'subpackages/content/calendar/index/index', data: calendarScene('2027-01-08', false) },
+  { name: 'calendar-day-none', h: 2400, wxml: 'subpackages/content/calendar/index/index', data: calendarScene('2027-03-08', false) },
+  { name: 'calendar-month', h: 1500, wxml: 'subpackages/content/calendar/index/index', data: calendarScene('2027-01-04', true, (p) => p.onToggleView()) },
+  { name: 'calendar-film', h: 1500, wxml: 'subpackages/content/calendar/index/index', data: calendarScene('2027-01-04', true, (p) => p.onOpenFilm()), css: CAL_FILM_CSS },
+  { name: 'calendar-film-story', h: 1500, wxml: 'subpackages/content/calendar/index/index', data: calendarScene('2027-01-08', false, (p) => p.onOpenFilm()), css: CAL_FILM_CSS },
+  { name: 'calendar-film-err', h: 1500, wxml: 'subpackages/content/calendar/index/index', data: calendarScene('2027-01-04', true, (p) => { p.onOpenFilm(); p.onFilmError({}) }), css: CAL_FILM_CSS },
   { name: 'atlas-head', base: 'atlas', h: 3000, wxml: 'subpackages/feature/collection/index', data: {} },
   { name: 'atlas-onlylit', base: 'atlas', h: 2200, wxml: 'subpackages/feature/collection/index', data: { onlyLit: true, filtered: atlasCards.filter((c) => c.unlocked) } },
   {
