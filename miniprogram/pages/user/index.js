@@ -1133,7 +1133,7 @@ Page(withAppModal({
   
   onPullDownRefresh() {
     this._forceRefresh = true;
-    this.initUserData().then(() => wx.stopPullDownRefresh());
+    this.initUserData().finally(() => wx.stopPullDownRefresh());
   },
 
   // 陀螺仪光效

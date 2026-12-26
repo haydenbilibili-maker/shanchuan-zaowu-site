@@ -288,8 +288,9 @@ Page({
   },
 
   async loadList(reset) {
+    const seq = (this._listSeq = (this._listSeq || 0) + 1) // 只认最后一次
     const page = reset ? 0 : this.data.page + 1
-    this.setData(reset ? { loading: true, loadError: '' } : { loadingMore: true })
+    this.setData(reset ? { loading: true, loadingMore: false, loadError: '' } : { loadingMore: true })
     try {
       const res = await this.callFn({
         action: 'list',
@@ -299,6 +300,7 @@ Page({
         user: this.data.userFilter,
         page
       })
+      if (seq !== this._listSeq) return
       const rows = (res.list || []).map(decorateRow)
       this.setData({
         list: reset ? rows : this.data.list.concat(rows),
@@ -309,6 +311,7 @@ Page({
         loadingMore: false
       })
     } catch (e) {
+      if (seq !== this._listSeq) return
       const msg = e.message || String(e)
       if (reset) this.setData({ loading: false, loadError: msg, list: [] })
       else {

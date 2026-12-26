@@ -187,6 +187,7 @@ Page({
   },
 
   async loadList() {
+    const seq = (this._listSeq = (this._listSeq || 0) + 1) // 只认最后一次
     this.setData({ loadingList: true, listError: false, forfeitPendingId: '' })
     try {
       const result = await this.callFn({
@@ -194,6 +195,7 @@ Page({
         status: this.data.statusFilter,
         limit: 80
       })
+      if (seq !== this._listSeq) return
       const list = (result.list || []).map((row) => {
         const overdue = row.status === 'awaiting_balance' && isOverdue(row.balanceDueAt)
         return {
@@ -219,6 +221,7 @@ Page({
         emptyHint: FILTER_EMPTY[this.data.statusFilter] || FILTER_EMPTY.all
       })
     } catch (e) {
+      if (seq !== this._listSeq) return
       this.setData({
         loadingList: false,
         listError: true,

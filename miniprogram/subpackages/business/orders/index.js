@@ -121,7 +121,7 @@ Page(withAppModal({
   
   onPullDownRefresh() {
     this.setData({ ownedPages: 1 });
-    this.loadOrders().then(() => wx.stopPullDownRefresh());
+    this.loadOrders().finally(() => wx.stopPullDownRefresh());
   },
 
   /** 触底加载更多（每次多取一页 20 条，直到某页不足 20 条） */

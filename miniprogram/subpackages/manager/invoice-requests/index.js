@@ -207,7 +207,8 @@ Page({
   },
 
   async loadList(reset) {
-    if (this.data.loading) return;
+    if (!reset && this.data.loading) return;
+    const seq = (this._listSeq = (this._listSeq || 0) + 1); // 只认最后一次
     const page = reset ? 1 : this.data.page + 1;
     this.setData({
       loading: true,
@@ -224,6 +225,7 @@ Page({
           pageSize: 20
         }
       });
+      if (seq !== this._listSeq) return;
       const result = (res && res.result) || {};
       if (!result.success) {
         this.setData({
@@ -244,6 +246,7 @@ Page({
         list: reset ? list : this.data.list.concat(list)
       });
     } catch (e) {
+      if (seq !== this._listSeq) return;
       this.setData({
         loading: false,
         listError: true,

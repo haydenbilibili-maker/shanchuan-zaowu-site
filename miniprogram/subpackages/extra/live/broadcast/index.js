@@ -859,6 +859,7 @@ Page({
   },
 
   async searchProducts() {
+    const seq = (this._productsSeq = (this._productsSeq || 0) + 1) // 只认最后一次
     this.setData({ productLoading: true })
     try {
       const res = await wx.cloud.callFunction({
@@ -871,6 +872,7 @@ Page({
           sortBy: 'new'
         }
       })
+      if (seq !== this._productsSeq) return
       const result = (res && res.result) || {}
       const list = Array.isArray(result.list) ? result.list : []
       const shelfSet = new Set((this.data.shelfItems || []).map((i) => i && i._id))
@@ -883,15 +885,17 @@ Page({
         already: shelfSet.has(p._id)
       }))
       const urlMap = await batchTempFileURLs(mapped.map((i) => i.cover))
+      if (seq !== this._productsSeq) return
       const productCandidates = mapped.map((i) => ({
         ...i,
         cover: (i.cover && urlMap[i.cover]) || i.cover
       }))
       this.setData({ productCandidates })
     } catch (e) {
+      if (seq !== this._productsSeq) return
       wx.showToast({ title: '藏品列表加载失败', icon: 'none' })
     } finally {
-      this.setData({ productLoading: false })
+      if (seq === this._productsSeq) this.setData({ productLoading: false })
     }
   },
 

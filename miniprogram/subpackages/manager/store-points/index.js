@@ -122,7 +122,7 @@ Page({
 
   onPullDownRefresh() {
     const task = this.data.curTab === 1 ? this.loadRule() : this.loadSummary();
-    Promise.resolve(task).then(() => wx.stopPullDownRefresh());
+    Promise.resolve(task).finally(() => wx.stopPullDownRefresh());
   },
 
   switchTab(e) {

@@ -113,7 +113,7 @@ Page({
   onPullDownRefresh() {
     const tasks = [this.loadList()]
     if (this.data.showSalesShare) tasks.push(this.loadSalesShare())
-    Promise.all(tasks).then(() => wx.stopPullDownRefresh())
+    Promise.all(tasks).finally(() => wx.stopPullDownRefresh())
   },
 
   async loadList() {

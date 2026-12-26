@@ -195,7 +195,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadTab(this.data.tab, true).then(() => wx.stopPullDownRefresh())
+    this.loadTab(this.data.tab, true).finally(() => wx.stopPullDownRefresh())
   },
 
   onReachBottom() {

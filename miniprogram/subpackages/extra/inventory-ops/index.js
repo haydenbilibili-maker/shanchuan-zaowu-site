@@ -480,6 +480,7 @@ Page({
   },
 
   async loadFinishedList() {
+    const seq = (this._finishedSeq = (this._finishedSeq || 0) + 1) // 只认最后一次
     this.setData({ loading: true, finishedListError: false, tipText: '' })
     try {
       const result = await this.callFinished({
@@ -489,6 +490,7 @@ Page({
         ungrouped: this.data.groupFilter === '__ungrouped__',
         inventoryDate: this.data.dateFilter || ''
       })
+      if (seq !== this._finishedSeq) return
       const list = result.list || []
       const groups = this.applyCollapseState(buildLocalGroups(list))
       const summary = result.summary || {}
@@ -507,13 +509,14 @@ Page({
         sourceLabel: summary.sourceLabel || this.data.sourceLabel || ''
       })
     } catch (e) {
+      if (seq !== this._finishedSeq) return
       this.setData({
         finishedListError: true,
         tipTone: 'warn',
         tipText: formatCloudFnError(e, '成品列表加载失败')
       })
     } finally {
-      this.setData({ loading: false })
+      if (seq === this._finishedSeq) this.setData({ loading: false })
     }
   },
 
@@ -533,6 +536,7 @@ Page({
   // ——— 原材料 ———
 
   async loadRawList() {
+    const seq = (this._rawSeq = (this._rawSeq || 0) + 1) // 只认最后一次
     this.setData({ loading: true, rawListError: false, tipText: '' })
     try {
       const category = this.data.rawCategoryValues[this.data.rawCategoryIndex] || ''
@@ -541,6 +545,7 @@ Page({
         keyword: this.data.keyword,
         category
       })
+      if (seq !== this._rawSeq) return
       const summary = result.summary || {}
       this.setData({
         rawListError: false,
@@ -554,13 +559,14 @@ Page({
         }
       })
     } catch (e) {
+      if (seq !== this._rawSeq) return
       this.setData({
         rawListError: true,
         tipTone: 'warn',
         tipText: formatCloudFnError(e, '原材料列表加载失败')
       })
     } finally {
-      this.setData({ loading: false })
+      if (seq === this._rawSeq) this.setData({ loading: false })
     }
   },
 

@@ -71,7 +71,7 @@
         </view>
         <view class="field-block">
           <text class="form-label block">地址</text>
-          <textarea class="textarea" value="{{form.address}}" data-field="address" bindinput="onText" />
+          <textarea class="textarea" value="{{form.address}}" data-field="address" maxlength="300" bindinput="onText" />
         </view>
         <view class="form-row">
           <text class="form-label">纬度</text>
@@ -121,7 +121,7 @@
             <view hover-class="wb-press" hover-stay-time="80" class="workbench-btn-outline sm" data-index="{{index}}" bindtap="removeFaq">移除</view>
           </view>
           <input class="input full block-input" placeholder="问题" value="{{item.q}}" data-index="{{index}}" data-field="q" bindinput="onFaqField" />
-          <textarea class="textarea" placeholder="回答" value="{{item.a}}" data-index="{{index}}" data-field="a" bindinput="onFaqField" />
+          <textarea class="textarea" placeholder="回答" value="{{item.a}}" data-index="{{index}}" data-field="a" maxlength="1000" bindinput="onFaqField" />
         </view>
       </view>
 

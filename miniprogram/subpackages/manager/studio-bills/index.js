@@ -84,7 +84,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    Promise.resolve(this.loadList()).then(() => wx.stopPullDownRefresh())
+    Promise.resolve(this.loadList()).finally(() => wx.stopPullDownRefresh())
   },
 
   callFn(data) {

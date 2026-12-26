@@ -897,7 +897,7 @@ Page({
   },
 
   async loadLedger() {
-    if (this.data.ledgerLoading) return
+    const seq = (this._ledgerSeq = (this._ledgerSeq || 0) + 1) // 只认最后一次
     this.setData({ ledgerLoading: true, ledgerError: false, showArtisanSheet: false, tipText: '' })
     try {
       const result = await this.callFn({
@@ -909,6 +909,7 @@ Page({
         from: this.data.filterFrom,
         to: this.data.filterTo
       })
+      if (seq !== this._ledgerSeq) return
       this.setData({
         ledgerLoading: false,
         ledgerError: false,
@@ -922,6 +923,7 @@ Page({
       })
     } catch (e) {
       // 失败保留上次账目
+      if (seq !== this._ledgerSeq) return
       this.setData({
         ledgerLoading: false,
         ledgerError: true,

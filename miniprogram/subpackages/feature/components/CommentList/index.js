@@ -42,7 +42,7 @@ Component({
     'targetId': function(targetId) {
       if (targetId) {
         this.setData({ comments: [], skip: 0, hasMore: true })
-        this.loadComments()
+        this.loadComments(true)
       }
     }
   },
@@ -50,8 +50,9 @@ Component({
   methods: {
     // 加载评价列表
     async loadComments(reset = false) {
-      if (this.data.loading) return
+      if (!reset && this.data.loading) return
 
+      const seq = (this._listSeq = (this._listSeq || 0) + 1) // 只认最后一次
       this.setData({ loading: true })
 
       try {
@@ -67,6 +68,7 @@ Component({
             skip
           }
         })
+        if (seq !== this._listSeq) return
 
         if (res.result && res.result.success) {
           const chunk = Array.isArray(res.result.data) ? res.result.data : []
@@ -88,6 +90,7 @@ Component({
           }
         }
       } catch (e) {
+        if (seq !== this._listSeq) return
         console.error('加载评价失败:', e)
         this.setData({ loading: false })
         wx.showToast({ title: '评价加载失败', icon: 'none' })

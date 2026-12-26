@@ -362,7 +362,8 @@ Page({
   },
 
   async loadList(reset) {
-    if (this.data.loading) return;
+    if (!reset && this.data.loading) return;
+    const seq = (this._listSeq = (this._listSeq || 0) + 1); // 只认最后一次
     const page = reset ? 1 : this.data.page + 1;
     this.setData({ loading: true, listError: false, tipText: reset ? '' : this.data.tipText });
     try {
@@ -373,6 +374,7 @@ Page({
         page,
         pageSize: PAGE_SIZE
       });
+      if (seq !== this._listSeq) return;
       const list = (result.list || []).map(mapRow);
       const total = result.total || 0;
       this.setData({
@@ -385,6 +387,7 @@ Page({
       });
     } catch (e) {
       // 失败不清空名单、不伪装「暂无匹配」
+      if (seq !== this._listSeq) return;
       this.setData({
         loading: false,
         listError: true,

@@ -299,12 +299,14 @@ Page({
   },
 
   async loadProducts() {
+    const seq = (this._productsSeq = (this._productsSeq || 0) + 1) // 只认最后一次
     try {
       const where = { isOffShelf: _.neq(true) }
       if (this.data.activeCategory) {
         where.category = this.data.activeCategory
       }
       const products = await pagedGet(() => db.collection('products').where(where).orderBy('createTime', 'desc'), 40)
+      if (seq !== this._productsSeq) return
       // 缩略图：云文件 ID 必须换 https（custom 的 wxml 直绑 images[0]）
       const withCover = products.map((p) => (p ? {
         ...p,
@@ -316,6 +318,7 @@ Page({
         filteredProducts: this.applyProductFilter(withCover, this.data.searchKeyword)
       })
     } catch (e) {
+      if (seq !== this._productsSeq) return
       console.error('loadProducts', e)
       this.setData({ products: [], filteredProducts: [], productsError: true })
     }

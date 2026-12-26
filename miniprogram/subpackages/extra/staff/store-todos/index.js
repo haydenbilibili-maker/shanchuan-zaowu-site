@@ -52,7 +52,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadTodo().then(() => wx.stopPullDownRefresh())
+    this.loadTodo().finally(() => wx.stopPullDownRefresh())
   },
 
   onStoreChange(e) {

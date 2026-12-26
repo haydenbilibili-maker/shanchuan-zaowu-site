@@ -315,7 +315,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadCard().then(() => wx.stopPullDownRefresh())
+    this.loadCard().finally(() => wx.stopPullDownRefresh())
   },
 
   /** 分享封面预解析：cloud:// → https；失败留空，让微信截图而不是显示黑块 */

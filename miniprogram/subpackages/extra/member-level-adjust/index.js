@@ -164,6 +164,7 @@ Page({
   },
 
   async doSearch() {
+    const seq = (this._searchSeq = (this._searchSeq || 0) + 1); // 只认最后一次
     const keyword = String(this.data.keyword || '').trim();
     if (!keyword) {
       wx.showToast({ title: '请输入手机号 / 昵称 / 微信编号', icon: 'none' });
@@ -172,15 +173,17 @@ Page({
     this.setData({ searching: true, searched: true });
     try {
       const res = await this.callFn({ action: 'search', keyword });
+      if (seq !== this._searchSeq) return;
       this.setData({
         members: (res.list || []).map(mapMember),
         searchMsg: res.msg || ''
       });
     } catch (e) {
+      if (seq !== this._searchSeq) return;
       this.setData({ members: [], searchMsg: formatCloudFnError(e) || '搜索失败' });
       wx.showToast({ title: formatCloudFnError(e) || '搜索失败', icon: 'none' });
     } finally {
-      this.setData({ searching: false });
+      if (seq === this._searchSeq) this.setData({ searching: false });
     }
   },
 

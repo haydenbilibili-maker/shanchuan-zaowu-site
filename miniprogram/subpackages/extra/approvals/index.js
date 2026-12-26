@@ -489,7 +489,8 @@ Page({
   },
 
   async loadFlowRecords(reset) {
-    if (this.data.flowLoading) return;
+    if (!reset && this.data.flowLoading) return;
+    const seq = (this._flowSeq = (this._flowSeq || 0) + 1); // 只认最后一次
     const page = reset ? 1 : this.data.flowPage + 1;
     this.setData({ flowLoading: true, flowError: false, tipText: reset ? '' : this.data.tipText });
     try {
@@ -503,6 +504,7 @@ Page({
           pageSize: 20
         }
       });
+      if (seq !== this._flowSeq) return;
       const result = (res && res.result) || {};
       if (!result.success) {
         this.setData({
@@ -535,6 +537,7 @@ Page({
         flowRecords: reset ? list : this.data.flowRecords.concat(list)
       });
     } catch (e) {
+      if (seq !== this._flowSeq) return;
       this.setData({
         flowLoading: false,
         flowError: true,
@@ -815,7 +818,8 @@ Page({
   },
 
   async loadList(reset) {
-    if (this.data.loading) return;
+    if (!reset && this.data.loading) return;
+    const seq = (this._listSeq = (this._listSeq || 0) + 1); // 只认最后一次
     const page = reset ? 1 : this.data.page;
     this.setData({
       loading: true,
@@ -839,6 +843,7 @@ Page({
           pageSize: 20
         }
       });
+      if (seq !== this._listSeq) return;
       const result = (res && res.result) || {};
       if (!result.success) {
         this.setData({
@@ -865,13 +870,14 @@ Page({
         this.setData({ pendingBadge: result.total || 0 });
       }
     } catch (err) {
+      if (seq !== this._listSeq) return;
       this.setData({
         listError: true,
         tipTone: 'warn',
         tipText: formatCloudFnError(err, '加载失败')
       });
     } finally {
-      this.setData({ loading: false });
+      if (seq === this._listSeq) this.setData({ loading: false });
     }
   },
 

@@ -56,7 +56,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadList().then(() => wx.stopPullDownRefresh())
+    this.loadList().finally(() => wx.stopPullDownRefresh())
   },
 
   onStoreChange(e) {

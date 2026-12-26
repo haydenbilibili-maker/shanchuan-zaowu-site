@@ -42,5 +42,5 @@ npm run check:touch-motion
 npm run check:swipe-carry
 npm run check:list-reliability
 
-# 2026-12-26：连点不重复提交、失败提示不被遮罩关掉、预约换日期不串时段；8 个内存注入
+# 2026-12-26：连点不重复提交、失败提示不被遮罩关掉、预约换日期不串时段、切档只认最后一次；12 个内存注入
 npm run check:tap-feedback

@@ -326,6 +326,6 @@ Page({
   onPullDownRefresh() {
     const jobs = []
     if (this.data.ready) jobs.push(this.loadBadges())
-    Promise.all(jobs).then(() => wx.stopPullDownRefresh())
+    Promise.all(jobs).finally(() => wx.stopPullDownRefresh())
   }
 })

@@ -115,7 +115,7 @@ const _pageCfg = {
   },
 
   onPullDownRefresh() {
-    this.refreshAll().then(() => wx.stopPullDownRefresh());
+    this.refreshAll().finally(() => wx.stopPullDownRefresh());
   },
 
   switchTab(e) {
@@ -132,10 +132,13 @@ const _pageCfg = {
   },
 
   async refreshAll() {
-    await this.loadData();
-    await this.loadRewards();
+    // 余额、权益、明细互不依赖，一起取
     this.loadRecords();
-    if (this.data.curTab === 1) await this.loadMyRewards();
+    await Promise.all([
+      this.loadData(),
+      this.loadRewards(),
+      this.data.curTab === 1 ? this.loadMyRewards() : null
+    ]);
   },
 
   /**
@@ -151,13 +154,14 @@ const _pageCfg = {
   async loadRecords(opts = {}) {
     const append = !!(opts && opts.append);
     const filter = opts && opts.filter != null ? String(opts.filter) : String(this.data.recordsFilter || '');
-    if (this.data.recordsLoading || (append && this.data.recordsLoadingMore)) return;
+    if (append && (this.data.recordsLoading || this.data.recordsLoadingMore)) return;
+    const seq = (this._recSeq = (this._recSeq || 0) + 1); // 只认最后一次
     if (append && !this.data.recordsHasMore) return;
 
     const page = append ? (Number(this.data.recordsPage) || 1) + 1 : 1;
     this.setData(append
       ? { recordsLoadingMore: true }
-      : { recordsLoading: true, recordsError: false });
+      : { recordsLoading: true, recordsLoadingMore: false, recordsError: false });
 
     try {
       const res = await wx.cloud.callFunction({
@@ -168,6 +172,7 @@ const _pageCfg = {
           ...(filter ? { type: filter } : {})
         }
       });
+      if (seq !== this._recSeq) return;
       const result = (res && res.result) || {};
       if (!result.success) {
         this.setData(append
@@ -210,6 +215,7 @@ const _pageCfg = {
         onlineEarnRuleText: `${buildEarnRuleText(storeRule)}，确认收货后到账`
       });
     } catch (e) {
+      if (seq !== this._recSeq) return;
       console.warn('loadRecords', e);
       this.setData(append
         ? { recordsLoadingMore: false }

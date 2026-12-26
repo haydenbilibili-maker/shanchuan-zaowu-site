@@ -346,7 +346,7 @@ Page({
   onPullDownRefresh() {
     const tasks = [this.loadUnreadBreakdown(), this.loadMessages(true)];
     if (this.data.workflowMode) tasks.push(this.loadCategoryBadges());
-    Promise.all(tasks).then(() => wx.stopPullDownRefresh());
+    Promise.all(tasks).finally(() => wx.stopPullDownRefresh());
   },
 
   onRefresh() {
@@ -471,7 +471,8 @@ Page({
 
   async loadMessages(reset = false, options = {}) {
     const { silent = false } = options;
-    if (this._fetching) return;
+    if (!reset && this._fetching) return;
+    const seq = (this._listSeq = (this._listSeq || 0) + 1); // 只认最后一次
     if (!reset && !this.data.hasMore) return;
 
     this._fetching = true;
@@ -494,6 +495,7 @@ Page({
           pageSize: 20
         }
       });
+      if (seq !== this._listSeq) return;
 
       if (res && res.result && res.result.success) {
         const raw = Array.isArray(res.result.messages) ? res.result.messages : [];
@@ -550,13 +552,14 @@ Page({
         }
       }
     } catch (e) {
+      if (seq !== this._listSeq) return;
       console.error('加载消息列表异常:', e);
       if (!silent) {
         wx.showToast({ title: '加载失败，请稍后重试', icon: 'none' });
       }
       this.setData({ loading: false, loadingMore: false, loadError: reset ? true : this.data.loadError });
     } finally {
-      this._fetching = false;
+      if (seq === this._listSeq) this._fetching = false;
     }
   },
 

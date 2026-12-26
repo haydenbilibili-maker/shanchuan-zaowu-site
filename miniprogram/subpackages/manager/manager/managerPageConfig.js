@@ -2313,7 +2313,7 @@ const managerPageConfig = {
       this.loadActivities().finally(() => wx.stopPullDownRefresh());
       return;
     }
-    this.refreshData().then(() => wx.stopPullDownRefresh());
+    this.refreshData().finally(() => wx.stopPullDownRefresh());
   },
 
   onReachBottom() {
@@ -3357,26 +3357,22 @@ const managerPageConfig = {
         if (this.data.productLibTab === 'category') await this.loadCategoriesManage();
       }
       if(idx === 2) {
-        await this.loadOrders();
-        await this.loadShippedOrders();
-        await this.loadCompletedOrders();
-        await this.loadRefunds();
-        await this.loadPendingPayOrders();
-        await this.loadOpsOrderCounts();
+        // 各档互不依赖，一起取（与工作台首页同一写法）
+        await Promise.all([this.loadOrders(), this.loadShippedOrders(), this.loadCompletedOrders(),
+          this.loadRefunds(), this.loadPendingPayOrders(), this.loadOpsOrderCounts()]);
       }
       if(idx === 3) await this.loadBookings();
       if(idx === 4) await this.loadBanners();
       if(idx === 5) await this.loadFramers();
-      if(idx === 6) { await this.loadRewards(); await this.loadVipLevels(); }
+      if(idx === 6) await Promise.all([this.loadRewards(), this.loadVipLevels()]);
       if(idx === 7) await this.loadActivities();
       if(idx === 8) await this.loadRevenues();
       if(idx === 9) {
-        await this.loadArticles();
-        await this.loadExhibitions();
+        await Promise.all([this.loadArticles(), this.loadExhibitions()]);
       }
       // 2026-11-25：用户评价从「内容管理」子 Tab 提为一级磁贴（tab 17）
       if(idx === 17) await Promise.all([this.loadComments(), this.loadCommentStats()]);
-      if(idx === 10) { await this.loadCustomOrders(); await this.loadCustomConfigs(); await this.loadCustomInquiries(); await this.loadPetMemorialOrders(); }
+      if(idx === 10) await Promise.all([this.loadCustomOrders(), this.loadCustomConfigs(), this.loadCustomInquiries(), this.loadPetMemorialOrders()]);
       if(idx === 14) { await this.loadFramerRecruitApps(); }
       if(idx === 11) {
         await this.loadYouxinSegments();

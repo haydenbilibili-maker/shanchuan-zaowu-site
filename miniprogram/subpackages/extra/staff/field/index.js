@@ -295,7 +295,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.refreshAll().then(() => wx.stopPullDownRefresh());
+    this.refreshAll().finally(() => wx.stopPullDownRefresh());
   },
 
   async refreshAll() {

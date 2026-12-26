@@ -354,7 +354,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadCatalog().then(() => wx.stopPullDownRefresh())
+    this.loadCatalog().finally(() => wx.stopPullDownRefresh())
   },
 
   onShareAppMessage() {
