@@ -4,6 +4,7 @@ const db = wx.cloud.database();
 const _ = db.command;
 const { plainError } = require('../../../utils/plainError');
 const { payForOrder } = require('../utils/payment');
+const { payPendingState } = require('../utils/payPending');
 const { resolvePostmark } = require('../order-detail/postmark');
 const { confirmReceiptOnOrder } = require('../utils/careHelper');
 const { withAppModal } = require('../../../utils/appModal');
@@ -246,7 +247,8 @@ Page(withAppModal({
       merged.forEach((item) => {
         if (item.status === ORDER_STATUS.PENDING_PAY && item.payExpireTime) {
           const expired = new Date(item.payExpireTime).getTime() < now;
-          if (expired) {
+          // 微信已扣款、到账通知还没到：留在列表里，绝不替顾客取消
+          if (expired && payPendingState(item) !== 'waiting') {
             // 仅买家可取消自己的待付单
             if (isOrderOwnedBy(item, openid)) {
               wx.cloud.callFunction({
@@ -389,6 +391,12 @@ Page(withAppModal({
         base.payBtnLabel = '付尾款';
       }
     }
+    if (item.status === ORDER_STATUS.PENDING_PAY && payPendingState(item) === 'waiting') {
+      base.statusStr = '付款确认中';
+      base.statusEn = 'CONFIRMING';
+      base.payBtnLabel = '查询到账';
+      base.payWaiting = true;
+    }
     if (item.source === 'gift' || item.giftMeta) {
       const dt = giftMeta.deliveryType || '';
       if (isReceiver) {
@@ -419,6 +427,7 @@ Page(withAppModal({
     }
     // 2026-12-01 邮戳体系统一：与订单详情同一函数算邮戳（一单一戳，列表不另起一套颜色）
     base.postmark = resolvePostmark(item, {
+      payWaiting: !!base.payWaiting,
       isGiftOrder: item.source === 'gift' || !!item.giftMeta,
       giftAwaiting: /填址/.test(base.statusStr || ''),
       depositLabel: (depositDisp && depositDisp.label) || ''

@@ -27,12 +27,13 @@ function md(t) {
 
 /**
  * @param {object} o 订单
- * @param {{ isGiftOrder?: boolean, giftAwaiting?: boolean, depositLabel?: string }} ctx
+ * @param {{ isGiftOrder?: boolean, giftAwaiting?: boolean, payWaiting?: boolean, depositLabel?: string }} ctx
  * @returns {{ kind: string, shape: string, label: string, date: string } | null}
  */
 function resolvePostmark(o, ctx) {
   const c = ctx || {}
-  const s = (o && o.status) || ''
+  // 微信已付款、订单还没变：盖「确认中」，不盖「待付款」
+  const s = c.payWaiting ? 'fulfilling' : ((o && o.status) || '')
   const lg = (o && o.logistics) || {}
   const pickup = !!(o && (o.storePickup || o.fulfillmentType === 'store_pickup'))
   let kind = 'office'
@@ -64,7 +65,7 @@ function resolvePostmark(o, ctx) {
     label = c.giftAwaiting ? '待填址' : '待发货'
   }
   // 定金 / 尾款：文案以定金口径为准（≤4 字才落进圆心，否则保留默认文案）
-  if (kind === 'office' && c.depositLabel && String(c.depositLabel).length <= 4) label = String(c.depositLabel)
+  if (kind === 'office' && !c.payWaiting && c.depositLabel && String(c.depositLabel).length <= 4) label = String(c.depositLabel)
 
   return { kind, shape: SHAPE[kind], label, date: md(when) }
 }

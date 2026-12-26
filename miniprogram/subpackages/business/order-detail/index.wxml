@@ -253,11 +253,13 @@
       <view class="f-divider"></view>
       
       <view class="f-total">
-        <text wx:if="{{order.status === 'pending_pay'}}">应付金额</text>
+        <text wx:if="{{order.status === 'pending_pay' && !payWait}}">应付金额</text>
         <text wx:elif="{{isDepositOrder}}">定金金额</text>
         <text wx:else>实付金额</text>
         <text class="gold-txt">¥ {{order.totalPrice}}</text>
       </view>
+      <text class="pay-wait-note" wx:if="{{payWait === 'waiting'}}">微信已付款，正在等到账通知，请不要重复支付。超过 10 分钟没有变化，请联系门店核对。</text>
+      <text class="pay-wait-note" wx:elif="{{payWait === 'closed'}}">微信已付款，但订单已关闭。请联系门店核对这笔款项，不要重新下单支付。</text>
       <view class="f-row highlight" wx:if="{{depositCredit > 0}}">
         <text>已付定金抵扣</text>
         <text>- ¥ {{depositCredit}}</text>
@@ -341,9 +343,9 @@
     <!-- 底栏层级（2026-10-01 产品负责人点名）：上 = 唯一主操作（金底），下 = 次级等分行（自动换行）；不可点的「已评价」降为状态标签 -->
     <!-- 待付款：支付 + 取消（仅买家） -->
     <view class="pending-pay-actions" wx:if="{{order.status === 'pending_pay' && !isGiftReceiver}}">
-      <view class="btn-text cancel" hover-class="tap-press-soft" hover-stay-time="80" catchtap="handleCancelOrder">取消订单</view>
+      <view class="btn-text cancel" hover-class="tap-press-soft" hover-stay-time="80" catchtap="handleCancelOrder" wx:if="{{!payWait}}">取消订单</view>
       <view class="hologram-btn od-primary flex-grow {{paying ? 'is-busy' : ''}}" catchtap="handlePay" hover-class="{{paying ? '' : 'tap-press-soft'}}" hover-stay-time="80">
-        <text>{{paying ? '正在拉起支付…' : ((payBtnLabel || '立即支付') + ' ¥' + order.totalPrice)}}</text>
+        <text>{{payWait ? (paying ? '正在查询…' : '查询到账结果') : paying ? '正在拉起支付…' : ((payBtnLabel || '立即支付') + ' ¥' + order.totalPrice)}}</text>
       </view>
     </view>
 

@@ -266,6 +266,7 @@ view, text, image, button { box-sizing: border-box; }
 /* VIS3 第 06 页两栏信息行：左标签走正文字族、右数值走等宽；减免只把**数值**染金，标签保持说明色 */
 .f-row { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--fs-22); color: var(--color-text-secondary); margin-bottom: 10rpx; font-family: var(--font-body); }
 .f-row > text:last-child { font-family: var(--font-mono); color: var(--color-text-body); }
+.pay-wait-note { display: block; margin: 4rpx 0 12rpx; font-size: var(--fs-22); line-height: 1.7; color: var(--color-text-secondary); }
 .f-row.highlight > text:last-child { color: var(--color-primary); }
 .f-row > .shipping-fee-cell { font-family: var(--font-mono); }
 .f-divider { width: 100%; height: 1px; background: rgba(38, 35, 32, 0.7); margin: 20rpx 0; }

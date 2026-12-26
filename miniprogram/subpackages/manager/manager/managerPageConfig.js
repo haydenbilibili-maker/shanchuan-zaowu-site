@@ -11153,9 +11153,11 @@ bindSubCatChange(e) {
     if(!c.title) return this.showHubTip('标题必填','warn');
     wx.showLoading({title:'保存…', mask:true});
     let img = c.coverImage;
-    if(img && !img.startsWith('cloud') && !img.startsWith('http')) {
-      const up = await wx.cloud.uploadFile({cloudPath:`content/${Date.now()}.png`,filePath:img});
-      img = up.fileID;
+    if(img && !img.startsWith('cloud') && !img.startsWith('http')) try {
+      img = (await wx.cloud.uploadFile({cloudPath:`content/${Date.now()}.png`,filePath:img})).fileID;
+    } catch (e) {
+      wx.hideLoading(); // 不收遮罩，断网时整页点不动
+      return this.showHubTip('封面没有传上去，内容还在，请再点一次保存', 'warn');
     }
     const tags = c.tagsStr ? c.tagsStr.split(/[,，]/).map(s => s.trim()).filter(s => s) : [];
     const relatedSkus = normalizeRelatedSkus(c.relatedSkus, c.relatedProductIds);

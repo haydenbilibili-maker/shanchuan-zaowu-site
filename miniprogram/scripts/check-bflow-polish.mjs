@@ -475,6 +475,7 @@ function bootOrdersPage(js, total) {
   }
   const stubs = {
     '../utils/payment': { payForOrder: async () => ({}) },
+    '../utils/payPending': { payPendingState: () => '' },
     '../../../utils/plainError': { plainError: (e, f) => f },
     '../utils/careHelper': { confirmReceiptOnOrder: async () => ({}) },
     '../../../utils/appModal': { withAppModal: (o) => o },

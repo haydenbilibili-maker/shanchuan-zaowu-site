@@ -9,6 +9,7 @@
  *   E1 平台英文原文不给顾客看；自己写的中文原样保留；店员能看到错误编号
  *   E2 云函数返回的 msg 是平台原文时在入口换掉，成功结果与中文 msg 不动
  *   E3 页面里不得再把 e.message / e.errMsg 直接当提示文字；三个入口接住 PAY_CONFIRMING；充值确认出错不说失败
+ *   W1 已付款等到账的订单：超时也不得由手机端取消，也不得从列表里消失；不显示待付款、不给取消按钮；订单被关闭时提示联系门店
  * 用法：node miniprogram/scripts/check-pay-pending.mjs [--selftest]
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -24,6 +25,7 @@ const FILES = {
   payB: 'subpackages/feature/utils/payment.js',
   app: 'app.js',
   detail: 'subpackages/business/order-detail/index.js',
+  detailWxml: 'subpackages/business/order-detail/index.wxml',
   orders: 'subpackages/business/orders/index.js',
   product: 'subpackages/feature/detail/index.js',
   wallet: 'subpackages/business/components/WalletPanelWallet/index.js'
@@ -125,6 +127,19 @@ async function check(S) {
 
   if (S.pending !== S.pendingB) errs.push('P3 两个分包的 payPending.js 不一致')
 
+  // W1
+  const w = runModule(S.pending, { getStorageSync: () => ({ o1: Date.now() }), setStorageSync(k, v) { w.saved = v } })
+  const states = ['pending_pay', 'fulfilling', 'void'].map((status) => w.payPendingState({ _id: 'o1', status })).join()
+  if (states !== 'waiting,waiting,closed') errs.push(`W1 订单状态判断不对：${states}`)
+  if (w.payPendingState({ _id: 'o2', status: 'pending_pay' }) !== '') errs.push('W1 没付过的订单也当成等到账')
+  if (w.payPendingState({ _id: 'o1', status: 'paid' }) !== '' || !w.saved || w.saved.o1) errs.push('W1 到账后记号没清')
+  if (!/if \(expired && payPendingState\(item\) !== 'waiting'\)/.test(S.orders)) errs.push('W1 列表会自动取消已付款等到账的订单')
+  if (!/if \(isExpired && payWait !== 'waiting'\)/.test(S.detail)) errs.push('W1 详情会自动取消已付款等到账的订单')
+  if (!/if \(!this\.data\.payWait && this\.data\.order\.payExpireTime/.test(S.detail)) errs.push('W1 超时后查不了到账')
+  for (const k of ['orders', 'detail']) if (!/resolvePostmark\(\w+, \{\s*payWaiting: /.test(S[k])) errs.push(`W1 ${FILES[k]} 的邮戳仍盖「待付款」`)
+  if (!/catchtap="handleCancelOrder" wx:if="\{\{!payWait\}\}"/.test(S.detailWxml)) errs.push('W1 已付款等到账时仍能点取消订单')
+  if (!/payWait === 'closed'/.test(S.detailWxml)) errs.push('W1 已付款但订单被关闭时没有提示')
+
   // E1 / E2
   const RAW = 'callFunction:fail -504002 functions execute fail. requestID 1798, 145 code exit unexpected 更多错误信息请访问：https://docs.cloudbase.net'
   let last = null
@@ -179,6 +194,11 @@ async function selftest() {
     ['页面弹 errMsg', page("this.setData({ loadError: (err && err.errMsg) || '失败' })")],
     ['列表不接等待确认', { ...S, orders: S.orders.replace(/PAY_CONFIRMING/g, 'X') }],
     ['列表说成支付成功', { ...S, orders: S.orders.replace('title: pending ?', 'title: false ?') }],
+    ['列表自动取消已付款的单', { ...S, orders: S.orders.replace("expired && payPendingState(item) !== 'waiting'", 'expired') }],
+    ['详情自动取消已付款的单', { ...S, detail: S.detail.replace("isExpired && payWait !== 'waiting'", 'isExpired') }],
+    ['等到账仍能取消', { ...S, detailWxml: S.detailWxml.replace(' wx:if="{{!payWait}}"', '') }],
+    ['订单被关闭不提示', { ...S, detailWxml: S.detailWxml.replace("payWait === 'closed'", 'false') }],
+    ['关闭的单当成照常', { ...S, pending: S.pending.replace("return 'closed'", "return ''") }],
     ['充值确认出错说失败', { ...S, wallet: S.wallet.replace('catch (confirmErr)', 'catch (zzz)') }]
   ]
   let bad = 0

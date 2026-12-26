@@ -34,4 +34,16 @@ function clearPayPending(orderId) {
   write(map)
 }
 
-module.exports = { isPayPending, markPayPending, clearPayPending }
+/**
+ * 订单此刻该怎么对待：'waiting' 已付款等确认（不显示待付款、不自动取消）；
+ * 'closed' 已付款但订单已被关闭（要提示联系门店）；'' 照常。已经往前走的订单顺手清掉记号。
+ */
+function payPendingState(order) {
+  if (!order || !order._id || !isPayPending(order._id)) return ''
+  if (order.status === 'pending_pay' || order.status === 'fulfilling') return 'waiting'
+  if (order.status === 'void') return 'closed'
+  clearPayPending(order._id)
+  return ''
+}
+
+module.exports = { payPendingState, isPayPending, markPayPending, clearPayPending }

@@ -95,7 +95,7 @@
                       wx:if="{{item.status === 'pending_pay' && !item.isGiftReceiver}}" 
                       catchtap="handlePay" 
                       data-id="{{item._id}}">
-                  {{payingId === item._id ? '支付中…' : (item.payBtnLabel || '立即支付')}}
+                  {{payingId === item._id ? (item.payWaiting ? '查询中…' : '支付中…') : (item.payBtnLabel || '立即支付')}}
                 </view>
 
                 <!-- 送礼人：待填址 -> 分享礼笺 -->
