@@ -593,9 +593,11 @@ function formatMonthLabel(yearMonth) {
   return `${parts[0]}年${Number(parts[1])}月`
 }
 
-async function sumMonthOffline(storeId, yearMonth) {
+/** throughDate（YYYY-MM-DD）：只算到这一天；缺省整月 */
+async function sumMonthOffline(storeId, yearMonth, throughDate) {
   const sid = normalizeStoreId(storeId || FINANCE_STORE_ID)
-  const { startDate, endDate } = getMonthDateRange(yearMonth)
+  const { startDate, endDate: monthEnd } = getMonthDateRange(yearMonth)
+  const endDate = throughDate || monthEnd
 
   await ensureCloudUser()
 

@@ -340,7 +340,6 @@
 <view class="ui-pop-mask is-center" wx:if="{{rejectSheet.show}}" bindtap="onRejectMaskTap" catchtouchmove="true">
   <view class="ui-pop-dialog modal reject-sheet" catchtap="true">
     <view class="ui-pop-head">
-      <text class="ui-pop-kicker">REJECT</text>
       <text class="ui-pop-title">驳回{{rejectSheet.typeLabel ? ' · ' + rejectSheet.typeLabel : ''}}</text>
       <text class="ui-pop-sub" wx:if="{{rejectSheet.title}}">{{rejectSheet.title}}</text>
     </view>
@@ -379,7 +378,6 @@
 <view class="ui-pop-mask is-center" wx:if="{{showRevokeModal}}" bindtap="closeRevoke" catchtouchmove="true">
   <view class="ui-pop-dialog modal" catchtap="true">
     <view class="ui-pop-head">
-      <text class="ui-pop-kicker">REVOKE GRANT</text>
       <text class="ui-pop-title">撤销赠分</text>
       <text class="ui-pop-sub">{{revokeTarget.memberName || revokeTarget.memberNo}} · 原消费 ¥{{revokeTarget.amount}} / 赠 {{revokeTarget.pointsGranted}} 分</text>
     </view>

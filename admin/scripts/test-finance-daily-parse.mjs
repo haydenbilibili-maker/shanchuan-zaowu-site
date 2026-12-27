@@ -484,7 +484,7 @@ async function runGoldCardChecks (mod, srcs) {
   if (!/sumOfflineByStore\(storeLedger\.sumMonthOffline/.test(load) || /sumMonthOffline\(storeLedger\.FINANCE_STORE_ID\)/.test(load)) out.push('[金卡] loadOfflineStats 退回只统计主店（山川）')
   if (!/'stats\.offlineSplitText':\s*summary\.splitText/.test(load)) out.push('[金卡] loadOfflineStats 未写入各店拆分 stats.offlineSplitText')
   const stats = srcs.managerPage.slice(srcs.managerPage.indexOf('async loadStats(offlineInput = 0)'), srcs.managerPage.indexOf('async loadStats(offlineInput = 0)') + 3000)
-  if (!/sumOfflineByStore\(storeLedger\.sumMonthOffline, prevYm\)/.test(stats)) out.push('[金卡] 上月对比仍只算主店（环比会拿两店本月比一店上月）')
+  if (!/sumOfflineByStore\(\(sid\) => storeLedger\.sumMonthOffline\(sid, ym, end\), ym\)/.test(stats) || !/offlineThrough\(period\.prevYm, period\.prevEnd\)/.test(stats)) out.push('[金卡] 上月对比仍只算主店（环比会拿两店本月比一店上月）')
   if (!/stats\.offlineSplitText/.test(srcs.managerWxml)) out.push('[金卡] 店长首页 wxml 未展示各店拆分')
   return out
 }
@@ -649,7 +649,7 @@ async function selftest () {
       'await sumOfflineByStore(storeLedger.sumMonthOffline, undefined, storeLedger.formatMoney)',
       "({ total: (await storeLedger.sumMonthOffline(storeLedger.FINANCE_STORE_ID)).total, splitText: '' })")
     await expectCaught('金卡上月对比退回只算主店', 'managerPage',
-      'sumOfflineByStore(storeLedger.sumMonthOffline, prevYm)', 'storeLedger.sumMonthOffline(storeLedger.FINANCE_STORE_ID, prevYm)')
+      'sumOfflineByStore((sid) => storeLedger.sumMonthOffline(sid, ym, end), ym)', 'storeLedger.sumMonthOffline(storeLedger.FINANCE_STORE_ID, ym, end)')
     await expectCaught('店长首页不再展示各店拆分', 'managerWxml',
       '{{stats.offlineSplitText}}', '')
 
