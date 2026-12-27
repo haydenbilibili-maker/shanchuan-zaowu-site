@@ -7,7 +7,7 @@
           <span v-if="showSkeleton" class="status-dot idle">加载中</span>
           <span v-else :class="['status-dot', businessStatus.tone]">{{ businessStatus.text }}</span>
           <span class="sep">·</span>
-          <span>账本与线上分列 · 应捐按门店账本 1%</span>
+          <span>账本与线上分列 · 应捐按小程序净实付 1%</span>
         </p>
       </div>
       <div class="header-tools">
@@ -161,11 +161,11 @@
             净额 ¥{{ fmt(headline.netOnline) }} · 退款 ¥{{ fmt(headline.refundAmount) }}
           </div>
         </button>
-        <button type="button" class="kpi kpi-donate" @click="go('2')">
+        <button type="button" class="kpi kpi-donate" @click="go('4')">
           <div class="kpi-label">应捐 1%</div>
-          <div class="kpi-value">¥{{ fmt(headline.donationLedger) }}</div>
+          <div class="kpi-value">¥{{ fmt(headline.donationDue) }}</div>
           <div class="kpi-sub">
-            账本口径 · 综合对照 ¥{{ fmt(headline.donationGrand) }}
+            小程序净实付 × 1% · 明细在会员经营
           </div>
         </button>
         <button type="button" class="kpi" @click="go('4')">
@@ -504,8 +504,7 @@ const headline = reactive({
   gmvPaid: 0,
   netOnline: 0,
   refundAmount: 0,
-  donationLedger: 0,
-  donationGrand: 0,
+  donationDue: 0,
   exchangeCount: 0,
   aov: 0,
 })
@@ -1102,8 +1101,7 @@ const refreshAll = async () => {
     headline.aov = orderAgg.totals.aov
     headline.exchangeCount = orderAgg.totals.exchangeCount
     headline.grandTotal = Math.round((headline.netOnline + headline.ledgerNet) * 100) / 100
-    headline.donationLedger = donationFrom(headline.ledgerNet)
-    headline.donationGrand = donationFrom(headline.grandTotal)
+    headline.donationDue = donationFrom(headline.netOnline)
 
     // 今日对照（给状态灯）
     const today = todayBizDate()

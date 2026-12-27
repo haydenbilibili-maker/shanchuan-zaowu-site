@@ -92,7 +92,7 @@ export const foundationViewPages: Record<string, FoundationViewPage> = {
       '不承诺任何无法被时间检验的事',
     ],
     action: [
-      '当下三个承诺：1% 营收捐赠 · AED 设备 · 应急求助服务',
+      '当下三个承诺：1% 捐赠（按小程序实付） · AED 设备 · 应急求助服务',
       '每年 4 月发布《承诺年度透明报告》',
       '违反时：主动公开 → 主动赔偿 → 修订流程',
     ],

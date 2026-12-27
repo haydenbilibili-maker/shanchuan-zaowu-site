@@ -11,7 +11,8 @@
  * - 线上净额 = 毛 GMV − 周期退款
  * - 营收账本：localStorage shanhai_v12（含 store_ledger 桥接）；与线上分列
  * - 综合营收 = 线上净额 + 账本净额（ERP 账本优先 localStorage，不用云函数 offlineLedger 覆盖）
- * - 应捐 1%：品牌承诺「门店营收的 1%」→ 以账本净额为基准；另展示综合口径供对照
+ * - 应捐 1%：小程序净实付 × 1%（2026-12-27 产品负责人「按照小程序的实付计算」；此前按门店账本）。
+ *   这里的退款按退款日期扣，每位顾客明细（manageDonations）按付款年度扣，跨期时两边会有差额
  */
 
 import { isExchangeOrder } from './orderFilters.js'
@@ -377,7 +378,7 @@ export function aggregateOrders(orders, { startDate, endDate, storeId = 'all' } 
 }
 
 export function donationFrom(baseAmount) {
-  return round2((Number(baseAmount) || 0) * DONATION_RATE)
+  return round2(Math.max(0, Number(baseAmount) || 0) * DONATION_RATE)
 }
 
 /** 定金意向状态漏斗（全量/采样列表计数，不按日期再滤时注明） */

@@ -18,7 +18,7 @@
       </div>
       <p class="hint">
         只算小程序订单：扣券后、含运费，退款扣回；{{ data.total.orderCount }} 笔，{{ data.customerCount }} 位顾客。
-        与总览的「应捐 1%」不同，那里按门店账本算。
+        总览的「应捐 1%」也按小程序实付算，但退款按退款日期扣，跨期时会有差额。
         <template v-if="data.unowned">有 {{ data.unowned.orderCount }} 笔认不出顾客，应捐 ¥{{ yuan(data.unowned.pledgeFen) }}，已计入合计。</template>
         <template v-if="data.capped">订单太多，没有全部读完，合计偏少。</template>
       </p>
