@@ -2,7 +2,7 @@
  * 博物君 · 对话之外的能力（2026-11-23，产品负责人「继续全面升级博物君，提供除了对话之外的其他能力和创新功能」）
  * 纯函数（无 wx / 无网络），守卫 test:museum-guide 直接 require。
  *
- *   今日一物：按天从山海图鉴 80 种里取一种（每 80 天一轮、一轮里每种恰好一次；人人同一天看到同一件），做成一张标本签
+ *   今日一物：按天从山海图鉴里取一种（图鉴有几种就几天一轮、一轮里每种恰好一次；人人同一天看到同一件），做成一张标本签
  *   博物小测：每天 5 题，全部由图鉴馆藏事实生成（门类 / 产地 / 学名 / 习性 / 图鉴章节），同一天人人同一组
  *   博物笔记：在问答里收藏的回答，存本机
  *
@@ -121,10 +121,17 @@ function makeQ(kind, prompt, correct, distractors, rand, sp, explain) {
   }
 }
 
-/** 同门类的其它物种名（干扰项更像、题更有意思）；不够时用全馆 */
-function namePool(species, sp) {
-  const same = species.filter((x) => x.no !== sp.no && x.category === sp.category).map((x) => x.nameZh)
-  return same.length >= 3 ? same : species.filter((x) => x.no !== sp.no).map((x) => x.nameZh)
+/** 有拉丁双名的才算「学名」：矿物、化石登记的是英文名（Amethyst），不能拿来考学名 */
+const BINOMIAL = /^[A-Z][a-z]+ [a-z-]{2,}/
+
+/**
+ * 同门类的其它物种名（干扰项更像、题更有意思）；不够时用全馆。
+ * field：这道题考的字段 —— 该字段写得一样的不能当干扰项，否则一题两个正确答案。
+ */
+function namePool(species, sp, field) {
+  const others = species.filter((x) => x.no !== sp.no && !(field && x[field] === sp[field]))
+  const same = others.filter((x) => x.category === sp.category)
+  return (same.length >= 3 ? same : others).map((x) => x.nameZh)
 }
 
 function clip(s, n) {
@@ -156,15 +163,15 @@ function buildQuiz(species, series, now) {
     `${s1.nameZh}（${s1.nameLatin}）属于「${s1.category}」。${clip(s1.essay, 40)}`))
 
   const s2 = take((x) => x.origin)
-  if (s2) qs.push(makeQ('origin', `哪一种来自「${clip(s2.origin, 24)}」？`, s2.nameZh, pickDistinct(namePool(list, s2), 3, rand, [s2.nameZh]), rand, s2,
+  if (s2) qs.push(makeQ('origin', `哪一种来自「${clip(s2.origin, 24)}」？`, s2.nameZh, pickDistinct(namePool(list, s2, 'origin'), 3, rand, [s2.nameZh]), rand, s2,
     `${s2.nameZh}的产地：${s2.origin}。`))
 
-  const s3 = take((x) => x.nameLatin)
-  if (s3) qs.push(makeQ('latin', `学名「${s3.nameLatin}」是哪一种？`, s3.nameZh, pickDistinct(namePool(list, s3), 3, rand, [s3.nameZh]), rand, s3,
-    `${s3.nameLatin} 就是${s3.nameZh}。学名用拉丁文写成，全世界的博物馆都认这一个名字。`))
+  const s3 = take((x) => BINOMIAL.test(x.nameLatin) && x.category !== '矿石')
+  if (s3) qs.push(makeQ('latin', `学名「${s3.nameLatin}」是哪一种？`, s3.nameZh, pickDistinct(namePool(list, s3, 'nameLatin'), 3, rand, [s3.nameZh]), rand, s3,
+    `${s3.nameLatin} 是${s3.nameZh}的学名。前一个词是属名，后一个词是种加词，两个合起来才指这一种。`))
 
   const s4 = take((x) => x.habit)
-  if (s4) qs.push(makeQ('habit', `「${clip(s4.habit, 26)}」说的是哪一种？`, s4.nameZh, pickDistinct(namePool(list, s4), 3, rand, [s4.nameZh]), rand, s4,
+  if (s4) qs.push(makeQ('habit', `「${clip(s4.habit, 26)}」说的是哪一种？`, s4.nameZh, pickDistinct(namePool(list, s4, 'habit'), 3, rand, [s4.nameZh]), rand, s4,
     `这是${s4.nameZh}：${s4.habit}。`))
 
   const seriesOf = (x) => (x.seriesIds || []).map((id) => (series || []).find((s) => s.id === id)).filter(Boolean)
@@ -175,7 +182,7 @@ function buildQuiz(species, series, now) {
       `${s5.nameZh}在「${ch.name}」这一章。${ch.blurb || ''}`))
   } else {
     const s6 = take((x) => x.origin)
-    if (s6) qs.push(makeQ('origin', `哪一种来自「${clip(s6.origin, 24)}」？`, s6.nameZh, pickDistinct(namePool(list, s6), 3, rand, [s6.nameZh]), rand, s6,
+    if (s6) qs.push(makeQ('origin', `哪一种来自「${clip(s6.origin, 24)}」？`, s6.nameZh, pickDistinct(namePool(list, s6, 'origin'), 3, rand, [s6.nameZh]), rand, s6,
       `${s6.nameZh}的产地：${s6.origin}。`))
   }
   return qs.slice(0, QUIZ_SIZE)

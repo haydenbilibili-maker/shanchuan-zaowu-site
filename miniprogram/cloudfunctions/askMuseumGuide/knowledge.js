@@ -7,9 +7,10 @@
  *   - 馆内功能：「我的」页与各功能页现状
  * 没公开的（门店地址、营业时间、价格、库存、活动、捐赠对象）一律不写 —— 让博物君指向页面，而不是编。
  *
- * 图鉴物种不在这里：按问题里提到的名字从 atlasDigest.js 现取（matchSpecies），省 token 也更准。
+ * 物种与养护不在这里：由 retrieve.js 按问题现取，evidenceText 只负责写成给模型看的文字。
  */
 const ATLAS = require('./atlasDigest')
+const { BINOMIAL } = require('./retrieve')
 
 const FUND_NAME = '山海造物公益基金'
 
@@ -44,30 +45,37 @@ function knowledgeText() {
   ].join('\n')
 }
 
-/**
- * 按问题与最近历史里出现的名字，取图鉴里的物种（最多 limit 个，长名字优先，避免「蝶」命中一切）。
- */
-function matchSpecies(text, limit) {
-  const t = String(text || '')
-  if (!t) return []
-  const hits = []
-  ATLAS.species.forEach((s) => {
-    let best = 0
-    s.aliases.forEach((a) => {
-      const name = String(a)
-      if (name.length >= 2 && t.toLowerCase().indexOf(name.toLowerCase()) >= 0) best = Math.max(best, name.length)
-    })
-    if (best) hits.push({ s, best })
-  })
-  hits.sort((a, b) => b.best - a.best)
-  return hits.slice(0, limit || 3).map((h) => h.s)
+/** 一种物种的馆方资料：图鉴与日历都有就都给 */
+function speciesLine(r) {
+  // 矿物与化石登记的是英文名，写清楚，免得被当成拉丁学名
+  const latin = r.latin ? `（${BINOMIAL.test(r.latin) || r.category !== '矿石' ? '学名' : '英文名'} ${r.latin}）` : ''
+  const parts = [`- ${r.zh}${latin}｜${r.category}`]
+  if (r.atlas) {
+    const s = r.atlas
+    parts.push(`图鉴 No.${s.no}：产地 ${s.origin}；习性 ${s.habit}；馆方短文 ${s.essay}`)
+  }
+  if (r.cal) {
+    const d = r.cal
+    parts.push(`博物日历：分布 ${d.origin}；习性 ${d.habit}；${d.essay}${d.watch ? '；观察 ' + d.watch : ''}${d.specimen ? '；标本与保护 ' + d.specimen : ''}`)
+  }
+  return parts.join('\n  ')
 }
 
-function speciesText(list) {
-  if (!list.length) return ''
-  return ['【图鉴里相关的物种（馆藏事实，可引用）】'].concat(list.map((s) =>
-    `- No.${s.no} ${s.zh}（${s.latin}）｜${s.category}｜产地：${s.origin}｜习性：${s.habit}${s.series.length ? '｜图鉴章节：' + s.series.join('、') : ''}｜馆方短文：${s.essay}`
-  )).join('\n')
+function careLine(g) {
+  return `- ${g.title}\n` + g.sections.map((s) => `  ${s.title}：${s.body}${s.tips.length ? '要点：' + s.tips.join('；') : ''}`).join('\n')
+}
+
+/** 这次问到的馆方资料（没有就返回空串） */
+function evidenceText(found, careGuides) {
+  const out = []
+  if (found.species.length) out.push('【问到的物种 · 馆方资料】', ...found.species.map(speciesLine))
+  if (found.groups.length) {
+    out.push('【问到的是一类，不是一种】', ...found.groups.map((g) =>
+      `- 「${g.name}」是统称。馆里这一类有：${g.list.slice(0, 5).map((r) => `${r.zh}${r.latin ? '（' + r.latin + '）' : ''}`).join('、')}。讲整类的共性，不要把其中一种的特征说成整类都有。`))
+  }
+  const care = found.care.map((k) => (careGuides || []).find((g) => g.category === k)).filter(Boolean)
+  if (care.length) out.push('【养护指南 · 馆方口径】', ...care.map(careLine))
+  return out.join('\n')
 }
 
 module.exports = {
@@ -76,6 +84,5 @@ module.exports = {
   PLACES,
   PLACE_KEYS: PLACES.map((p) => p.key),
   knowledgeText,
-  matchSpecies,
-  speciesText
+  evidenceText
 }

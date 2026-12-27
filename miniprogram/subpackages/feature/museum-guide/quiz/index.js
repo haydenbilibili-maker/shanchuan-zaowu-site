@@ -46,7 +46,7 @@ Page({
     return { title: r ? `今天的博物小测我答对了 ${r.score}/${r.total}` : '博物君 · 每天 5 道博物小测', path: '/subpackages/feature/museum-guide/quiz/index' }
   },
 
-  onShareTimeline() { return pageShareTimeline("博物君 · 温故一题") },
+  onShareTimeline() { return pageShareTimeline("博物君 · 博物小测") },
 
   /** 选一个选项：当场揭晓（只能选一次） */
   onPick(e) {

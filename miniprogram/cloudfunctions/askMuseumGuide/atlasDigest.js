@@ -1,6 +1,6 @@
 /**
- * 博物君 · 山海图鉴摘要 —— 由 miniprogram/scripts/build-museum-guide-atlas.mjs 从 manageAtlas/catalog.js 生成，勿手改。
- * 图鉴改了之后重跑生成脚本；test:museum-guide 会比对是否过期。
+ * 博物君 · 山海图鉴摘要（源 manageAtlas/catalog.js）。aliases = 就是这一种；groups = 一类的统称
+ * 由 miniprogram/scripts/build-museum-guide-atlas.mjs 生成，勿手改；源改了重跑生成脚本，test:museum-guide 会比对是否过期。
  */
 module.exports = {
   "series": [
@@ -94,7 +94,9 @@ module.exports = {
       ],
       "aliases": [
         "大蓝闪蝶",
-        "Morpho menelaus",
+        "Morpho menelaus"
+      ],
+      "groups": [
         "Morpho",
         "闪蝶"
       ]
@@ -116,7 +118,8 @@ module.exports = {
         "君主斑蝶",
         "帝王蝶",
         "monarch"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "017",
@@ -132,7 +135,8 @@ module.exports = {
       "aliases": [
         "琉璃灰蝶",
         "Celastrina argiolus"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "018",
@@ -149,7 +153,8 @@ module.exports = {
         "枯叶蛱蝶",
         "Kallima inachus",
         "枯叶蝶"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "031",
@@ -164,9 +169,11 @@ module.exports = {
       ],
       "aliases": [
         "银杏押花",
-        "Ginkgo biloba",
         "银杏",
-        "白果",
+        "Ginkgo biloba",
+        "白果"
+      ],
+      "groups": [
         "押花"
       ]
     },
@@ -184,8 +191,10 @@ module.exports = {
       "aliases": [
         "鹦鹉螺",
         "Nautilus pompilius",
-        "Nautilus",
         "鹦鹉螺壳"
+      ],
+      "groups": [
+        "Nautilus"
       ]
     },
     {
@@ -203,7 +212,9 @@ module.exports = {
         "紫水晶",
         "Amethyst",
         "紫晶",
-        "紫水晶晶洞",
+        "紫水晶晶洞"
+      ],
+      "groups": [
         "晶洞"
       ]
     },
@@ -221,7 +232,8 @@ module.exports = {
       "aliases": [
         "红锯蛱蝶",
         "Cethosia biblis"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "028",
@@ -236,7 +248,9 @@ module.exports = {
       ],
       "aliases": [
         "绿鸟翼凤蝶",
-        "Ornithoptera priamus",
+        "Ornithoptera priamus"
+      ],
+      "groups": [
         "鸟翼凤蝶",
         "鸟翼蝶"
       ]
@@ -254,7 +268,9 @@ module.exports = {
       ],
       "aliases": [
         "琉璃蛱蝶",
-        "Kaniska canace",
+        "Kaniska canace"
+      ],
+      "groups": [
         "Kaniska"
       ]
     },
@@ -272,7 +288,8 @@ module.exports = {
       "aliases": [
         "柑橘凤蝶",
         "Papilio xuthus"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "015",
@@ -289,7 +306,8 @@ module.exports = {
         "萤石",
         "Fluorite",
         "萤石晶体"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "021",
@@ -305,7 +323,8 @@ module.exports = {
       "aliases": [
         "大红蛱蝶",
         "Vanessa indica"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "034",
@@ -322,7 +341,8 @@ module.exports = {
         "唐冠螺",
         "Cassis cornuta",
         "冠螺"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "036",
@@ -337,10 +357,11 @@ module.exports = {
       ],
       "aliases": [
         "莲花押花",
+        "莲花",
         "Nelumbo nucifera",
-        "荷花押花",
-        "莲瓣"
-      ]
+        "荷花押花"
+      ],
+      "groups": []
     },
     {
       "no": "009",
@@ -358,7 +379,8 @@ module.exports = {
         "Morpho helena",
         "海伦娜闪蝶",
         "编码闪蝶"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "002",
@@ -373,7 +395,9 @@ module.exports = {
       ],
       "aliases": [
         "巴黎翠凤蝶",
-        "Papilio paris",
+        "Papilio paris"
+      ],
+      "groups": [
         "翠凤蝶",
         "Papilio"
       ]
@@ -393,7 +417,9 @@ module.exports = {
         "金斑喙凤蝶",
         "Teinopalpus aureus",
         "金斑喙",
-        "喙凤蝶",
+        "喙凤蝶"
+      ],
+      "groups": [
         "Teinopalpus"
       ]
     },
@@ -412,7 +438,9 @@ module.exports = {
         "天堂凤蝶",
         "Papilio ulysses",
         "英雄翠凤蝶",
-        "尤利西斯凤蝶",
+        "尤利西斯凤蝶"
+      ],
+      "groups": [
         "Papilio"
       ]
     },
@@ -431,7 +459,9 @@ module.exports = {
         "红颈鸟翼凤蝶",
         "Trogonoptera brookiana",
         "拉贾布鲁克鸟翼凤蝶",
-        "红颈鸟翼蝶",
+        "红颈鸟翼蝶"
+      ],
+      "groups": [
         "Trogonoptera"
       ]
     },
@@ -450,7 +480,9 @@ module.exports = {
         "金裳凤蝶",
         "Troides aeacus",
         "金裳鸟翼凤蝶",
-        "黄裳凤蝶",
+        "黄裳凤蝶"
+      ],
+      "groups": [
         "Troides"
       ]
     },
@@ -469,7 +501,9 @@ module.exports = {
         "紫青凤蝶",
         "Graphium weiskei",
         "紫斑青凤蝶",
-        "维斯基青凤蝶",
+        "维斯基青凤蝶"
+      ],
+      "groups": [
         "Graphium"
       ]
     },
@@ -487,7 +521,9 @@ module.exports = {
       "aliases": [
         "碧凤蝶",
         "Papilio bianor",
-        "乌鸦凤蝶",
+        "乌鸦凤蝶"
+      ],
+      "groups": [
         "翠凤蝶",
         "Papilio"
       ]
@@ -507,7 +543,8 @@ module.exports = {
         "三尾褐凤蝶",
         "Bhutanitis thaidina",
         "三尾凤蝶"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "014",
@@ -524,7 +561,9 @@ module.exports = {
         "二尾蛱蝶",
         "Polyura narcaea",
         "双尾蛱蝶",
-        "二尾蝶",
+        "二尾蝶"
+      ],
+      "groups": [
         "Polyura"
       ]
     },
@@ -542,7 +581,9 @@ module.exports = {
       "aliases": [
         "大紫蛱蝶",
         "Sasakia charonda",
-        "大紫蝶",
+        "大紫蝶"
+      ],
+      "groups": [
         "Sasakia"
       ]
     },
@@ -561,7 +602,9 @@ module.exports = {
         "小红蛱蝶",
         "Vanessa cardui",
         "赤蛱蝶",
-        "花蛱蝶",
+        "花蛱蝶"
+      ],
+      "groups": [
         "Vanessa"
       ]
     },
@@ -580,7 +623,9 @@ module.exports = {
         "孔雀蛱蝶",
         "Aglais io",
         "Inachis io",
-        "孔雀蝶",
+        "孔雀蝶"
+      ],
+      "groups": [
         "Aglais"
       ]
     },
@@ -599,7 +644,9 @@ module.exports = {
         "黄钩蛱蝶",
         "Polygonia c-aureum",
         "黄蛱蝶",
-        "金钩角蛱蝶",
+        "金钩角蛱蝶"
+      ],
+      "groups": [
         "Polygonia"
       ]
     },
@@ -618,7 +665,9 @@ module.exports = {
         "尖翅蓝闪蝶",
         "Morpho rhetenor",
         "蓝摩尔福蝶",
-        "雷特纳闪蝶",
+        "雷特纳闪蝶"
+      ],
+      "groups": [
         "Morpho"
       ]
     },
@@ -637,7 +686,9 @@ module.exports = {
         "猫头鹰环蝶",
         "Caligo eurilochus",
         "猫头鹰蝶",
-        "枭眼蝶",
+        "枭眼蝶"
+      ],
+      "groups": [
         "Caligo"
       ]
     },
@@ -656,7 +707,9 @@ module.exports = {
         "报喜斑粉蝶",
         "Delias pasithoe",
         "红斑粉蝶",
-        "红肩粉蝶",
+        "红肩粉蝶"
+      ],
+      "groups": [
         "Delias"
       ]
     },
@@ -675,7 +728,9 @@ module.exports = {
         "鹤顶粉蝶",
         "Hebomoia glaucippe",
         "端红蝶",
-        "红端粉蝶",
+        "红端粉蝶"
+      ],
+      "groups": [
         "Hebomoia"
       ]
     },
@@ -694,7 +749,9 @@ module.exports = {
         "红灰蝶",
         "Lycaena phlaeas",
         "红小灰蝶",
-        "小灰蝶",
+        "小灰蝶"
+      ],
+      "groups": [
         "Lycaena"
       ]
     },
@@ -713,7 +770,9 @@ module.exports = {
         "枫叶押花",
         "Acer palmatum",
         "鸡爪槭",
-        "红枫",
+        "红枫"
+      ],
+      "groups": [
         "押花"
       ]
     },
@@ -730,11 +789,12 @@ module.exports = {
       ],
       "aliases": [
         "铁线蕨标本",
-        "Adiantum capillus-veneris",
         "铁线蕨",
+        "Adiantum capillus-veneris",
         "少女的发丝",
         "蕨类标本"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "035",
@@ -749,9 +809,12 @@ module.exports = {
       ],
       "aliases": [
         "绣球押花",
+        "绣球",
         "Hydrangea macrophylla",
         "绣球花",
-        "八仙花",
+        "八仙花"
+      ],
+      "groups": [
         "押花"
       ]
     },
@@ -768,10 +831,12 @@ module.exports = {
       ],
       "aliases": [
         "薰衣草标本",
-        "Lavandula angustifolia",
         "薰衣草",
+        "Lavandula angustifolia",
         "狭叶薰衣草",
-        "lavender",
+        "lavender"
+      ],
+      "groups": [
         "干花"
       ]
     },
@@ -790,7 +855,9 @@ module.exports = {
         "水字螺",
         "Harpago chiragra",
         "chiragra spider conch",
-        "Lambis chiragra",
+        "Lambis chiragra"
+      ],
+      "groups": [
         "凤螺"
       ]
     },
@@ -809,7 +876,9 @@ module.exports = {
         "虎斑宝贝",
         "Cypraea tigris",
         "虎斑贝",
-        "tiger cowrie",
+        "tiger cowrie"
+      ],
+      "groups": [
         "宝螺"
       ]
     },
@@ -829,7 +898,8 @@ module.exports = {
         "Pyrite",
         "愚人金",
         "fools gold"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "042",
@@ -846,9 +916,9 @@ module.exports = {
         "大帛斑蝶",
         "Idea leuconoe",
         "大白斑蝶",
-        "大笨蝶",
-        "Idea"
-      ]
+        "大笨蝶"
+      ],
+      "groups": []
     },
     {
       "no": "043",
@@ -863,7 +933,9 @@ module.exports = {
       ],
       "aliases": [
         "波蚬蝶",
-        "Zemeros flegyas",
+        "Zemeros flegyas"
+      ],
+      "groups": [
         "蚬蝶",
         "Zemeros"
       ]
@@ -882,7 +954,9 @@ module.exports = {
       "aliases": [
         "长戟大兜虫",
         "Dynastes hercules",
-        "赫拉克勒斯大兜虫",
+        "赫拉克勒斯大兜虫"
+      ],
+      "groups": [
         "大兜虫"
       ]
     },
@@ -902,7 +976,8 @@ module.exports = {
         "Chalcosoma atlas",
         "阿特拉斯南洋大兜虫",
         "南洋兜"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "046",
@@ -919,7 +994,9 @@ module.exports = {
         "欧洲深山锹形虫",
         "Lucanus cervus",
         "鹿角锹甲",
-        "欧洲锹甲",
+        "欧洲锹甲"
+      ],
+      "groups": [
         "锹形虫"
       ]
     },
@@ -939,7 +1016,8 @@ module.exports = {
         "Prosopocoilus giraffa",
         "长颈鹿锯锹",
         "锯锹"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "048",
@@ -956,7 +1034,9 @@ module.exports = {
         "日本吉丁虫",
         "Chrysochroa fulgidissima",
         "彩虹吉丁",
-        "玉虫",
+        "玉虫"
+      ],
+      "groups": [
         "吉丁虫"
       ]
     },
@@ -976,7 +1056,8 @@ module.exports = {
         "Megasoma elephas",
         "象兜",
         "大象兜虫"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "050",
@@ -993,7 +1074,9 @@ module.exports = {
         "大王花金龟",
         "Goliathus goliatus",
         "歌利亚大角花金龟",
-        "巨人花金龟",
+        "巨人花金龟"
+      ],
+      "groups": [
         "Goliathus"
       ]
     },
@@ -1012,7 +1095,9 @@ module.exports = {
         "泰国吉丁虫",
         "Sternocera aequisignata",
         "绿宝石吉丁",
-        "泰国大吉丁",
+        "泰国大吉丁"
+      ],
+      "groups": [
         "Sternocera"
       ]
     },
@@ -1032,7 +1117,8 @@ module.exports = {
         "Cyclommatus metallifer",
         "金属细身赤锹",
         "金属锹"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "053",
@@ -1051,7 +1137,8 @@ module.exports = {
         "光辉丽金龟",
         "黄金宝石金龟",
         "Plusiotis resplendens"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "054",
@@ -1067,7 +1154,9 @@ module.exports = {
       "aliases": [
         "云斑白条天牛",
         "Batocera horsfieldi",
-        "云斑天牛",
+        "云斑天牛"
+      ],
+      "groups": [
         "Batocera"
       ]
     },
@@ -1085,8 +1174,10 @@ module.exports = {
       "aliases": [
         "绿尾大蚕蛾",
         "Actias selene",
+        "水青蛾"
+      ],
+      "groups": [
         "月神蛾",
-        "水青蛾",
         "Actias"
       ]
     },
@@ -1107,7 +1198,8 @@ module.exports = {
         "皇蛾",
         "阿特拉斯蛾",
         "蛇头蛾"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "057",
@@ -1123,7 +1215,9 @@ module.exports = {
       "aliases": [
         "马达加斯加金燕蛾",
         "Chrysiridia rhipheus",
-        "日落蛾",
+        "日落蛾"
+      ],
+      "groups": [
         "燕蛾"
       ]
     },
@@ -1141,7 +1235,9 @@ module.exports = {
       "aliases": [
         "马达加斯加彗星蛾",
         "Argema mittrei",
-        "彗星蛾",
+        "彗星蛾"
+      ],
+      "groups": [
         "月亮蛾",
         "Argema"
       ]
@@ -1161,7 +1257,9 @@ module.exports = {
         "多音天蚕蛾",
         "Antheraea polyphemus",
         "独眼巨人蛾",
-        "波吕斐摩斯蛾",
+        "波吕斐摩斯蛾"
+      ],
+      "groups": [
         "Antheraea"
       ]
     },
@@ -1180,7 +1278,9 @@ module.exports = {
         "大孔雀蛾",
         "Saturnia pyri",
         "欧洲大孔雀天蚕蛾",
-        "梨天蚕蛾",
+        "梨天蚕蛾"
+      ],
+      "groups": [
         "Saturnia"
       ]
     },
@@ -1197,7 +1297,9 @@ module.exports = {
       ],
       "aliases": [
         "碧伟蜓",
-        "Anax parthenope",
+        "Anax parthenope"
+      ],
+      "groups": [
         "伟蜓",
         "大蜻蜓",
         "Anax"
@@ -1217,7 +1319,9 @@ module.exports = {
       "aliases": [
         "网脉蜻",
         "Neurothemis fulvia",
-        "褐网蜻",
+        "褐网蜻"
+      ],
+      "groups": [
         "Neurothemis"
       ]
     },
@@ -1236,7 +1340,9 @@ module.exports = {
         "巨豆娘",
         "Megaloprepus caerulatus",
         "蓝带巨豆娘",
-        "直升机豆娘",
+        "直升机豆娘"
+      ],
+      "groups": [
         "Megaloprepus"
       ]
     },
@@ -1253,11 +1359,12 @@ module.exports = {
       ],
       "aliases": [
         "雪绒花标本",
-        "Leontopodium alpinum",
         "雪绒花",
+        "Leontopodium alpinum",
         "高山火绒草",
         "Edelweiss"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "065",
@@ -1272,9 +1379,12 @@ module.exports = {
       ],
       "aliases": [
         "樱花押花",
+        "樱花",
         "Prunus serrulata",
         "山樱花",
-        "cherry blossom",
+        "cherry blossom"
+      ],
+      "groups": [
         "押花"
       ]
     },
@@ -1292,9 +1402,11 @@ module.exports = {
       "aliases": [
         "桫椤",
         "Alsophila spinulosa",
-        "树蕨",
         "刺桫椤",
         "tree fern"
+      ],
+      "groups": [
+        "树蕨"
       ]
     },
     {
@@ -1310,11 +1422,12 @@ module.exports = {
       ],
       "aliases": [
         "睡莲押花",
-        "Nymphaea tetragona",
         "睡莲",
+        "Nymphaea tetragona",
         "子午莲",
         "water lily"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "068",
@@ -1331,7 +1444,9 @@ module.exports = {
         "大扇贝",
         "Pecten maximus",
         "欧洲大扇贝",
-        "great scallop",
+        "great scallop"
+      ],
+      "groups": [
         "扇贝"
       ]
     },
@@ -1350,7 +1465,9 @@ module.exports = {
         "蓝指海星",
         "Linckia laevigata",
         "蓝海星",
-        "blue sea star",
+        "blue sea star"
+      ],
+      "groups": [
         "海星"
       ]
     },
@@ -1369,7 +1486,9 @@ module.exports = {
         "织锦芋螺",
         "Conus textile",
         "织锦螺",
-        "textile cone",
+        "textile cone"
+      ],
+      "groups": [
         "芋螺"
       ]
     },
@@ -1388,7 +1507,9 @@ module.exports = {
         "维纳斯骨螺",
         "Murex pecten",
         "维纳斯梳骨螺",
-        "Venus comb murex",
+        "Venus comb murex"
+      ],
+      "groups": [
         "骨螺"
       ]
     },
@@ -1406,8 +1527,10 @@ module.exports = {
       "aliases": [
         "大砗磲",
         "Tridacna gigas",
+        "giant clam"
+      ],
+      "groups": [
         "砗磲",
-        "giant clam",
         "车渠"
       ]
     },
@@ -1424,12 +1547,13 @@ module.exports = {
       ],
       "aliases": [
         "沙钱标本",
-        "Dendraster excentricus",
         "沙钱",
+        "Dendraster excentricus",
         "沙币",
         "偏心沙钱",
         "sand dollar"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "074",
@@ -1445,7 +1569,9 @@ module.exports = {
       "aliases": [
         "孔雀石",
         "Malachite",
-        "石绿",
+        "石绿"
+      ],
+      "groups": [
         "铜矿石"
       ]
     },
@@ -1465,7 +1591,8 @@ module.exports = {
         "Agate",
         "玛瑙切片",
         "缟玛瑙"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "076",
@@ -1483,7 +1610,8 @@ module.exports = {
         "Rose Quartz",
         "芙蓉石",
         "玫瑰石英"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "077",
@@ -1501,7 +1629,8 @@ module.exports = {
         "Tourmaline",
         "电气石",
         "西瓜碧玺"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "078",
@@ -1517,10 +1646,10 @@ module.exports = {
       "aliases": [
         "天青石",
         "Celestine",
-        "天蓝石",
         "Celestite",
         "天青石晶洞"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "079",
@@ -1537,7 +1666,8 @@ module.exports = {
         "拉长石",
         "Labradorite",
         "光谱石"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "080",
@@ -1555,7 +1685,8 @@ module.exports = {
         "Cinnabar",
         "朱砂",
         "丹砂"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "081",
@@ -1573,7 +1704,8 @@ module.exports = {
         "Papilio machaon",
         "黄凤蝶",
         "Old World swallowtail"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "082",
@@ -1591,7 +1723,8 @@ module.exports = {
         "Papilio polytes",
         "白带凤蝶",
         "Common Mormon"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "083",
@@ -1609,7 +1742,8 @@ module.exports = {
         "Graphium sarpedon",
         "青带凤蝶",
         "Common Bluebottle"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "084",
@@ -1627,7 +1761,8 @@ module.exports = {
         "Papilio memnon",
         "大凤蝶",
         "Great Mormon"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "085",
@@ -1645,7 +1780,8 @@ module.exports = {
         "Lamproptera curius",
         "白带燕凤蝶",
         "White Dragontail"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "086",
@@ -1662,7 +1798,8 @@ module.exports = {
         "丝带凤蝶",
         "Sericinus montela",
         "软尾亚凤蝶"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "087",
@@ -1679,7 +1816,8 @@ module.exports = {
         "冰清绢蝶",
         "Parnassius glacialis",
         "白绢蝶"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "088",
@@ -1697,7 +1835,8 @@ module.exports = {
         "Danaus genutia",
         "黑脉桦斑蝶",
         "Common Tiger"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "089",
@@ -1715,7 +1854,8 @@ module.exports = {
         "Tirumala limniace",
         "淡色青斑蝶",
         "Blue Tiger"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "090",
@@ -1732,7 +1872,8 @@ module.exports = {
         "大绢斑蝶",
         "Parantica sita",
         "Chestnut Tiger"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "091",
@@ -1749,7 +1890,8 @@ module.exports = {
         "海伦闪蝶",
         "Morpho helenor",
         "蓝带闪蝶"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "092",
@@ -1765,8 +1907,10 @@ module.exports = {
       "aliases": [
         "黑框蓝闪蝶",
         "Morpho peleides",
-        "蓝闪蝶",
         "Peleides Blue Morpho"
+      ],
+      "groups": [
+        "蓝闪蝶"
       ]
     },
     {
@@ -1785,7 +1929,8 @@ module.exports = {
         "Morpho polyphemus",
         "白色闪蝶",
         "White Morpho"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "094",
@@ -1801,9 +1946,9 @@ module.exports = {
       "aliases": [
         "蓝凤蝶",
         "Papilio protenor",
-        "黑凤蝶",
-        "Spangle"
-      ]
+        "黑凤蝶"
+      ],
+      "groups": []
     },
     {
       "no": "095",
@@ -1819,8 +1964,10 @@ module.exports = {
       "aliases": [
         "白带锯蛱蝶",
         "Cethosia cyane",
-        "锯蛱蝶",
         "Leopard Lacewing"
+      ],
+      "groups": [
+        "锯蛱蝶"
       ]
     },
     {
@@ -1839,7 +1986,8 @@ module.exports = {
         "Argynnis hyperbius",
         "黑端豹斑蝶",
         "Indian Fritillary"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "097",
@@ -1857,7 +2005,8 @@ module.exports = {
         "Argynnis paphia",
         "银纹豹蛱蝶",
         "Silver-washed Fritillary"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "098",
@@ -1875,7 +2024,8 @@ module.exports = {
         "Junonia almana",
         "孔雀眼蛱蝶",
         "Peacock Pansy"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "099",
@@ -1893,7 +2043,8 @@ module.exports = {
         "Junonia orithya",
         "青眼蛱蝶",
         "Blue Pansy"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "100",
@@ -1910,7 +2061,8 @@ module.exports = {
         "傲白蛱蝶",
         "Helcyra superba",
         "白蛱蝶"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "101",
@@ -1926,8 +2078,10 @@ module.exports = {
       "aliases": [
         "宽边黄粉蝶",
         "Eurema hecabe",
-        "黄蝶",
         "Common Grass Yellow"
+      ],
+      "groups": [
+        "黄蝶"
       ]
     },
     {
@@ -1946,7 +2100,8 @@ module.exports = {
         "Anthocharis scolymus",
         "襟粉蝶",
         "Yellow Tip"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "103",
@@ -1964,7 +2119,8 @@ module.exports = {
         "Pieris rapae",
         "白粉蝶",
         "Small White"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "104",
@@ -1982,7 +2138,8 @@ module.exports = {
         "Acraea issoria",
         "珍蝶",
         "Yellow Coster"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "105",
@@ -2000,7 +2157,8 @@ module.exports = {
         "Chilades pandava",
         "苏铁小灰蝶",
         "Plains Cupid"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "106",
@@ -2018,7 +2176,8 @@ module.exports = {
         "Dorcus titanus",
         "扁锹形虫",
         "扁锹"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "107",
@@ -2036,7 +2195,8 @@ module.exports = {
         "Phalacrognathus muelleri",
         "彩虹锹形虫",
         "Rainbow Stag Beetle"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "108",
@@ -2054,7 +2214,8 @@ module.exports = {
         "Trypoxylus dichotomus",
         "独角仙",
         "Japanese Rhinoceros Beetle"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "109",
@@ -2071,7 +2232,8 @@ module.exports = {
         "白星花金龟",
         "Protaetia brevitarsis",
         "白纹铜花金龟"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "110",
@@ -2089,7 +2251,8 @@ module.exports = {
         "Coccinella septempunctata",
         "花大姐",
         "Seven-spot Ladybird"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "111",
@@ -2106,7 +2269,8 @@ module.exports = {
         "宝石象鼻虫",
         "Eupholus schoenherrii",
         "蓝宝石象甲"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "112",
@@ -2122,9 +2286,11 @@ module.exports = {
       "aliases": [
         "圣甲虫",
         "Scarabaeus sacer",
-        "蜣螂",
-        "屎壳郎",
         "Sacred Scarab"
+      ],
+      "groups": [
+        "蜣螂",
+        "屎壳郎"
       ]
     },
     {
@@ -2142,7 +2308,8 @@ module.exports = {
         "中华虎甲",
         "Cicindela chinensis",
         "引路虫"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "114",
@@ -2159,7 +2326,8 @@ module.exports = {
         "红尾大蚕蛾",
         "Actias rhodopneuma",
         "粉尾大蚕蛾"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "115",
@@ -2177,7 +2345,8 @@ module.exports = {
         "Antheraea pernyi",
         "柞蚕",
         "Chinese Tussah Moth"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "116",
@@ -2196,7 +2365,8 @@ module.exports = {
         "家蚕",
         "桑蚕",
         "Silkworm Moth"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "117",
@@ -2214,7 +2384,8 @@ module.exports = {
         "Acherontia lachesis",
         "人面天蛾",
         "Greater Death's Head Hawkmoth"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "118",
@@ -2230,9 +2401,9 @@ module.exports = {
       "aliases": [
         "黄蜻",
         "Pantala flavescens",
-        "小黄",
         "Wandering Glider"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "119",
@@ -2249,8 +2420,10 @@ module.exports = {
         "红蜻",
         "Crocothemis servilia",
         "赤卒",
-        "红蜻蜓",
         "Scarlet Skimmer"
+      ],
+      "groups": [
+        "红蜻蜓"
       ]
     },
     {
@@ -2268,7 +2441,8 @@ module.exports = {
         "透顶单脉色蟌",
         "Matrona basilaris",
         "黑翅豆娘"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "121",
@@ -2283,11 +2457,12 @@ module.exports = {
       ],
       "aliases": [
         "三角枫押花",
-        "Acer buergerianum",
         "三角枫",
+        "Acer buergerianum",
         "三角槭",
         "Trident Maple"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "122",
@@ -2302,11 +2477,12 @@ module.exports = {
       ],
       "aliases": [
         "乌桕叶押花",
-        "Triadica sebifera",
         "乌桕",
+        "Triadica sebifera",
         "乌桕叶",
         "Chinese Tallow"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "123",
@@ -2321,11 +2497,12 @@ module.exports = {
       ],
       "aliases": [
         "黄栌押花",
-        "Cotinus coggygria",
         "黄栌",
+        "Cotinus coggygria",
         "香山红叶",
         "Smoke Tree"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "124",
@@ -2340,11 +2517,12 @@ module.exports = {
       ],
       "aliases": [
         "鹅掌楸押花",
-        "Liriodendron chinense",
         "鹅掌楸",
+        "Liriodendron chinense",
         "马褂木",
         "Chinese Tulip Tree"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "125",
@@ -2359,12 +2537,13 @@ module.exports = {
       ],
       "aliases": [
         "悬铃木叶押花",
-        "Platanus acerifolia",
         "悬铃木",
+        "Platanus acerifolia",
         "法国梧桐",
         "二球悬铃木",
         "London Plane"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "126",
@@ -2379,11 +2558,12 @@ module.exports = {
       ],
       "aliases": [
         "蒲公英标本",
-        "Taraxacum mongolicum",
         "蒲公英",
+        "Taraxacum mongolicum",
         "婆婆丁",
         "Dandelion"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "127",
@@ -2401,7 +2581,8 @@ module.exports = {
         "Gypsophila paniculata",
         "圆锥石头花",
         "Baby's Breath"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "128",
@@ -2416,11 +2597,12 @@ module.exports = {
       ],
       "aliases": [
         "勿忘我押花",
-        "Myosotis sylvatica",
         "勿忘我",
+        "Myosotis sylvatica",
         "森林勿忘草",
         "Forget-me-not"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "129",
@@ -2435,11 +2617,12 @@ module.exports = {
       ],
       "aliases": [
         "三色堇押花",
-        "Viola tricolor",
         "三色堇",
+        "Viola tricolor",
         "猫脸花",
         "Heartsease"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "130",
@@ -2454,12 +2637,13 @@ module.exports = {
       ],
       "aliases": [
         "波斯菊押花",
-        "Cosmos bipinnatus",
         "波斯菊",
+        "Cosmos bipinnatus",
         "格桑花",
         "秋英",
         "Garden Cosmos"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "131",
@@ -2475,9 +2659,9 @@ module.exports = {
       "aliases": [
         "千日红",
         "Gomphrena globosa",
-        "百日红",
         "Globe Amaranth"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "132",
@@ -2492,11 +2676,12 @@ module.exports = {
       ],
       "aliases": [
         "鼠尾草标本",
-        "Salvia officinalis",
         "鼠尾草",
+        "Salvia officinalis",
         "药用鼠尾草",
         "Common Sage"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "133",
@@ -2511,11 +2696,12 @@ module.exports = {
       ],
       "aliases": [
         "狗尾草标本",
-        "Setaria viridis",
         "狗尾草",
+        "Setaria viridis",
         "毛毛草",
         "Green Foxtail"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "134",
@@ -2530,11 +2716,12 @@ module.exports = {
       ],
       "aliases": [
         "芦苇标本",
-        "Phragmites australis",
         "芦苇",
+        "Phragmites australis",
         "蒹葭",
         "Common Reed"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "135",
@@ -2552,7 +2739,8 @@ module.exports = {
         "Lagurus ovatus",
         "兔子尾巴草",
         "Hare's-tail Grass"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "136",
@@ -2567,11 +2755,14 @@ module.exports = {
       ],
       "aliases": [
         "尤加利叶标本",
+        "尤加利叶",
         "Eucalyptus cinerea",
-        "尤加利",
         "银元桉",
         "银叶桉",
         "Silver Dollar Gum"
+      ],
+      "groups": [
+        "尤加利"
       ]
     },
     {
@@ -2587,11 +2778,12 @@ module.exports = {
       ],
       "aliases": [
         "棉花标本",
-        "Gossypium hirsutum",
         "棉花",
+        "Gossypium hirsutum",
         "陆地棉",
         "Upland Cotton"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "138",
@@ -2606,11 +2798,12 @@ module.exports = {
       ],
       "aliases": [
         "玉兰押花",
-        "Yulania denudata",
         "玉兰",
+        "Yulania denudata",
         "白玉兰",
         "Yulan Magnolia"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "139",
@@ -2625,9 +2818,11 @@ module.exports = {
       ],
       "aliases": [
         "山茶押花",
-        "Camellia japonica",
         "山茶",
-        "茶花",
+        "Camellia japonica",
+        "茶花"
+      ],
+      "groups": [
         "Camellia"
       ]
     },
@@ -2644,11 +2839,12 @@ module.exports = {
       ],
       "aliases": [
         "紫藤押花",
-        "Wisteria sinensis",
         "紫藤",
+        "Wisteria sinensis",
         "藤萝",
         "Chinese Wisteria"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "141",
@@ -2663,11 +2859,11 @@ module.exports = {
       ],
       "aliases": [
         "鸢尾押花",
-        "Iris tectorum",
         "鸢尾",
-        "蓝蝴蝶",
+        "Iris tectorum",
         "Roof Iris"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "142",
@@ -2682,11 +2878,12 @@ module.exports = {
       ],
       "aliases": [
         "虞美人押花",
-        "Papaver rhoeas",
         "虞美人",
+        "Papaver rhoeas",
         "丽春花",
         "Corn Poppy"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "143",
@@ -2701,11 +2898,12 @@ module.exports = {
       ],
       "aliases": [
         "王莲叶脉",
-        "Victoria amazonica",
         "王莲",
+        "Victoria amazonica",
         "亚马孙王莲",
         "Giant Water Lily"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "144",
@@ -2720,10 +2918,11 @@ module.exports = {
       ],
       "aliases": [
         "卷柏标本",
-        "Selaginella tamariscina",
         "卷柏",
+        "Selaginella tamariscina",
         "九死还魂草"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "145",
@@ -2738,11 +2937,11 @@ module.exports = {
       ],
       "aliases": [
         "肾蕨标本",
-        "Nephrolepis cordifolia",
         "肾蕨",
-        "蜈蚣草",
+        "Nephrolepis cordifolia",
         "Fishbone Fern"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "146",
@@ -2760,7 +2959,8 @@ module.exports = {
         "Platycerium bifurcatum",
         "二歧鹿角蕨",
         "Staghorn Fern"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "147",
@@ -2775,7 +2975,9 @@ module.exports = {
       ],
       "aliases": [
         "大灰藓",
-        "Hypnum plumaeforme",
+        "Hypnum plumaeforme"
+      ],
+      "groups": [
         "苔藓"
       ]
     },
@@ -2792,11 +2994,13 @@ module.exports = {
       ],
       "aliases": [
         "红松松塔",
-        "Pinus koraiensis",
         "红松",
-        "松塔",
-        "果松",
+        "Pinus koraiensis",
         "Korean Pine"
+      ],
+      "groups": [
+        "松塔",
+        "果松"
       ]
     },
     {
@@ -2812,11 +3016,12 @@ module.exports = {
       ],
       "aliases": [
         "龙胆标本",
-        "Gentiana scabra",
         "龙胆",
+        "Gentiana scabra",
         "龙胆草",
         "Japanese Gentian"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "150",
@@ -2831,10 +3036,11 @@ module.exports = {
       ],
       "aliases": [
         "水杉枝叶标本",
-        "Metasequoia glyptostroboides",
         "水杉",
+        "Metasequoia glyptostroboides",
         "Dawn Redwood"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "151",
@@ -2852,7 +3058,8 @@ module.exports = {
         "Mauritia arabica",
         "阿拉伯绶贝",
         "Arabian Cowry"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "152",
@@ -2871,7 +3078,8 @@ module.exports = {
         "黄宝螺",
         "贝币",
         "Money Cowry"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "153",
@@ -2889,7 +3097,8 @@ module.exports = {
         "Lambis scorpius",
         "蝎尾螺",
         "Scorpion Conch"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "154",
@@ -2907,7 +3116,8 @@ module.exports = {
         "Conomurex luhuanus",
         "红口凤螺",
         "Strawberry Conch"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "155",
@@ -2925,7 +3135,8 @@ module.exports = {
         "Turbo chrysostomus",
         "金口螺",
         "Gold-mouth Turban"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "156",
@@ -2943,7 +3154,8 @@ module.exports = {
         "Turbo marmoratus",
         "夜光螺",
         "Green Turban"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "157",
@@ -2958,9 +3170,10 @@ module.exports = {
       ],
       "aliases": [
         "皱纹盘鲍",
-        "Haliotis discus hannai",
-        "鲍鱼",
-        "九孔"
+        "Haliotis discus hannai"
+      ],
+      "groups": [
+        "鲍鱼"
       ]
     },
     {
@@ -2978,8 +3191,10 @@ module.exports = {
         "马氏珠母贝",
         "Pinctada fucata",
         "合浦珠母贝",
-        "珍珠贝",
         "Akoya Pearl Oyster"
+      ],
+      "groups": [
+        "珍珠贝"
       ]
     },
     {
@@ -2997,9 +3212,9 @@ module.exports = {
         "栉江珧",
         "Atrina pectinata",
         "江珧",
-        "带子",
         "Pen Shell"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "160",
@@ -3015,8 +3230,10 @@ module.exports = {
       "aliases": [
         "日月贝",
         "Amusium pleuronectes",
-        "海扇",
         "Asian Moon Scallop"
+      ],
+      "groups": [
+        "海扇"
       ]
     },
     {
@@ -3033,8 +3250,10 @@ module.exports = {
       "aliases": [
         "心鸟蛤",
         "Corculum cardissa",
-        "心形贝",
         "Heart Cockle"
+      ],
+      "groups": [
+        "心形贝"
       ]
     },
     {
@@ -3050,11 +3269,12 @@ module.exports = {
       ],
       "aliases": [
         "船蛸壳",
-        "Argonauta argo",
         "船蛸",
+        "Argonauta argo",
         "纸鹦鹉螺",
         "Paper Nautilus"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "163",
@@ -3072,7 +3292,8 @@ module.exports = {
         "Conus geographus",
         "杀手芋螺",
         "Geography Cone"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "164",
@@ -3090,7 +3311,8 @@ module.exports = {
         "Mitra mitra",
         "主教冠螺",
         "Episcopal Miter"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "165",
@@ -3108,7 +3330,8 @@ module.exports = {
         "Oliva miniacea",
         "橄榄螺",
         "Red-mouth Olive"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "166",
@@ -3126,7 +3349,8 @@ module.exports = {
         "Chicoreus ramosus",
         "大千手螺",
         "Ramose Murex"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "167",
@@ -3145,7 +3369,8 @@ module.exports = {
         "梯螺",
         "名贵梯螺",
         "Precious Wentletrap"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "168",
@@ -3160,10 +3385,12 @@ module.exports = {
       ],
       "aliases": [
         "紫海胆壳",
-        "Heliocidaris crassispina",
         "紫海胆",
-        "海胆",
+        "Heliocidaris crassispina",
         "Purple Sea Urchin"
+      ],
+      "groups": [
+        "海胆"
       ]
     },
     {
@@ -3182,7 +3409,8 @@ module.exports = {
         "Culcita novaeguineae",
         "馒头海星",
         "Cushion Star"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "170",
@@ -3199,7 +3427,8 @@ module.exports = {
         "华贵栉孔扇贝",
         "Mimachlamys nobilis",
         "Noble Scallop"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "171",
@@ -3215,9 +3444,9 @@ module.exports = {
       "aliases": [
         "文蛤",
         "Meretrix meretrix",
-        "花蛤",
         "Asiatic Hard Clam"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "172",
@@ -3235,7 +3464,8 @@ module.exports = {
         "Pictodentalium vernedei",
         "象牙贝",
         "Tusk Shell"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "173",
@@ -3253,7 +3483,8 @@ module.exports = {
         "Monetaria caputserpentis",
         "蛇首眼球贝",
         "Serpent's Head Cowry"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "174",
@@ -3269,9 +3500,11 @@ module.exports = {
       "aliases": [
         "黑蝶珍珠贝",
         "Pinctada margaritifera",
-        "珠母贝",
         "黑蝶贝",
         "Black-lip Pearl Oyster"
+      ],
+      "groups": [
+        "珠母贝"
       ]
     },
     {
@@ -3290,7 +3523,8 @@ module.exports = {
         "Turritella terebra",
         "锥螺",
         "Screw Shell"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "176",
@@ -3308,7 +3542,8 @@ module.exports = {
         "Calcite",
         "方解石",
         "Iceland Spar"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "177",
@@ -3324,9 +3559,11 @@ module.exports = {
       "aliases": [
         "白水晶",
         "Rock Crystal",
-        "石英",
-        "水晶",
         "Quartz"
+      ],
+      "groups": [
+        "石英",
+        "水晶"
       ]
     },
     {
@@ -3343,7 +3580,8 @@ module.exports = {
       "aliases": [
         "黄水晶",
         "Citrine"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "179",
@@ -3361,7 +3599,8 @@ module.exports = {
         "Smoky Quartz",
         "茶晶",
         "墨晶"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "180",
@@ -3378,7 +3617,8 @@ module.exports = {
         "绿松石",
         "Turquoise",
         "松石"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "181",
@@ -3394,7 +3634,8 @@ module.exports = {
       "aliases": [
         "青金石",
         "Lapis Lazuli"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "182",
@@ -3411,7 +3652,8 @@ module.exports = {
         "蓝铜矿",
         "Azurite",
         "石青"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "183",
@@ -3428,7 +3670,8 @@ module.exports = {
         "菱锰矿",
         "Rhodochrosite",
         "红纹石"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "184",
@@ -3445,7 +3688,8 @@ module.exports = {
         "石榴石",
         "Garnet",
         "紫牙乌"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "185",
@@ -3461,7 +3705,8 @@ module.exports = {
       "aliases": [
         "月光石",
         "Moonstone"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "186",
@@ -3478,7 +3723,8 @@ module.exports = {
         "黑曜石",
         "Obsidian",
         "火山玻璃"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "187",
@@ -3495,7 +3741,8 @@ module.exports = {
         "琥珀",
         "Amber",
         "蜜蜡"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "188",
@@ -3510,9 +3757,9 @@ module.exports = {
       ],
       "aliases": [
         "菊石",
-        "Ammonite",
-        "鹦鹉螺化石"
-      ]
+        "Ammonite"
+      ],
+      "groups": []
     },
     {
       "no": "189",
@@ -3529,7 +3776,8 @@ module.exports = {
         "三叶虫",
         "Trilobite",
         "蝙蝠石"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "190",
@@ -3546,7 +3794,8 @@ module.exports = {
         "硅化木",
         "Petrified Wood",
         "木化石"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "191",
@@ -3563,7 +3812,8 @@ module.exports = {
         "天河石",
         "Amazonite",
         "亚马逊石"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "192",
@@ -3581,7 +3831,8 @@ module.exports = {
         "Aquamarine",
         "海蓝宝石",
         "Beryl"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "193",
@@ -3597,7 +3848,8 @@ module.exports = {
       "aliases": [
         "磷灰石",
         "Apatite"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "194",
@@ -3612,9 +3864,9 @@ module.exports = {
       ],
       "aliases": [
         "重晶石",
-        "Baryte",
-        "沙漠玫瑰"
-      ]
+        "Baryte"
+      ],
+      "groups": []
     },
     {
       "no": "195",
@@ -3631,7 +3883,8 @@ module.exports = {
         "雄黄",
         "Realgar",
         "鸡冠石"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "196",
@@ -3647,7 +3900,8 @@ module.exports = {
       "aliases": [
         "辉锑矿",
         "Stibnite"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "197",
@@ -3663,7 +3917,8 @@ module.exports = {
       "aliases": [
         "白钨矿",
         "Scheelite"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "198",
@@ -3680,7 +3935,8 @@ module.exports = {
         "文石",
         "Aragonite",
         "霰石"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "199",
@@ -3696,7 +3952,8 @@ module.exports = {
       "aliases": [
         "绿帘石",
         "Epidote"
-      ]
+      ],
+      "groups": []
     },
     {
       "no": "200",
@@ -3712,7 +3969,9 @@ module.exports = {
       "aliases": [
         "铁陨石",
         "Iron Meteorite",
-        "陨铁",
+        "陨铁"
+      ],
+      "groups": [
         "陨石"
       ]
     }
