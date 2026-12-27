@@ -69,6 +69,6 @@ Page({
   onGoGuide() {
     wx.navigateBack({ fail: () => wx.redirectTo({ url: GUIDE }) })
   },
-  onShareAppMessage() { return pageShareAppMessage("博物君 · 观察笔记", "/subpackages/feature/museum-guide/notes/index") },
-  onShareTimeline() { return pageShareTimeline("博物君 · 观察笔记") }
+  onShareAppMessage() { return pageShareAppMessage("博物君 · 博物笔记", "/subpackages/feature/museum-guide/notes/index") },
+  onShareTimeline() { return pageShareTimeline("博物君 · 博物笔记") }
 })

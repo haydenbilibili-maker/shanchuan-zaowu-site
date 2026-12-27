@@ -1,73 +1,99 @@
-<!-- 博物君 · 山海造物标本馆的 AI 馆员（2026-11-23）。蓝图 docs/博物君_AI馆员_蓝图_2026-11-23.md
-     结构：卷首 → 对话（博物君 = 纸面签，访客 = 铜描边）→ 开场问题 / 追问 / 馆内去处 → 底部输入条 -->
+<!-- 博物君 · 山海造物标本馆的 AI 馆员（2026-11-23；2026-12-27 重做版面）。蓝图 docs/博物君_AI馆员_蓝图_2026-11-23.md §14
+     开场：今天的物种（唯一的视觉主角）→ 三句可问的 → 一行工具。问过之后：工具收成页首一行，下面只有对话。 -->
+<template name="mg-tools">
+  <view class="mg-tools">
+    <text class="mg-tool" data-url="/subpackages/feature/museum-guide/daily/index" bindtap="onTool" hover-class="tap-press" hover-stay-time="80">今日一物</text>
+    <text class="mg-tool" data-url="/subpackages/feature/museum-guide/quiz/index" bindtap="onTool" hover-class="tap-press" hover-stay-time="80">博物小测</text>
+    <text class="mg-tool" data-url="/subpackages/feature/museum-guide/workshop/index" bindtap="onTool" hover-class="tap-press" hover-stay-time="80">标本工坊</text>
+    <text class="mg-tool" data-url="/subpackages/feature/museum-guide/notes/index" bindtap="onTool" hover-class="tap-press" hover-stay-time="80">博物笔记</text>
+  </view>
+</template>
+
 <view class="mg-page">
   <scroll-view class="mg-scroll" scroll-y scroll-into-view="{{scrollTo}}" scroll-with-animation enhanced show-scrollbar="{{false}}" bindscroll="onScroll">
-    <view class="mg-head">
-      <text class="mg-eyebrow">MUSEUM GUIDE</text>
+    <view class="mg-head" wx:if="{{!hasAsked}}">
       <text class="mg-title">博物君</text>
-      <!-- 问过之后卷首收紧（2026-11-23）：说明行与工坊副标题收起，对话往上提 -->
-      <text class="mg-desc" wx:if="{{!hasAsked}}">山海造物标本馆的馆员。懂这座馆，也懂一点自然史。</text>
-      <!-- 对话之外（2026-11-23）：今日一物 / 博物小测 / 博物笔记 —— 全部读本地图鉴，不占提问次数 -->
-      <view class="mg-tools">
-        <view class="mg-tool" data-url="/subpackages/feature/museum-guide/daily/index" bindtap="onTool" hover-class="tap-press-soft" hover-stay-time="80"><text class="mg-tool-t">今日一物</text>
-        </view>
-        <view class="mg-tool" data-url="/subpackages/feature/museum-guide/quiz/index" bindtap="onTool" hover-class="tap-press-soft" hover-stay-time="80"><text class="mg-tool-t">博物小测</text>
-        </view>
-        <view class="mg-tool" data-url="/subpackages/feature/museum-guide/notes/index" bindtap="onTool" hover-class="tap-press-soft" hover-stay-time="80"><text class="mg-tool-t">博物笔记</text>
-        </view>
-      </view>
-      <!-- 标本工坊（2026-11-23）：制作体验 / 陈列体验 / 标本灵感 → 馆里的同类藏品 -->
-      <view class="mg-workshop" data-url="/subpackages/feature/museum-guide/workshop/index" bindtap="onTool" hover-class="tap-press-soft" hover-stay-time="80">
-        <view class="mg-workshop-main">
-          <text class="mg-workshop-t">标本工坊 · 亲手做一只标本</text>
-          <text class="mg-workshop-d" wx:if="{{!hasAsked}}">回软、展翅、下针、干燥、装裱，做完看看馆里的同类藏品</text>
-        </view>
-        <text class="mg-workshop-go">›</text>
-      </view>
+      <text class="mg-desc" wx:if="{{!hasAsked}}">山海造物标本馆的馆员</text>
+    </view>
+    <template is="mg-tools" wx:if="{{hasAsked}}" />
+
+    <!-- 闭馆（内容开关或超管开馆任一关闭，2026-11-23）：一句说明，开场问题与输入条收起；本机旧对话仍可回看 -->
+    <view class="mg-closed" wx:if="{{closed}}">
+      <text class="mg-closed-k">闭馆整理中</text>
+      <text class="mg-closed-t">{{closedText}}</text>
     </view>
 
-    <view class="mg-list">
+    <!-- 今天的物种：线描、名字、一句可以直接问的话。点图与名字翻开当天的日签 -->
+    <view class="mg-cal" wx:if="{{cal && !hasAsked && !closed}}">
+      <view class="mg-cal-head" bindtap="onOpenCalendar" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="翻开{{cal.name}}的日签">
+        <view class="mg-cal-plate" aria-hidden="true"><image wx:if="{{cal.plate}}" class="mg-cal-img" src="{{cal.plate}}" mode="aspectFit"></image></view>
+        <text class="mg-cal-k">{{cal.when}}</text>
+        <text class="mg-cal-n">{{cal.name}}</text>
+        <text class="mg-cal-la">{{cal.latin}}</text>
+      </view>
+      <view class="mg-cal-q" data-q="{{cal.ask}}" bindtap="onTapStarter" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
+        <text class="mg-cal-q-tx">{{cal.ask}}</text>
+        <text class="mg-cal-q-go">问</text>
+      </view>
+    </view>
+    <view class="mg-cal-wait" wx:elif="{{!calReady && !hasAsked && !closed}}"></view>
+
+    <!-- 还可以问：三句，细线分行 -->
+    <view class="mg-starters" wx:if="{{!hasAsked && !closed}}">
+      <view class="mg-st {{index === 0 && calReady && !cal ? 'is-lead' : ''}}" wx:for="{{starterList}}" wx:key="key" data-q="{{item.q}}" bindtap="onTapStarter" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
+        <text class="mg-st-q">{{item.q}}</text>
+      </view>
+    </view>
+    <template is="mg-tools" wx:if="{{!hasAsked}}" />
+
+    <view class="mg-list" wx:if="{{hasAsked}}">
       <block wx:for="{{messages}}" wx:key="id">
         <!-- 访客 -->
         <view class="mg-row is-user" wx:if="{{item.role === 'user'}}">
           <text class="mg-bubble is-user" user-select>{{item.text}}</text>
         </view>
-        <!-- 博物君 -->
-        <view class="mg-row is-guide" wx:else>
-          <view class="mg-seal" aria-hidden="true"><image class="mg-seal-icon" src="{{guideAvatar}}" mode="aspectFit"></image></view>
-          <view class="mg-col">
+        <!-- 博物君：落款一行在上，回答占满整行（欢迎语由开场版面代替，不在对话里重复） -->
+        <view class="mg-row is-guide" wx:elif="{{!item.isWelcome}}">
+          <view class="mg-by">
+            <view class="mg-seal" aria-hidden="true"><image class="mg-seal-icon" src="{{guideAvatar}}" mode="aspectFit"></image></view>
+            <text class="mg-by-n">博物君</text>
             <!-- 2026-11-26 审核驳回（深度合成）：每条回答标注「AI 生成」（欢迎语与错误提示不算生成内容） -->
             <text class="mg-ai-tag" wx:if="{{!item.isWelcome && !item.isError && !item.pending}}">AI 生成</text>
+          </view>
+          <view class="mg-col">
             <view class="mg-bubble is-guide is-pending" wx:if="{{item.pending}}">
-              <text class="mg-pending-t">博物君正在翻书</text>
+              <text class="mg-pending-t">正在翻书</text>
               <view class="mg-dots" aria-hidden="true"><view class="mg-dot"></view><view class="mg-dot"></view><view class="mg-dot"></view></view>
             </view>
-            <!-- 2026-11-23 回答区重排（产品负责人截图「前端设计和交互可以再优化」）：
-                 原来回答下面竖着叠五层（两条物种签 / 两个去处 / 四个小字钮 / 三条追问），一屏半都是按钮。
-                 现在：① 反馈 / 复制 / 收藏贴在回答纸签底边，像一张签的页脚；② 图鉴物种 + 馆内去处合成一行横滑「延伸」；
-                 ③ 追问一行横滑「接着问」。写完之前都不出。 -->
+            <!-- 回答是一张标本签：正文 → 馆方资料 → 签脚；签外只留馆藏、去处、追问各一行横滑。写完之前都不出 -->
             <block wx:else>
-              <!-- 逐字显示：revealing 时显示 shown，点气泡直接写完 -->
-              <!-- 写完后换成分段版（2026-11-23）：空行分段，拉丁学名斜体铜色；写的过程中仍是纯文本逐字出 -->
+              <!-- 写完后换成分段版（2026-11-23）：空行分段，拉丁学名斜体铜色；写的过程中仍是纯文本逐字出，点气泡直接写完 -->
               <view class="mg-bubble is-guide is-rich {{item.text && !item.isError && !item.isWelcome ? 'has-foot' : ''}}" wx:if="{{!item.revealing && item.paras && item.paras.length}}">
                 <text class="mg-para" user-select wx:for="{{item.paras}}" wx:for-item="para" wx:key="key"><text wx:for="{{para.segs}}" wx:for-item="seg" wx:key="index" class="{{seg.latin ? 'mg-latin' : ''}}">{{seg.t}}</text></text>
               </view>
               <text wx:else class="mg-bubble is-guide {{item.isError ? 'is-error' : ''}} {{item.revealing ? 'is-writing' : ''}} {{item.text && !item.isError && !item.isWelcome && !item.revealing ? 'has-foot' : ''}}" user-select data-index="{{index}}" bindtap="onTapBubble">{{item.revealing ? item.shown : item.text}}<text class="mg-caret" wx:if="{{item.revealing}}" aria-hidden="true">▍</text></text>
-              <!-- ① 签脚：反馈在左，复制 / 收藏在右 -->
+              <!-- 馆方资料（2026-12-27）：这次参考了哪几份，点开看原文；没有就如实说 -->
+              <view class="mg-src" wx:if="{{!item.isError && !item.revealing && ((item.sources && item.sources.length) || item.sourceNote)}}">
+                <view class="mg-src-row" wx:for="{{item.sources}}" wx:for-item="s" wx:key="key" data-url="{{s.url}}" bindtap="onTapSource" hover-class="tap-press" hover-stay-time="80" aria-role="button">
+                  <text class="mg-src-k">{{s.kind}}</text>
+                  <text class="mg-src-t">{{s.title}}</text>
+                  <text class="mg-src-go">›</text>
+                </view>
+                <text class="mg-src-note" wx:if="{{item.sourceNote}}">{{item.sourceNote}}</text>
+              </view>
+              <!-- 签脚：反馈在左，复制 / 收藏在右 -->
               <view class="mg-fb" wx:if="{{!item.isError && !item.isWelcome && !item.pending && !item.revealing && item.text}}">
                 <view class="mg-fb-l">
                   <block wx:if="{{item.logId}}">
-                    <text class="mg-fb-done" wx:if="{{item.vote}}">{{item.vote === 'up' ? '谢谢，博物君记下了' : '谢谢，博物君会再翻翻书'}}</text>
+                    <text class="mg-fb-done" wx:if="{{item.vote}}">{{item.vote === 'up' ? '谢谢，记下了' : '谢谢，会再翻翻书'}}</text>
                     <block wx:else>
                       <text class="mg-fb-btn" data-index="{{index}}" data-vote="up" bindtap="onVote" hover-class="tap-press" hover-stay-time="80">有帮助</text>
-                      <text class="mg-fb-sep">·</text>
                       <text class="mg-fb-btn" data-index="{{index}}" data-vote="down" bindtap="onVote" hover-class="tap-press" hover-stay-time="80">没帮助</text>
                     </block>
                   </block>
                 </view>
                 <view class="mg-fb-r">
                   <text class="mg-fb-btn" data-index="{{index}}" bindtap="onCopy" hover-class="tap-press" hover-stay-time="80">复制</text>
-                  <text class="mg-fb-sep">·</text>
                   <text class="mg-fb-btn {{item.saved ? 'is-saved' : ''}}" data-index="{{index}}" bindtap="onSave" hover-class="tap-press" hover-stay-time="80">{{item.saved ? '已收藏' : '收藏'}}</text>
                 </view>
               </view>
@@ -86,22 +112,16 @@
                   </view>
                 </scroll-view>
               </view>
-              <!-- ② 延伸：图鉴物种 + 馆内去处，一行横滑 -->
-              <view class="mg-strip-box" wx:if="{{(item.species.length || item.actions.length) && !item.revealing}}">
-                <text class="mg-strip-k">延伸</text>
+              <!-- 馆内去处：一行横滑 -->
+              <view class="mg-strip-box" wx:if="{{item.actions.length && !item.revealing}}">
                 <scroll-view class="mg-strip" scroll-x enhanced show-scrollbar="{{false}}">
                   <view class="mg-strip-row">
-                    <view class="mg-sp" wx:for="{{item.species}}" wx:for-item="sp" wx:key="no" data-no="{{sp.no}}" bindtap="onTapSpecies" hover-class="tap-press-soft" hover-stay-time="80">
-                      <text class="mg-sp-no">No.{{sp.no}}</text>
-                      <text class="mg-sp-zh">{{sp.zh}}</text>
-                    </view>
                     <text class="mg-act" wx:for="{{item.actions}}" wx:for-item="act" wx:key="key" data-url="{{act.url}}" data-tab="{{act.tab}}" data-key="{{act.key}}" bindtap="onTapAction" hover-class="tap-press-soft" hover-stay-time="80">{{act.label}} ›</text>
                   </view>
                 </scroll-view>
               </view>
-              <!-- ③ 接着问：追问一行横滑 -->
+              <!-- 接着问：追问一行横滑 -->
               <view class="mg-strip-box" wx:if="{{item.followUps.length && !sending && !item.revealing}}">
-                <text class="mg-strip-k">接着问</text>
                 <scroll-view class="mg-strip" scroll-x enhanced show-scrollbar="{{false}}">
                   <view class="mg-strip-row">
                     <text class="mg-chip" wx:for="{{item.followUps}}" wx:for-item="q" wx:key="*this" data-q="{{q}}" bindtap="onTapFollowUp" hover-class="tap-press-soft" hover-stay-time="80">{{q}}</text>
@@ -114,52 +134,18 @@
       </block>
     </view>
 
-    <!-- 闭馆（内容开关或超管开馆任一关闭，2026-11-23）：一句说明，开场问题与输入条收起；本机旧对话仍可回看 -->
-    <view class="mg-closed" wx:if="{{closed}}">
-      <text class="mg-closed-k">闭馆整理中</text>
-      <text class="mg-closed-t">{{closedText}}</text>
-    </view>
-
-    <!-- 今天的日签（2026-12-07 夜）：博物日历的今天 —— 物种 · 节气，两句可以直接问的话；翻开日签去日历 -->
-    <view class="mg-cal" wx:if="{{cal && !hasAsked && !closed}}">
-      <view class="mg-cal-head" bindtap="onOpenCalendar" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="翻开{{cal.md}}的日签">
-        <view class="mg-cal-leaf" aria-hidden="true"><text class="mg-cal-leaf-m">{{cal.monthEn}}</text><text class="mg-cal-leaf-d">{{cal.day}}</text></view>
-        <view class="mg-cal-main">
-          <text class="mg-cal-k">{{cal.preview ? '博物日历 · ' + cal.md + '预览' : '今天的日签'}}</text>
-          <text class="mg-cal-n">{{cal.name}} <text class="mg-cal-la">{{cal.latin}}</text></text>
-          <text class="mg-cal-t">{{cal.term}}</text>
-        </view>
-        <text class="mg-cal-go">翻开日签 ›</text>
-      </view>
-      <view class="mg-cal-q" wx:for="{{cal.asks}}" wx:key="*this" data-q="{{item}}" bindtap="onTapStarter" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button">
-        <text class="mg-cal-q-tx">{{item}}</text>
-        <text class="mg-cal-q-go">问 ›</text>
-      </view>
-    </view>
-
-    <!-- 开场问题：还没问过时出现。两列卡片，带门类小签；科普一张通栏置顶（2026-11-23） -->
-    <view class="mg-starters" wx:if="{{!hasAsked && !closed}}">
-      <text class="mg-starters-k">可以这样问</text>
-      <view class="mg-st-grid">
-        <view class="mg-st {{index === 0 ? 'is-wide' : ''}}" wx:for="{{starterCards}}" wx:key="key" data-q="{{item.q}}" bindtap="onTapStarter" hover-class="tap-press-soft" hover-stay-time="80">
-          <text class="mg-st-k">{{item.kind}}</text>
-          <text class="mg-st-q">{{item.q}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 2026-11-25 产品负责人：这段说明太长、折两行还抢注意力 → 压成一行短句（合规字样保留「AI 生成」「仅供参考」） -->
-    <text class="mg-note">AI 生成，仅供参考 · 馆藏与价格以页面为准 · 对话只存本机</text>
+    <!-- 2026-11-25 产品负责人：这段说明压成一行短句（合规字样保留「AI 生成」「仅供参考」） -->
+    <text class="mg-note">AI 生成，仅供参考 · 对话只存本机</text>
     <view id="mg-end" class="mg-end"></view>
   </scroll-view>
 
   <!-- 回到最新：往上翻远了才出 -->
   <view class="mg-jump {{showJump ? 'is-on' : ''}}" wx:if="{{showJump}}" bindtap="onJump" hover-class="tap-press" hover-stay-time="80" aria-role="button">回到最新 ↓</view>
 
-  <!-- 底部输入条 -->
+  <!-- 底部输入条：剩余次数只在快用完时才说 -->
   <view class="mg-bar safe-area" wx:if="{{!closed}}">
-    <view class="mg-bar-meta">
-      <text class="mg-quota">{{quotaText || '问博物君关于自然与这座馆的事'}}</text>
+    <view class="mg-bar-meta" wx:if="{{hasAsked || (quota && quota.left <= 5)}}">
+      <text class="mg-quota">{{quota && quota.left <= 5 ? quotaText : ''}}</text>
       <text class="mg-clear" wx:if="{{hasAsked}}" bindtap="onClear" hover-class="tap-press" hover-stay-time="80">清空对话</text>
     </view>
     <view class="mg-bar-row">
@@ -168,7 +154,7 @@
           class="mg-input"
           value="{{draft}}"
           maxlength="{{questionMax}}"
-          placeholder=""
+          placeholder="{{hasAsked ? '接着问' : ''}}"
           placeholder-class="mg-input-ph"
           focus="{{inputFocus}}"
           confirm-type="send"
@@ -179,8 +165,8 @@
           bindconfirm="onSend"
         />
         <!-- 2026-12-07 产品负责人：示例要能直接用 —— 点示例填进输入框（可改），点「直接问」立刻发 -->
-        <view class="mg-ph-hit" wx:if="{{!draft && !sending}}" catchtap="usePlaceholder" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="填入示例问题：{{placeholderQ}}">
-          <text class="mg-ph-text">比如：{{placeholderQ}}</text>
+        <view class="mg-ph-hit" wx:if="{{!draft && !sending && !hasAsked}}" catchtap="usePlaceholder" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="填入示例问题：{{placeholderQ}}">
+          <text class="mg-ph-text">{{placeholderQ}}</text>
           <text class="mg-ph-go" catchtap="askPlaceholder" aria-role="button" aria-label="直接提问：{{placeholderQ}}">直接问 ›</text>
         </view>
       </view>

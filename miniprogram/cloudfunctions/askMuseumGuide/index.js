@@ -3,7 +3,10 @@
  * 蓝图：miniprogram/docs/博物君_AI馆员_蓝图_2026-11-23.md
  *
  * 入参 { question, history: [{ role, content }] }
- * 出参 成功 { success: true, answer, followUps, actions, quota: { left, cap } }
+ * 出参 成功 { success: true, answer, followUps, actions, species, basis, unverified, quota: { left, cap } }
+ *        basis      这次给模型的馆方资料 [{ type: atlas | calendar | care, id, title }]，空 = 没有馆方资料可依
+ *        noSource   true = 没有馆方资料、答案出自通识
+ *        unverified 回答里馆方资料没有收录的学名（页面注明「未经本馆核对」）
  *      失败 { success: false, error_type: invalid | risky | quota | ai_service, msg, quota? }
  *
  * 不落对话内容：集合 museum_guide_usage 只记「谁哪天问了几次」。
@@ -12,7 +15,9 @@
 const cloud = require('wx-server-sdk')
 const https = require('https')
 const { checkText } = require('./contentSecurity')
-const { matchSpecies, PLACE_KEYS } = require('./knowledge')
+const { PLACE_KEYS, evidenceText } = require('./knowledge')
+const { retrieve, basisOf, CARE } = require('./retrieve')
+const { checkLatin } = require('./latinCheck')
 const { STAFF_ROLES, ROLE_IDS, systemPromptOf, identityOf, displayOf } = require('./staffPersonas')
 const { contextFor, loadSnapshot, pulseOf, asOfText, lastAsOf } = require('./staffContext')
 const { findIssues, runPatrol, readPatrolConfig, writePatrolConfig, normalizePatrolSettings, ruleViews } = require('./staffPatrol')
@@ -42,6 +47,8 @@ const DEFAULT_DAILY_LIMIT = 30
 const QUESTION_MAX = 300
 const HISTORY_MAX = 6
 const HISTORY_ITEM_MAX = 600
+/** 问的是这座馆本身（答案来自馆方事实，不算没有资料） */
+const BRAND_RE = /山海|博物君|这座馆|馆里|到馆|预约|参观|门店|图鉴|会员|捐|公益|1%|订单|退款|物流|客服/
 const SAFE_ANSWER = '这个问题博物君不太方便回答。换个关于自然或标本的问题吧。'
 
 /* ------------------------------ 纯函数（守卫直接调） ------------------------------ */
@@ -85,7 +92,7 @@ function buildLog(o) {
     status: o.status,
     model: o.model || '',
     duration_ms: Math.max(0, o.durationMs | 0),
-    species: (o.species || []).slice(0, 3).map((x) => ({ no: String(x.no), zh: String(x.zh) })),
+    species: (o.species || []).filter((x) => x && x.no).slice(0, 3).map((x) => ({ no: String(x.no), zh: String(x.zh) })),
     actions: (o.actions || []).slice(0, 2),
     q_len: o.qLen | 0,
     a_len: o.aLen | 0,
@@ -178,17 +185,16 @@ function usableAnswer(a) {
  * 本地兜底（2026-12-05）：模型失败 / 空回复，但问题里点到了图鉴物种 → 用图鉴里**已经公开**的资料
  * 拼一段确定性回答（不编、不猜），并注明来自图鉴。命中不到物种时仍按失败处理。
  */
-function localSpeciesAnswer(matched) {
-  const sp = (matched || [])[0]
-  if (!sp || !sp.zh) return ''
-  const bits = []
-  const head = [sp.zh, sp.latin ? `（${sp.latin}）` : '', sp.category ? `属${sp.category}` : ''].join('')
-  if (sp.origin) bits.push(`见于${sp.origin}。`)
-  if (sp.habit) bits.push(`习性：${sp.habit}。`)
-  if (sp.essay) bits.push(sp.essay)
-  const body = bits.join('')
-  if (!body && !head) return ''
-  return `${head}。${body}${body ? '' : ''}\n（博物君这次没能连上，先给你图鉴里的原文，稍后再问可以展开聊。）`.trim()
+function localSpeciesAnswer(species) {
+  const r = (species || [])[0]
+  if (!r || !r.zh) return ''
+  const d = r.atlas || r.cal || {}
+  const lines = [
+    `${r.zh}${r.latin ? `（${r.latin}）` : ''}${d.origin ? `，见于${d.origin}` : ''}。`,
+    d.essay || (d.habit ? `习性：${d.habit}。` : ''),
+    '这是馆方资料原文。博物君这会儿没连上，稍后可以再问。'
+  ]
+  return lines.filter(Boolean).join('\n\n')
 }
 
 function parseReply(text) {
@@ -210,47 +216,41 @@ function parseReply(text) {
   return { answer: usableAnswer(answer) ? answer : '', followUps, actions }
 }
 
-/**
- * 这次该讲哪几种图鉴物种（2026-11-23 修：问「大蓝闪蝶」却出了上一条回答里的巴黎翠凤蝶 / 天堂凤蝶 ——
- * 原来把问题和最近两条历史（含博物君自己的长回答）拼在一起按名字长短排，长名字压过了真正问的那一种）：
- *   问题里点了名 → 只用问题里的；
- *   问题里没点名（「它现在还活着吗」这类追问）→ 用**上一个访客问题**里的，不看博物君的回答。
- */
-function speciesFor(question, history) {
-  const fromQ = matchSpecies(question, 3)
-  if (fromQ.length) return fromQ
-  const lastUser = (history || []).filter((h) => h.role === 'user').slice(-1)[0]
-  return lastUser ? matchSpecies(lastUser.content, 3) : []
-}
-
 /* ------------------------------ 外部调用 ------------------------------ */
 
-function httpsPostJson(path, body, headers) {
+function httpsPostJson(path, body, headers, timeoutMs) {
   const data = JSON.stringify(body)
+  const limit = timeoutMs || 40000
   return new Promise((resolve, reject) => {
+    // timeout 选项只管「多久没动静」；再加一个总时限，慢慢吐字也不会拖过云函数的 60 秒
+    const hard = setTimeout(() => req.destroy(new Error('timeout')), limit)
+    const done = (fn) => (v) => { clearTimeout(hard); fn(v) }
+    const ok = done(resolve)
+    const fail = done(reject)
     const req = https.request({
       hostname: DASHSCOPE_HOST,
       path,
       method: 'POST',
-      timeout: 40000,
+      timeout: limit,
       headers: Object.assign({ 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) }, headers)
     }, (res) => {
       let raw = ''
       res.on('data', (c) => { raw += c })
+      res.on('error', fail)
       res.on('end', () => {
         try {
           const j = JSON.parse(raw)
           if (res.statusCode >= 400) {
             const err = new Error(j.message || raw || `HTTP ${res.statusCode}`)
             err.statusCode = res.statusCode
-            return reject(err)
+            return fail(err)
           }
-          resolve(j)
-        } catch (e) { reject(new Error(raw || e.message)) }
+          ok(j)
+        } catch (e) { fail(new Error(raw || e.message)) }
       })
     })
     req.on('timeout', () => req.destroy(new Error('timeout')))
-    req.on('error', reject)
+    req.on('error', fail)
     req.write(data)
     req.end()
   })
@@ -262,7 +262,7 @@ function httpsPostJson(path, body, headers) {
  * 某个模型不认这个参数（HTTP 400）时，同一模型去掉它再试一次，不因格式约束丢掉一次回答。
  */
 function modelParams(jsonMode) {
-  const p = { result_format: 'message', enable_thinking: false, temperature: 0.6, max_tokens: 900 }
+  const p = { result_format: 'message', enable_thinking: false, temperature: 0.3, max_tokens: 700 }
   if (jsonMode) p.response_format = { type: 'json_object' }
   return p
 }
@@ -284,48 +284,56 @@ function classifyErr(e) {
   return 'unknown'
 }
 
-/** 供应商偶发超时/5xx：同模型再试一次（不改变模型链顺序） */
-async function askModelOnce(model, jsonMode, messages, apiKey) {
+/** 云函数 60 秒会被整个掐断（次数扣了、人却看不到任何回答）→ 问模型这一步总共最多 42 秒 */
+const MODEL_BUDGET_MS = 42000
+const MODEL_TRY_MS = 22000
+const MODEL_MIN_MS = 4000
+
+/** 距离截止还能给这次请求多久；不够问一次就返回 0 */
+function tryBudget(until, now) {
+  const left = until - now
+  return left < MODEL_MIN_MS ? 0 : Math.min(MODEL_TRY_MS, left)
+}
+
+async function askModelOnce(model, jsonMode, messages, apiKey, timeoutMs) {
   const res = await httpsPostJson(TEXT_PATH, {
     model,
     input: { messages },
     parameters: modelParams(jsonMode)
-  }, { Authorization: `Bearer ${apiKey}` })
+  }, { Authorization: `Bearer ${apiKey}` }, timeoutMs)
   return extractText(res)
 }
 
-async function askModel(messages, apiKey) {
+/**
+ * 依次问模型链。同一模型：不认 JSON 参数（400）→ 去掉再问；服务端 5xx / 断线 → 再试一次；
+ * 超时不在同一模型上重试（多半还会超时），直接换更快的下一个。总时长不超过 MODEL_BUDGET_MS。
+ */
+async function askModel(messages, apiKey, startAt) {
+  const until = (startAt || Date.now()) + MODEL_BUDGET_MS
   let lastErr = null
-  const models = modelChain(process.env.MUSEUM_GUIDE_MODELS)
-  for (const model of models) {
-    // 先要 JSON（页面要 follow_ups / actions）；模型不接受这个参数时再退普通文本
-    let tryPlain = false
-    for (const jsonMode of [true, false]) {
-      if (!jsonMode && !tryPlain) break
-      let retried = false
-      let again = false
-      for (;;) {
-        try {
-          const text = await askModelOnce(model, jsonMode, messages, apiKey)
-          if (text) return { text, model }
-          lastErr = new Error('empty reply')
-          break
-        } catch (e) {
-          lastErr = e
-          const kind = classifyErr(e)
-          console.warn(`博物君 模型[${model}]${jsonMode ? '(json)' : ''} 失败`, kind)
-          if (!retried && (kind === 'timeout' || kind === 'http_5xx' || kind === 'network')) {
-            retried = true
-            await new Promise((ok) => setTimeout(ok, 250))
-            continue
-          }
-          // 仅「参数不被接受」才同模型降级为普通文本；其它错误直接换下一个模型
-          if (jsonMode && kind === 'http_400') { again = true; break }
-          break
+  for (const model of modelChain(process.env.MUSEUM_GUIDE_MODELS)) {
+    let jsonMode = true
+    let retried = false
+    for (;;) {
+      const ms = tryBudget(until, Date.now())
+      if (!ms) throw lastErr || new Error('timeout')
+      try {
+        const text = await askModelOnce(model, jsonMode, messages, apiKey, ms)
+        if (text) return { text, model }
+        lastErr = new Error('empty reply')
+        break
+      } catch (e) {
+        lastErr = e
+        const kind = classifyErr(e)
+        console.warn(`博物君 模型[${model}]${jsonMode ? '(json)' : ''} 失败`, kind)
+        if (jsonMode && kind === 'http_400') { jsonMode = false; continue }
+        if (!retried && (kind === 'http_5xx' || kind === 'network')) {
+          retried = true
+          await new Promise((ok) => setTimeout(ok, 250))
+          continue
         }
+        break
       }
-      if (again) { tryPlain = true; continue }
-      break
     }
   }
   throw lastErr || new Error('all models failed')
@@ -339,15 +347,57 @@ async function usedToday(id) {
   } catch (e) { return 0 }
 }
 
-async function bumpUsage(id, openid, day, delta) {
+/**
+ * 先占一次再回答（2026-12-27）。原来是「读次数 → 比较 → 再加一」，同时发几条就能越过上限；
+ * 现在让数据库在「还没满」的条件下加一，加不上就是满了。
+ * 返回 { ok, used }；计数库出错时放行（不因为计数挡住提问），used 按 0 算。
+ */
+async function claimUsage(id, openid, day, cap) {
+  const col = db.collection(USAGE_COLLECTION)
+  const bump = async () => {
+    const r = await col.where({ _id: id, count: _.lt(cap) }).update({ data: { count: _.inc(1), updatedAt: db.serverDate() } })
+    return !!(r && r.stats && r.stats.updated)
+  }
   try {
-    const r = await db.collection(USAGE_COLLECTION).doc(id).update({ data: { count: _.inc(delta), updatedAt: db.serverDate() } })
-    if (r && r.stats && r.stats.updated) return
-  } catch (e) { /* 文档不存在时走 set */ }
-  if (delta <= 0) return
+    if (await bump()) return { ok: true, used: await usedToday(id) }
+    if (await usedToday(id) >= cap) return { ok: false, used: cap }
+    try {
+      await col.add({ data: { _id: id, openid, day, count: 1, updatedAt: db.serverDate() } })
+      return { ok: true, used: 1 }
+    } catch (e) {
+      // 今天第一问同时发了两条：另一条刚建好记录，再加一次就行
+      if (await bump()) return { ok: true, used: await usedToday(id) }
+      return { ok: (await usedToday(id)) < cap, used: 0 }
+    }
+  } catch (e) {
+    console.warn('博物君 计数写入失败', e.message)
+    return { ok: true, used: 0 }
+  }
+}
+
+/** 没答上来就退回这一次 */
+async function refundUsage(id) {
   try {
-    await db.collection(USAGE_COLLECTION).doc(id).set({ data: { openid, day, count: delta, updatedAt: db.serverDate() } })
-  } catch (e) { console.warn('博物君 计数写入失败', e.message) }
+    await db.collection(USAGE_COLLECTION).where({ _id: id, count: _.gt(0) }).update({ data: { count: _.inc(-1), updatedAt: db.serverDate() } })
+  } catch (e) { console.warn('博物君 次数退回失败', e.message) }
+}
+
+/** 养护指南以后台改过的为准；1.2 秒读不到就用随包的默认稿 */
+async function careGuides(categories) {
+  if (!categories.length) return CARE
+  try {
+    const r = await Promise.race([
+      db.collection('care_guides').where({ status: 'active' }).limit(20).get(),
+      new Promise((resolve) => setTimeout(() => resolve(null), 1200))
+    ])
+    const live = ((r && r.data) || []).filter((g) => g && g.category && Array.isArray(g.sections) && g.sections.length)
+      .map((g) => ({
+        category: String(g.category).toUpperCase(),
+        title: String(g.title || ''),
+        sections: g.sections.map((x) => ({ title: String(x.title || ''), body: String(x.body || ''), tips: Array.isArray(x.tips) ? x.tips : [] }))
+      }))
+    return live.concat(CARE.filter((g) => !live.some((x) => x.category === g.category)))
+  } catch (e) { return CARE }
 }
 
 /* ------------------------------ 入口 ------------------------------ */
@@ -751,12 +801,13 @@ exports.main = async (event) => {
   if (input.error) return finish('invalid', { success: false, error_type: 'invalid', msg: input.error })
   base.qLen = input.question.length
 
-  if (used >= cap) {
-    return finish('quota', { success: false, error_type: 'quota', msg: `今天已经问了 ${cap} 个问题，明天再来找博物君吧`, quota: { left: 0, cap } })
-  }
+  const overQuota = () => finish('quota', { success: false, error_type: 'quota', msg: `今天已经问了 ${cap} 个问题，明天再来找博物君吧`, quota: { left: 0, cap } })
+  if (used >= cap) return overQuota()
 
+
+  const found = retrieve(input.question, input.history)
   // 问题先过内容安全；检测服务报错也不放行（全站口径：不 fail-open）
-  const sec = await checkText(OPENID, input.question, 2)
+  const [sec, guides] = await Promise.all([checkText(OPENID, input.question, 2), careGuides(found.care)])
   if (!sec.ok) {
     return finish('risky', { success: false, error_type: 'risky', msg: sec.reason === 'risky' ? '这个问题博物君没法回答，换一个吧' : '暂时没能读懂这个问题，请稍后再试', quota: { left: cap - used, cap } })
   }
@@ -764,63 +815,58 @@ exports.main = async (event) => {
   const apiKey = process.env.DASHSCOPE_API_KEY || ''
   if (!apiKey) return finish('ai_service', { success: false, error_type: 'ai_service', msg: '博物君暂时不在馆里，稍后再来', quota: { left: cap - used, cap } })
 
-  // 先记一次（防并发刷量）；模型全挂时退回这一次
-  await bumpUsage(usageId, OPENID, day, 1)
-  const matched = speciesFor(input.question, input.history)
+  // 先占一次（防并发刷量）；没答上来就退回
+  const claim = await claimUsage(usageId, OPENID, day, cap)
+  if (!claim.ok) return overQuota()
+  const leftAfter = Math.max(0, cap - Math.max(claim.used, used + 1))
+  const basis = basisOf(found, guides)
+  // 既没有馆方资料、问的也不是馆里的事 → 页面如实写明「出自通识」
+  const noSource = !basis.length && !found.groups.length && !BRAND_RE.test(input.question)
+  // 旧版小程序只认图鉴编号，日历物种不放进 species
+  const species = found.species.filter((r) => r.no).map((r) => ({ no: r.no, zh: r.zh }))
+
+  /** 模型没答上：有馆方资料就给原文，没有就如实说；都不计次 */
+  const giveUp = async (errKind, model) => {
+    await refundUsage(usageId)
+    const quota = { left: Math.min(cap, leftAfter + 1), cap }
+    const local = localSpeciesAnswer(found.species)
+    if (local) {
+      return finish('fallback', { success: true, answer: local, followUps: [], actions: species.length ? ['atlas'] : [], species, basis, unverified: [], quota, fallback: true }, { model, errKind, species })
+    }
+    return finish('ai_service', { success: false, error_type: 'ai_service', msg: '博物君一时没翻到答案，请稍后再试', quota }, { model, errKind })
+  }
+
   let reply
   let model = ''
   try {
-    const got = await askModel(buildMessages(input.question, input.history, matched), apiKey)
+    const got = await askModel(buildMessages(input.question, input.history, evidenceText(found, guides)), apiKey, Date.now())
     model = got.model
     reply = parseReply(got.text)
   } catch (e) {
-    await bumpUsage(usageId, OPENID, day, -1)
-    const kind = classifyErr(e)
-    const local = localSpeciesAnswer(matched)
-    if (local) {
-      return finish('fallback', {
-        success: true,
-        answer: local,
-        followUps: [],
-        actions: matched.length ? ['atlas'] : [],
-        species: matched.map((sp) => ({ no: sp.no, zh: sp.zh })),
-        quota: { left: Math.max(0, cap - used), cap },
-        fallback: true
-      }, { model, errKind: kind })
-    }
-    return finish('ai_service', { success: false, error_type: 'ai_service', msg: '博物君一时没翻到答案，请稍后再试', quota: { left: cap - used, cap } }, { errKind: kind })
+    return giveUp(classifyErr(e), model)
   }
-  if (!reply.answer) {
-    await bumpUsage(usageId, OPENID, day, -1)
-    const local = localSpeciesAnswer(matched)
-    if (local) {
-      return finish('fallback', {
-        success: true,
-        answer: local,
-        followUps: [],
-        actions: matched.length ? ['atlas'] : [],
-        species: matched.map((sp) => ({ no: sp.no, zh: sp.zh })),
-        quota: { left: Math.max(0, cap - used), cap },
-        fallback: true
-      }, { model, errKind: 'parse' })
-    }
-    return finish('ai_service', { success: false, error_type: 'ai_service', msg: '博物君一时没翻到答案，请稍后再试', quota: { left: cap - used, cap } }, { model, errKind: 'parse' })
+  if (!reply.answer) return giveUp('parse', model)
+
+  // 学名逐个对馆方资料；改正后的正文与追问一起再过一次内容安全
+  const latin = checkLatin(reply.answer)
+  const outSec = await checkText(OPENID, [latin.answer].concat(reply.followUps).join('\n'), 2)
+  // 检测服务报错时生成内容也不直接放行（与问题同一口径）
+  if (!outSec.ok && outSec.reason !== 'risky') return giveUp('sec_check', model)
+  if (!outSec.ok) {
+    return finish('answer_risky', { success: true, answer: SAFE_ANSWER, followUps: [], actions: [], species: [], basis: [], unverified: [], quota: { left: leftAfter, cap } }, { model, aLen: SAFE_ANSWER.length })
   }
 
-  // 回答再过一次内容安全：有风险就换成固定回复
-  let status = 'ok'
-  const outSec = await checkText(OPENID, reply.answer, 2)
-  if (!outSec.ok && outSec.reason === 'risky') { reply = { answer: SAFE_ANSWER, followUps: [], actions: [] }; status = 'answer_risky' }
-
-  const species = matched.map((sp) => ({ no: sp.no, zh: sp.zh }))
-  return finish(status, {
+  return finish('ok', {
     success: true,
-    answer: reply.answer,
+    answer: latin.answer,
     followUps: reply.followUps,
     actions: reply.actions,
     species,
-    quota: { left: Math.max(0, cap - used - 1), cap }
-  }, { model, species, actions: reply.actions, aLen: reply.answer.length })
+    basis,
+    noSource,
+    unverified: latin.unverified,
+    quota: { left: leftAfter, cap }
+  }, { model, species, actions: reply.actions, aLen: latin.answer.length })
 }
 
-exports._test = { modelParams, salvageFields, speciesFor, VOTES, modelChain, dailyLimit, effectiveConfig, buildLog, entryOf, dayKey, sanitizeInput, parseReply, plainAnswer, usableAnswer, extractText, SAFE_ANSWER, QUESTION_MAX, HISTORY_MAX, classifyErr, localSpeciesAnswer }
+exports._test = { modelParams, salvageFields, tryBudget, claimUsage, refundUsage, careGuides, askModel, VOTES, modelChain, dailyLimit, effectiveConfig, buildLog, entryOf, dayKey, sanitizeInput, parseReply, plainAnswer, usableAnswer, extractText, SAFE_ANSWER, QUESTION_MAX, HISTORY_MAX, classifyErr, localSpeciesAnswer }

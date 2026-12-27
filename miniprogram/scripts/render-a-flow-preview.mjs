@@ -228,18 +228,34 @@ function calendarScene(date, extra = {}) {
 }
 
 /** 博物君开场：欢迎语 + 今天的日签卡（与页面 loadCalendarCard 同算法）+ 开场问题 */
-function guideScene(date) {
+function guideScene(date, reply) {
   const mm = { exports: {} }
   new Function('module', 'exports', 'require', read(join(MP, 'subpackages/feature/museum-guide/guideChat.js')))(mm, mm.exports, () => ({}))
   const G = mm.exports
   const cd = calLoad('utils/calendarData.js')
   const d = cd.clampDate(date)
   const day = cd.dayView(d)
-  return {
-    guideAvatar: pics[0], messages: [G.makeMessage('guide', G.WELCOME, { isWelcome: true })], starterCards: G.starterCards(), placeholderQ: G.starterCards()[0].q,
-    hasAsked: false, draft: '', sending: false, quota: null, quotaText: '', closed: false, questionMax: G.QUESTION_MAX, showJump: false,
-    cal: { date: d, preview: d !== date, md: `${day.month} 月 ${day.day} 日`, day: day.day, monthEn: day.monthEn.slice(0, 3).toUpperCase(), name: day.nameZh, latin: day.nameLatin, term: `${day.term} · ${day.hou}`, asks: cd.asksFor(day) }
+  const avatar = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#C4A76C"/></svg>')}`
+  const base = {
+    guideAvatar: avatar, messages: [G.makeMessage('guide', G.WELCOME, { isWelcome: true })],
+    starterList: G.starterList ? G.starterList() : [], starterCards: G.starterCards(), placeholderQ: G.placeholderFor ? G.placeholderFor() : G.starterCards()[0].q,
+    hasAsked: false, draft: '', sending: false, quota: null, quotaText: '', closed: false, questionMax: G.QUESTION_MAX, showJump: false, calReady: true,
+    cal: { date: d, preview: d !== date, md: `${day.month} 月 ${day.day} 日`, day: day.day, monthEn: day.monthEn.slice(0, 3).toUpperCase(), name: day.nameZh, latin: day.nameLatin, term: `${day.term} · ${day.hou}`, asks: cd.asksFor(day),
+      when: `${d === date ? '今天' : `${day.month} 月 ${day.day} 日`} · ${day.term}`, ask: cd.asksFor(day).slice(-1)[0], plate: calLoad('plates/index.js').plateUri(day.mmdd, '#C4A76C') }
   }
+  if (!reply) return base
+  const m = G.replyToMessage(Object.assign({ success: true }, reply.res)).message
+  if (reply.goods) m.goods = reply.goods
+  return Object.assign(base, { hasAsked: true, cal: null, messages: base.messages.concat([G.makeMessage('user', reply.q), m]) })
+}
+const GUIDE_ASKED = {
+  q: '大蓝闪蝶为什么是蓝色的？',
+  res: {
+    answer: '它的蓝不是颜料，是光。\n\n大蓝闪蝶（Morpho menelaus）的鳞片上排着一层层极细的脊，把蓝光反射回来，其余颜色互相抵消。换个角度看，蓝会变深变浅，这叫结构色。翅膀背面没有这种结构，所以是褐色的。',
+    followUps: ['结构色会褪色吗？', '雌蝶也这么蓝吗？'], actions: ['atlas', 'collection'], logId: 'x',
+    species: [{ no: '001', zh: '大蓝闪蝶' }], basis: [{ type: 'atlas', id: '001', title: '大蓝闪蝶' }], noSource: false, unverified: [], quota: { left: 24, cap: 30 }
+  },
+  goods: [{ id: 'p1', title: '大蓝闪蝶 · 玻璃罩', price: '¥268', image: pics[0] }]
 }
 
 function stampsScene(month, stamps, preview) {
@@ -301,6 +317,8 @@ const scenes = [
   { name: 'calendar-quiz-done', page: 'calendar', h: 3600, data: (() => { const q = calLoad('utils/dayQuiz.js').quizFor(5); const w = q.options.findIndex((o) => !o.ok); return calendarScene('2027-01-06', { stamped: true, fold: 'quiz', notesOpen: true, quiz: Object.assign({}, q, { pick: w, ok: false, right: 6 }), note: '早上七点在什刹海边，梅枝上第一朵开了半开，旁边还有两只麻雀抢着啄。' }) })() },
   { name: 'calendar-note-edit', page: 'calendar', h: 3600, data: calendarScene('2027-01-06', { stamped: true, quiz: null, fold: 'note', noteEditing: true, noteDraft: '早上七点在什刹海边，梅', noteMax: 120 }) },
   { name: 'guide-calcard', page: 'guide', h: 1500, data: guideScene('2027-03-21') },
+  { name: 'guide-asked', page: 'guide', h: 1500, data: guideScene('2027-03-21', GUIDE_ASKED) },
+  { name: 'guide-nosource', page: 'guide', h: 1000, data: guideScene('2027-03-21', { q: '蝴蝶的翅膀为什么那么薄？', res: { answer: '因为它只由两层薄膜和中间的翅脉撑起来。轻，才飞得动。', followUps: [], actions: [], basis: [], noSource: true, unverified: [] } }) },
   { name: 'guide-calcard-pre', page: 'guide', h: 1500, data: guideScene('2026-12-07') },
   { name: 'category-all', page: 'category', h: 1700, data: categoryData() },
   { name: 'category-christmas', page: 'category', h: 1100, data: categoryData(skinDecoData({ id: 'christmas', label: '', term: '', tone: '' })) },
@@ -374,7 +392,11 @@ const unwrapGateOnly = (s) => s.replace(/<sensitive-blur-gate\b[^>]*>/g, '<block
 function inlineTemplates(s) {
   const defs = {}
   s = s.replace(/<template\s+name="([^"]+)"\s*>([\s\S]*?)<\/template>/g, (_, name, body) => { defs[name] = body; return '' })
-  return s.replace(/<template\s+is="([^"]+)"[^>]*\/>/g, (_, name) => defs[name] || '')
+  return s.replace(/<template\s+is="([^"]+)"([^>]*)\/>/g, (_, name, attrs) => {
+    const cond = (attrs.match(/wx:if="([^"]*)"/) || [])[1]
+    const body = defs[name] || ''
+    return cond ? `<block wx:if="${cond}">${body}</block>` : body
+  })
 }
 // 2026-12-07 多皮肤：把 <skin-deco variant="x" /> 换成组件本体（variant 写死），组件样式随场景追加
 const SKIN_DECO = 'subpackages/plays/components/SkinDeco/index'
@@ -453,7 +475,7 @@ img:not([src]), img[src=""] { visibility: hidden; }
 </style><style>${css.replace(/(^|[\s,}>+~(])page(?=\s*\{)/g, '$1body')}</style><style>
 .main-scroll { height: auto !important; position: static !important; overflow: visible !important; }
 .page-ency .sticky-header { position: relative !important; }
-.floating, .floating-shadow, .slide-up-anim, .blink { animation: none !important; }
+.floating, .floating-shadow, .slide-up-anim, .blink, .mg-cal-img { animation: none !important; }
 ${scene.fragment ? `img[aria-mode="aspectFill"] { object-fit: cover; } img[aria-mode="aspectFit"] { object-fit: contain; } img[aria-mode="widthFix"] { height: auto !important; }
 .detail-spec-swiper { position: relative; } .detail-spec-swiper > div:not(:first-child) { display: none; } .detail-spec-swiper > div { height: 100%; }` : ''}
 </style></head><body>${body.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`).replace(/src="\/(?!\/)/g, `src="file://${MP}/`)}${scene.tab ? (() => { const t = tabBarHtml(rpx2px, scene.tab); return `<style>${t.css}</style>${t.html.replace(/style="([^"]*)"/g, (m, v) => `style="${rpx2px(v)}"`)}` })() : ''}${measure ? `<script>${MEASURE_JS}</script>` : ''}${scene.fragment ? specEmulation() : ''}</body></html>`
@@ -551,7 +573,7 @@ html, body { margin: 0; padding: 0; width: ${d.w}px; background: #1a1814; color:
 img { object-fit: cover; } img:not([src]), img[src=""] { visibility: hidden; }
 </style><style>${css.replace(/(^|[\s,}>+~(])page(?=\s*\{)/g, '$1body')}</style><style>${tab.css}</style><style>
 .main-scroll { overflow-y: auto; } .main-scroll::-webkit-scrollbar { display: none; }
-.floating, .floating-shadow, .slide-up-anim, .blink { animation: none !important; }
+.floating, .floating-shadow, .slide-up-anim, .blink, .mg-cal-img { animation: none !important; }
 #__wxbar { position: fixed; top: 0; left: 0; right: 0; height: ${d.top}px; z-index: 10001; font: 600 14px -apple-system; display: flex; align-items: center; padding-left: 24px; }
 #__wxcap { position: fixed; right: 7px; top: ${navTop}px; width: 87px; height: 32px; border-radius: 16px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.3); z-index: 10001; box-sizing: border-box; }
 #__home { position: fixed; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #fff; z-index: 10002; display: ${d.bottom ? 'block' : 'none'}; }

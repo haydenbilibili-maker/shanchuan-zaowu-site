@@ -15,7 +15,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadCjsModule } from './lib/cjs-loader.mjs'
-import { buildAtlasDigest, OUT as DIGEST } from './build-museum-guide-atlas.mjs'
+import { OUTPUTS } from './build-museum-guide-atlas.mjs'
 
 const MP = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = join(MP, '..')
@@ -28,6 +28,8 @@ const P = {
   fn: join(MP, 'cloudfunctions/askMuseumGuide/index.js'),
   knowledge: join(MP, 'cloudfunctions/askMuseumGuide/knowledge.js'),
   persona: join(MP, 'cloudfunctions/askMuseumGuide/persona.js'),
+  retrieve: join(MP, 'cloudfunctions/askMuseumGuide/retrieve.js'),
+  latin: join(MP, 'cloudfunctions/askMuseumGuide/latinCheck.js'),
   fnConfig: join(MP, 'cloudfunctions/askMuseumGuide/config.json'),
   appJson: join(MP, 'app.json'),
   userWxml: join(MP, 'pages/user/index.wxml'),
@@ -112,6 +114,26 @@ async function runChecks() {
   /* ---------------- B 云函数纯函数 ---------------- */
   const secCalls = []
   let modelCalls = 0
+  const fnEnv = {}
+  // 假模型：modelScript(请求体, 第几次) → { status, content } | { error }；null = 不许联网
+  let modelScript = null
+  const modelBodies = []
+  const fakeRequest = (o, cb) => {
+    const on = {}
+    const req = { on: (k, f) => { on[k] = f; return req }, destroy: (e) => { if (on.error) on.error(e) }, end() {}, write(raw) {
+      const body = JSON.parse(raw)
+      modelBodies.push(body)
+      const out = modelScript(body, modelBodies.length)
+      setImmediate(() => {
+        if (out.error) return on.error(new Error(out.error))
+        const h = {}
+        cb({ statusCode: out.status || 200, on: (k, f) => { h[k] = f } })
+        h.data(JSON.stringify(out.status >= 400 ? { message: 'x' } : { output: { choices: [{ message: { content: out.content } }] } }))
+        h.end()
+      })
+    } }
+    return req
+  }
   // 按集合分的内存库：config / usage 文档、日志 add 记下来（2026-11-23 超管开关与监测）
   const dbStore = { museum_guide_config: {}, museum_guide_usage: {} }
   const logs = []
@@ -123,9 +145,18 @@ async function runChecks() {
         update: async ({ data }) => { usageWrites++; const d = dbStore[name] && dbStore[name][id]; if (d && name === 'museum_guide_logs') Object.assign(d, data); return { stats: { updated: d ? 1 : 0 } } },
         set: async ({ data }) => { usageWrites++; (dbStore[name] = dbStore[name] || {})[id] = data }
       }),
-      add: async ({ data }) => { if (name === 'museum_guide_logs') { logs.push(data); (dbStore[name] = dbStore[name] || {})['l' + logs.length] = data } return { _id: 'l' + logs.length } },
+      add: async ({ data }) => { if (name === 'museum_guide_usage') { usageWrites++; if (dbStore[name][data._id]) throw new Error('duplicate'); dbStore[name][data._id] = Object.assign({}, data); return { _id: data._id } } if (name === 'museum_guide_logs') { logs.push(data); (dbStore[name] = dbStore[name] || {})['l' + logs.length] = data } return { _id: 'l' + logs.length } },
       // 2026-11-26：服务端新增内容开关闸（fail-closed）→ 模拟库要能回答 where 查询
-      where: () => ({
+      where: (q) => ({
+        // 2026-12-27：占次数走「没满才加一」的条件更新
+        update: async ({ data }) => {
+          usageWrites++
+          const d = q && q._id && (dbStore[name] || {})[q._id]
+          const c = q && q.count
+          if (!d || (c && c.lt !== undefined && !(d.count < c.lt)) || (c && c.gt !== undefined && !(d.count > c.gt))) return { stats: { updated: 0 } }
+          d.count += data.count
+          return { stats: { updated: 1 } }
+        },
         limit: () => ({
           get: async () => ({
             data: name === 'content_display_flags'
@@ -135,17 +166,17 @@ async function runChecks() {
         })
       })
     }),
-    command: { inc: (n) => n },
+    command: { inc: (n) => n, lt: (n) => ({ lt: n }), gt: (n) => ({ gt: n }) },
     serverDate: () => 0
   }
   const fn = loadCjsModule(P.fn, {
     transform,
     stubs: {
       'wx-server-sdk': { init() {}, DYNAMIC_CURRENT_ENV: 'x', database: () => fakeDb, getWXContext: () => ({ OPENID: 'o1' }) },
-      https: { request: () => { modelCalls++; throw new Error('no network in test') } },
-      './contentSecurity': { checkText: async (o, text) => { secCalls.push(text); return /炸药/.test(text) ? { ok: false, reason: 'risky' } : { ok: true } } }
+      https: { request: (o, cb) => { modelCalls++; if (!modelScript) throw new Error('no network in test'); return fakeRequest(o, cb) } },
+      './contentSecurity': { checkText: async (o, text) => { secCalls.push(text); return /炸药/.test(text) ? { ok: false, reason: 'risky' } : /检测挂了/.test(text) ? { ok: false, reason: 'error' } : { ok: true } } }
     },
-    globals: { process: { env: {} }, console: { warn() {}, log() {}, error() {} }, Buffer }
+    globals: { process: { env: fnEnv }, setTimeout: (f, ms) => (ms > 1500 ? setTimeout(f, 5000).unref() : setTimeout(f, 0)), clearTimeout, console: { warn() {}, log() {}, error() {} }, Buffer }
   })
   const T = fn._test
   const si = T.sanitizeInput({ question: '  蝴蝶 ', history: [...Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'x'.repeat(700) })), { role: 'system', content: '越权' }] })
@@ -183,11 +214,11 @@ async function runChecks() {
   const noKey = await fn.main({ question: '大蓝闪蝶为什么是蓝色的' })
   ok('C2 未配密钥：ai_service，不调模型', noKey.success === false && noKey.error_type === 'ai_service' && modelCalls === 0)
   const src = read(P.fn)
-  const iSec = src.indexOf('await checkText(OPENID, input.question')
+  const iSec = src.indexOf('checkText(OPENID, input.question')
   const iModel = src.indexOf('await askModel(')
-  ok('C3 问题在调模型之前过内容安全；回答也过一次，有风险换固定回复', iSec > 0 && iModel > iSec && /await checkText\(OPENID, reply\.answer/.test(src) && /reply = \{ answer: SAFE_ANSWER/.test(src))
+  ok('C3 问题在调模型之前过内容安全；回答也过一次，有风险换固定回复', iSec > 0 && iModel > iSec && /await checkText\(OPENID, \[latin\.answer\]\.concat\(reply\.followUps\)/.test(src) && /answer: SAFE_ANSWER, followUps: \[\]/.test(src))
   ok('C4 密钥只从环境变量读、源码无明文 key', /process\.env\.DASHSCOPE_API_KEY/.test(src) && !/sk-[A-Za-z0-9]{12,}/.test(src + read(P.knowledge) + read(P.persona)))
-  const setBlock = (src.match(/\.set\(\{ data: \{([^}]*)\}/) || [])[1] || ''
+  const setBlock = (src.match(/col\.add\(\{ data: \{([^}]*)\}/) || [])[1] || ''
   const LOG_KEYS = 'a_len,actions,created_at,day,duration_ms,entry,err_kind,history_len,model,openid,q_len,species,status'
   const fakeLog = T.buildLog({ openid: 'o1', dayText: '2026-11-23', status: 'ok', question: '原文问题', answer: '原文回答', species: [{ no: '001', zh: '大蓝闪蝶' }], actions: ['atlas'], qLen: 4, aLen: 4, entry: 'evil', now: 1 })
   ok('C5 计数集合只记 openid / day / count / updatedAt；运营日志字段白名单、不存问题与回答原文、入口只认白名单',
@@ -223,11 +254,74 @@ async function runChecks() {
     fb1.success && dbStore.museum_guide_logs.L1.vote === 'up' && fb2.already === true && dbStore.museum_guide_logs.L1.vote === 'up' &&
     fb3.success === false && !dbStore.museum_guide_logs.L2.vote && fb4.success === false &&
     /if \(out && out\.success && logId\) out\.logId = logId/.test(src))
-  // C11 物种匹配（2026-11-23 修）：问题里点名的优先；没点名才看上一个访客问题；不看博物君自己的回答
-  const sf1 = T.speciesFor('大蓝闪蝶有什么有意思的地方？', [{ role: 'user', content: '凤蝶为什么那么大' }, { role: 'assistant', content: '巴黎翠凤蝶、天堂凤蝶都属于凤蝶科……' }])
-  const sf2 = T.speciesFor('它现在还活着吗？', [{ role: 'user', content: '鹦鹉螺是活化石吗' }, { role: 'assistant', content: '是的，和大蓝闪蝶不同……' }])
-  ok('C11 物种匹配：问题点名的优先（不被上一条回答里的长名字顶掉）；追问用上一个访客问题、不看回答', sf1.length >= 1 && sf1[0].zh === '大蓝闪蝶' && !sf1.some((x) => /凤蝶/.test(x.zh)) &&
-    sf2.length === 1 && sf2[0].zh === '鹦鹉螺')
+  // C11 物种检索（2026-11-23；2026-12-27 重写）：问题点名的优先；追问才往前找，且只看访客的话
+  const RT = loadCjsModule(P.retrieve, { transform })
+  const zhOf = (q, hist) => RT.retrieve(q, hist || []).species.map((x) => x.zh).join()
+  ok('C11 物种检索：问题点名的优先；追问（可隔一句客套话）回到访客问过的物种、不看回答；不是追问就不沿用',
+    zhOf('大蓝闪蝶有什么有意思的地方？', [{ role: 'user', content: '凤蝶为什么那么大' }, { role: 'assistant', content: '巴黎翠凤蝶、天堂凤蝶都属于凤蝶科……' }]) === '大蓝闪蝶' &&
+    zhOf('它现在还活着吗？', [{ role: 'user', content: '鹦鹉螺是活化石吗' }, { role: 'assistant', content: '是的，和大蓝闪蝶不同……' }, { role: 'user', content: '原来如此谢谢你' }]) === '鹦鹉螺' &&
+    zhOf('怎么预约到馆参观？', [{ role: 'user', content: '鹦鹉螺是活化石吗' }]) === '')
+  // C12 不张冠李戴（学术准确）
+  ok('C12 长名占位：乌桕大蚕蛾不带出乌桕、石榴石不带出石榴、海伦娜闪蝶不带出大蓝闪蝶',
+    zhOf('乌桕大蚕蛾有嘴吗') === '乌桕大蚕蛾' && zhOf('石榴石是什么颜色') === '石榴石' && zhOf('海伦娜闪蝶为什么这么蓝') === '光明女神闪蝶')
+  const grp = RT.retrieve('闪蝶都是蓝色的吗', [])
+  ok('C12 统称不当某一种：闪蝶 / 押花 / 单独属名只给「馆里这一类有哪几种」', grp.species.length === 0 && grp.groups[0].name === '闪蝶' && grp.groups[0].list.length === 1 &&
+    RT.retrieve('Papilio 是什么', []).species.length === 0 && RT.retrieve('押花标本会变色吗？', []).groups[0].name === '押花')
+  ok('C12 名字前还贴着限定字的动物不认（白带黑凤蝶 ≠ 黑凤蝶）；常指另一种的别名不认（花蛤 ≠ 文蛤、九孔 ≠ 皱纹盘鲍、天蓝石 ≠ 天青石）；英文词不误中',
+    zhOf('白带黑凤蝶是什么') === '' && zhOf('花蛤是什么') === '' && zhOf('九孔好看吗') === '' && zhOf('天蓝石是什么') === '' && zhOf('我有个 idea') === '')
+  ok('C13 博物日历 365 种也能引用；同一物种两份资料合成一条；单字名只认带类别字的写法',
+    zhOf('雪豹标本能买吗') === '雪豹' && RT.RECORDS.filter((r) => r.atlas && r.cal).length > 100 && zhOf('梅花什么时候开') === '梅' && zhOf('杨梅好吃吗') === '杨梅' && zhOf('梅雨季怎么办') === '')
+  ok('C14 养护类问题带上对应指南；活体饲养与普通科普不带', RT.retrieve('蝴蝶标本怎么防潮防虫？', []).care.join() === 'INSECTA' && RT.retrieve('矿物标本可以用水洗吗？', []).care.join() === 'MINERALS' &&
+    RT.retrieve('标本放在哪里不容易褪色？', []).care.join() === 'GENERAL' && RT.retrieve('紫水晶会褪色吗', []).care.join() === 'MINERALS' && !RT.retrieve('蝴蝶怎么饲养保存食物', []).care.length && !RT.retrieve('萤火虫为什么发光', []).care.length)
+  // C15 学名核对
+  const LC = loadCjsModule(P.latin, { transform })
+  const lat1 = LC.checkLatin('大蓝闪蝶（Morpho didius）很蓝，例如尖翅蓝闪蝶（Morpho rhetenor）。')
+  const lat2 = LC.checkLatin('白带黑凤蝶（Papilio fakeus）与东北虎')
+  ok('C15 学名核对：馆里有的改成馆方学名、写对的不动；馆里没有的不改、列出来注明未经核对',
+    lat1.fixed === 1 && /大蓝闪蝶（Morpho menelaus）/.test(lat1.answer) && /尖翅蓝闪蝶（Morpho rhetenor）/.test(lat1.answer) && !lat1.unverified.length &&
+    lat2.fixed === 0 && lat2.unverified.join() === 'Papilio fakeus')
+  // C16 整条链路真跑（假模型）
+  fnEnv.DASHSCOPE_API_KEY = 'test'
+  dbStore.museum_guide_usage = {}
+  const say = (answer, more) => ({ content: JSON.stringify(Object.assign({ answer, follow_ups: ['它吃什么？'], actions: ['atlas'] }, more || {})) })
+  modelScript = () => say('大蓝闪蝶（Morpho didius）的蓝来自鳞片结构。')
+  const e2e = await fn.main({ question: '大蓝闪蝶为什么是蓝色的' })
+  const sysText = modelBodies[modelBodies.length - 1].input.messages[0].content
+  ok('C16 问到馆藏物种：资料进提示词、学名改正、出参带馆方资料、扣一次', e2e.success && /Morpho menelaus/.test(e2e.answer) && !/didius/.test(e2e.answer) &&
+    /问到的物种 · 馆方资料/.test(sysText) && /微观结构把白光拆开/.test(sysText) && e2e.basis[0].type === 'atlas' && e2e.basis[0].id === '001' && e2e.noSource === false &&
+    e2e.quota.left === 29 && Object.values(dbStore.museum_guide_usage)[0].count === 1)
+  modelScript = () => say('甲虫的种类很多。')
+  const plain = await fn.main({ question: '甲虫为什么种类这么多' })
+  const brand = await fn.main({ question: '山海造物是一座怎样的馆？' })
+  ok('C16 没有馆方资料如实标出；问馆里的事不算没有资料', plain.noSource === true && !plain.basis.length && brand.noSource === false)
+  modelScript = () => ({ status: 503 })
+  const calls0 = modelBodies.length
+  const usedBefore = Object.values(dbStore.museum_guide_usage)[0].count
+  const fb = await fn.main({ question: '雪豹住在哪里' })
+  ok('C16 模型全挂：5xx 每个模型只多试一次；有馆方资料就给原文、不计次', fb.success && fb.fallback === true && /雪豹/.test(fb.answer) && modelBodies.length - calls0 === 4 && Object.values(dbStore.museum_guide_usage)[0].count === usedBefore)
+  modelScript = (b) => (b.parameters.response_format ? { status: 400 } : { content: '蝴蝶用虹吸式口器吸食花蜜。' })
+  const calls1 = modelBodies.length
+  const f400 = await fn.main({ question: '蝴蝶怎么吃东西' })
+  ok('C16 不认 JSON 参数（400）→ 同一模型去掉再问', f400.success && modelBodies.length - calls1 === 2 && modelBodies[calls1].model === modelBodies[calls1 + 1].model)
+  modelScript = () => ({ error: 'timeout' })
+  const calls2 = modelBodies.length
+  await fn.main({ question: '蝴蝶怎么吃东西' })
+  ok('C16 超时不在同一模型上重试，直接换下一个', modelBodies.length - calls2 === 2 && modelBodies[calls2].model !== modelBodies[calls2 + 1].model)
+  modelScript = () => say('检测挂了')
+  const secErr = await fn.main({ question: '蝴蝶怎么吃东西' })
+  modelScript = () => say('好的', { follow_ups: ['怎么做炸药'] })
+  const badFollow = await fn.main({ question: '蝴蝶怎么吃东西' })
+  ok('C16 回答的内容安全检测报错 → 不放行、不计次；追问也一起过检', secErr.success === false && secErr.error_type === 'ai_service' && badFollow.answer === T.SAFE_ANSWER && !badFollow.followUps.length)
+  ok('C17 问模型的总时长有上限：单次 ≤ 22 秒、总共 ≤ 42 秒、剩余不够就不再问（云函数 60 秒会整个掐断）',
+    T.tryBudget(42000, 0) === 22000 && T.tryBudget(42000, 30000) === 12000 && T.tryBudget(42000, 39000) === 0 && /const MODEL_BUDGET_MS = 42000/.test(src))
+  // C18 并发占次数：上限 2、同时来 5 条，只放行 2 条；退回后可再问
+  dbStore.museum_guide_usage = {}
+  const claims = await Promise.all(Array.from({ length: 5 }, () => T.claimUsage('u_d', 'u', 'd', 2)))
+  const usedN = dbStore.museum_guide_usage.u_d.count
+  await T.refundUsage('u_d')
+  ok('C18 同时发几条也越不过每日上限；没答上来退回一次', claims.filter((x) => x.ok).length === 2 && usedN === 2 && dbStore.museum_guide_usage.u_d.count === 1)
+  modelScript = null
+  delete fnEnv.DASHSCOPE_API_KEY
   ok('C9 生效配置：额度 5–200 才认、否则回落环境变量；读不到配置 = 开启', T.effectiveConfig({ dailyLimit: 3 }, '40').cap === 40 && T.effectiveConfig({ dailyLimit: 50 }, '40').cap === 50 &&
     T.effectiveConfig(null, '').enabled === true && T.effectiveConfig({ enabled: false }, '').enabled === false)
   ok('C6 config.json 声明 msgSecCheck 权限', /security\.msgSecCheck/.test(readFileSync(P.fnConfig, 'utf8')))
@@ -235,16 +329,12 @@ async function runChecks() {
   /* ---------------- D 知识 ---------------- */
   const K = loadCjsModule(P.knowledge, { transform })
   ok('D1 去处 key：页面白名单 = 云函数 PLACES', Object.keys(G.ACTIONS).sort().join() === K.PLACE_KEYS.slice().sort().join())
-  ok('D2 图鉴摘要与 manageAtlas/catalog.js 一致（过期就重跑 build-museum-guide-atlas.mjs）', existsSync(DIGEST) && readFileSync(DIGEST, 'utf8') === buildAtlasDigest())
-  const m = K.matchSpecies('大蓝闪蝶为什么是蓝色的？', 3)
-  const m2 = K.matchSpecies('樱花押花怎么保存？', 3)
-  ok('D3 物种匹配：命中大蓝闪蝶；长名优先（「樱花押花」压过只命中「押花」的）；无关问题不命中',
-    m.length >= 1 && m[0].zh === '大蓝闪蝶' && m2[0].zh === '樱花押花' && K.matchSpecies('今天天气怎么样', 3).length === 0)
+  ok('D2 图鉴 / 日历 / 养护三份摘要与真源一致（过期就重跑 build-museum-guide-atlas.mjs）', OUTPUTS.length === 3 && OUTPUTS.every(([out, build]) => existsSync(out) && readFileSync(out, 'utf8') === build()))
   const kt = K.knowledgeText()
   const dc = loadCjsModule(P.donation, {})
   ok('D4 公益口径与「我的捐赠」同源：基金名 + 四个去向', K.FUND_NAME === dc.FUND_NAME && dc.DIRECTIONS.every((d) => kt.indexOf(d.title) >= 0) && /1%/.test(kt))
   const persona = read(P.persona)
-  ok('D5 人设边界：不编造馆方事实 / 个人业务指向订单与客服 / 野生动植物合法来源 / 只输出 JSON', /不要编/.test(persona) && /我的订单/.test(persona) && /合法来源/.test(persona) && /只输出一个 JSON/.test(persona))
+  ok('D5 人设边界：不编造馆方事实 / 个人业务指向订单与客服 / 野生动植物合法来源 / 只输出 JSON', /不要编/.test(persona) && /我的订单/.test(persona) && /合法来源/.test(persona) && /只输出一个 JSON/.test(persona) && /以资料为准/.test(persona) && /没把握就只说到属或科/.test(persona) && /矿物没有拉丁学名/.test(persona))
 
   /* ---------------- E 接线 ---------------- */
   const app = JSON.parse(readFileSync(P.appJson, 'utf8'))
@@ -287,8 +377,8 @@ async function runChecks() {
   }
   ok('E7 askMuseumGuide 已登记 cloudbaserc（否则 tcb / deploy-drifted 永远不会部署它）',
     /"name":\s*"askMuseumGuide"/.test(read(P.cloudrc)))
-  ok('E4 页脚写明 AI 生成仅供参考、对话只存本机（压缩成一行短句）',
-    /AI 生成，仅供参考/.test(read(P.wxml)) && /对话只存本机/.test(read(P.wxml)) && /\.mg-note \{[^}]*font-size: var\(--fs-18\)/.test(read(P.wxml.replace(/\.wxml$/, '.wxss'))))
+  ok('E4 页脚写明 AI 生成仅供参考、对话只存本机；每条回答标「AI 生成」',
+    /AI 生成，仅供参考/.test(read(P.wxml)) && /<text class="mg-ai-tag" wx:if="\{\{!item\.isWelcome && !item\.isError && !item\.pending\}\}">AI 生成<\/text>/.test(read(P.wxml)) && /对话只存本机/.test(read(P.wxml)) && /\.mg-note \{[^}]*font-size: var\(--fs-18\)/.test(read(P.wxml.replace(/\.wxml$/, '.wxss'))))
 
   /* ---------------- F 页面行为 ---------------- */
   let cfg = null
@@ -331,7 +421,7 @@ async function runChecks() {
   pg.onUnload()
   const mgWxml = read(P.wxml)
   ok('F5 逐字显示：新回答先写、点气泡写完；写完前追问 / 去处 / 图鉴链接不出', w1 && w2 && lastIdx >= 0 &&
-    /class="mg-strip-box" wx:if="\{\{\(item\.species\.length \|\| item\.actions\.length\) && !item\.revealing\}\}"/.test(mgWxml) &&
+    /class="mg-strip-box" wx:if="\{\{item\.actions\.length && !item\.revealing\}\}"/.test(mgWxml) && /class="mg-src" wx:if="\{\{!item\.isError && !item\.revealing && /.test(mgWxml) &&
     /class="mg-strip-box" wx:if="\{\{item\.followUps\.length && !sending && !item\.revealing\}\}"/.test(mgWxml) &&
     /class="mg-fb" wx:if="\{\{!item\.isError && !item\.isWelcome && !item\.pending && !item\.revealing && item\.text\}\}"/.test(mgWxml))
   // F8 回答区重排（2026-11-23 产品负责人截图）：签脚贴在回答底边；延伸 / 接着问各一行横滑（不再竖着叠一屏按钮）
@@ -382,10 +472,7 @@ async function runChecks() {
     /this\.loadGoods\(index\)/.test(read(P.page)) && /name: 'getEncyclopediaFeed', data: q/.test(read(P.page)) && /\/subpackages\/feature\/detail\/index\?id=/.test(read(P.page)))
   ok('F10 推荐回来时这条回答已换掉就不贴（防串到别的回答上）', /if \(!goods\.length \|\| !cur \|\| cur\.id !== msg\.id\) return/.test(read(P.page)))
   ok('F10 云端 JSON 模式：带 response_format，参数不被接受（400）时同模型去掉再试',
-    JSON.stringify(T.modelParams(true).response_format) === JSON.stringify({ type: 'json_object' }) && !('response_format' in T.modelParams(false)) &&
-    /for \(const jsonMode of \[true, false\]\)/.test(src) &&
-    /if \(jsonMode && kind === 'http_400'\) \{ again = true; break \}/.test(src) &&
-    /if \(again\) \{ tryPlain = true; continue \}/.test(src))
+    JSON.stringify(T.modelParams(true).response_format) === JSON.stringify({ type: 'json_object' }) && !('response_format' in T.modelParams(false)))
   // F11 模型失败：分类可诊断 + 命中图鉴时本地兜底作答（2026-12-05 真机「经常性报错」）
   ok('F17 示例问题可直接用：点示例填进输入框、点「直接问」立刻发（不用二次输入）',
     /class="mg-ph-hit"/.test(read(P.wxml)) && /catchtap="usePlaceholder"/.test(read(P.wxml)) &&
@@ -400,14 +487,9 @@ async function runChecks() {
     T.classifyErr({ statusCode: 429 }) === 'rate' && T.classifyErr({ statusCode: 503 }) === 'http_5xx' &&
     T.classifyErr({ statusCode: 400 }) === 'http_400' && T.classifyErr(new Error('ETIMEDOUT')) === 'timeout' &&
     T.classifyErr(new Error('empty reply')) === 'empty' && T.classifyErr({ statusCode: 401 }) === 'auth')
-  const localAns = T.localSpeciesAnswer([{ zh: '白水晶', latin: 'Quartz', category: '矿物', origin: '巴西', habit: '', essay: '石头的截面。' }])
-  ok('F12 兜底作答只引用图鉴已公开字段，并注明「先给图鉴原文」',
-    /白水晶/.test(localAns) && /巴西/.test(localAns) && /图鉴/.test(localAns) && T.localSpeciesAnswer([]) === '')
-  ok('F13 模型失败/空回复时先走 fallback（success=true, status=fallback），不再一律报错',
-    /localSpeciesAnswer\(matched\)/.test(src) && /finish\('fallback'/.test(src) && /fallback: true/.test(src))
-  ok('F15 超时 / 5xx / 网络抖动：同模型重试一次（250ms 退避）',
-    /if \(!retried && \(kind === 'timeout' \|\| kind === 'http_5xx' \|\| kind === 'network'\)\)/.test(src) &&
-    /await new Promise\(\(ok\) => setTimeout\(ok, 250\)\)/.test(src) && /retried = true/.test(src))
+  const localAns = T.localSpeciesAnswer([{ zh: '白水晶', latin: 'Quartz', category: '矿物', atlas: { origin: '巴西', habit: '', essay: '石头的截面。' } }])
+  ok('F12 兜底作答只引用馆方已公开字段，并注明是资料原文',
+    /白水晶/.test(localAns) && /巴西/.test(localAns) && /馆方资料原文/.test(localAns) && T.localSpeciesAnswer([]) === '')
   ok('F14 运营日志只记错误分类码，不记供应商报文 / 问题 / 回答',
     /err_kind: String\(o\.errKind \|\| ''\)\.slice\(0, 24\)/.test(src) && !/errMsg|err_message|e\.message/.test(src.slice(src.indexOf('function buildLog'), src.indexOf('function buildLog') + 900)))
   // F9 页面优化（2026-11-23）：开场问题卡两列带门类、科普置顶；问过之后卷首收紧；往上翻远了出「回到最新」，滚动时状态不变不 setData
@@ -420,6 +502,19 @@ async function runChecks() {
   const n2 = pj._sets
   pj.onScroll({ detail: { scrollTop: 2250, scrollHeight: 3000 } })
   const s3 = pj.data.showJump
+  // F18 开场（2026-12-27）：三句、第一句科普；输入框示例不与它们重复
+  const days18 = Array.from({ length: 30 }, (_, i) => Date.UTC(2026, 11, 1 + i, 4))
+  ok('F18 开场只列三句（科普 / 养护 / 品牌·到馆·公益轮换），输入框示例与它们错开', days18.every((d) => { const l = G.starterList(d); return l.length === 3 && l.every((x) => x && x.q) && l[0].key === 'nature' && l[1].key === 'care' && !l.some((x) => x.q === G.placeholderFor(d)) }) &&
+    new Set(days18.map((d) => G.starterList(d)[2].key)).size === 3 && /wx:for="\{\{starterList\}\}"/.test(mgWxml))
+  // F19 馆方资料行
+  const sv = G.sourceView({ basis: [{ type: 'atlas', id: '001', title: '大蓝闪蝶' }, { type: 'calendar', id: '2027-01-06', title: '雪豹' }, { type: 'care', id: 'INSECTA', title: '蝴蝶昆虫 · 框画' }, { type: 'atlas', id: '../x', title: '坏' }] })
+  const srcMsg = G.replyToMessage({ success: true, answer: '答', basis: [{ type: 'atlas', id: '001', title: '大蓝闪蝶' }], actions: ['atlas', 'booking'], unverified: ['Papilio fakeus'] }).message
+  ok('F19 馆方资料：图鉴 / 日历 / 养护各直达原文、坏编号丢掉；没有资料与未核对的学名如实写；旧版云函数不下判断；资料已直达的去处不重复出按钮',
+    sv.sources.map((x) => x.url).join() === '/subpackages/feature/collection/detail/index?id=001,/subpackages/content/calendar/index/index?date=2027-01-06,/subpackages/feature/care/guide/index?category=INSECTA' &&
+    G.sourceView({ basis: [], noSource: true }).sourceNote === G.NO_SOURCE_NOTE && G.sourceView({ species: [{ no: '001', zh: '大蓝闪蝶' }] }).sources.length === 1 && G.sourceView({ species: [] }).sourceNote === '' &&
+    /Papilio fakeus 未经本馆核对/.test(srcMsg.sourceNote) && srcMsg.actions.map((x) => x.key).join() === 'booking')
+  ok('F20 「馆里有这件」只出名字对得上的（馆藏搜索会带出近缘种）', G.goodsCards([{ _id: 'a', title: '尖翅蓝闪蝶 · 玻璃罩' }, { _id: 'b', title: '大蓝闪蝶 · 木框' }], null, { zh: '大蓝闪蝶' }).map((x) => x.id).join() === 'b' &&
+    G.goodsCards([{ _id: 'a', title: '银杏书签' }], null, { zh: '银杏押花' }).length === 1 && /msg\.species\.find\(\(x\) => x && x\.zh\)\)/.test(read(P.page)))
   ok('F9 开场卡五类各一、科普置顶；问过之后说明行收起；「回到最新」离底一屏以上才出、状态不变不重复 setData',
     cards.length === 5 && cards[0].key === 'nature' && new Set(cards.map((c) => c.kind)).size === 5 && cards.every((c) => c.q) &&
     s1 === true && n2 === n1 && s3 === false && /<text class="mg-desc" wx:if="\{\{!hasAsked\}\}">/.test(mgWxml) && /bindscroll="onScroll"/.test(mgWxml) &&
@@ -511,6 +606,19 @@ async function runChecks() {
   ok('N2 博物小测：5 题、物种不重复、正确项与图鉴事实一致、选项全是图鉴里真有的（不编）、同一天同一组、隔天换', n_qz.length === 5 &&
     new Set(n_qz.map((q) => q.no)).size === 5 && factOk && JSON.stringify(n_qz) === JSON.stringify(qz2) && n_qz.map((q) => q.no).join() !== qzTomorrow.map((q) => q.no).join() &&
     ['category', 'origin', 'latin', 'habit'].every((k) => n_qz.some((q) => q.kind === k)))
+  // N2b 一年 365 天的题逐日核：没有一题两解；学名题只考有拉丁双名的物种（矿物登记的是英文名）
+  let twoRight = 0; let fakeLatin = 0
+  const FIELD = { origin: 'origin', latin: 'nameLatin', habit: 'habit' }
+  for (let i = 0; i < 365; i++) {
+    NT.buildQuiz(SP, SE, Date.UTC(2027, 0, 1, 4) + i * dayMs).forEach((q) => {
+      const f = FIELD[q.kind]
+      if (!f) return
+      const right = SP.find((x) => x.no === q.no)
+      if (q.options.some((o, k) => k !== q.answer && SP.some((x) => x.nameZh === o && x[f] === right[f]))) twoRight++
+      if (q.kind === 'latin' && (right.category === '矿石' || !/^[A-Z][a-z]+ [a-z]/.test(right.nameLatin))) fakeLatin++
+    })
+  }
+  ok('N2b 全年小测：没有一题两解；学名题不拿矿物英文名充数', twoRight === 0 && fakeLatin === 0)
   const n_d0 = NT.dayIndex(t0)
   const allRight = n_qz.map((q) => q.answer)
   let n_st = NT.recordQuiz(null, n_d0, allRight, n_qz)
@@ -622,9 +730,22 @@ const INJECTIONS = [
   { name: '去处不过白名单（云端）', file: P.fn, find: 'PLACE_KEYS.indexOf(a) >= 0 && ', replace: '' },
   { name: '切日用 UTC', file: P.fn, find: 'new Date((now || Date.now()) + 8 * 3600 * 1000)', replace: 'new Date(now || Date.now())' },
   { name: '风险问题照样问模型', file: P.fn, find: '  if (!sec.ok) {\n', replace: '  if (false) {\n' },
-  { name: '回答不复检', file: P.fn, find: '  const outSec = await checkText(OPENID, reply.answer, 2)\n', replace: '  const outSec = { ok: true }\n' },
-  { name: '计数集合存了问题', file: P.fn, find: '{ data: { openid, day, count: delta,', replace: '{ data: { openid, day, question: "", count: delta,' },
-  { name: '物种匹配不分长短', file: P.knowledge, find: '  hits.sort((a, b) => b.best - a.best)\n', replace: '' },
+  { name: '回答不复检', file: P.fn, find: "  const outSec = await checkText(OPENID, [latin.answer].concat(reply.followUps).join('\\n'), 2)\n", replace: '  const outSec = { ok: true }\n' },
+  { name: '计数集合存了问题', file: P.fn, find: '{ data: { _id: id, openid, day, count: 1,', replace: '{ data: { _id: id, openid, day, question: "", count: 1,' },
+  { name: '物种匹配不分长短', file: P.retrieve, find: 'VOCAB.sort((a, b) => b.name.length - a.name.length || (a.rec ? -1 : 1))', replace: 'VOCAB.sort((a, b) => a.name.length - b.name.length)' },
+  { name: '认过的字又给短名用', file: P.retrieve, find: '      if (taken.slice(i, end).some(Boolean)) continue\n', replace: '' },
+  { name: '限定字当没看见', file: P.retrieve, find: 'if (v.rec && ANIMAL_END.test(v.name) && MODIFIER.test(t.slice(0, i))) continue', replace: '' },
+  { name: '不是追问也沿用上一个物种', file: P.retrieve, find: 'if (!species.length && !now.groups.length && isFollowUp(question)) {', replace: 'if (!species.length) {' },
+  { name: '养护问题不带指南', file: P.retrieve, find: '  if (!CARE_RE.test(q) || LIVE_RE.test(q)) return []', replace: '  return []' },
+  { name: '学名对不上也不改', file: P.latin, find: '    fixed += 1\n', replace: '    return m\n' },
+  { name: '没核对过的学名不说', file: P.latin, find: '    if (KNOWN.has(b)) return\n', replace: '    return\n' },
+  { name: '次数上限拦不住并发', file: P.fn, find: 'col.where({ _id: id, count: _.lt(cap) })', replace: 'col.where({ _id: id })' },
+  { name: '问模型不设总时限', file: P.fn, find: '  return left < MODEL_MIN_MS ? 0 : Math.min(MODEL_TRY_MS, left)', replace: '  return MODEL_TRY_MS' },
+  { name: '回答检测报错照样放行', file: P.fn, find: "  if (!outSec.ok && outSec.reason !== 'risky') return giveUp('sec_check', model)\n", replace: "  if (outSec.reason === 'error') outSec.ok = true\n" },
+  { name: '没有资料不说', file: P.fn, find: '    noSource,\n', replace: '    noSource: false,\n' },
+  { name: '近缘种也算馆里有这件', file: P.chat, find: '(!sp || isSameSpecies(p, sp)) && ', replace: '' },
+  { name: '小测一题两解', file: P.naturalist, find: '!(field && x[field] === sp[field])', replace: 'true' },
+  { name: '矿物英文名当学名考', file: P.naturalist, find: "take((x) => BINOMIAL.test(x.nameLatin) && x.category !== '矿石')", replace: 'take((x) => x.nameLatin)' },
   { name: '人设丢了「不要编」', file: P.persona, find: '不要编', replace: '尽量回答' },
   { name: '未部署当成网络错误', file: P.page, find: "G.isNotDeployed(err) ? 'not_deployed' : 'network'", replace: "'network'" },
   { name: '页面不存本机', file: P.page, find: '    this.persist(messages)\n', replace: '' },
@@ -649,7 +770,7 @@ const INJECTIONS = [
   { name: '示例不能直接点', file: P.wxml, find: 'catchtap="usePlaceholder"', replace: 'bindtap="noop"' },
   { name: '示例不能直接问', file: P.page, find: '    this.ask(this.data.placeholderQ)\n', replace: '' },
   { name: '错误气泡不再可重试', file: P.page, find: 'if (cur && cur.isError && cur.retryQuestion && !this.data.sending) {', replace: 'if (false) {' },
-  { name: '超时不再同模型重试', file: P.fn, find: "          if (!retried && (kind === 'timeout' || kind === 'http_5xx' || kind === 'network')) {", replace: "          if (false) {" },
+  { name: '5xx 不再同模型重试', file: P.fn, find: "if (!retried && (kind === 'http_5xx' || kind === 'network')) {", replace: 'if (false) {' },
   { name: '提示词不禁英文单词', file: P.persona, find: '；除拉丁学名外不要夹带英文单词。', replace: '。' },
   { name: '点气泡不跳过', file: P.page, find: '    if (cur && cur.revealing) { this.finishReveal(index); return }', replace: '' },
   { name: '页脚丢了 AI 声明', file: P.wxml, find: 'AI 生成，仅供参考', replace: '仅供参考' },
@@ -681,7 +802,7 @@ const INJECTIONS = [
   { name: '非字符串 content 也 String 成回答', file: P.fn, find: "  if (msg) return typeof msg.content === 'string' ? msg.content : ''", replace: "  if (msg) return String(msg.content || '')" },
   { name: '数字 answer 又回落成 JSON 原文', file: P.fn, find: '  if (obj && typeof obj.answer !== \'string\') return { answer: \'\', followUps: [], actions: [] }', replace: "  if (obj && typeof obj.answer !== 'string') obj = null" },
   { name: '纯数字也当回答', file: P.fn, find: '  if (PURE_NUM.test(s)) return false', replace: '  if (false) return false' },
-  { name: '物种又拿历史与回答一起排', file: P.fn, find: '  const fromQ = matchSpecies(question, 3)\n  if (fromQ.length) return fromQ\n', replace: "  const fromQ = matchSpecies(question + '\\n' + (history || []).map((h) => h.content).join('\\n'), 3)\n  if (fromQ.length) return fromQ\n" },
+  { name: '追问拿博物君的回答找物种', file: P.retrieve, find: "(history || []).filter((h) => h.role === 'user')", replace: '(history || [])' },
   { name: '追问不再限宽', file: P.wxml.replace(/\.wxml$/, '.wxss'), find: '  max-width: 520rpx;\n', replace: '' },
   { name: '追问又竖着叠', file: P.wxml, find: '<scroll-view class="mg-strip" scroll-x enhanced show-scrollbar="{{false}}">\n                  <view class="mg-strip-row">\n                    <text class="mg-chip"', replace: '<view class="mg-strip">\n                  <view class="mg-strip-row">\n                    <text class="mg-chip"' },
   { name: '滚一下就 setData', file: P.page, find: '    if (far !== this.data.showJump) this.setData({ showJump: far })', replace: '    this.setData({ showJump: far })' },

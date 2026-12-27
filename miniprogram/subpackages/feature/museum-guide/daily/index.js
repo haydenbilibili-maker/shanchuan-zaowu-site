@@ -9,7 +9,7 @@ const { pageShareTimeline } = require('../../../../utils/brandShareCard')
 const GUIDE = '/subpackages/feature/museum-guide/index'
 
 Page({
-  data: { card: null, past: [] },
+  data: { card: null, past: [], total: ATLAS_SPECIES.length },
 
   onLoad() {
     const now = Date.now()
@@ -21,7 +21,7 @@ Page({
     return { title: c ? `今日一物 · ${c.nameZh}` : '博物君 · 今日一物', path: '/subpackages/feature/museum-guide/daily/index' }
   },
 
-  onShareTimeline() { return pageShareTimeline("博物君 · 今日一问") },
+  onShareTimeline() { return pageShareTimeline("博物君 · 今日一物") },
 
   /** 问博物君关于它：带着问题过去自动发问 */
   onAsk() {

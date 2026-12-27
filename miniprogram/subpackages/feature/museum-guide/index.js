@@ -26,9 +26,9 @@ Page({
     guideAvatar: GUIDE_AVATAR,
     messages: [],
     starters: G.startersFor(),
-    /** 开场问题卡（两列，科普置顶）与输入框里的示例（2026-11-23 页面优化） */
-    starterCards: G.starterCards(),
-    placeholderQ: G.starterCards()[0].q,
+    /** 开场只列三句，输入框示例与它们错开（2026-12-27） */
+    starterList: G.starterList(),
+    placeholderQ: G.placeholderFor(),
     // 示例点按后把光标带进输入框；失焦复位，避免下次进来强行弹键盘
     inputFocus: false,
     /** 往上翻远了才出「回到最新」 */
@@ -43,8 +43,9 @@ Page({
     closedText: '',
     scrollTo: '',
     questionMax: G.QUESTION_MAX,
-    /** 今天的日签（开场问题上面）：还没问过才出 */
-    cal: null
+    /** 今天的物种（开场的视觉主角）：还没问过才出；calReady = 等过了，没有就由一句开场问题顶上 */
+    cal: null,
+    calReady: false
   },
 
   onLoad(options) {
@@ -59,7 +60,7 @@ Page({
     const q = G.entryQuestion(options)
     if (q && !(options && options.auto === '1')) this.setData({ draft: q })
     this._openWithQuestion(q, options)
-    if (!this.data.hasAsked) this.loadCalendarCard()
+    this.loadCalendarCard()
     // 埋点（打开 / 提问 / 去处）待产品负责人点名后登记进埋点双端 schema 再接（稳定期共享件，见蓝图 §5）
   },
 
@@ -87,14 +88,12 @@ Page({
   },
 
   async _loadStatus() {
-    let v
-    try {
-      const res = await wx.cloud.callFunction({ name: 'askMuseumGuide', data: { action: 'status' } })
-      v = G.statusView(res && res.result)
-    } catch (e) {
-      v = G.statusView(null)
-    }
-    const flagClosed = await this._contentFlagClosed()
+    // 两个开关一起问，不排队：带着问题进来的人少等一个来回
+    const [v0, flagClosed] = await Promise.all([
+      wx.cloud.callFunction({ name: 'askMuseumGuide', data: { action: 'status' } }).then((res) => G.statusView(res && res.result)).catch(() => G.statusView(null)),
+      this._contentFlagClosed()
+    ])
+    let v = v0
     if (flagClosed) v = { closed: true, closedText: v.closedText || G.ERROR_COPY.off, quota: v.quota }
     const patch = { closed: v.closed, closedText: v.closedText }
     if (v.quota && !this.data.quota) Object.assign(patch, { quota: v.quota, quotaText: G.quotaText(v.quota) })
@@ -158,41 +157,59 @@ Page({
   },
 
   /**
-   * 今天的日签（2026-12-07 夜）：还没问过时，在开场问题上面放一张今天的日签（物种 · 节气 · 两句可问的话）。
-   * 日历数据在 content 分包，require.async 按需加载；2.5 秒没回来、加载失败或「博物日历」开关关着就不出，不挡开场。
+   * 今天的物种（2026-12-07 日签卡；2026-12-27 升为开场主角，配当天的刻版线描）。
+   * 数据与图版都在 content 分包，require.async 按需加载；2.5 秒没回来、加载失败或「博物日历」开关关着，
+   * 就由一句开场问题顶上，不挡开场。
    */
   loadCalendarCard() {
+    if (this.data.hasAsked) return
+    const giveUp = () => { if (!this.data.cal) this.setData({ calReady: true }) }
     try {
       const c = require('../../../utils/contentDisplayFlags').getCachedContentDisplayFlags()
-      if (c && c.flags && c.flags.showNatureCalendar === false) return
+      if (c && c.flags && c.flags.showNatureCalendar === false) return giveUp()
     } catch (e) { /* 读不到开关按开 */ }
     let done = false
     const timer = setTimeout(() => { done = true }, 2500)
+    const late = setTimeout(giveUp, 2500)
+    const stop = () => { clearTimeout(timer); clearTimeout(late) }
     let p
-    try { p = require.async('../../content/calendar/utils/calendarData.js') } catch (e) { clearTimeout(timer); return }
+    try { p = require.async('../../content/calendar/utils/calendarData.js') } catch (e) { stop(); return giveUp() }
     Promise.resolve(p).then((cd) => {
-      clearTimeout(timer)
-      if (done || !cd || !cd.dayView || this.data.hasAsked) return
-      const date = cd.clampDate(cd.todayCst())
+      stop()
+      if (done) return
+      if (!cd || !cd.dayView || this.data.hasAsked) return giveUp()
+      const today = cd.todayCst()
+      const date = cd.clampDate(today)
       const day = cd.dayView(date)
       this.setData({
+        calReady: true,
         cal: {
           date,
-          preview: date !== cd.todayCst(),
-          md: `${day.month} 月 ${day.day} 日`,
-          day: day.day,
-          monthEn: day.monthEn.slice(0, 3).toUpperCase(),
+          when: `${date === today ? '今天' : `${day.month} 月 ${day.day} 日`} · ${day.term}`,
           name: day.nameZh,
           latin: day.nameLatin,
-          term: `${day.term} · ${day.hou}`,
-          asks: cd.asksFor(day)
+          // 两句里第二句是按门类写的，更具体；没有才用通用的那句
+          ask: cd.asksFor(day).slice(-1)[0],
+          plate: ''
         }
       })
-    }).catch(() => clearTimeout(timer))
+      this.loadPlate(day.mmdd)
+    }).catch(() => { stop(); giveUp() })
+  },
+
+  /** 当天的刻版线描（黄铜色）；没有就只留文字，不占位 */
+  loadPlate(mmdd) {
+    let p
+    try { p = require.async('../../content/calendar/plates/index.js') } catch (e) { return }
+    Promise.resolve(p).then((m) => {
+      const plate = m && m.plateUri ? m.plateUri(mmdd, '#C4A76C') : ''
+      if (plate && this.data.cal && !this.data.hasAsked) this.setData({ 'cal.plate': plate })
+    }).catch(() => {})
   },
 
   onOpenCalendar() {
-    wx.navigateTo({ url: '/subpackages/content/calendar/index/index', fail: () => {} })
+    const d = this.data.cal && this.data.cal.date
+    wx.navigateTo({ url: `/subpackages/content/calendar/index/index${d ? `?date=${d}` : ''}`, fail: () => {} })
   },
 
   onTapStarter(e) {
@@ -291,7 +308,7 @@ Page({
       const res = await wx.cloud.callFunction({ name: 'getEncyclopediaFeed', data: q })
       rows = (res && res.result && res.result.orphanProducts) || []
     } catch (e) { return }
-    const goods = G.goodsCards(rows, (u) => (u ? thumbUrl(u) : ''))
+    const goods = G.goodsCards(rows, (u) => (u ? thumbUrl(u) : ''), msg.species.find((x) => x && x.zh))
     const cur = this.data.messages[index]
     if (!goods.length || !cur || cur.id !== msg.id) return
     this.setData({ [`messages[${index}].goods`]: goods })
@@ -391,11 +408,10 @@ Page({
 
   /* ------------------------------ 去处 / 清空 ------------------------------ */
 
-  /** 回答里提到的图鉴物种 → 图鉴那一页（未翻开的页由详情页自己显示空页，不额外泄露） */
-  onTapSpecies(e) {
-    const no = e.currentTarget.dataset.no
-    if (!no) return
-    wx.navigateTo({ url: `/subpackages/feature/collection/detail/index?id=${encodeURIComponent(no)}` })
+  /** 馆方资料 → 图鉴那一页 / 日历那一天 / 养护指南（未翻开的图鉴页由详情页自己显示空页，不额外泄露） */
+  onTapSource(e) {
+    const url = e.currentTarget.dataset.url
+    if (url) wx.navigateTo({ url, fail: () => {} })
   },
 
   onTapAction(e) {
@@ -416,6 +432,7 @@ Page({
         if (!r.confirm) return
         const welcome = G.makeMessage('guide', G.WELCOME, { isWelcome: true })
         this.setData({ messages: [welcome], hasAsked: false })
+        if (!this.data.cal) this.loadCalendarCard()
         try { wx.removeStorageSync(G.storeKey(this._openid)) } catch (e) { /* ignore */ }
       }
     }, this)

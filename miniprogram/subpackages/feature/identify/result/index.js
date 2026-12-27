@@ -774,7 +774,7 @@ Page({
   onAskGuide() {
     const zh = (this.data.speciesInfo && this.data.speciesInfo.species_name_zh) || ''
     if (!zh) return
-    const q = `${zh}是一种怎样的生物？`
+    const q = `${zh}有什么值得了解的？`
     wx.navigateTo({ url: `/subpackages/feature/museum-guide/index?from=identify&auto=1&q=${encodeURIComponent(q)}` })
   },
 

@@ -63,6 +63,20 @@ function starterCards(now) {
   return cards.filter((c) => c.key === 'nature').concat(cards.filter((c) => c.key !== 'nature'))
 }
 
+/** 开场列三句：科普、养护，外加品牌 / 公益 / 到馆按天轮一句（2026-12-27：五张卡平铺没有主次） */
+function starterList(now) {
+  const by = {}
+  starterCards(now).forEach((c) => { by[c.key] = c })
+  return [by.nature, by.care, by[['brand', 'visit', 'giving'][dayIndex(now) % 3]]]
+}
+
+/** 输入框里的示例：与上面列出来的错开，不重复同一句 */
+function placeholderFor(now) {
+  const pool = STARTER_POOL.nature
+  const shown = starterList(now)[0].q
+  return pool[(pool.indexOf(shown) + 1) % pool.length]
+}
+
 /**
  * 回答去 Markdown（与云函数 plainAnswer 同口径；本机旧记录与旧版云函数的回答也走一遍）。
  */
@@ -184,14 +198,19 @@ function richParas(text) {
  * 与馆藏 Tab / 标本工坊同一个接口），最多 3 件、有货在前；查不到就不出，不拿别的东西凑。
  */
 const GOODS_MAX = 3
+/** 商品名里真有这个物种才算「馆里有这件」：馆藏搜索是模糊的，会带出近缘种与同类 */
+function isSameSpecies(p, sp) {
+  const name = String(sp.zh || '').replace(/(叶押花|押花|枝叶标本|标本|松塔|叶脉|壳)$/, '')
+  return !!name && [p.title, p.themeName].some((t) => String(t || '').indexOf(name) >= 0)
+}
 function goodsQuery(species) {
   const sp = (Array.isArray(species) ? species : []).find((x) => x && x.zh)
   return sp ? { keyword: String(sp.zh), contentLimit: 0, productLimit: 6 } : null
 }
 
-function goodsCards(rows, toImage) {
+function goodsCards(rows, toImage, sp) {
   const seen = new Set()
-  const all = (Array.isArray(rows) ? rows : []).filter((p) => p && p._id && p.title && !seen.has(p._id) && seen.add(p._id))
+  const all = (Array.isArray(rows) ? rows : []).filter((p) => p && p._id && p.title && (!sp || isSameSpecies(p, sp)) && !seen.has(p._id) && seen.add(p._id))
   return all.filter((p) => !p.soldOut).concat(all.filter((p) => p.soldOut)).slice(0, GOODS_MAX).map((p) => ({
     id: String(p._id),
     title: String(p.title),
@@ -207,12 +226,42 @@ function actionButtons(keys) {
     .map((k) => ({ key: k, label: ACTIONS[k].label, url: ACTIONS[k].url, tab: !!ACTIONS[k].tab }))
 }
 
+/** 资料行里已经能直达的去处不再出一次按钮（一件事只说一次） */
+function extraActions(buttons, r) {
+  const kinds = sourceView(r).sources.map((s) => s.kind)
+  return buttons.filter((b) => !(b.key === 'atlas' && kinds.indexOf('山海图鉴') >= 0) && !(b.key === 'care' && kinds.indexOf('养护指南') >= 0))
+}
+
 /** 云函数返回的图鉴物种（{ no, zh }）→ 链接；编号只认三位数字，最多 2 个 */
 function speciesLinks(list) {
   return (Array.isArray(list) ? list : [])
     .filter((s) => s && /^\d{3}$/.test(String(s.no || '')) && s.zh)
     .slice(0, 2)
     .map((s) => ({ no: String(s.no), zh: String(s.zh) }))
+}
+
+/**
+ * 回答下面的「馆方资料」（2026-12-27）：这次回答参考了馆里哪几份资料，点一下就能去看原文。
+ * 三种状态：有资料 → 列出来；云端明说没有 → 如实写一句；旧版云函数没带这个字段 → 退回图鉴物种，不下判断。
+ */
+const NO_SOURCE_NOTE = '馆里暂无对应资料，这段出自通识，请留意核对'
+function sourceView(r) {
+  const res = r || {}
+  const list = Array.isArray(res.basis) ? res.basis : speciesLinks(res.species).map((s) => ({ type: 'atlas', id: s.no, title: s.zh }))
+  const sources = []
+  list.forEach((b) => {
+    const id = String((b && b.id) || '')
+    const title = String((b && b.title) || '')
+    if (!title) return
+    if (b.type === 'atlas' && /^\d{3}$/.test(id)) sources.push({ key: 'a' + id, kind: '山海图鉴', title, url: `/subpackages/feature/collection/detail/index?id=${id}` })
+    else if (b.type === 'calendar' && /^\d{4}-\d{2}-\d{2}$/.test(id)) sources.push({ key: 'c' + id, kind: '博物日历', title, url: `/subpackages/content/calendar/index/index?date=${id}` })
+    else if (b.type === 'care' && /^[A-Z]+$/.test(id)) sources.push({ key: 'k' + id, kind: '养护指南', title: title.split(' · ')[0], url: `/subpackages/feature/care/guide/index?category=${id}` })
+  })
+  const unverified = (Array.isArray(res.unverified) ? res.unverified : []).filter((x) => typeof x === 'string' && x).slice(0, 3)
+  const notes = []
+  if (res.noSource === true) notes.push(NO_SOURCE_NOTE)
+  if (unverified.length) notes.push(`学名 ${unverified.join('、')} 未经本馆核对`)
+  return { sources: sources.slice(0, 3), sourceNote: notes.join('。') }
 }
 
 /** 入口带来的问题（?q=，已 encode）：解码失败 / 空 / 超长都按无 */
@@ -273,8 +322,9 @@ function replyToMessage(result) {
       message: makeMessage('guide', plainAnswer(r.answer), {
         paras: richParas(plainAnswer(r.answer)),
         logId: typeof r.logId === 'string' && r.logId.length <= 64 ? r.logId : '',
+        ...sourceView(r),
         followUps: ((r.followUps && r.followUps.length) ? r.followUps : lost.followUps).filter((q) => q && String(q).length <= 30).slice(0, 3),
-        actions: actionButtons((r.actions && r.actions.length) ? r.actions : lost.actions),
+        actions: extraActions(actionButtons((r.actions && r.actions.length) ? r.actions : lost.actions), r),
         species: speciesLinks(r.species)
       }),
       quota
@@ -332,6 +382,10 @@ module.exports = {
   REVEAL_TICK_MS,
   startersFor,
   starterCards,
+  starterList,
+  placeholderFor,
+  sourceView,
+  NO_SOURCE_NOTE,
   plainAnswer,
   salvagedFields,
   richParas,

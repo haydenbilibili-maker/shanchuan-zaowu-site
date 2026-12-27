@@ -5,24 +5,40 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
 .mg-scroll { flex: 1; min-height: 0; }
 
 /* 卷首 */
-.mg-head { padding: 40rpx 32rpx 8rpx; }
-.mg-eyebrow { display: block; font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: .2em; color: var(--brass-300, #D4BC8A); }
-.mg-title { display: block; margin-top: 12rpx; font-family: var(--font-brand); font-size: var(--fs-44, 44rpx); letter-spacing: .12em; color: var(--brass-100, #F1E6CC); }
-.mg-desc { display: block; margin-top: 10rpx; font-size: var(--fs-24); color: var(--color-text-secondary); }
+.mg-head { display: flex; align-items: baseline; gap: 20rpx; padding: 32rpx 40rpx 0; }
+.mg-title { font-family: var(--font-brand); font-size: var(--fs-34, 34rpx); letter-spacing: .12em; color: var(--brass-100, #F1E6CC); }
+.mg-desc { font-size: var(--fs-22); color: var(--color-text-secondary); }
+
+/* 今天的物种（2026-12-27）：整页唯一的主角 —— 线描、大名、学名、一句话 */
+.mg-cal { padding: 24rpx 40rpx 0; }
+.mg-cal-wait { height: 716rpx; }
+.mg-cal-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.mg-cal-plate { width: 420rpx; height: 340rpx; }
+.mg-cal-img { width: 420rpx; height: 340rpx; animation: mg-plate 900ms ease-out both; }
+@keyframes mg-plate { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mg-cal-img { animation: none; } }
+.mg-cal-k { margin-top: 28rpx; font-size: var(--fs-22); letter-spacing: .12em; color: var(--brass-300, #D4BC8A); }
+.mg-cal-n { margin-top: 12rpx; font-family: var(--font-brand); font-size: 56rpx; line-height: 1.3; letter-spacing: .08em; color: var(--brass-100, #F1E6CC); }
+.mg-cal-la { margin-top: 4rpx; font-family: var(--font-latin, Georgia, serif); font-style: italic; font-size: var(--fs-26); color: var(--color-text-secondary); }
+.mg-cal-q { display: flex; align-items: center; gap: 24rpx; margin-top: 36rpx; padding: 26rpx 28rpx; border-radius: var(--r-control, 16rpx); background: rgba(196, 167, 108, 0.12); }
+.mg-cal-q-tx { flex: 1; min-width: 0; font-size: var(--fs-28); line-height: 1.5; color: var(--brass-100, #F1E6CC); }
+.mg-cal-q-go { flex-shrink: 0; font-family: var(--font-brand); font-size: var(--fs-28); color: var(--brass-300, #D4BC8A); }
 
 /* 对话 */
-.mg-list { padding: 24rpx 32rpx 0; }
-.mg-row { display: flex; margin-top: 28rpx; }
+.mg-list { padding: 8rpx 32rpx 0; }
+.mg-row { display: flex; margin-top: 36rpx; }
 .mg-row.is-user { justify-content: flex-end; }
-.mg-row.is-guide { align-items: flex-start; gap: 16rpx; }
-.mg-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+/* 落款在上、回答占满整行（2026-12-27）：原来头像占一列，正文每行少五六个字 */
+.mg-row.is-guide { flex-direction: column; }
+.mg-by { display: flex; align-items: center; gap: 12rpx; margin-bottom: 14rpx; }
+.mg-by-n { font-size: var(--fs-22); color: var(--color-text-secondary); }
+.mg-col { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 
 /* 方寸印：博物君的落款 */
 .mg-seal {
   flex-shrink: 0;
-  width: 52rpx;
-  height: 52rpx;
-  margin-top: 6rpx;
+  width: 40rpx;
+  height: 40rpx;
   border-radius: var(--r-thumb-sm, 8rpx);
   background: var(--mat-seal);
   display: flex;
@@ -34,8 +50,8 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
 }
 
 .mg-seal-icon {
-  width: 34rpx;
-  height: 34rpx;
+  width: 28rpx;
+  height: 28rpx;
   display: block;
 }
 
@@ -74,8 +90,6 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
 @keyframes mg-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-6rpx); } }
 @media (prefers-reduced-motion: reduce) { .mg-dot { animation: none; opacity: .7; } }
 
-/* 馆内去处：文字链一排 */
-
 /* 追问 / 开场问题：描边小签 */
 .mg-chip {
   max-width: 520rpx;
@@ -88,10 +102,15 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
   color: var(--brass-200, #E3D2AC);
   box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.4);
 }
-.mg-chip.is-block { display: block; margin-top: 14rpx; border-radius: var(--r-control, 16rpx); padding: 20rpx 24rpx; }
 
-.mg-starters { padding: 28rpx 32rpx 0; }
-.mg-starters-k { display: block; font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: .16em; color: var(--brass-300, #D4BC8A); }
+/* 还可以问：三句，细线分行，不用卡片 */
+.mg-starters { padding: 20rpx 40rpx 0; }
+.mg-st { padding: 26rpx 0; border-bottom: 1rpx solid rgba(196, 167, 108, 0.16); }
+.mg-st:last-child { border-bottom: 0; }
+.mg-st-q { font-size: var(--fs-26); line-height: 1.5; color: var(--color-text-secondary); }
+/* 日历没到或关着：第一句顶上来当主角 */
+.mg-st.is-lead { padding: 72rpx 0 56rpx; }
+.mg-st.is-lead .mg-st-q { font-family: var(--font-brand); font-size: 44rpx; line-height: 1.5; color: var(--brass-100, #F1E6CC); }
 
 .mg-note { display: block; margin: 36rpx 32rpx 8rpx; font-size: var(--fs-18); line-height: 1.5; color: var(--color-text-secondary); opacity: .78; text-align: center; letter-spacing: .02em; }
 .mg-end { height: 32rpx; }
@@ -159,31 +178,28 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
 }
 .mg-send.is-off { opacity: .45; }
 
-/* 图鉴物种链接（2026-11-23）：回答下方一枚小标本签 */
-
 /* 逐字显示中（2026-11-23）：末尾一枚铜色光标（嵌套 text：真机 text 组件上 ::after 不可靠） */
 .mg-caret { margin-left: 2rpx; color: var(--mat-brass-pin); animation: mg-caret 0.8s steps(1) infinite; }
 @keyframes mg-caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mg-caret { animation: none; } }
 
 /* 闭馆（2026-11-23）：一张描边说明签 */
-.mg-closed { margin: 28rpx 32rpx 0 100rpx; padding: 24rpx 26rpx; border-radius: var(--r-card, 16rpx); box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.32); }
+.mg-closed { margin: 28rpx 32rpx 0; padding: 24rpx 26rpx; border-radius: var(--r-card, 16rpx); box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.32); }
 .mg-closed-k { display: block; font-family: var(--font-mono); font-size: var(--fs-18); letter-spacing: .16em; color: var(--brass-300, #D4BC8A); }
 .mg-closed-t { display: block; margin-top: 10rpx; font-size: var(--fs-26); line-height: 1.6; color: var(--brass-200, #E3D2AC); }
 
-/* 回答反馈 / 复制（2026-11-23）：气泡下一行小字，命中区上下补足 */
+/* 对话之外的四件工具：一行小字，不与问题抢（2026-12-27） */
+.mg-tools { display: flex; justify-content: space-between; margin: 20rpx 40rpx 0; }
+.mg-tool { padding: 18rpx 0; font-size: var(--fs-24); color: var(--brass-300, #D4BC8A); }
 
-/* 对话之外的三件工具（2026-11-23）：卷首下一排三张小签 */
-.mg-tools { display: flex; justify-content: space-between; margin-top: 24rpx; }
-.mg-tool { width: 31.5%; padding: 18rpx 0; border-radius: var(--r-control, 16rpx); text-align: center; box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.32); background: rgba(196, 167, 108, 0.06); }
-.mg-tool-t { display: block; margin-top: 4rpx; font-size: var(--fs-26); color: var(--brass-100, #F1E6CC); }
-
-/* 标本工坊入口（2026-11-23）：工具排下一条横幅 */
-.mg-workshop { display: flex; align-items: center; gap: 16rpx; margin-top: 16rpx; padding: 22rpx 24rpx; border-radius: var(--r-card, 16rpx); background: linear-gradient(120deg, rgba(196, 167, 108, 0.16), rgba(196, 167, 108, 0.04)); box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.36); }
-.mg-workshop-main { flex: 1; min-width: 0; }
-.mg-workshop-t { display: block; margin-top: 4rpx; font-family: var(--font-brand); font-size: var(--fs-28); color: var(--brass-100, #F1E6CC); }
-.mg-workshop-d { display: block; margin-top: 4rpx; font-size: var(--fs-22); color: var(--color-text-secondary); }
-.mg-workshop-go { flex-shrink: 0; font-size: var(--fs-30, 30rpx); color: var(--brass-300, #D4BC8A); }
+/* 馆方资料（2026-12-27）：签内、正文之下，一份一行 */
+.mg-src { align-self: stretch; padding: 4rpx 26rpx 12rpx; background: #E9DFCA; box-shadow: inset 1rpx 0 0 rgba(176, 141, 87, 0.35), inset -1rpx 0 0 rgba(176, 141, 87, 0.35); }
+.mg-src-row { display: flex; align-items: center; gap: 16rpx; padding: 14rpx 0; border-top: 1rpx solid rgba(138, 111, 69, 0.22); }
+.mg-src-row:first-child, .mg-src-note:first-child { border-top: 0; }
+.mg-src-k { flex-shrink: 0; font-size: var(--fs-20); color: var(--mat-ink-label); }
+.mg-src-t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-24); color: var(--mat-ink); }
+.mg-src-go { flex-shrink: 0; font-size: var(--fs-24); color: var(--mat-ink-label); }
+.mg-src-note { display: block; padding: 14rpx 0 6rpx; border-top: 1rpx solid rgba(138, 111, 69, 0.22); font-size: var(--fs-20); line-height: 1.6; color: var(--mat-ink-soft); }
 
 /* 回答区重排（2026-11-23）：签脚贴在回答纸签底边 + 两条一行横滑（延伸 / 接着问） */
 .mg-bubble.is-guide.has-foot { align-self: stretch; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -197,33 +213,20 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
   background: #E6DBC4;
   box-shadow: inset 0 0 0 1rpx rgba(176, 141, 87, 0.35);
 }
-.mg-fb-l, .mg-fb-r { display: flex; align-items: center; gap: 12rpx; }
+.mg-fb-l, .mg-fb-r { display: flex; align-items: center; gap: 28rpx; }
 .mg-fb-btn { padding: 10rpx 4rpx; font-size: var(--fs-22); color: var(--mat-ink-label); }
 .mg-fb-btn.is-saved { color: var(--mat-seal); }
-.mg-fb-sep { font-size: var(--fs-20); color: rgba(138, 111, 69, 0.5); }
 .mg-fb-done { padding: 10rpx 0; font-size: var(--fs-22); color: var(--mat-ink-soft); }
 
 .mg-strip-box { align-self: stretch; display: flex; align-items: center; gap: 14rpx; margin-top: 20rpx; }
-.mg-strip-k { flex-shrink: 0; width: 76rpx; font-size: var(--fs-20); letter-spacing: .08em; color: var(--brass-300, #D4BC8A); }
 .mg-strip { flex: 1; min-width: 0; white-space: nowrap; }
 .mg-strip-row { display: inline-flex; align-items: center; gap: 12rpx; padding-right: 32rpx; }
-.mg-sp { flex-shrink: 0; display: flex; align-items: center; gap: 10rpx; padding: 12rpx 20rpx; border-radius: var(--r-pill, 999rpx); background: rgba(196, 167, 108, 0.1); box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.32); }
-.mg-sp-no { font-family: var(--font-mono); font-size: var(--fs-18); color: var(--brass-300, #D4BC8A); }
-.mg-sp-zh { font-size: var(--fs-24); color: var(--brass-100, #F1E6CC); }
 .mg-act { flex-shrink: 0; padding: 12rpx 20rpx; border-radius: var(--r-pill, 999rpx); font-size: var(--fs-24); color: var(--brass-200, #E3D2AC); box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.22); }
 .mg-strip .mg-chip { flex-shrink: 0; }
 
 /* 横滑提示：行尾一抹渐隐，看得出后面还有（不挡点击） */
 .mg-strip-box { position: relative; }
 .mg-strip-box::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 48rpx; background: linear-gradient(90deg, rgba(26, 24, 20, 0), var(--color-bg, #1A1814)); pointer-events: none; }
-
-/* 开场问题卡（2026-11-23）：两列，科普通栏 */
-.mg-st-grid { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 14rpx; }
-.mg-st { width: 48.5%; margin-bottom: 16rpx; padding: 20rpx 22rpx; box-sizing: border-box; border-radius: var(--r-card, 16rpx); background: rgba(196, 167, 108, 0.06); box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.3); }
-.mg-st.is-wide { width: 100%; background: rgba(196, 167, 108, 0.12); }
-.mg-st-k { display: block; font-size: var(--fs-20); letter-spacing: .12em; color: var(--brass-300, #D4BC8A); }
-.mg-st-q { display: block; margin-top: 8rpx; font-size: var(--fs-26); line-height: 1.5; color: var(--brass-100, #F1E6CC); }
-.mg-st.is-wide .mg-st-q { font-family: var(--font-brand); font-size: var(--fs-28); }
 
 /* 回到最新（2026-11-23）：输入条上方居中一枚小胶囊 */
 .mg-jump { position: absolute; left: 50%; bottom: 220rpx; z-index: 5; transform: translateX(-50%); padding: 14rpx 28rpx; border-radius: var(--r-pill, 999rpx); background: rgba(36, 33, 29, 0.96); box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.45), inset 0 0 0 1rpx rgba(196, 167, 108, 0.45); font-size: var(--fs-22); color: var(--brass-200, #E3D2AC); }
@@ -259,8 +262,6 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
 
 /* AI 生成标注（2026-11-26 审核驳回：逐条回答也要显著说明） */
 .mg-ai-tag {
-  align-self: flex-start;
-  margin: 0 0 4rpx 4rpx;
   padding: 2rpx 10rpx;
   border-radius: var(--r-thumb-sm, 4rpx);
   font-size: var(--fs-18);
@@ -279,19 +280,3 @@ page { background: var(--color-bg, #1A1814); height: 100%; }
   pointer-events: none;
   opacity: 0;
 }
-
-/* 今天的日签（2026-12-07 夜）：一页小撕页历 + 物种 · 节气；下面两句可直接问 */
-.mg-cal { margin: 8rpx 0 28rpx; padding: 22rpx 24rpx; border-radius: 20rpx; background: rgba(250, 246, 237, 0.05); border: 1rpx solid rgba(196, 167, 108, 0.3); }
-.mg-cal-head { display: flex; align-items: center; gap: 20rpx; }
-.mg-cal-leaf { width: 72rpx; height: 84rpx; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; border-radius: 8rpx; overflow: hidden; background: linear-gradient(180deg, #fbf6ea, #efe4cc); box-shadow: 0 6rpx 14rpx rgba(0, 0, 0, 0.35); }
-.mg-cal-leaf-m { width: 100%; height: 22rpx; line-height: 22rpx; text-align: center; background: #7a5c2c; font-size: 13rpx; letter-spacing: 2rpx; color: #fbf3df; }
-.mg-cal-leaf-d { font-family: var(--font-brand); font-size: 40rpx; line-height: 60rpx; font-weight: 600; color: #2c2620; }
-.mg-cal-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.mg-cal-k { font-size: 20rpx; letter-spacing: 2rpx; color: var(--brass-400, #a88c55); }
-.mg-cal-n { margin-top: 4rpx; font-family: var(--font-brand); font-size: 32rpx; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mg-cal-la { margin-left: 10rpx; font-family: Georgia, serif; font-style: italic; font-size: 22rpx; color: var(--brass-300, #c4a76c); }
-.mg-cal-t { margin-top: 2rpx; font-size: 22rpx; color: var(--color-text-secondary); }
-.mg-cal-go { flex-shrink: 0; font-size: 22rpx; color: var(--brass-300, #c4a76c); }
-.mg-cal-q { display: flex; align-items: center; gap: 14rpx; margin-top: 14rpx; padding: 16rpx 20rpx; border-radius: 14rpx; background: rgba(127, 169, 122, 0.08); border: 1rpx solid rgba(127, 169, 122, 0.3); }
-.mg-cal-q-tx { flex: 1; min-width: 0; font-size: 26rpx; line-height: 1.5; color: var(--color-text-primary); }
-.mg-cal-q-go { flex-shrink: 0; font-size: 24rpx; color: #8fc79e; }

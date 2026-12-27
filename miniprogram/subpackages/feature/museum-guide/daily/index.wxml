@@ -3,7 +3,7 @@
   <view class="nt-head">
     <text class="nt-eyebrow">TODAY{{card ? ' · ' + card.dayText : ''}}</text>
     <text class="nt-title">今日一物</text>
-    <text class="nt-desc">博物君每天从山海图鉴里取出一件，讲给你听。明天会换一件。</text>
+    <text class="nt-desc">每天从山海图鉴里取出一件。</text>
   </view>
 
   <view class="nt-paper dl-card" wx:if="{{card}}">
@@ -34,5 +34,5 @@
       <text class="nt-row-s">{{item.category}} ›</text>
     </view>
   </view>
-  <text class="nt-foot">一件一件看下去，八十天走完整本山海图鉴。</text>
+  <text class="nt-foot">一天一件，{{total}} 天看完整本山海图鉴。</text>
 </view>
