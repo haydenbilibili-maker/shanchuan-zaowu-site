@@ -162,34 +162,15 @@ view, text { box-sizing: border-box; }
   flex-wrap: wrap;
   margin-bottom: 10rpx;
 }
+/* 渠道只是说明，不做彩色小签：同一张券上只有面额和按钮是焦点 */
 .c-tag {
-  font-size: var(--fs-18);
-  line-height: 1;
-  padding: 6rpx 12rpx;
-  border-radius: var(--radius-sm);
-  letter-spacing: 0.04em;
-  border: 1rpx solid var(--brass-800);
-  color: var(--color-primary);
-  background: rgba(196, 167, 108, 0.12);
-}
-.c-tag.store {
-  border-color: rgba(45, 90, 63, 0.55);
-  color: var(--color-success);
-  background: rgba(45, 90, 63, 0.16);
-}
-.c-tag.online {
-  border-color: var(--brass-800);
-  color: #D4BC85;
-  background: rgba(196, 167, 108, 0.08);
-}
-.c-tag.all {
-  border-color: rgba(91, 143, 185, 0.45);
-  color: var(--color-info-on-tint);
-  background: rgba(91, 143, 185, 0.12);
+  font-size: var(--fs-20);
+  line-height: 1.4;
+  color: var(--color-text-body);
 }
 .c-date {
   font-size: var(--fs-20);
-  color: #6B6560;
+  color: var(--color-text-secondary);
   font-family: var(--font-mono);
 }
 /* 第二行：临期标与来源同属「状态」层级，放一起；第一行只留渠道 + 有效期 */
@@ -630,16 +611,15 @@ view, text { box-sizing: border-box; }
 .c-hint {
   flex-shrink: 0;
   font-size: var(--fs-18);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+/* 提醒色只留给真的临期：每张券都高亮 = 没有一张显得急 */
+.coupon-card.is-soon .c-hint {
   line-height: 1;
   padding: 6rpx 10rpx;
   border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  border: 1rpx solid var(--color-border);
-  background: rgba(255, 255, 255, 0.03);
-}
-/* 提醒色只留给真的临期：每张券都是橙色 = 没有一张显得急 */
-/* 提醒色只留给真的临期：每张券都高亮 = 没有一张显得急 */
-.coupon-card.is-soon .c-hint {
+  border: 1rpx solid;
   color: var(--brass-200);
   border-color: rgba(212, 188, 133, 0.5);
   background: rgba(196, 167, 108, 0.12);

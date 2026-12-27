@@ -54,7 +54,6 @@ Page(withAppModal({
     hasExperienceProducts: false,
     experienceLoading: false,
     enterReady: false,
-    featuresLine: '',
     entryBlocked: false
   },
 
@@ -285,10 +284,8 @@ Page(withAppModal({
     try {
       wx.setStorageSync('lastStoreVisitAt', new Date().toISOString())
     } catch (e) {}
-    const features = (store.features || []).filter(Boolean).slice(0, 3)
     this.setData({
       store,
-      featuresLine: features.join(' · '),
       showCoverPlaceholder: !store.coverImage,
       introExpanded: false,
       tipsExpanded: false,

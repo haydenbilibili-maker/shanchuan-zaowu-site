@@ -26,7 +26,7 @@ function getCustomNavLayout() {
     : 44
 
   // 说明文案 + 全宽步骤条
-  const mottoHeight = rpx(88)
+  const mottoHeight = rpx(56)
   const stepBarHeight = rpx(148)
   const headerHeight = statusBarHeight + navBarHeight + mottoHeight + stepBarHeight
 

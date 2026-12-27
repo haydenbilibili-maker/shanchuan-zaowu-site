@@ -198,10 +198,9 @@ page {
 
 .swipe-wrapper.active .cart-card { transform: translateX(-120rpx); }
 
-/* 选中：铜描边 + 左缘一道铜线（像标本柜里被抽出来的那格） */
+/* 选中：淡铜底 + 一圈细铜线（2026-12-27 去掉左缘粗线，与勾选圈重复） */
 .cart-card.selected {
   border-color: var(--brass-800);
-  box-shadow: inset 4rpx 0 0 var(--brass-400);
   /* 必须用不透明底，避免透出背后的「移除」层 */
   background:
     linear-gradient(0deg, rgba(196, 167, 108, 0.1), rgba(196, 167, 108, 0.1)),

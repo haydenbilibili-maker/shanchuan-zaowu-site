@@ -237,7 +237,7 @@ module.exports.saveLabel = saveLabel;
       <view class="gift-panel" wx:if="{{product.giftEligible !== false}}">
         <view class="gift-panel-head">
           <text class="gift-panel-title">作为礼物</text>
-          <text class="gift-panel-sub">可写礼笺 · 可附礼盒 · 可指定送达日</text>
+          <text class="gift-panel-sub">可附礼盒 · 可指定送达日</text>
         </view>
         <view class="gift-scene-row" wx:if="{{tool.sceneChips(product.giftScenes).length}}">
           <text class="gift-scene-label">适合</text>

@@ -19,6 +19,8 @@
  *   摇一摇 首页头图叠层在、动效强度「标准」、没开减弱动态时监听加速度：摇一下手机下一阵同款粒子雨（2.5 秒内只认一次）；
  *         每套皮肤在这台手机上第一次出现时，小签下提示一次「摇一摇手机 · 下一场雪」。页面隐藏 / 组件卸载即停听
  *   门楣  花边在风里轻轻摆；点花边（只有花边那一条，不挡照片）从点按处绽开一簇
+ * 第五轮（2026-12-27，产品负责人「节制但有格调、视觉焦点明确」）：
+ *   入场有动静，随后安静 —— 粒子走两遍即止，花边与宫灯摆几下停稳；四季换成一枝随节气开合的花木（见 art.js）
  * 皮肤切换后 triggerEvent('skinchange')：放在吸顶头部里的页面借此重量头部高度。
  */
 const { currentSkinId, currentSkinInfo, subscribeSkin, ensureSkin } = require('../../../../utils/skin')
@@ -54,68 +56,88 @@ const SEASON_FX = {
   冬: [['snow', 12, C.snow]]
 }
 
+/** 节气在本季里排第几（0–5）：花枝的开合跟着它走 */
+const TERMS = { 春: ['立春', '雨水', '惊蛰', '春分', '清明', '谷雨'], 夏: ['立夏', '小满', '芒种', '夏至', '小暑', '大暑'], 秋: ['立秋', '处暑', '白露', '秋分', '寒露', '霜降'], 冬: ['立冬', '小雪', '大雪', '冬至', '小寒', '大寒'] }
+/** 每季首日（立春 / 立夏 / 立秋 / 立冬，公历相差不超过一天） */
+const SEASON_FROM = { 春: [1, 4], 夏: [4, 5], 秋: [7, 7], 冬: [10, 7] }
+function stageOf(info) {
+  const label = TERMS[info.label] ? info.label : '春'
+  const at = TERMS[label].indexOf(info.term)
+  if (at >= 0) return at
+  // 交节日以外不下发节气名：按北京日期推算到第几个（误差一天，只影响花开几朵）
+  const now = info.now || Date.now()
+  const bj = new Date(now + 8 * 3600 * 1000)
+  let from = Date.UTC(bj.getUTCFullYear(), SEASON_FROM[label][0], SEASON_FROM[label][1])
+  const today = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate())
+  if (label === '冬' && bj.getUTCMonth() < 6) from = Date.UTC(bj.getUTCFullYear() - 1, 10, 7)
+  const st = Math.floor((today - from) / 86400000 / 15.2)
+  return st >= 0 && st <= 5 ? st : 3
+}
+
 const SKINS = {
   christmas: {
     hero: () => once('garland', art.garland), strip: () => once('garland', art.garland), cardImg: () => once('holly', art.holly),
     fx: [['snow', 14, C.snow]], burst: ['snow', C.snow],
-    card: () => ({ en: 'MERRY CHRISTMAS · 12.25', title: '圣诞季 · 送一份山海', sub: '冬至与新年之间，把一只蝴蝶、一枚螺装进礼盒。', go: '去挑礼物 ›', to: 'gift' })
+    card: () => ({ en: 'MERRY CHRISTMAS · 12.25', title: '圣诞季 · 送一份山海', sub: '一只蝴蝶，或一枚螺。', go: '去挑礼物 ›', to: 'gift' })
   },
   newyear: {
     hero: () => once('fireworks', art.fireworks), strip: () => once('spStrip', art.sparkleStrip), cardImg: () => once('clock', art.clock),
     fx: [['spark', 8, C.gold], ['rise', 8, C.gold]], burst: ['spark', C.gold],
-    card: (i) => ({ en: `HAPPY NEW YEAR · ${i.label || ''}`, title: '新年 · 翻开新的一页', sub: '博物日历每天一页：一种动植物、一幅线描、一枚日戳。', go: '翻开日历 ›', to: 'calendar' })
+    card: (i) => ({ en: `HAPPY NEW YEAR · ${i.label || ''}`, title: '新年 · 翻开新的一页', sub: '博物日历，每天一种。', go: '翻开日历 ›', to: 'calendar' })
   },
   chunjie: {
     hero: () => once('plum', art.plum), strip: () => once('lnStrip', art.lanternStrip), cardImg: () => once('cjCard', art.chunjieCard),
     lanterns: true, fx: [['petal', 12, C.plum]], burst: ['petal', C.plum],
-    card: (i) => ({ en: `SPRING FESTIVAL · ${i.label || ''}`, title: '新春 · 把山海带回家过年', sub: '年货里放一件标本：一只蝴蝶、一枚螺，挂在新年的墙上。', go: '去挑年礼 ›', to: 'gift' })
+    card: (i) => ({ en: `SPRING FESTIVAL · ${i.label || ''}`, title: '新春 · 把山海带回家过年', sub: '年货里，放一件标本。', go: '去挑年礼 ›', to: 'gift' })
   },
   duanwu: {
     hero: () => once('duanwu', art.duanwu), strip: () => once('silk', art.silkStrip), cardImg: () => once('dwCard', art.duanwuCard),
     fx: [['leaf', 9, C.ai]], burst: ['leaf', C.ai],
-    card: () => ({ en: 'DRAGON BOAT FESTIVAL', title: '端午 · 艾叶与五彩绳', sub: '门上挂一束艾，案头放一框草木，过一个有草木香的端午。', go: '去挑礼物 ›', to: 'gift' })
+    card: () => ({ en: 'DRAGON BOAT FESTIVAL', title: '端午 · 艾叶与五彩绳', sub: '案头放一框草木。', go: '去挑礼物 ›', to: 'gift' })
   },
   qixi: {
     hero: () => once('qixi', art.qixi), strip: () => once('starStrip', art.starStrip), cardImg: () => once('qxCard', art.qixiCard),
     fx: [['flutter', 4, C.qixi], ['spark', 8, C.qixi]], burst: ['spark', C.qixi],
-    card: () => ({ en: 'QIXI · 七夕', title: '七夕 · 一对蝴蝶', sub: '把成对的蝴蝶标本装进同一只画框，送给那个人。', go: '去挑礼物 ›', to: 'gift' })
+    card: () => ({ en: 'QIXI · 七夕', title: '七夕 · 一对蝴蝶', sub: '装进同一只画框。', go: '去挑礼物 ›', to: 'gift' })
   },
   zhongqiu: {
     hero: () => once('zhongqiu', art.zhongqiu), strip: () => once('guiStrip', art.guiStrip), cardImg: () => once('zqCard', art.zhongqiuCard),
     fx: [['floret', 16, C.gui]], burst: ['floret', C.gui],
-    card: () => ({ en: 'MID-AUTUMN · 中秋', title: '中秋 · 月下桂花', sub: '桂花落的时候，把一枝秋天装进玻璃罩带回家。', go: '去挑礼物 ›', to: 'gift' })
+    card: () => ({ en: 'MID-AUTUMN · 中秋', title: '中秋 · 月下桂花', sub: '一枝秋天，装进玻璃罩。', go: '去挑礼物 ›', to: 'gift' })
   },
   midyear: {
     hero: () => once('midyear', art.midyear), strip: () => once('tagStrip', art.tagStrip), cardImg: () => once('myCard', art.midyearCard),
     fx: [['tag', 8, C.tag], ['spark', 6, C.gold]], burst: ['tag', C.tag],
-    card: () => ({ en: 'MID-YEAR COLLECTORS · 06.18', title: '年中藏品节 · 给收藏添一件', sub: '每一件标本都有编号与档案，这几天挑一件编进你的收藏。', go: '去馆藏 ›', to: 'category' })
+    card: () => ({ en: 'MID-YEAR COLLECTORS · 06.18', title: '年中藏品节 · 给收藏添一件', sub: '每一件都有编号与档案。', go: '去馆藏 ›', to: 'category' })
   },
   double11: {
     hero: () => once('double11', art.double11), strip: () => once('pinStrip', art.pinStrip), cardImg: () => once('d11Card', art.double11Card),
     fx: [['tag', 8, C.tag], ['spark', 8, C.gold]], burst: ['spark', C.gold],
-    card: () => ({ en: 'DOUBLE ELEVEN · 11.11', title: '双十一 · 囤一份山海', sub: '两枚标本针立成一个「11」：年末的礼，这时候挑最从容。', go: '去馆藏 ›', to: 'category' })
+    card: () => ({ en: 'DOUBLE ELEVEN · 11.11', title: '双十一 · 囤一份山海', sub: '年末的礼，现在挑。', go: '去馆藏 ›', to: 'category' })
   },
   earthday: {
     hero: () => once('earthday', art.earthday), strip: () => once('seeds', art.seedStrip), cardImg: () => once('edCard', art.earthCard),
     fx: [['seed', 12, C.seed]], burst: ['seed', C.seed],
-    card: () => ({ en: 'EARTH DAY · 04.22', title: '地球日 · 吹散一朵蒲公英', sub: '我们只用人工养殖、自然死亡的标本：带走的是一份对自然的记录。', go: '看日签 ›', to: 'calendar' })
+    card: () => ({ en: 'EARTH DAY · 04.22', title: '地球日 · 吹散一朵蒲公英', sub: '今天的日签，写给自然。', go: '看日签 ›', to: 'calendar' })
   },
   museumday: {
     hero: () => once('museumday', art.museumday), strip: () => once('labels', art.labelStrip), cardImg: () => once('mdCard', art.museumCard),
     beam: true, fx: [['mote', 18, C.mote]], burst: ['mote', C.mote],
-    card: () => ({ en: 'MUSEUM DAY · 05.18', title: '博物馆日 · 一座口袋博物馆', sub: '一只玻璃罩、一张展签，就是放在家里的一间展厅。', go: '去馆藏 ›', to: 'category' })
+    card: () => ({ en: 'MUSEUM DAY · 05.18', title: '博物馆日 · 一座口袋博物馆', sub: '一只玻璃罩，就是一间展厅。', go: '去馆藏 ›', to: 'category' })
   },
   kidsday: {
     hero: () => once('kidsday', art.kidsday), strip: () => once('bugs', art.bugStrip), cardImg: () => once('kdCard', art.kidsCard),
     fx: [['bubble', 12, C.bubble]], burst: ['bubble', C.bubble],
-    card: () => ({ en: "CHILDREN'S DAY · 06.01", title: '儿童节 · 小小博物学家', sub: '放大镜下看瓢虫的点，亲手给蝴蝶展翅：一份会长大的礼物。', go: '去挑礼物 ›', to: 'gift' })
+    card: () => ({ en: "CHILDREN'S DAY · 06.01", title: '儿童节 · 小小博物学家', sub: '送一只放大镜下的瓢虫。', go: '去挑礼物 ›', to: 'gift' })
   },
   season: {
-    hero: (i) => once(`sprig${i.label}`, () => art.seasonSprig(i.label)), strip: (i) => once(`sprig${i.label}`, () => art.seasonSprig(i.label)),
-    cardImg: (i) => once(`sprigC${i.label}`, () => art.seasonSprig(i.label, 240, 120)),
+    hero: (i) => once(`sprig${i.label}${stageOf(i)}`, () => art.seasonSprig(i.label, stageOf(i))),
+    // 头图门楣与问候区同一枝；其他 Tab 页顶是矮一截的同一枝
+    strip: (i) => (i.over ? once(`sprig${i.label}${stageOf(i)}`, () => art.seasonSprig(i.label, stageOf(i))) : once(`sprigS${i.label}${stageOf(i)}`, () => art.seasonSprig(i.label, stageOf(i), 750, 56))),
+    cardImg: (i) => once(`sprigC${i.label}${stageOf(i)}`, () => art.seasonBadge(i.label, stageOf(i))),
     fx: (i) => SEASON_FX[i.label] || SEASON_FX.春,
     burst: (i) => { const f = (SEASON_FX[i.label] || SEASON_FX.春)[0]; return [f[0], f[2]] },
-    card: (i) => (i.term ? { en: `SOLAR TERM · ${i.label}`, title: `${i.term} · 今日交节`, sub: `翻开今天的博物日历，看${i.term}这一天的物候。`, go: '看日签 ›', to: 'calendar' } : null)
+    card: (i) => (i.term ? { en: `SOLAR TERM · ${i.label}`, title: `${i.term} · 今日交节`, sub: `看今天的物候。`, go: '看日签 ›', to: 'calendar' } : null)
   }
 }
 
@@ -128,8 +150,8 @@ const FX_SCALE = { full: 1, lite: 0.5, off: 0 }
 const DEPTH = [{ s: 0.65, t: 1.35 }, { s: 1, t: 1 }, { s: 1.3, t: 0.8 }]
 function particles(list, tone, fx, over) {
   const out = []
-  // 叠在照片上：数量与个头都收到七成，照片是主角
-  const scale = (FX_SCALE[fx] === undefined ? 1 : FX_SCALE[fx]) * (over ? 0.7 : 1)
+  // 叠在照片上：数量收到一半、个头收到七成，照片是主角
+  const scale = (FX_SCALE[fx] === undefined ? 1 : FX_SCALE[fx]) * (over ? 0.5 : 1)
   list.forEach(([kind, total, colors], k) => {
     const n = Math.round(total * scale)
     for (let i = 0; i < n; i++) {
@@ -140,7 +162,7 @@ function particles(list, tone, fx, over) {
       const delay = -((j * 13) % 11) * dur / 11
       const top = kind === 'spark' || kind === 'firefly' || kind === 'mote' ? `top:${(j * 37) % 130}rpx;` : kind === 'rise' || kind === 'bubble' || kind === 'seed' ? `top:${150 + (j % 4) * 30}rpx;` : ''
       const bg = kind === 'flutter' || kind === 'seed' ? '' : kind === 'bubble' ? `border-color:${colors[j % colors.length]};` : `background:${colors[j % colors.length]};`
-      const glow = kind === 'firefly' ? `box-shadow:0 0 ${size * 2}rpx ${colors[0]};` : ''
+      const glow = kind === 'firefly' ? `box-shadow:0 0 ${size}rpx rgba(216,233,138,.45);` : ''
       out.push({ key: `${kind}${i}`, cls: `is-${kind} d${dp}${kind === 'flutter' ? ' f' + (j % 3) : ''}${kind === 'leaf' && tone ? ' ' + tone : ''}`, style: `left:${(j * 53 + 7) % 100}%;${top}width:${size}rpx;height:${kind === 'leaf' && tone === 'ai' ? size * 0.42 : kind === 'tag' ? size * 1.4 : size}rpx;${bg}${glow}animation-duration:${dur}s;animation-delay:${r2(delay)}s;` })
     }
   })
@@ -151,6 +173,7 @@ const val = (v, info) => (typeof v === 'function' ? v(info) : v)
 
 function build(id, info, variant, overlay) {
   const def = SKINS[id]
+  info = Object.assign({}, info, { over: overlay })
   const base = { skin: id, tone: info.tone || '', heroImg: '', stripImg: '', cardImg: '', card: null, particles: [], lanterns: [], beam: false }
   if (!def) return Object.assign(base, { skin: '' })
   if (variant === 'card') {
@@ -164,11 +187,12 @@ function build(id, info, variant, overlay) {
   // 叠在头图上只挂「门楣」：一条细花边从照片顶缘垂下（春节是四盏宫灯），整幅头图留给没有头图时的回退
   const heroImg = overlay ? (def.lanterns ? '' : def.strip(info)) : def.hero(info)
   const night = isNight()
-  const list = val(def.fx, info).concat(night && GLINT[id] ? [['spark', 6, GLINT[id]]] : [])
+  const list = val(def.fx, info).concat(night && GLINT[id] ? [['spark', 4, GLINT[id]]] : [])
   const out = Object.assign(base, { heroImg, night, beam: !overlay && !!def.beam, particles: particles(list, id === 'duanwu' ? 'ai' : '', info.fx, overlay) })
   if (def.lanterns) {
     const l = once('lantern', art.lantern)
-    out.lanterns = [6, 24, 76, 92].map((x, i) => ({ key: `l${i}`, src: l, style: `left:${x}%;animation-delay:${-i * 0.7}s;${i % 2 ? 'height:120rpx;width:60rpx;' : ''}` }))
+    // 右侧一大一小两盏，左边留给小签（原来四盏等距排开，和照片抢眼）
+    out.lanterns = [82, 93].map((x, i) => ({ key: `l${i}`, src: l, style: `left:${x}%;animation-delay:${i * 0.4}s;${i ? '' : 'height:120rpx;width:60rpx;'}` }))
   }
   return out
 }
@@ -292,14 +316,14 @@ Component({
       if (wx.stopAccelerometer) wx.stopAccelerometer({ fail: () => {} })
     },
 
-    /** 一阵粒子雨：22 粒同款，1.2–2 秒落完，2.6 秒后收起 */
+    /** 一阵粒子雨：14 粒同款，1.2–2 秒落完，2.6 秒后收起 */
     shower() {
       const def = SKINS[this.data.skin]
       if (!def) return
       const [kind, colors] = val(def.burst, this._info)
       const k = kind === 'flutter' ? 'spark' : kind
       const seed = (this._seed = ((this._seed || 0) + 1) % 1000)
-      const fresh = Array.from({ length: 22 }, (_, i) => {
+      const fresh = Array.from({ length: 14 }, (_, i) => {
         const sz = (k === 'leaf' ? 18 : k === 'bubble' ? 20 : k === 'petal' ? 16 : 10) * (0.7 + (i % 3) * 0.25)
         return {
           key: `s${seed}-${i}`,
@@ -328,7 +352,7 @@ Component({
       this._tipTimer = setTimeout(() => this.setData({ shakeTip: '' }), 4200)
     },
 
-    /** 点一下头图：从点按处绽开 8 粒同款粒子（外层定方向，内层飞出去再淡掉） */
+    /** 点一下头图：从点按处绽开 5 粒同款粒子（外层定方向，内层飞出去再淡掉） */
     onBurst(e) {
       const def = SKINS[this.data.skin]
       if (!def || !motionOk() || (this._info && this._info.fx && this._info.fx !== 'full')) return
@@ -337,9 +361,9 @@ Component({
       const sys = this._winW || (this._winW = (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()).windowWidth || 375)
       const left = Math.max(4, Math.min(96, (x / sys) * 100))
       const seed = (this._seed = ((this._seed || 0) + 1) % 1000)
-      const fresh = Array.from({ length: 8 }, (_, i) => ({
+      const fresh = Array.from({ length: 5 }, (_, i) => ({
         key: `b${seed}-${i}`,
-        wrap: `left:${left}%;top:60rpx;transform:rotate(${i * 45 + (seed % 4) * 11}deg);`,
+        wrap: `left:${left}%;top:60rpx;transform:rotate(${i * 34 - 68 + (seed % 4) * 6}deg);`,
         cls: `is-${kind === 'flutter' ? 'spark' : kind}`,
         style: `width:${kind === 'leaf' ? 16 : kind === 'bubble' ? 18 : 10}rpx;height:${kind === 'tag' ? 14 : kind === 'bubble' ? 18 : 10}rpx;${kind === 'bubble' ? 'border-color' : 'background'}:${colors[i % colors.length]};`
       }))

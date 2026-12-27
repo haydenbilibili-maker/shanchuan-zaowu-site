@@ -15,7 +15,7 @@
  *     页内 guardStaffPage('super_admin')、不用原生弹窗
  *  S7 不遮挡、不像 bug（2026-12-07 第二轮）：购物车 / 馆藏的花边在被量高度的头部流内，并在换皮肤后重量；
  *     节气四季不改 Tab 栏；Tab 栏只用顶缘金线，不再整条换色
- *  S8 第四轮（2026-12-07 晚）：真跑装饰组件 + 假加速度计 —— 粒子有远 / 中 / 近三层；走路级晃动不下雨、摇一下下一阵（22 粒）、
+ *  S8 第四轮（2026-12-07 晚）：真跑装饰组件 + 假加速度计 —— 粒子有远 / 中 / 近三层；走路级晃动不下雨、摇一下下一阵（14 粒）、
  *     2.5 秒内再摇不重复；页面隐藏即停听（off + stop）；动效强度「轻」/ 没有叠层时根本不听
  *  S6 体积与降级：装饰组件在 plays 分包并以 componentPlaceholder 异步引用；主包不引图；默认皮肤不渲染节点；
  *     无限动画有 prefers-reduced-motion 分支；app_skin_config 三处同步
@@ -44,6 +44,7 @@ const F = {
   deco: 'subpackages/plays/components/SkinDeco/index.js',
   decoWxml: 'subpackages/plays/components/SkinDeco/index.wxml',
   decoWxss: 'subpackages/plays/components/SkinDeco/index.wxss',
+  art: 'subpackages/plays/components/SkinDeco/art.js',
   tabbar: 'custom-tab-bar/index.js'
 }
 
@@ -269,6 +270,16 @@ async function check(src) {
     const [full, lite, off] = [count('full'), count('lite'), count('off')]
     if (!(full > 0 && lite > 0 && lite < full && off === 0)) e.push(`S6 动效强度没生效（标准 ${full} / 轻 ${lite} / 关 ${off}）`)
   } catch (err) { e.push(`S6 跑不动装饰组件：${err.message}`) }
+  // S9 节制（2026-12-27）：四季花枝随本季六个节气各有样子；粒子有限次、装饰里不留无限动画
+  try {
+    const artMod = { exports: {} }
+    vm.runInThisContext(`(function (module, exports, require) {\n${src.art}\n})`)(artMod, artMod.exports, () => ({}))
+    for (const label of ['春', '夏', '秋', '冬']) {
+      const n = new Set([0, 1, 2, 3, 4, 5].map((st) => artMod.exports.seasonSprig(label, st))).size
+      if (n < 5) e.push(`S9 ${label}季花枝应随六个节气变化，实际只有 ${n} 种样子`)
+    }
+  } catch (err) { e.push(`S9 画不出四季花枝：${err.message}`) }
+  if (/animation[^;{}]*\binfinite\b/.test(src.decoWxss)) e.push('S9 节日装饰不得无限循环（入场动一阵即静止）')
   // S8 景深 + 摇一摇
   try {
     const artMod = { exports: {} }
@@ -300,7 +311,7 @@ async function check(src) {
       if (hero.data.shower && hero.data.shower.length) e.push('S8 走路级晃动不该下雨')
       feed(3.2)
       const n1 = (hero.data.shower || []).length
-      if (n1 !== 22) e.push(`S8 摇一下应下一阵 22 粒，实际 ${n1}`)
+      if (n1 !== 14) e.push(`S8 摇一下应下一阵 14 粒，实际 ${n1}`)
       hero.data.shower = []
       feed(0.5)
       if ((hero.data.shower || []).length) e.push('S8 2.5 秒内再摇不该重复下雨')
@@ -313,7 +324,7 @@ async function check(src) {
     mk({ variant: 'hero', overlay: false }).apply({ id: 'christmas', fx: 'full' })
     if (acc.started || acc.fn) e.push('S8 动效强度「轻」或没有叠层时不应监听加速度')
   } catch (err) { e.push(`S8 跑不动摇一摇：${err.message}`) }
-  if (/animation-iteration-count:\s*infinite/.test(src.decoWxss) && !/@media \(prefers-reduced-motion: reduce\)/.test(src.decoWxss)) e.push('S6 落雪 / 花瓣 / 萤火 / 摆灯等粒子是无限动画，必须有 prefers-reduced-motion 分支')
+  if (!/@media \(prefers-reduced-motion: reduce\)/.test(src.decoWxss)) e.push('S6 落雪 / 花瓣 / 萤火 / 摆灯必须有 prefers-reduced-motion 分支')
   if (!/subscribeSkin/.test(src.tabbar) || !/_unsubSkin\(\)/.test(src.tabbar)) e.push('S6 Tab 栏要订阅皮肤并在卸载时退订')
   if (!src.reg.rules || !/"read":\s*false/.test(src.reg.rules) || !/"write":\s*false/.test(src.reg.rules) || !src.reg.schema || !src.reg.cloud) e.push('S6 app_skin_config 三处同步不全或规则不是读写全拒')
   // S7
@@ -389,6 +400,8 @@ async function main() {
       ['挂饰又占首屏版面', Object.assign({}, src, { pageJsons: src.pageJsons.map((x) => (x.p === 'index' ? Object.assign({}, x, { wxml: x.wxml.replace(/<skin-deco variant="hero" wx:if="[^"]*" \/>/, '<skin-deco variant="hero" />') }) : x)) })],
       ['叠层吃掉头图点按', rep('decoWxss', '  margin: 0;\n  pointer-events: none;', '  margin: 0;')],
       ['叠层又挂整幅头图', rep('deco', "const heroImg = overlay ? (def.lanterns ? '' : def.strip(info)) : def.hero(info)", 'const heroImg = def.hero(info)')],
+      ['粒子又常转不停', rep('decoWxss', 'animation-iteration-count: 2', 'animation-iteration-count: infinite')],
+      ['花枝不随节气变', rep('art', 'function seasonSprig(label, stage = 3, w = 750, h = 130) {', 'function seasonSprig(label, stage = 3, w = 750, h = 130) {\n  stage = 3')],
       ['粒子没有景深', rep('deco', "const dp = kind === 'flutter' ? 1 : j % 3", 'const dp = 1')],
       ['轻晃也下雨', rep('deco', 'const SHAKE_DELTA = 1.6', 'const SHAKE_DELTA = 0.1')],
       ['连摇连下', rep('deco', 'if (now - (this._lastShake || 0) < SHAKE_GAP) return', '')],

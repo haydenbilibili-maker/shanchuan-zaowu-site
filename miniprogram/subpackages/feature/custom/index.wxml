@@ -22,7 +22,6 @@ module.exports.priceDelta = function(item) {
     </view>
 
     <view class="nav-motto">
-      <text class="motto-primary">把山海带回家</text>
       <text class="motto-secondary">门店制作约 {{estimatedDays}} 个工作日</text>
     </view>
 
@@ -55,7 +54,7 @@ module.exports.priceDelta = function(item) {
         <view class="panel-lead-head">
           <text class="panel-title">{{currentStepMeta.title}}</text>
         </view>
-        <text class="panel-desc">{{currentStepMeta.desc}}</text>
+        <text class="panel-desc" wx:if="{{currentStepMeta.desc}}">{{currentStepMeta.desc}}</text>
       </view>
 
       <!-- Step 1 选标本 -->

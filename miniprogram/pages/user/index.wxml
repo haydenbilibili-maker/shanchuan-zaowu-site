@@ -171,35 +171,12 @@
         </view>
       </block>
     </view>
-  </view>
-
-  <!-- 🟢 数据统计预览面板（showMyDataModule 控制显隐） -->
-  <view class="panel-box stagger-item" style="animation-delay: 0.15s;" wx:if="{{showMyDataModule}}">
-    <view class="panel-head" bindtap="showStatistics" hover-class="tap-press" hover-stay-time="80">
-      <text class="ph-title">我的数据</text>
-      <text class="ph-en">STATISTICS</text>
-      <text class="ph-more">查看详情 ›</text>
-    </view>
-    <view class="stats-preview">
-      <view class="stat-item">
-        <text class="stat-val">{{statistics.viewCount || 0}}</text>
-        <text class="stat-label">浏览</text>
-      </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item">
-        <text class="stat-val">{{statistics.collectCount || 0}}</text>
-        <text class="stat-label">收藏</text>
-      </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item">
-        <text class="stat-val">{{statistics.shareCount || 0}}</text>
-        <text class="stat-label">分享</text>
-      </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item">
-        <text class="stat-val">{{statistics.orderCount || 0}}</text>
-        <text class="stat-label">订单</text>
-      </view>
+    <!-- 我的数据（showMyDataModule 控制）：收进资产卡末行，一行小字，不再单占一张卡；订单数在下方订单卡，不重复 -->
+    <view class="stats-line" wx:if="{{showMyDataModule}}" bindtap="showStatistics" hover-class="tap-press" hover-stay-time="80" aria-role="button" aria-label="我的数据，查看详情">
+      <view class="stats-item"><text class="stats-k">浏览</text><text class="stats-v">{{statistics.viewCount || 0}}</text></view>
+      <view class="stats-item"><text class="stats-k">收藏</text><text class="stats-v">{{statistics.collectCount || 0}}</text></view>
+      <view class="stats-item"><text class="stats-k">分享</text><text class="stats-v">{{statistics.shareCount || 0}}</text></view>
+      <text class="stats-more">我的数据 ›</text>
     </view>
   </view>
 
@@ -304,7 +281,7 @@
   </view>
 
   <!-- 3. 馆藏与服务（2026-10-17 重置）：原一张卡里 14 条平铺 + 每行英文副标 → 三组。
-       「馆藏与内容」是常去的地方，做成三列宫格；「履约与消息」「支持与品牌」是两栏行（只留中文，眉标只在组头）。
+       「馆藏与内容」是常去的地方，做成宫格；其余收成一张「服务」卡（2026-12-27 由「履约与消息」「支持与品牌」两张合成，少一次平铺）。
        事件 / data-path / 条件与角标口径（styles/badges.wxss）不变。 -->
   <view class="panel-box svc-group stagger-item" style="animation-delay: 0.2s;">
     <view class="panel-head">
@@ -354,7 +331,7 @@
 
   <view class="panel-box svc-group stagger-item" style="animation-delay: 0.24s;">
     <view class="panel-head">
-      <text class="ph-title">履约与消息</text>
+      <text class="ph-title">服务</text>
       <text class="ph-en">SERVICE</text>
     </view>
     <!-- 预约与资产行快捷位互斥：仅钱包占快捷位时下沉至此 -->
@@ -377,13 +354,6 @@
     <view class="menu-row" hover-class="tap-press-soft" hover-stay-time="80" bindtap="handleMenuClick" data-path="orderClaim">
       <image class="m-img" src="/assets/icons/list.png" mode="aspectFit"></image>
       <text class="m-cn">订单认领</text><text class="m-arr">›</text>
-    </view>
-  </view>
-
-  <view class="panel-box svc-group stagger-item" style="animation-delay: 0.28s;">
-    <view class="panel-head">
-      <text class="ph-title">支持与品牌</text>
-      <text class="ph-en">SUPPORT</text>
     </view>
     <view class="menu-row" hover-class="tap-press-soft" hover-stay-time="80" bindtap="goToSupport">
       <image class="m-img" src="/assets/icons/service.png" mode="aspectFit"></image>
