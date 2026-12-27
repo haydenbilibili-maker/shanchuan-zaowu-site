@@ -112,8 +112,8 @@ function checkFilms(S, e) {
   const byDay = {}
   S.data.DAYS.forEach((d) => { byDay[d.d] = d })
   const keys = Object.keys(S.films)
-  const missing = S.data.DAYS.filter((d) => /^0[12]/.test(d.d) && !S.films[d.d]).map((d) => d.d)
-  if (missing.length) e.push(`K19 1、2 月缺故事：${missing.join()}`)
+  const missing = S.data.DAYS.filter((d) => !S.films[d.d]).map((d) => d.d)
+  if (missing.length) e.push(`K19 这些天缺故事：${missing.join()}`)
   keys.forEach((k) => {
     const f = S.films[k]
     if (!byDay[k]) return e.push(`K19 ${k} 不在日历里`)
@@ -128,7 +128,7 @@ function checkFilms(S, e) {
   if (!none || none.feedId || none.soon || !none.q || V(undefined, '0101') === null) e.push('K19 没有影片时应照常给故事')
   if (!(V({ days: { '0101': true }, films: {} }, '0101') || {}).soon) e.push('K19 已登记没到日子应标 soon')
   if ((V({ days: {}, films: { '0101': { feedId: 'abcdef', finder: 'sphx' } } }, '0101') || {}).feedId !== 'abcdef') e.push('K19 到了日子应给影片')
-  if (V({ days: {}, films: {} }, '1230') !== null) e.push('K19 两样都没有应不出这一行')
+  if (V({ days: {}, films: {} }, '0229') !== null) e.push('K19 两样都没有应不出这一行')
   // 云端规则
   const C = S.filmCore
   const rows = [{ _id: '0102', feedId: 'feed-two' }, { _id: '0101', feedId: 'feed-one' }]
@@ -531,6 +531,7 @@ if (process.argv.includes('--selftest')) {
     ['日历关了博物君仍出日签卡', { ...S, mgJs: S.mgJs.replace('showNatureCalendar === false) return', 'showNatureCalendar === false) {}') }],
     ['问过以后仍出日签卡', { ...S, mgWxml: S.mgWxml.replace('wx:if="{{cal && !hasAsked && !closed}}"', 'wx:if="{{cal}}"') }],
     ['2 月缺一集故事', { ...S, films: Object.fromEntries(Object.entries(S.films).filter(([k]) => k !== '0214')) }],
+    ['12 月缺一集故事', { ...S, films: Object.fromEntries(Object.entries(S.films).filter(([k]) => k !== '1217')) }],
     ['故事缺答案', { ...S, films: { ...S.films, '0105': { ...S.films['0105'], a: '' } } }],
     ['故事缺出处', { ...S, films: { ...S.films, '0109': { ...S.films['0109'], src: [] } } }],
     ['没有影片就不出故事', { ...S, filmUtil: { filmOf: (a, d) => { const r = S.filmUtil.filmOf(a, d); return r && r.feedId ? r : null } } }],

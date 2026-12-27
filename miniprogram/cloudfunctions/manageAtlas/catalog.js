@@ -879,7 +879,7 @@ const ATLAS_SPECIES = [
     category: '昆虫',
     rarity: 'legendary',
     origin: '西非至中非的赤道雨林',
-    habit: '成虫白天在林冠取食树汁与熟果，幼虫食腐殖质',
+    habit: '成虫白天在林冠取食树汁与熟果，幼虫需要高蛋白的食物',
     collectHint: '拍照识别，或收藏馆内对应藏品',
     seriesIds: ['armored'],
     aliases: ['大王花金龟', '歌利亚大角花金龟', '巨人花金龟', 'Goliathus goliatus', 'Goliathus'],
@@ -1089,12 +1089,12 @@ const ATLAS_SPECIES = [
     category: '植物',
     rarity: 'rare',
     origin: '欧洲阿尔卑斯山海拔约1800至3000米的石灰岩草甸，野生种多国受保护，馆藏取自栽培',
-    habit: '菊科高山草本，星状苞叶密被白绒毛以御寒抗紫外线',
+    habit: '菊科高山草本，星状苞叶密被白绒毛，可阻挡紫外线',
     collectHint: '收藏馆内对应藏品后自动落入',
     seriesIds: ['meadow'],
     aliases: ['雪绒花', '高山火绒草', 'Edelweiss', 'Leontopodium alpinum'],
     essay:
-      '看上去像花瓣的白色星芒，其实是苞叶，上面覆着一层细密的绒毛。绒毛留住空气，也挡住高处过强的光。真正的花挤在中央，是几粒不起眼的黄色小头状花序。'
+      '看上去像花瓣的白色星芒，其实是苞叶，上面覆着一层细密的绒毛。绒毛挡住高处过强的紫外线。真正的花挤在中央，是几粒不起眼的黄色小头状花序。'
   },
   {
     id: '065',
@@ -1915,12 +1915,12 @@ const ATLAS_SPECIES = [
     category: '昆虫',
     rarity: 'common',
     origin: '中国南北各地，至东亚、南亚与东南亚',
-    habit: '雄性通体鲜红，常停在水边枝头守着领地',
+    habit: '成熟雄性通体鲜红，常停在水边枝头守着领地',
     collectHint: '拍照识别',
     seriesIds: ['wings'],
     aliases: ['红蜻', '赤卒', '红蜻蜓', 'Scarlet Skimmer', 'Crocothemis servilia'],
     essay:
-      '雄性从头到尾一身鲜红，停在水边的芦苇尖上，一动不动。有别的蜻蜓飞过，它就冲出去追一圈，再回到同一根芦苇尖上。'
+      '成熟的雄性从头到尾一身鲜红，停在水边的芦苇尖上，一动不动。有别的蜻蜓飞过，它就冲出去追一圈，再回到同一根芦苇尖上。'
   },
   {
     id: '120',
@@ -2085,7 +2085,7 @@ const ATLAS_SPECIES = [
     seriesIds: ['meadow'],
     aliases: ['波斯菊', '格桑花', '秋英', 'Garden Cosmos', 'Cosmos bipinnatus'],
     essay:
-      '细长的茎顶着一朵花，风一吹，满坡都在点头。它来自墨西哥，却在高原上有了另一个名字，格桑花。压平的花瓣，边缘还留着细细的齿。'
+      '细长的茎顶着一朵花，风一吹，满坡都在点头。它来自墨西哥，在高原上常被叫作格桑花。压平的花瓣，边缘还留着细细的齿。'
   },
   {
     id: '131',
@@ -2340,7 +2340,7 @@ const ATLAS_SPECIES = [
     seriesIds: ['understory'],
     aliases: ['大灰藓', '苔藓', 'Hypnum plumaeforme'],
     essay:
-      '林子里最安静的那一层绿。它没有根，也没有花，靠一层层细小的叶子留住雾气和雨水。蹲下来细看，每一根小茎都是一枚羽毛的形状。'
+      '林子里最安静的那一层绿。它没有真正的根，也没有花，靠一层层细小的叶子留住雾气和雨水。蹲下来细看，每一根小茎都是一枚羽毛的形状。'
   },
   {
     id: '148',
@@ -2580,7 +2580,7 @@ const ATLAS_SPECIES = [
     seriesIds: ['shellroad'],
     aliases: ['地纹芋螺', '杀手芋螺', 'Geography Cone', 'Conus geographus'],
     essay:
-      '壳上褐色的斑纹，像一张画着山川的旧地图。它在夜里张开口，把小鱼整个吞进去，靠的是一枚带毒的齿舌。这里陈列的，是早已空了的壳。'
+      '壳上褐色的斑纹，像一张画着山川的旧地图。它在夜里放出毒液，等小鱼迷糊了，再张开大口整个罩住。这里陈列的，是早已空了的壳。'
   },
   {
     id: '164',
@@ -2640,7 +2640,7 @@ const ATLAS_SPECIES = [
     seriesIds: ['shellroad'],
     aliases: ['绮蛳螺', '梯螺', '名贵梯螺', 'Precious Wentletrap', 'Epitonium scalare'],
     essay:
-      '它的螺层彼此并不相贴，中间是空的，只靠一圈圈细肋把整座旋梯撑起来。十八世纪的欧洲，一枚这样的壳价值不菲，据说有人用米粉做过仿品。'
+      '它的螺层彼此并不相贴，中间是空的，只靠一圈圈细肋把整座旋梯撑起来。十八世纪的欧洲，一枚这样的壳价值不菲，有人说曾有米粉做的仿品，多半只是传说。'
   },
   {
     id: '168',
@@ -2665,7 +2665,7 @@ const ATLAS_SPECIES = [
     category: '海洋',
     rarity: 'common',
     origin: '印度—西太平洋热带珊瑚礁',
-    habit: '腕极短，身体鼓起成五边形面包状，以珊瑚表面的有机物为食',
+    habit: '腕极短，身体鼓起成五边形面包状，以珊瑚为食',
     collectHint: '收藏馆内对应藏品后自动落入',
     seriesIds: ['tidepool'],
     aliases: ['面包海星', '馒头海星', 'Cushion Star', 'Culcita novaeguineae'],

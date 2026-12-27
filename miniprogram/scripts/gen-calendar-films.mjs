@@ -45,9 +45,11 @@ export function parseSources(text) {
       const t = c.slice(1).join(' ')
       const i = t.indexOf('：')
       if (i < 0) add(nb, t)
-      else if (!/^(同上|小程序博物日历)/.test(t.slice(i + 1).trim())) add(src, t.slice(i + 1).trim())
+      else if (!/^(同上|同类史料|小程序博物日历)/.test(t.slice(i + 1).trim())) add(src, t.slice(i + 1).trim())
     }
   })
+  // 有的清单把说明和出处写在同一行、没有冒号；一条出处都没认出来时，用第一条依据全文当出处
+  if (!src.length && nb.length) src.push(nb.shift())
   return { by, src, nb }
 }
 
