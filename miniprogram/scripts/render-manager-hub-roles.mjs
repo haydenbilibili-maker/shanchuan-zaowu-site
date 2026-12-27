@@ -89,28 +89,18 @@ const sample = {
   curTab: 0, workspaceReady: true, artisanEmbed: false, greeting: '晚上好', staffName: '李', todayDate: '10月1日 周四',
   orders: N(3), newOrderUnreadCount: 1, customOrders: N(2), supportTickets: N(1), framerRecruitApps: N(1),
   approvalPendingCount: 2, invoicePendingCount: 1, giftTodoCount: 2, liveDash: { statusTone: '' },
-  opsInfoFeed: [
-    { id: 'f1', lamp: 'danger', text: '收环比 -12%', target: 'mom' },
-    { id: 'f2', lamp: 'warn', text: '有信待回 1', target: 'support' },
-    { id: 'f3', lamp: 'warn', text: '审批待办 2', target: 'x' }
-  ],
-  opsInfoFeedSets: [[
-    { id: 'f1', lamp: 'danger', text: '收环比 -12%', target: 'mom' },
-    { id: 'f2', lamp: 'warn', text: '有信待回 1', target: 'support' },
-    { id: 'f3', lamp: 'warn', text: '审批待办 2', target: 'x' }
-  ]],
-  opsInfoFeedAnimSec: 0, opsInfoFeedAnimStyle: '',
+  opsInfoFeed: [{ id: 'live', lamp: 'danger', text: '直播中 · 冬日甲虫', target: 'live' }],
   opsSignalExpanded: false,
   opsSignalSummary: { attentionCount: 2, label: '需关注', worstLamp: 'warn', chips: [{ id: 'a', lamp: 'warn', text: '待发 3', target: 'pending' }, { id: 'b', lamp: 'warn', text: '审批 2', target: 'x' }] },
   stats: {
-    displayGrand: '128,640', onlineTotal: '86,200', offlineTotal: '42,440', offlineSplitText: '', ratioEmpty: false,
+    ready: true, error: false, displayGrand: '128,640', onlineTotal: '86,200', offlineTotal: '42,440', offlineSplitText: '', ratioEmpty: false,
     donutStyle: 'background: conic-gradient(#C4A76C 0 67%, #2D6A4F 67% 100%);', onlineRatio: 67, offlineRatio: 33,
     orderCountFmt: '214', avgOrderFmt: '¥403', visitCountFmt: '58', dailyAvgFmt: '4,288', momClass: 'up', momLabel: '+12%'
   },
   trendData: ['1', '2', '3', '4', '5', '6', '7'].map((d, i) => ({ dateKey: d, day: `9/${24 + i}`, showVal: true, valShort: `${3 + i}k`, styleOnline: `height:${30 + i * 8}%`, styleOffline: `height:${12 + i * 3}%` })),
-  trendMeta: { empty: false, weekTotalFmt: '30,016', weekOnlineFmt: '20,110', weekOfflineFmt: '9,906', weekOnlineBar: 'width:67%', weekOfflineBar: 'width:33%' },
+  trendMeta: { ready: true, empty: false, weekTotalFmt: '30,016', weekOnlineFmt: '20,110', weekOfflineFmt: '9,906', weekOnlineBar: 'width:67%', weekOfflineBar: 'width:33%', todayFmt: '4,120', dayDeltaText: '较昨日 +620', dayDeltaClass: 'up' },
   dashStock: { ready: true, empty: false, onShelf: 412, offShelf: 37, stockTotal: 1288, topCats: [{ key: 'a', name: '蝴蝶', count: 210, barStyle: 'width:80%' }, { key: 'b', name: '甲虫', count: 96, barStyle: 'width:40%' }] },
-  chartLayout: {}, opsSignals: {}, opsOrderCounts: {}
+  chartLayout: {}, opsSignals: {}, opsOrderCounts: { aftersale: 1 }
 }
 
 function dataFor(role) {

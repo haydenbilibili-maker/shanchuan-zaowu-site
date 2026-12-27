@@ -143,6 +143,17 @@
   font-size: 24rpx;
   border-width: 2rpx;
 }
+/* 没读到：说清几项，点一下重取 */
+.hub-status-retry {
+  flex: none;
+  height: 48rpx;
+  line-height: 48rpx;
+  padding: 0 20rpx;
+  border-radius: var(--r-pill, 999rpx);
+  box-shadow: var(--ring-brass-soft);
+  font-size: var(--fs-22);
+  color: var(--brass-200);
+}
 .hub-found-empty {
   padding: 32rpx 24rpx;
   font-size: var(--fs-24);
@@ -150,7 +161,7 @@
   text-align: center;
 }
 
-/* ── 待处理横条：一排「名称 + 红色数字」，多了横向滑动 ── */
+/* ── 待处理横条：「名称 + 红色数字」，多了折行 ── */
 .hub-todo {
   /* 2026-11-22 屏效：嵌进状态条，标题 / 合计已在状态条左侧 → 这里只剩一排签，外框交给 .hub-status */
   background: transparent;
@@ -158,53 +169,25 @@
   border-radius: var(--r-card, 16rpx);
   padding: 0;
   margin-top: 12rpx;
-}
-.hub-todo-head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding-right: 24rpx;
-}
-.hub-todo-sum {
-  font-size: var(--fs-24);
-  color: #B9AD96;
-}
-.hub-todo-strip {
-  white-space: nowrap;
+  flex-wrap: wrap;
+  gap: 10rpx;
 }
 .hub-todo-chip {
   display: inline-flex;
   align-items: center;
-  height: 60rpx;
-  padding: 0 16rpx 0 22rpx;
-  margin-right: 12rpx;
+  height: 56rpx;
+  padding: 0 12rpx 0 18rpx;
   border-radius: var(--r-pill, 999rpx);
   background: rgba(20, 18, 14, 0.5);
   border: 1rpx solid rgba(196, 167, 108, 0.32);
 }
 .hub-todo-label {
-  margin-right: 12rpx;
-  font-size: var(--fs-26);
+  margin-right: 10rpx;
+  font-size: var(--fs-24);
   color: #F0E6D2;
 }
-.hub-todo--clear {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #211E19;
-  border-color: rgba(196, 167, 108, 0.2);
-  padding: 18rpx 24rpx;
-}
-.hub-todo-ok {
-  font-size: var(--fs-24);
-  color: #B9AD96;
-}
 /* 小惊喜：待处理清零 = 小朱印「清」（2026-10-18）；只此一处用朱色，不与红色数字角标混淆（印是方框 + 宋体字，角标是实心圆） */
-.hub-todo-ok-row {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-}
 .hub-clear-seal {
   width: 48rpx;
   height: 48rpx;
@@ -432,8 +415,8 @@
   align-content: center;
   align-items: center;
   column-gap: 20rpx;
-  min-height: 120rpx;
-  padding: 18rpx 24rpx;
+  min-height: 112rpx;
+  padding: 14rpx 20rpx;
 }
 .hub-grid--cat.cols-2 .hub-cell .hub-ico,
 .hub-grid--cat.rem-2 .hub-cell:nth-last-child(-n+2) .hub-ico,
@@ -483,10 +466,9 @@
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  min-height: 160rpx;
-  padding: 18rpx 4rpx 12rpx;
-  background: #2A261F;
-  border: 1rpx solid rgba(196, 167, 108, 0.12);
+  min-height: 152rpx;
+  padding: 14rpx 4rpx 12rpx;
+  /* 2026-12-27：分区已是一张卡，磁贴不再各套一层底和边（卡中卡），靠圆形图标和间距成格 */
   border-radius: var(--radius-lg);
   box-sizing: border-box;
 }
@@ -503,7 +485,7 @@
   position: absolute;
   top: -6rpx;
   right: -20rpx;
-  border: 2rpx solid #2A261F;
+  border: 2rpx solid #1E1B17;
 }
 .hub-cell-name {
   display: block;

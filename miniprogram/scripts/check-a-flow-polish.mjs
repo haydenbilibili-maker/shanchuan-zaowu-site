@@ -1274,7 +1274,7 @@ if (process.argv.includes('--selftest')) {
     ['店员分区头回到中英同行', 'staffHubWxml', (t) => t.replace('<view class="group-head"><text class="group-en">{{item.en}}</text><text class="group-cn">{{item.title}}</text></view>', '<view class="panel-title sub">{{item.title}} / {{item.en}}</view>')],
     ['店员角标回到实心金', 'staffHubWxss', (t) => t.replace('  background: #1A1814;\n  box-shadow: var(--ring-brass);', '  background: var(--brass-400);\n  box-shadow: var(--ring-brass);')],
     ['店长常用回到金边盒', 'mgrHubNavWxss', (t) => t.replace('.hub-fav {\n  padding: 0;', '.hub-fav {\n  background: #262017;\n  border-radius: var(--radius-lg);\n  padding: 0;')],
-    ['店长金卡退回方角', 'mgrWxss', (t) => t.replace('border-radius: var(--r-card, 16rpx); padding: 32rpx 32rpx 28rpx;', 'border-radius: 4rpx; padding: 32rpx 32rpx 28rpx;')],
+    ['店长金卡退回方角', 'mgrWxss', (t) => t.replace('border-radius: var(--r-card, 16rpx); padding: 24rpx 32rpx;', 'border-radius: 4rpx; padding: 24rpx 32rpx;')],
     ['超管搜索框退回方角', 'mgrHubNavWxss', (t) => t.replace('border-radius: var(--r-pill, 999rpx);  /* 2026-11-22 圆角融合：搜索框胶囊（10-18 曾为方角） */', 'border-radius: 4rpx;')],
     ['看板空态说明回到近黑灰', 'mgrWxss', (t) => t.replace('.chart-empty-hint { font-size: var(--fs-18); color: rgba(185, 173, 150, 0.75); }', '.chart-empty-hint { font-size: var(--fs-18); color: #4A4540; }')],
     ['权限配置正文退回 view', 'permWxml', (t) => t.replace('<scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="modal-body">', '<view class="modal-body">')],

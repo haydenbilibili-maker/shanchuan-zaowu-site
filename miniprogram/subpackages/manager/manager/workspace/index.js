@@ -24,6 +24,8 @@ Page({
       return
     }
 
+    // 本页只服务一个 Tab：共用配置据此跳过整套看板数据，只取这个 Tab 的
+    this._moduleTab = tab
     await baseOnLoad.call(this, options)
 
     if (!canAccessManagerTab(this.data.workspaceRole, tab)) {
@@ -70,9 +72,8 @@ Page({
     this.setData(patch)
     wx.setNavigationBarTitle({ title })
 
+    this._moduleShownAt = Date.now()
     await this.refreshSubData(tab)
-    if (tab === 1 && productLibTab === 'category') this.loadCategoriesManage()
-    if (tab === 1 && productLibTab === 'stats') this.loadProductStats()
     // 列表就绪后再开新建/编辑，保证概念预填只应用一次
     this.applyArtisanProductDeepLink(options)
     if (tab === 11 && String((options && options.scope) || '').trim() === 'single') {
@@ -100,6 +101,9 @@ Page({
   },
 
   clearHubTip() {},
+
+  /** 经营信号只画在看板上 */
+  refreshOpsSignals() {},
 
   onPullDownRefresh() {
     const tab = this.data.curTab
