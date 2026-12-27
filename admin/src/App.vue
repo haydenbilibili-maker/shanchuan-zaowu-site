@@ -4,7 +4,7 @@
       <div v-if="!isLoggedIn" class="login-mask">
         <div class="login-card">
           <div class="logo-area">
-            <div class="logo-circle">山</div>
+            <div class="logo-circle"><BrandGlyph /></div>
             <h2>山海造物 · 数智化中台</h2>
             <p class="logo-sub">NATURE'S CREATIONS ADMIN</p>
           </div>
@@ -44,7 +44,7 @@
       <!-- 📱 移动端顶部导航栏（始终可见） -->
       <div v-if="isMobile" class="mobile-top-nav">
         <div class="brand-section">
-          <div class="brand-logo">山</div>
+          <div class="brand-logo"><BrandGlyph /></div>
           <div class="brand-text">
             <div class="cn">山海造物</div>
             <div class="brand-sub">管理后台</div>
@@ -76,7 +76,7 @@
           <!-- 桌面端品牌头部 + 一键缩放侧栏 -->
           <div v-if="!isMobile" class="brand-header" :class="{ 'is-rail': sidebarCollapsed }">
             <div class="brand-row">
-              <div class="brand-logo" :title="sidebarCollapsed ? '山海造物 · 管理后台' : undefined">山</div>
+              <div class="brand-logo" :title="sidebarCollapsed ? '山海造物 · 管理后台' : undefined"><BrandGlyph /></div>
               <div class="brand-text" v-show="!sidebarCollapsed">
                 <div class="cn">山海造物</div>
                 <div class="brand-sub">管理后台</div>
@@ -122,7 +122,7 @@
           </div>
           <!-- 移动端抽屉菜单头部 -->
           <div v-if="isMobile" class="brand-header mobile-drawer-header">
-            <div class="brand-logo">山</div>
+            <div class="brand-logo"><BrandGlyph /></div>
             <div class="brand-text">
               <div class="cn">山海造物</div>
               <div class="brand-sub">管理后台</div>
@@ -1435,6 +1435,7 @@ import { establishAdminSession, clearAdminSession, probeAdminSession } from './u
 import { ADMIN_TOKEN_KEY, ADMIN_TOKEN_VALUE } from './utils/cloudFnErrors'
 import { isActiveCategory } from './utils/categoryActive'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import BrandGlyph from './components/BrandGlyph.vue'
 import RichHtmlEditor from './components/RichHtmlEditor.vue'
 import ImageUploadField from './components/ImageUploadField.vue'
 
@@ -4475,7 +4476,7 @@ body { margin: 0; background: var(--bg-light); font-family: var(--font-cn-body),
 .logo-circle {
     width: 70px; height: 70px; background: var(--brand-green-500); color: var(--light-bg-elevated);
     font-size: 36px; font-weight: 900; line-height: 70px; border-radius: 50%;
-    margin: 0 auto 15px; box-shadow: 0 0 20px rgba(45, 106, 79, 0.4);
+    margin: 0 auto 15px; box-shadow: 0 0 0 1px rgba(196, 167, 108, 0.35);
 }
 .login-card h2 { color: var(--dark-text-primary); font-size: 20px; margin: 0; letter-spacing: 2px; }
 .logo-sub { color: var(--dark-text-tertiary); font-size: 10px; letter-spacing: 4px; margin-top: 5px; margin-bottom: 30px; }
@@ -4561,11 +4562,11 @@ body { margin: 0; background: var(--bg-light); font-family: var(--font-cn-body),
     font-size: 20px; 
     margin-right: 12px;
     flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(45, 106, 79, 0.3);
+    box-shadow: 0 0 0 1px rgba(196, 167, 108, 0.35);
     transition: all 0.3s ease;
 }
 .brand-logo:hover {
-    box-shadow: 0 4px 12px rgba(45, 106, 79, 0.5);
+    box-shadow: 0 0 0 1px rgba(196, 167, 108, 0.7);
     transform: scale(1.05);
 }
 .brand-text .cn { 

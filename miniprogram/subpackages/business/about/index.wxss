@@ -586,8 +586,8 @@ view, text, image, map { box-sizing: border-box; }
 }
 /* 新晶洞（PNG 已是黄铜色，不再用 filter 给 tab 图标染色） */
 .logo-icon { 
-  width: 104rpx; 
-  height: 80rpx; 
+  width: 96rpx;
+  height: 96rpx;
   margin-bottom: 16rpx; 
 }
 .footer-cr-cn {
