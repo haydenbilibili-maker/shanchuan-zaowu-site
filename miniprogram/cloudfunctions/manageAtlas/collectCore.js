@@ -264,7 +264,7 @@ async function collectEncounter(db, openid, storeName) {
     first: result.first,
     method: 'encounter',
     species: publicSpecies(species, true),
-    msg: result.already ? '' : '霜降这一天，血漪蛱蝶愿意被慢慢看见。'
+    msg: result.already ? '' : '霜降这一天，红锯蛱蝶愿意被慢慢看见。'
   }
 }
 
