@@ -48,6 +48,7 @@ const MENU_KEYS = {
   PRODUCT_FIELDS: 'productFields',
   LIVE: 'live',
   HONORARY_CURATORS: 'honoraryCurators',
+  DONATION_OPS: 'donationOps',
   MEMBER_CRM: 'memberCrm',
   MEMBER_LEVEL_ADJUST: 'memberLevelAdjust',
   WALLET_CONFIG: 'walletConfig',
@@ -230,6 +231,7 @@ const HUB_MENU_SECTIONS = {
     MENU_KEYS.SUPPORT,
     MENU_KEYS.MEMBER_LEVEL_ADJUST,
     MENU_KEYS.HONORARY_CURATORS,
+    MENU_KEYS.DONATION_OPS,
     MENU_KEYS.AI_IDENTIFY_MONITOR
   ],
   /** 组织：员工花名册（聚合 staff_members）+ 权限中心 + 股东配置 */

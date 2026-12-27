@@ -32,16 +32,39 @@ function buildRow(r) {
   }
 }
 
-function buildYear(y, fundName) {
+/** 已公示的捐款 → 「捐款证明」卡片；givenFen 按捐赠年度合计，供年度卡片引用 */
+function buildGiven(list) {
+  const rows = (Array.isArray(list) ? list : []).map((d) => ({
+    id: d.id,
+    year: Number(d.year) || 0,
+    recipient: d.recipient || '',
+    amount: fmtFen(d.amountFen),
+    amountFen: Number(d.amountFen) || 0,
+    date: String(d.paidDate || '').replace(/-/g, '.'),
+    note: d.note || '',
+    proofs: Array.isArray(d.proofs) ? d.proofs : []
+  }))
+  const byYear = {}
+  rows.forEach((r) => { byYear[r.year] = (byYear[r.year] || 0) + r.amountFen })
+  return { rows, byYear }
+}
+
+function phaseTextOf(y, fundName, givenFen) {
+  // 只说已公示的事实：这个年度山海造物一共捐出多少，不写成「您的这笔已捐」
+  if (givenFen > 0) return `${y.year} 年度已公示捐款 ¥${fmtFen(givenFen)} · 证明见本页`
+  return y.phase === 'closed'
+    ? '年度已截止 · 捐赠报告将经「山海有信」转呈'
+    : `进行中 · 年末由${fundName}统一拨付`
+}
+
+function buildYear(y, fundName, givenFen) {
   return {
     year: y.year,
     amount: fmtFen(y.pledgeFen),
     paid: fmtFen(y.netFen),
     orderCount: y.orderCount,
     phase: y.phase === 'closed' ? 'closed' : 'open',
-    phaseText: y.phase === 'closed'
-      ? '年度已截止 · 捐赠报告将经「山海有信」转呈'
-      : `进行中 · 年末由${fundName}统一拨付`
+    phaseText: phaseTextOf(y, fundName, givenFen)
   }
 }
 
@@ -53,7 +76,8 @@ function buildView(data, fundName) {
   const d = data || {}
   const pledgeFen = Math.max(0, Math.round(Number(d.pledgeFen) || 0))
   const rows = (Array.isArray(d.rows) ? d.rows : []).map(buildRow)
-  const years = (Array.isArray(d.years) ? d.years : []).map((y) => buildYear(y, fundName))
+  const given = buildGiven(d.donations)
+  const years = (Array.isArray(d.years) ? d.years : []).map((y) => buildYear(y, fundName, given.byYear[y.year]))
   const notes = []
   if (d.pendingCount > 0) notes.push(`另有 ${d.pendingCount} 笔订单退款处理中，暂不计入；退款结束后自动归位。`)
   if (d.truncated || d.capped) notes.push('明细只展示最近的订单；累计金额已包含全部订单。')
@@ -68,6 +92,7 @@ function buildView(data, fundName) {
       empty: pledgeFen <= 0
     },
     years,
+    given: given.rows,
     yearTabs: years.length > 1 ? [{ key: 'all', label: '全部' }].concat(years.map((y) => ({ key: String(y.year), label: `${y.year}` }))) : [],
     rows,
     notes
@@ -81,4 +106,4 @@ function pickRows(rows, yearKey, limit) {
   return { shown: list.slice(0, n), more: list.length > n, total: list.length }
 }
 
-module.exports = { fmtFen, buildRow, buildYear, buildView, pickRows, PAGE_ROWS, STATE_TEXT }
+module.exports = { fmtFen, buildRow, buildYear, buildGiven, buildView, pickRows, PAGE_ROWS, STATE_TEXT }

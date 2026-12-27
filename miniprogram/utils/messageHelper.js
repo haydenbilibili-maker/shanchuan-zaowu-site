@@ -117,6 +117,7 @@ const TYPE_META = {
   birthday_gift: { label: '生日心意', category: 'activity' },
   honorary_curator_granted: { label: '荣誉馆长', category: 'activity' },
   live_reminder: { label: '开播提醒', category: 'activity' },
+  donation_report: { label: '捐赠回执', category: 'activity' },
   activity_notice: { label: '馆讯', category: 'activity' },
   system_notice: { label: '馆务', category: 'system' }
 };
@@ -144,6 +145,7 @@ const TYPE_ACTION_LABELS = {
   birthday_gift: '查看礼券',
   coupon_exchanged: '打开礼券夹',
   live_reminder: '进入直播',
+  donation_report: '看我的捐赠',
   staff_order_paid: '去处理订单',
   staff_artisan_sku_sold: '去处理订单',
   staff_deposit_paid: '去安排制作',
@@ -560,6 +562,9 @@ function inferActionUrl(msg = {}) {
   if (type === 'coupon_exchanged' || type === 'birthday_gift') {
     return 'subpackages/business/coupons/index';
   }
+  if (type === 'donation_report') {
+    return 'subpackages/business/donations/index';
+  }
   if (type === 'honorary_curator_granted') {
     return 'pages/user/index';
   }
@@ -863,6 +868,7 @@ const STATUS_SUCCESS_TYPES = {
   platform_order_approved: true,
   invoice_request_issued: true,
   honorary_curator_granted: true,
+  donation_report: true,
   pet_memorial_completed: true,
   pet_memorial_accepted: true,
   store_visit_thanks: true,

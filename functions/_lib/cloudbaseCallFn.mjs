@@ -56,6 +56,8 @@ export const ALLOWED_FUNCTIONS = Object.freeze([
   'manageWelcomeGift',
   // 2026-12-26：博物日历一分钟影片登记（calendar_films 仅云函数读写；list / save 认 adminOpsKey）
   'manageCalendarFilms',
+  // 2026-12-27：1% 捐赠汇总
+  'manageDonations',
   // 2026-09-19：工作室结算（价目表维护 + 全局手工费率配置）。写权限仅超管，
   // 由 staffGuard 的 SUPER_ADMIN_ONLY_PERMISSIONS 强制；ERP 经代理注入 adminOpsKey。
   'manageStudioSettlement',

@@ -416,6 +416,13 @@
       "installDependency": true
     },
     {
+      "name": "manageDonations",
+      "timeout": 60,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main",
+      "installDependency": true
+    },
+    {
       "name": "manageHandPlates",
       "timeout": 60,
       "runtime": "Nodejs16.13",

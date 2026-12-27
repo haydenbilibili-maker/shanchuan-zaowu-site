@@ -503,6 +503,8 @@
     "check:touch-motion:selftest": "node miniprogram/scripts/check-touch-motion.mjs --selftest",
     "check:hand-plates": "node miniprogram/scripts/check-hand-plates.mjs",
     "check:hand-plates:selftest": "node miniprogram/scripts/check-hand-plates.mjs --selftest",
+    "check:donation-ops": "node miniprogram/scripts/check-donation-ops.mjs",
+    "check:donation-ops:selftest": "node miniprogram/scripts/check-donation-ops.mjs --selftest",
     "check:calendar-data": "node miniprogram/scripts/check-calendar-data.mjs",
     "check:calendar-data:selftest": "node miniprogram/scripts/check-calendar-data.mjs --selftest",
     "check:giant-files:update": "node miniprogram/scripts/check-giant-files.mjs --update",

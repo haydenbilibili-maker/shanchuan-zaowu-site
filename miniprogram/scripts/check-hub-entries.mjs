@@ -86,6 +86,7 @@ const ORIGINAL = [
   // 2026-09-30 产品负责人：「会员调级」「荣誉馆长」从合并入口重新拆开，恢复合并前各自的权限键
   { name: '会员调级', handlers: ['goMemberLevelAdjust', 'goMemberLevelAdjustGuarded'], keys: ['memberLevelAdjust'] },
   { name: '荣誉馆长', handlers: ['goHonoraryCurators', 'goHonoraryCuratorsGuarded'], keys: ['honoraryCurators'] },
+  { name: '1% 捐赠', handlers: ['goDonationOpsGuarded'], keys: ['donationOps'] },
   { name: 'AI 鉴定', handlers: ['goIdentifyMonitorGuarded'], keys: ['aiIdentifyMonitor'] },
   // 2026-11-23 产品负责人点名：超管「博物君」开关与监测（仅超管）
   { name: '博物君', handlers: ['goMuseumGuideMonitorGuarded'], keys: ['museumGuideMonitor'] },
@@ -938,7 +939,8 @@ const SPLIT = {
  * 2026-11-25 加「评价」「审核」→ 52；2026-12-07 加「皮肤」→ 53）。2026-11-25 起同类功能归并成组合入口，**磁贴数会变少，功能数不许少**；删功能须产品负责人点名并在此改数。
  */
 // 2026-12-25：+1「手绘图版」（标本师组合内）
-const MIN_FUNCTIONS = 54
+// 2026-12-27：+1「1% 捐赠」（会员与礼遇）
+const MIN_FUNCTIONS = 55
 
 function judgeSplit(src, nav, roles, tiles, errs) {
   const entries = nav.HUB_ENTRIES || []

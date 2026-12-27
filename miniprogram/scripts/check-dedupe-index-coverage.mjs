@@ -71,6 +71,8 @@ export const OBSERVED_WRITERS = {
     'submitComment', 'submitCustomInquiry', 'submitInvoiceRequest', 'submitSupportTicket', 'sweepExpiredOrders', 'toggleCollection',
     // 2026-11-26：客服工作台回复直接写 user_messages（dedupeKey: support_ticket_replied:<ticketId>:<ts>）
     'messageAdmin',
+    // 2026-12-27：捐赠回执（donation_report:<捐款 id>:<openid>；真正的唯一性靠固定 _id）
+    'manageDonations',
     // 每日日报（2026-09-21）：幂等键 daily_digest:<role>:<YYYY-MM-DD>:<openid>，
     // 同一天同一人同角色重复触发只写一条（dailyDigest/dailyDigestStore.js writeDigestMessage）
     'dailyDigest',
