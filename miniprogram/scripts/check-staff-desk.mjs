@@ -1,11 +1,12 @@
 /**
  * 员工工作台口径守卫（2026-12-27 员工后台升级）
  *
- * 守三件会静默出错的事：
+ * 守四件会静默出错的事：
  *   ① 待办数字的口径：店员「今日预约」只数今天、标本师待办不催已结束的工单，读不到不算 0（直接跑真模块）；
  *   ② 云端读库失败时回的是 success + fallback + 空列表，页面必须当成「没读到」，不能显示「没有记录」。
  *   ③ 失败提示函数要从真正导出它的模块取：2026-12-27 查出考勤 / 请假 / 报销 / 清单 / 审批 / 工资条共 8 页
  *      从 storePoints 取 formatCloudFnError（那里没有），一失败就抛错、员工看不到任何提示。
+ *   ④ 看板营收环比 = 本月截至昨天 对 上月同期（Hayden 2026-12-27 定），不对比上月整月。
  *
  *   node miniprogram/scripts/check-staff-desk.mjs [--selftest]
  */
@@ -25,6 +26,7 @@ const FILES = {
   attendance: `${STAFF}/attendance/index.js`,
   reimburseWxml: `${STAFF}/reimbursements/index.wxml`,
   todoPage: `${STAFF}/store-todos/index.js`,
+  compare: 'subpackages/manager/manager/monthCompare.js',
   payslip: 'subpackages/manager/payslip/index.js',
   payslipAdmin: 'subpackages/manager/payslip/admin/index.js',
   extraScan: 'subpackages/extra/utils/memberScan.js',
@@ -59,6 +61,14 @@ function check(src) {
   const failed = buildTodoView({ jobPendingMake: 0 }, { jobs: 'fail', pet: 'ok' })
   ok(failed.failed === 1 && !failed.clear, '标本师待办读取失败时显示成「没有待办」')
 
+  const { samePeriod, compareLabel, sumBefore } = load(src.compare)
+  const p = samePeriod(new Date(2026, 11, 27, 9, 0))
+  ok(p.end === '2026-12-26' && p.prevYm === '2026-11' && p.prevEnd === '2026-11-26', `环比区间应为截至昨天对上月同一天：${JSON.stringify(p)}`)
+  ok(samePeriod(new Date(2027, 2, 31)).prevEnd === '2027-02-28' && samePeriod(new Date(2027, 0, 9)).prevEnd === '2026-12-08', '环比区间在月末或跨年时算错')
+  ok(samePeriod(new Date(2026, 11, 1)) === null, '1 号没有完整的一天，不应出环比')
+  ok(compareLabel(90, 100).momLabel === '-10%' && compareLabel(null, 100).momLabel === '—' && compareLabel(5, null).momLabel === '—', '环比取数缺一边时仍算出了百分比')
+  ok(sumBefore([{ createTime: 1, a: 3 }, { createTime: 10, a: 5 }], 10, (o) => o.a) === 3, '环比把今天的订单也算进去了')
+
   for (const k of ['hub', 'review', 'leave', 'reimburse', 'attendance']) {
     ok(/\.fallback/.test(src[k]), `${FILES[k]} 没有识别云端 fallback：读库失败会显示成「没有记录」`)
   }
@@ -76,6 +86,8 @@ function check(src) {
 }
 
 const INJECT = [
+  ['环比退回对上月整月', 'compare', (t) => t.replace('Math.min(days, new Date(y, m, 0).getDate())', 'new Date(y, m, 0).getDate()'), /环比区间应为/],
+  ['环比算进今天', 'compare', (t) => t.replace('t < beforeMs', 't <= beforeMs'), /今天的订单/],
   ['失败提示函数取错模块', 'leave', (t) => t.replace('utils/memberScan', 'utils/storePoints'), /取错了模块/],
   ['今日预约把以后的也数进去', 'queue', (t) => t.replace("todayCount: list.filter((r) => String(r.date || '') === today).length", 'todayCount: list.length'), /只数本店今天/],
   ['已结束工单继续催接单', 'todos', (t) => t.replace('!row.acceptedAt && !petClosed(row)', '!row.acceptedAt'), /已结束的伴宠工单/],

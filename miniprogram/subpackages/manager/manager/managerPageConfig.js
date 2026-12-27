@@ -12,6 +12,7 @@ const { STATUS_LABELS: PET_STATUS_LABELS } = require('../utils/petMemorialDefaul
 const { decoratePetOrder, sortPetOrders } = require('../utils/petMemorialNotice');
 const { createPetMemorialActions } = require('./petMemorialActions');
 const hubFreshness = require('./hubFreshness');
+const monthCompare = require('./monthCompare');
 const { buildCategoryDoc } = require('../utils/categoryDefaults');
 const { loadCategoryPickerTree, buildCategoryManageTree, resolveCanonicalRootName, fetchProductCountsByCategoryId } = require('../../../utils/categoryTree');
 const { parseTrackingFromScan, normalizeTrackingInput, trackingPatch } = require('../utils/shipHelper');
@@ -3443,17 +3444,19 @@ const managerPageConfig = {
       startOfMonth.setDate(1);
       startOfMonth.setHours(0, 0, 0, 0);
 
-      const prevMonthStart = new Date(startOfMonth);
-      prevMonthStart.setMonth(prevMonthStart.getMonth() - 1);
-      const prevMonthEnd = new Date(startOfMonth.getTime() - 1);
-      const prevYm = `${prevMonthStart.getFullYear()}-${String(prevMonthStart.getMonth() + 1).padStart(2, '0')}`;
+      // 环比 = 本月截至昨天 对 上月同期；1 号没有完整的一天，period 为 null
+      const period = monthCompare.samePeriod(new Date());
+      const offlineThrough = (ym, end) => sumOfflineByStore((sid) => storeLedger.sumMonthOffline(sid, ym, end), ym)
+        // 缺一店就不比：少算的那边会把环比带得离谱
+        .then((r) => (r.failedNames.length ? null : r.total), () => null);
 
-      const [offlineTotal, orderRows, prevOrderRows, visitRes, prevOfflineRes] = await Promise.all([
+      const [offlineTotal, orderRows, visitRes, curOffline, prevOffline, prevOrderRows] = await Promise.all([
         offlineInput,
         this._fetchPaidOrderAmounts(startOfMonth.getTime()),
-        this._fetchPaidOrderAmounts(prevMonthStart.getTime(), prevMonthEnd.getTime()),
         db.collection('bookings').where({ type: 'museum_visit', status: 'used' }).count(),
-        sumOfflineByStore(storeLedger.sumMonthOffline, prevYm).catch(() => null),
+        period ? offlineThrough(period.ym, period.end) : null,
+        period ? offlineThrough(period.prevYm, period.prevEnd) : null,
+        period ? this._fetchPaidOrderAmounts(period.prevStartMs, period.prevEndMs) : [],
       ]);
       if (offlineTotal == null) throw new Error('门店账本没读到');
 
@@ -3463,32 +3466,18 @@ const managerPageConfig = {
       });
       const orderCount = orderRows.length;
 
-      let prevOnlineSales = 0;
-      prevOrderRows.forEach((o) => {
-        prevOnlineSales += this.parseOrderAmount(o);
-      });
-      // 上月账本缺一店就不算环比：少算的基数会把环比抬得离谱
-      const prevOk = !!prevOfflineRes && !(prevOfflineRes.failedNames || []).length;
-      const prevGrand = prevOk ? prevOnlineSales + (Number(prevOfflineRes.total) || 0) : 0;
-      
+      const amountOf = (o) => this.parseOrderAmount(o);
+      const { momLabel, momClass } = monthCompare.compareLabel(
+        curOffline == null ? null : curOffline + monthCompare.sumBefore(orderRows, period.todayStartMs, amountOf),
+        prevOffline == null ? null : prevOffline + prevOrderRows.reduce((sum, o) => sum + amountOf(o), 0)
+      );
+
       const grandTotal = onlineSales + offlineTotal;
       const onlineRatio = grandTotal > 0 ? ((onlineSales / grandTotal) * 100) : 0;
       const offlineRatio = grandTotal > 0 ? ((offlineTotal / grandTotal) * 100) : 0;
       const dayOfMonth = Math.max(1, new Date().getDate());
       const dailyAvg = grandTotal / dayOfMonth;
       const avgOrder = orderCount > 0 ? onlineSales / orderCount : null;
-
-      let momLabel = '—';
-      let momClass = 'flat';
-      if (prevGrand > 0) {
-        const pct = ((grandTotal - prevGrand) / prevGrand) * 100;
-        const rounded = Math.round(pct * 10) / 10;
-        momLabel = `${rounded > 0 ? '+' : ''}${rounded}%`;
-        momClass = rounded > 0.5 ? 'up' : (rounded < -0.5 ? 'down' : 'flat');
-      } else if (prevOk && grandTotal > 0) {
-        momLabel = '新';
-        momClass = 'up';
-      }
 
       this.setData({
         'stats.ready': true,
@@ -3735,7 +3724,7 @@ const managerPageConfig = {
       workOrders: (it) => String(it.text || '').replace(/^工单\s*/, '工单 '),
       recruit: (it) => String(it.text || '').replace(/^合作申请\s*/, '合作 '),
       live: () => '直播中',
-      mom: (it) => String(it.text || '').replace(/^营收环比\s*/, '环比 ')
+      mom: (it) => String(it.text || '').replace(/^营收较上月同期\s*/, '较上月同期 ')
     };
     const chips = items.slice(0, 3).map((it) => {
       const fn = shortMap[it.id];
@@ -3841,7 +3830,7 @@ const managerPageConfig = {
       );
     }
     if (menu.dashboardKpi && momClass === 'down' && momLabel && momLabel !== '—') {
-      push('mom', `营收环比 ${momLabel}`, 'danger', 'mom');
+      push('mom', `营收较上月同期 ${momLabel}`, 'danger', 'mom');
     }
 
     return items;

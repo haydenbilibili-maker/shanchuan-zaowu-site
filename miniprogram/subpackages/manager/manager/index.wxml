@@ -243,7 +243,7 @@
         <view class="ops-signal-grid">
           <view class="ops-signal-item ops-signal-tap" wx:if="{{menu.dashboardKpi}}" bindtap="goOpsSignal" data-target="mom" hover-class="ops-signal-press" hover-stay-time="80">
             <view class="signal-light {{opsSignals.mom}}"></view>
-            <text class="ops-signal-label ops-signal-label--{{stats.momClass}}">营收环比 · {{stats.momLabel}}</text>
+            <text class="ops-signal-label ops-signal-label--{{stats.momClass}}">较上月同期 · {{stats.momLabel}}</text>
           </view>
           <view class="ops-signal-item ops-signal-tap" wx:if="{{menu.products}}" bindtap="goOpsSignal" data-target="stock" hover-class="ops-signal-press" hover-stay-time="80">
             <view class="signal-light {{opsSignals.stock}}"></view>
@@ -654,7 +654,7 @@
        </view>
     </view>
 
-    <!-- 7 日营收趋势（相对峰值缩放 + 日均/环比） -->
+    <!-- 7 日营收趋势（相对峰值缩放 + 日均/较上月同期） -->
     <view class="grid-item full-width" wx:if="{{menu.dashboardKpi}}">
        <view class="panel-title-row">
           <view class="panel-title flat"><text class="panel-en">TREND</text><text class="panel-cn">营收趋势</text></view>
@@ -663,7 +663,7 @@
              <text class="trend-meta-sep">·</text>
              <view class="trend-meta-item {{stats.momClass}} trend-meta-signal">
                <view class="signal-light {{opsSignals.mom}}"></view>
-               <text>环比 {{stats.momLabel}}</text>
+               <text>较上月同期 {{stats.momLabel}}</text>
              </view>
           </view>
        </view>
