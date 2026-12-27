@@ -2,7 +2,7 @@
 
 /* 标本师工作台（2026-10-18 视觉对齐，产品负责人点名；只改本页样式，workbench-nav 共享件不动）
    眉标 + 宋体分区题；今日待办 = 发丝线账格（有待办的格暖金底 + 金线环）；工单预览 / 作品库 / 档案与薪酬 = 发丝线行 + 方印图标。
-   员工端信号灯语义保留（黄 = 待办、蓝 = 装裱中、深绿 = 已上架、灰 = 空闲，页头有图例）。与主播工作台同口径。 */
+   2026-12-27：首屏只留一个焦点（今日待办总数 + 有活的几项），上传是唯一实心按钮；去掉信号灯图例和逐条说明。 */
 
 page {
   background: var(--color-bg);
@@ -16,6 +16,10 @@ page {
 }
 
 .header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
   padding: var(--space-5) 0 var(--space-4);
 }
 
@@ -42,25 +46,66 @@ page {
 
 .greeting {
   display: block;
-  margin-top: var(--space-4);
-  font-family: var(--font-brand);
-  font-size: var(--fs-30);
-  font-weight: 600;
-  color: var(--mat-paper-tone);
-}
-
-.header-note {
-  display: block;
-  margin-top: var(--space-2);
+  margin-top: 8rpx;
   font-size: var(--fs-24);
   color: var(--color-text-secondary);
-  line-height: 1.5;
 }
 
-/* 工作通知声音 chip（#29） */
-.header-voice {
-  margin-top: var(--space-2);
+/* 今日待办：整页唯一的暖底块 */
+.today {
+  margin-bottom: var(--space-4);
+  padding: 28rpx;
+  border-radius: var(--r-card, 16rpx);
+  background: #211E19;
+  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.24);
 }
+
+.today-head {
+  display: flex;
+  align-items: center;
+  min-height: 64rpx;
+}
+
+.today-total {
+  margin-left: 20rpx;
+  font-family: var(--font-mono);
+  font-size: var(--fs-48);
+  line-height: 64rpx;
+  color: var(--brass-200);
+}
+
+.today-state {
+  margin-left: 20rpx;
+  font-size: var(--fs-24);
+  color: var(--color-text-secondary);
+}
+
+.today-retry {
+  flex-shrink: 0;
+  margin-left: auto;
+  height: 52rpx;
+  line-height: 52rpx;
+  padding: 0 20rpx;
+  border-radius: var(--r-pill, 999rpx);
+  box-shadow: var(--ring-brass-soft);
+  font-size: var(--fs-22);
+  color: var(--brass-200);
+}
+
+.upload-btn {
+  height: 92rpx;
+  line-height: 92rpx;
+  margin-bottom: var(--space-6);
+  border-radius: var(--r-control, 16rpx);
+  background: var(--color-primary);
+  color: #1A1814;
+  font-size: var(--fs-30);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.upload-btn-press { background: #A8903C; }
 
 .group {
   margin-bottom: var(--space-6);
@@ -91,41 +136,24 @@ page {
   color: var(--mat-paper-tone);
 }
 
-/* 今日待办：方角发丝账格；有待办的格 = 暖金底 + 金线环，零的格退到发丝框 */
+/* 有活的几项：三列平分，超过三项折行 */
 .todo-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12rpx;
+  margin-top: 20rpx;
 }
 
 .todo-chip {
-  flex: 1;
-  min-width: 46%;
-  padding: 22rpx 24rpx;
+  min-width: 0;
+  padding: 18rpx 20rpx;
   border-radius: var(--r-card, 16rpx);
-  box-shadow: inset 0 0 0 1rpx rgba(196, 167, 108, 0.18);
   box-sizing: border-box;
 }
 
 .todo-chip.hot {
   background: rgba(196, 167, 108, 0.07);
   box-shadow: var(--ring-brass-soft);
-}
-
-.todo-chip-head {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
-}
-
-.header-legend {
-  margin-top: var(--space-3);
-}
-
-.module-title-row {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
 }
 
 .todo-chip-press {
@@ -136,10 +164,9 @@ page {
   display: block;
   font-family: var(--font-mono);
   font-size: var(--fs-36);
-  color: rgba(160, 154, 144, 0.85);
+  line-height: 44rpx;
+  color: var(--brass-200);
 }
-
-.todo-chip.hot .todo-val { color: var(--brass-200); }
 
 .todo-lbl {
   display: block;
@@ -148,18 +175,8 @@ page {
   color: var(--color-text-secondary);
 }
 
-.todo-empty {
-  margin-top: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1rpx dashed rgba(196, 167, 108, 0.24);
-  border-radius: var(--r-card, 16rpx);
-  font-size: var(--fs-24);
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-}
-
 .job-preview {
-  margin-top: var(--space-4);
+  margin-top: 20rpx;
   display: flex;
   flex-direction: column;
   border-top: 1rpx solid rgba(196, 167, 108, 0.14);
@@ -171,6 +188,11 @@ page {
   gap: var(--space-3);
   padding: 22rpx 4rpx;
   border-bottom: 1rpx solid rgba(196, 167, 108, 0.14);
+}
+
+.job-preview-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 4rpx;
 }
 
 .job-preview-press {

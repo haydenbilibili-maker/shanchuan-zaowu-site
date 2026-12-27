@@ -6,23 +6,25 @@
       <text class="en">PET MEMORIAL</text>
       <text class="cn">伴宠工单</text>
     </view>
-    <text class="header-note">客户在宠物纪念定制页指定你为标本师时，工单会出现在这里，并通过微信服务通知提醒。报价与状态流转由店长 / 超管工作台完成。</text>
+    <text class="header-note">客人指定你的伴宠定制。报价由店长处理。</text>
   </view>
 
   <view class="summary-card">
     <text class="summary-label">待确认接单</text>
-    <view class="summary-value">{{pendingCount}}</view>
-    <view class="summary-sub">共 {{list.length}} 张指派给我的工单</view>
+    <view class="summary-value">{{loaded ? pendingCount : '—'}}</view>
+    <view class="summary-sub" wx:if="{{loaded}}">共 {{list.length}} 张指派给我</view>
   </view>
 
   <view class="section-title">工单</view>
-  <view class="empty" wx:if="{{loading}}">同步中…</view>
-  <view class="empty" wx:if="{{!loading && !list.length}}">暂无指派给你的伴宠工单</view>
+  <view class="empty" wx:if="{{failed}}" bindtap="refresh" hover-class="tap-press" hover-stay-time="80">没读到，点这里重试</view>
+  <view class="empty" wx:elif="{{!loaded}}">正在读取</view>
+  <view class="empty" wx:elif="{{unbound}}">你的账号还没有绑定标本师档案，绑定后才会收到工单，请联系店长</view>
+  <view class="empty" wx:elif="{{!list.length}}">还没有指派给你的伴宠工单</view>
 
   <view class="pet-card" wx:for="{{list}}" wx:key="_id">
     <view class="pet-top">
       <text class="pet-no" bindtap="copyOrder" data-no="{{item.orderNo}}">{{item.orderNo}}</text>
-      <text class="pet-status {{item.accepted ? '' : 'is-todo'}}">{{item.accepted ? item.statusLabel : '待确认接单'}}</text>
+      <text class="pet-status {{item.needsAccept ? 'is-todo' : ''}}">{{item.needsAccept ? '待确认接单' : item.statusLabel}}</text>
     </view>
 
     <view class="pet-title">{{item.petTitle || '伴宠'}}</view>
@@ -30,7 +32,7 @@
     <view class="pet-meta" wx:if="{{item.intakeText}}">交接：{{item.intakeText}}</view>
     <view class="pet-meta" wx:if="{{item.contactText}}">客户：{{item.contactText}}</view>
     <view class="pet-meta" wx:if="{{item.quoteText}}">已报价：{{item.quoteText}}</view>
-    <view class="pet-meta" wx:if="{{item.accepted}}">接单时间：{{item.acceptedAt}}</view>
+    <view class="pet-meta" wx:if="{{item.acceptedText}}">接单时间：{{item.acceptedText}}</view>
 
     <view class="pet-actions">
       <view hover-class="tap-press" hover-stay-time="80"
@@ -41,11 +43,11 @@
       >拨打电话</view>
       <view hover-class="tap-press" hover-stay-time="80"
         class="btn-primary"
-        wx:if="{{!item.accepted}}"
+        wx:if="{{item.needsAccept}}"
         bindtap="acceptAssignment"
         data-id="{{item._id}}"
       >确认接单</view>
-      <text class="pet-done" wx:else>已接单</text>
+      <text class="pet-done" wx:elif="{{item.accepted && !item.closed}}">已接单</text>
     </view>
   </view>
 </view>

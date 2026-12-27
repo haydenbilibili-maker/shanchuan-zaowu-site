@@ -11,9 +11,18 @@
 const { guardArtisanWorkspace, hasPermission, roleHasStored } = require('../../utils/staffAuth')
 const { formatCloudFnError } = require('../../utils/memberScan')
 const { STATUS_LABELS } = require('../../utils/petMemorialDefaults')
+const { petClosed, petNeedsAccept } = require('../../utils/artisanTodos')
 const { openAppModal } = require('../../../../utils/appModal')
 
 const FN = 'petMemorialOrder'
+
+/** 云端存的是 ISO 时间，给人看的写成「12月27日 14:05」 */
+function timeText(iso) {
+  const d = new Date(iso)
+  if (!iso || Number.isNaN(d.getTime())) return ''
+  const p2 = (n) => String(n).padStart(2, '0')
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${p2(d.getHours())}:${p2(d.getMinutes())}`
+}
 
 function decorate(row) {
   const item = row || {}
@@ -21,6 +30,9 @@ function decorate(row) {
     ...item,
     statusLabel: STATUS_LABELS[item.status] || item.status || '',
     accepted: !!item.acceptedAt,
+    needsAccept: petNeedsAccept(item),
+    closed: petClosed(item),
+    acceptedText: timeText(item.acceptedAt),
     quoteText: item.quoteAmount != null ? `¥${item.quoteAmount}` : '',
     petTitle: [item.petName, item.petSpecies].filter(Boolean).join(' · '),
     contactText: [item.contactName, item.contactPhone].filter(Boolean).join(' '),
@@ -32,6 +44,9 @@ Page({
   data: {
     ready: false,
     loading: false,
+    loaded: false,
+    failed: false,
+    unbound: false,
     list: [],
     pendingCount: 0
   },
@@ -76,7 +91,10 @@ Page({
       const list = (Array.isArray(result.list) ? result.list : []).map(decorate)
       this.setData({
         list,
-        pendingCount: list.filter((item) => !item.accepted).length
+        pendingCount: list.filter((item) => item.needsAccept).length,
+        loaded: true,
+        failed: false,
+        unbound: !result.framerId
       })
       if (!result.framerId) {
         // 账号没有绑定的标本师档案：不是错误，但必须让本人知道「不会收到工单」
@@ -84,6 +102,7 @@ Page({
       }
     } catch (e) {
       console.warn('listArtisan pet orders', e)
+      this.setData({ failed: true })
       wx.showToast({ title: formatCloudFnError(e, '加载失败'), icon: 'none' })
     } finally {
       this.setData({ loading: false })
