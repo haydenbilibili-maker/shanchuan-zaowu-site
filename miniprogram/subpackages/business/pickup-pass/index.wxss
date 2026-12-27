@@ -408,12 +408,6 @@ view, text, canvas { box-sizing: border-box; }
   color: var(--color-text-body, #D5D1C8);
 }
 
-.pass-btn.primary {
-  background: var(--brass-400);
-  color: #1A1814;
-  font-weight: 600;
-}
-
 .pass-support {
   align-self: center;
   padding: 16rpx;

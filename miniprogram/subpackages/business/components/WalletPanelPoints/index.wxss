@@ -234,13 +234,9 @@
 /* 核销码：仪式卡，形态取 ui-pop-*（原纯黑毛玻璃 + 冷灰 #1a1a1a 牌面 + #333 边） */
 .qr-mask { z-index: 1000; }
 .qr-content { display: flex; flex-direction: column; align-items: center; }
-.qr-live-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-}
-.qr-code-img { width: 400rpx; height: 400rpx; margin-top: 24rpx; border: 10rpx solid #fff; border-radius: var(--radius-sm); }
+/* 码底板与会员通行码一致：纯色、留白 ≥ 4 码元 */
+.qr-box { width: 100%; margin-top: 8rpx; padding: 56rpx 0; display: flex; justify-content: center; background: #FAF6ED; border-radius: var(--radius-md); box-sizing: border-box; }
+.qr-code-img { display: block; width: 400rpx; height: 400rpx; }
 .hint { margin-top: 28rpx; color: var(--color-text-secondary); font-size: var(--fs-22); }
 /* 积分明细 */
 /* 积分明细（2026-09-18 需求 8：筛选 + 时间轴 + 分页）

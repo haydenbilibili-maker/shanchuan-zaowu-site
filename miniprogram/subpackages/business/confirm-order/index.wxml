@@ -576,7 +576,6 @@
   <view class="ui-pop-sheet" catchtap="true" data-close="closeCouponModal" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
     <view class="ui-pop-grip"></view>
     <view class="ui-pop-head">
-      <text class="ui-pop-kicker">COUPONS</text>
       <text class="ui-pop-title">选择礼券</text>
       <text aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeCouponModal" hover-class="tap-press" hover-stay-time="80">✕</text>
     </view>
@@ -623,7 +622,6 @@
 <view class="ui-pop-mask is-center specimen-mask" wx:if="{{showCareNotice}}" catchtouchmove="true">
   <view class="ui-pop-dialog specimen-panel" catchtap="true">
     <view class="ui-pop-head">
-      <text class="ui-pop-kicker">BEFORE YOU GO</text>
       <text class="ui-pop-title">{{careNoticeTitle}}</text>
     </view>
     <text class="notice-intro" wx:if="{{careNoticeIntro}}">{{careNoticeIntro}}</text>
@@ -696,7 +694,6 @@
 <view class="ui-pop-mask is-center specimen-mask" wx:if="{{showSpecimenNotice}}" catchtouchmove="true">
   <view class="ui-pop-dialog specimen-panel" catchtap="true">
     <view class="ui-pop-head">
-      <text class="ui-pop-kicker">NOTICE</text>
       <text class="ui-pop-title">温馨提示</text>
     </view>
     <view

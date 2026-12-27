@@ -209,7 +209,6 @@
     <view class="ui-pop-sheet use-sheet" catchtap="preventClose" data-close="closeUseSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip" aria-hidden="true"></view>
       <view class="ui-pop-head is-center">
-        <text class="ui-pop-kicker">HOW TO USE</text>
         <text class="ui-pop-title">如何使用此礼券</text>
       </view>
       <text class="sheet-coupon" wx:if="{{sheetCoupon.title}}">{{sheetCoupon.title}}{{sheetCoupon.value ? ' · ¥' + sheetCoupon.value : ''}}</text>

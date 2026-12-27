@@ -15,16 +15,16 @@
         </view>
         <view class="tp-body">
           <view class="info-row">
-            <view class="info-item"><text class="label">日期 · DATE</text><text class="val">{{ticketInfo.dateStr}}</text></view>
-            <view class="info-item center"><text class="label">时间 · TIME</text><text class="val highlight">{{ticketInfo.timeStr}}</text></view>
-            <view class="info-item right"><text class="label">贵宾 · HOLDER</text><text class="val-calligraphy">{{contactName || '贵宾'}}</text></view>
+            <view class="info-item"><text class="label">日期</text><text class="val">{{ticketInfo.dateStr}}</text></view>
+            <view class="info-item center"><text class="label">时间</text><text class="val highlight">{{ticketInfo.timeStr}}</text></view>
+            <view class="info-item right"><text class="label">贵宾</text><text class="val-calligraphy">{{contactName || '贵宾'}}</text></view>
           </view>
           <view class="info-row sub">
-            <view class="info-item"><text class="label">人数 · GUEST</text><text class="val-sm">{{bookCount < 10 ? '0' + bookCount : bookCount}} 人</text></view>
-            <view class="info-item right"><text class="label">请柬 · ACCESS</text><text class="val-sm">{{ticketInfo.typeStr}}</text></view>
+            <view class="info-item"><text class="label">人数</text><text class="val-sm">{{bookCount < 10 ? '0' + bookCount : bookCount}} 人</text></view>
+            <view class="info-item right"><text class="label">请柬</text><text class="val-sm">{{ticketInfo.typeStr}}</text></view>
           </view>
         </view>
-        <view class="tp-footer"><view class="security-thread"><view class="scan-light"></view></view><view class="stamp-seal">VALID</view></view>
+        <view class="tp-footer"><view class="security-thread"><view class="scan-light"></view></view><view class="stamp-seal">预览</view></view>
         <view class="flip-hint">轻触翻面 ↻</view>
       </view>
       <!-- B面：浅纸 · 墨色 -->
@@ -37,16 +37,16 @@
         </view>
         <view class="tp-body">
           <view class="info-row">
-            <view class="info-item"><text class="label light">日期 · DATE</text><text class="val light">{{ticketInfo.dateStr}}</text></view>
-            <view class="info-item center"><text class="label light">时间 · TIME</text><text class="val highlight light">{{ticketInfo.timeStr}}</text></view>
-            <view class="info-item right"><text class="label light">贵宾 · HOLDER</text><text class="val-calligraphy light">{{contactName || '贵宾'}}</text></view>
+            <view class="info-item"><text class="label light">日期</text><text class="val light">{{ticketInfo.dateStr}}</text></view>
+            <view class="info-item center"><text class="label light">时间</text><text class="val highlight light">{{ticketInfo.timeStr}}</text></view>
+            <view class="info-item right"><text class="label light">贵宾</text><text class="val-calligraphy light">{{contactName || '贵宾'}}</text></view>
           </view>
           <view class="info-row sub">
-            <view class="info-item"><text class="label light">人数 · GUEST</text><text class="val-sm light">{{bookCount < 10 ? '0' + bookCount : bookCount}} 人</text></view>
-            <view class="info-item right"><text class="label light">请柬 · ACCESS</text><text class="val-sm light">{{ticketInfo.typeStr}}</text></view>
+            <view class="info-item"><text class="label light">人数</text><text class="val-sm light">{{bookCount < 10 ? '0' + bookCount : bookCount}} 人</text></view>
+            <view class="info-item right"><text class="label light">请柬</text><text class="val-sm light">{{ticketInfo.typeStr}}</text></view>
           </view>
         </view>
-        <view class="tp-footer light"><view class="security-thread light"><view class="scan-light"></view></view><view class="stamp-seal light">VALID</view></view>
+        <view class="tp-footer light"><view class="security-thread light"><view class="scan-light"></view></view><view class="stamp-seal light">预览</view></view>
         <view class="flip-hint light">轻触翻面 ↻</view>
       </view>
     </view>

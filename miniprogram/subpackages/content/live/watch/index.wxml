@@ -128,7 +128,7 @@
         <view hover-class="tap-press" hover-stay-time="80" class="tool-btn secondary {{liked ? 'done' : ''}}" bindtap="onLike">{{liked ? '已赞' : '点赞'}}</view>
         <view hover-class="tap-press" hover-stay-time="80" class="tool-btn secondary" bindtap="toggleMute">{{muted ? '取消静音' : '静音'}}</view>
         <button class="tool-btn secondary share-plain" open-type="share">分享</button>
-        <view hover-class="tap-press" hover-stay-time="80" class="tool-btn" bindtap="reconnect">重连</view>
+        <view hover-class="tap-press" hover-stay-time="80" class="tool-btn secondary" bindtap="reconnect">重连</view>
       </view>
 
       <view hover-class="tap-press-soft" hover-stay-time="80" class="shelf-fab" wx:if="{{shelfCount}}" bindtap="openShelf">
@@ -151,7 +151,6 @@
     <view class="ui-pop-sheet shelf-sheet {{showShelf ? 'open' : ''}}" wx:if="{{showShelf}}" catchtouchmove="noop">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head shelf-sheet-hd">
-        <text class="ui-pop-kicker">ON AIR</text>
         <text class="ui-pop-title">本场挂车</text>
         <text class="ui-pop-sub shelf-sheet-sub" wx:if="{{!shelfPurchasable}}">直播已结束，暂不可购</text>
         <view class="ui-pop-close" bindtap="closeShelf" hover-class="tap-press" hover-stay-time="80">✕</view>
@@ -181,7 +180,6 @@
     <view class="ui-pop-sheet sku-sheet" wx:if="{{showSkuSheet}}" catchtouchmove="noop">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head shelf-sheet-hd">
-        <text class="ui-pop-kicker">SPECIFICATION</text>
         <text class="ui-pop-title">选择规格</text>
         <view class="ui-pop-close" bindtap="closeSkuSheet" hover-class="tap-press" hover-stay-time="80">✕</view>
       </view>

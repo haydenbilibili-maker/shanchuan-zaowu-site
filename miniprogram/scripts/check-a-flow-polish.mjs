@@ -335,10 +335,10 @@ function checks(s) {
   // 2026-10-17 入馆券 / 门店自取凭证
   const solidGold = (css) => [...css.matchAll(/\n(\.[^{\n]+) \{([^}]*)\}/g)]
     .filter(([, sel, body]) => /background: (var\(--brass-400\)|var\(--color-primary\)|linear-gradient\(135deg, #A8903C)/.test(body) && !/press|disabled/.test(sel)).map(([, sel]) => sel.trim()).join(',')
-  add('R14-1 入馆券是博物馆黑票面 + 浅纸二维码图版，实心金只给「改期」（金色页头带退场）',
-    solidGold(s.ticketWxss) === '.footer-btn.primary' && /class="qr-plate"/.test(s.ticketWxml) && !/signal-light/.test(s.ticketWxml))
-  add('R14-2 自取凭证不用信号橙绿（状态章 / 进度点 / 已自提印章），实心金只给「订单详情」',
-    !/--color-(success|warning)|82, 183, 136|233, 162, 59/.test(s.pickupWxss) && solidGold(s.pickupWxss) === '.pass-btn.primary')
+  add('R14-1 入馆券是博物馆黑票面 + 浅纸二维码图版，页内没有实心金：这页的主角是码，「改期」是描边次级（2026-12-27）',
+    solidGold(s.ticketWxss) === '' && /class="qr-plate"/.test(s.ticketWxml) && !/signal-light/.test(s.ticketWxml))
+  add('R14-2 自取凭证不用信号橙绿（状态章 / 进度点 / 已自提印章），页内没有实心金：主角是码，「订单详情」是描边次级（2026-12-27）',
+    !/--color-(success|warning)|82, 183, 136|233, 162, 59/.test(s.pickupWxss) && solidGold(s.pickupWxss) === '')
   // 2026-10-17 标本定制「定制工坊」
   {
     const navRpx = (k) => Number(((s.customNav.match(new RegExp(`const ${k} = rpx\\((\\d+)\\)`)) || [])[1]))

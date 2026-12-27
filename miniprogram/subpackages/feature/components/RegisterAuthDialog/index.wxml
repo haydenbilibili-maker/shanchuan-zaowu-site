@@ -7,7 +7,6 @@
 >
   <view class="ui-pop-dialog rad-plate" catchtap="noop">
     <view class="ui-pop-head is-center">
-      <text class="ui-pop-kicker">{{isRegistered ? loginOverline : overline}}</text>
       <text class="ui-pop-title">{{isRegistered ? loginTitle : title}}</text>
     </view>
     <text class="rad-desc">{{isRegistered ? loginDesc : desc}}</text>

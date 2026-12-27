@@ -448,105 +448,27 @@
     <view class="ui-pop-dialog statistics-content" catchtap="true">
       <!-- 头部 -->
       <view class="ui-pop-head is-center statistics-header">
-        <text class="ui-pop-kicker">STATISTICS</text>
         <text class="ui-pop-title">我的数据</text>
         <view aria-role="button" aria-label="关闭" class="ui-pop-close" catchtap="closeStatistics" hover-class="tap-press" hover-stay-time="80">✕</view>
       </view>
 
-      <!-- 内容区域 -->
+      <!-- 内容区域：四个数一排，其余是一张清单（2026-12-27：去掉重复图标、五个分区标题、顾客用不上的客单价与最后活跃） -->
       <scroll-view scroll-y="true" class="statistics-body">
-        <!-- 我的数据 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">ACTIVITY</text><text class="mu-cn">浏览互动</text></view></view>
-          <view class="stat-grid">
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/eye.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.viewCount || 0}}</text>
-              <text class="card-label">浏览数</text>
-            </view>
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/heart.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.collectCount || 0}}</text>
-              <text class="card-label">收藏数</text>
-            </view>
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/share.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.shareCount || 0}}</text>
-              <text class="card-label">分享数</text>
-            </view>
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/search.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.searchCount || 0}}</text>
-              <text class="card-label">搜索数</text>
-            </view>
+          <view class="stat-nums">
+            <view class="stat-num"><text class="card-val">{{statistics.viewCount || 0}}</text><text class="card-label">浏览</text></view>
+            <view class="stat-num"><text class="card-val">{{statistics.collectCount || 0}}</text><text class="card-label">收藏</text></view>
+            <view class="stat-num"><text class="card-val">{{statistics.shareCount || 0}}</text><text class="card-label">分享</text></view>
+            <view class="stat-num"><text class="card-val">{{statistics.searchCount || 0}}</text><text class="card-label">搜索</text></view>
           </view>
-        </view>
-
-        <!-- 消费统计 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">CONSUMPTION</text><text class="mu-cn">消费统计</text></view></view>
           <view class="stat-list">
-            <view class="stat-row">
-              <text class="row-label">总消费</text>
-              <text class="row-value gold">¥{{statistics.totalConsumption || '0.00'}}</text>
-            </view>
-            <view class="stat-row">
-              <text class="row-label">订单数</text>
-              <text class="row-value">{{statistics.orderCount || 0}} 笔</text>
-            </view>
-            <view class="stat-row">
-              <text class="row-label">平均客单价</text>
-              <text class="row-value">¥{{statistics.avgOrderValue || '0.00'}}</text>
-            </view>
+            <view class="stat-row"><text class="row-label">累计消费</text><text class="row-value gold">¥{{statistics.totalConsumption || '0.00'}}</text></view>
+            <view class="stat-row"><text class="row-label">订单</text><text class="row-value">{{statistics.orderCount || 0}} 笔</text></view>
+            <view class="stat-row"><text class="row-label">收藏的藏品</text><text class="row-value">{{statistics.collectionByType.product || 0}} 件</text></view>
+            <view class="stat-row"><text class="row-label">收藏的活动</text><text class="row-value">{{statistics.collectionByType.activity || 0}} 个</text></view>
+            <view class="stat-row"><text class="row-label">收藏的课程</text><text class="row-value">{{statistics.collectionByType.course || 0}} 门</text></view>
+            <view class="stat-row"><text class="row-label">完成课程</text><text class="row-value">{{statistics.courseCount || 0}} 门</text></view>
+            <view class="stat-row"><text class="row-label">获得证书</text><text class="row-value">{{statistics.certificateCount || 0}} 张</text></view>
           </view>
-        </view>
-
-        <!-- 学习记录 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">LEARNING</text><text class="mu-cn">学习记录</text></view></view>
-          <view class="stat-grid">
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/knowledge.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.courseCount || 0}}</text>
-              <text class="card-label">完成课程</text>
-            </view>
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/medal_gold.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.certificateCount || 0}}</text>
-              <text class="card-label">获得证书</text>
-            </view>
-          </view>
-        </view>
-
-        <!-- 收藏分类 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">COLLECTIONS</text><text class="mu-cn">收藏分类</text></view></view>
-          <view class="stat-list">
-            <view class="stat-row">
-              <text class="row-label">藏品</text>
-              <text class="row-value">{{statistics.collectionByType.product || 0}} 件</text>
-            </view>
-            <view class="stat-row">
-              <text class="row-label">活动</text>
-              <text class="row-value">{{statistics.collectionByType.activity || 0}} 个</text>
-            </view>
-            <view class="stat-row">
-              <text class="row-label">课程</text>
-              <text class="row-value">{{statistics.collectionByType.course || 0}} 门</text>
-            </view>
-          </view>
-        </view>
-
-        <!-- 活跃度 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">ACTIVITY</text><text class="mu-cn">活跃度</text></view></view>
-          <view class="stat-list">
-            <view class="stat-row">
-              <text class="row-label">最后活跃</text>
-              <text class="row-value">{{formattedLastActive}}</text>
-            </view>
-          </view>
-        </view>
       </scroll-view>
     </view>
   </view>
@@ -570,10 +492,10 @@
   <view class="ui-pop-mask is-center is-deep level-up-mask" wx:if="{{showLevelUp}}" bindtap="closeLevelUp" catchtouchmove="true">
     <view class="ui-pop-dialog level-up-plate" catchtap="true">
       <view class="level-up-shine"></view>
-      <text class="ui-pop-kicker level-up-overline">LEVEL UP</text>
+      <text class="level-up-overline">等级提升</text>
       <text class="level-up-lv">Lv{{levelUpLevel}}</text>
       <text class="level-up-name">{{levelUpName}}</text>
-      <text class="level-up-hint">新权益已解锁，可在会员码中查看</text>
+      <text class="level-up-hint">新权益已解锁，可在会员等级中查看</text>
       <view class="ui-pop-btn is-primary level-up-btn" bindtap="closeLevelUp" hover-class="tap-press" hover-stay-time="80">继续探索</view>
     </view>
   </view>
@@ -583,7 +505,6 @@
     <view class="ui-pop-dialog birthday-card-plate" catchtap="true">
       <view class="birthday-card-rule" aria-hidden="true"></view>
       <view class="ui-pop-head is-center">
-        <text class="ui-pop-kicker">BIRTHDAY NOTE</text>
         <text class="ui-pop-title">生日快乐</text>
       </view>
       <text class="birthday-card-body" wx:if="{{birthdayGiftInfo.alreadyGranted}}">

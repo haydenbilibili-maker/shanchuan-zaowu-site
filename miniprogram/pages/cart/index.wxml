@@ -300,7 +300,6 @@
     <view class="ui-pop-sheet" catchtap="true" data-close="closeCouponModal" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
-        <text class="ui-pop-kicker">COUPONS</text>
         <text class="ui-pop-title">选择礼券</text>
         <text aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeCouponModal" hover-class="tap-press" hover-stay-time="80">✕</text>
       </view>

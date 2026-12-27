@@ -5,7 +5,6 @@
     <view class="level-header">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head is-center">
-        <text class="ui-pop-kicker">MEMBERSHIP</text>
         <text class="ui-pop-title">会员等级</text>
       </view>
       <view class="ui-pop-close" catchtap="onClose" hover-class="tap-press" hover-stay-time="80" aria-label="关闭">✕</view>
@@ -25,10 +24,8 @@
         <view class="card-sheen" aria-hidden="true"></view>
         <view class="hero-watermark" aria-hidden="true" wx:if="{{specimenEmoji}}">{{specimenEmoji}}</view>
         <view class="hero-body">
-          <text class="hero-overline">CURRENT LEVEL</text>
           <text class="hero-name">{{levelName}}</text>
           <view class="hero-meta-row">
-            <text class="hero-badge">尊享会员</text>
             <text class="hero-growth">成长值 {{growthValue}}</text>
           </view>
 
@@ -53,7 +50,6 @@
       <view class="rail-section">
         <view class="section-label">
           <text class="section-cn">等级体系</text>
-          <text class="section-en">LEVEL PLATES</text>
         </view>
         <scroll-view
           scroll-x

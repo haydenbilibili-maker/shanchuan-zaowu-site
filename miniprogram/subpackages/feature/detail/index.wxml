@@ -641,7 +641,7 @@ module.exports.saveLabel = saveLabel;
         <text class="bar-txt">购物车</text>
         <view class="badge-solid-danger badge-sm bar-badge badge-enter" wx:if="{{cartCount > 0}}">{{cartCount > 99 ? '99+' : cartCount}}</view>
       </view>
-      <!-- 有货：轻量「收藏」；售罄：心愿语义位留给「想要」候补 -->
+      <!-- 有货才出「收藏」；售罄时右侧「到货通知」就是候补，左侧不再放同一动作的「想要」 -->
       <view
         wx:if="{{commerceReady && displayStock > 0}}"
         class="icon-btn {{inFavorite ? 'active' : ''}}"
@@ -652,17 +652,7 @@ module.exports.saveLabel = saveLabel;
         <image class="bar-icon {{inFavorite ? 'wish-on' : ''}}" src="{{inFavorite ? '/assets/icons/star-active.png' : '/assets/icons/star.png'}}" mode="aspectFit"></image>
         <text class="bar-txt">{{inFavorite ? '已藏' : '收藏'}}</text>
       </view>
-      <view
-        wx:elif="{{commerceReady}}"
-        class="icon-btn {{inWishlist ? 'active' : ''}}"
-        bindtap="toggleWishlist"
-        hover-class="tap-press"
-        hover-stay-time="80"
-      >
-        <image class="bar-icon {{inWishlist ? 'wish-on' : ''}}" src="/assets/icons/heart.png" mode="aspectFit"></image>
-        <text class="bar-txt">{{inWishlist ? '已想要' : '想要'}}</text>
-      </view>
-      <view wx:else class="icon-btn" aria-hidden="true">
+      <view wx:elif="{{!commerceReady}}" class="icon-btn" aria-hidden="true">
         <view class="detail-skel-icon skeleton"></view>
         <text class="bar-txt"> </text>
       </view>
@@ -680,7 +670,6 @@ module.exports.saveLabel = saveLabel;
         </view>
       </block>
       <block wx:else>
-        <!-- 主 CTA 用到货通知语义，与左侧心形「想要」区分 -->
         <view class="wishlist-cta {{inWishlist ? 'on' : ''}}" bindtap="toggleWishlist" wx:if="{{displayStock <= 0}}" hover-class="cta-press" hover-stay-time="80">
           <text class="btn-main">{{inWishlist ? '已候补' : '到货通知'}}</text>
           <text class="btn-wish-sub">优先提醒</text>
@@ -732,7 +721,7 @@ module.exports.saveLabel = saveLabel;
           catchtouchstart="on360TouchStart"
           catchtouchmove="on360TouchMove"
           catchtouchend="on360TouchEnd">
-      <view class="ui-pop-head is-center tip-360"><text class="ui-pop-kicker">360° INTERACTIVE</text><text class="ui-pop-title">环视鉴赏</text></view>
+      <view class="ui-pop-head is-center tip-360"><text class="ui-pop-title">环视鉴赏</text></view>
       <view class="spinner-3d"
             style="transform: rotateX({{rotateX}}deg) rotateY({{rotateY}}deg); transition: {{transition}};">
         <!-- 走 imgView 映射：映射值 = 追加 imageMogr2 的 https 链（此前直绑 cloud:// 渲染不出） -->
@@ -818,7 +807,6 @@ module.exports.saveLabel = saveLabel;
     <view class="ui-pop-sheet coupon-panel" catchtap="true" data-close="closeCouponSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
-        <text class="ui-pop-kicker">COUPONS</text>
         <text class="ui-pop-title">礼券</text>
         <view aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeCouponSheet" hover-class="cta-press" hover-stay-time="80">✕</view>
       </view>
@@ -884,7 +872,6 @@ module.exports.saveLabel = saveLabel;
     <view class="ui-pop-sheet" catchtap="true" data-close="closeRefundSheet" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
-        <text class="ui-pop-kicker">REFUND POLICY</text>
         <text class="ui-pop-title">退款说明</text>
       </view>
       <view class="ui-pop-body refund-sheet-body">

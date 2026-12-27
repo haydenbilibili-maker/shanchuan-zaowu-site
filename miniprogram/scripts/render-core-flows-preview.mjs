@@ -781,6 +781,7 @@ const SCENES = [
       onePercentPledgeNote: '山海造物承诺将您在小程序实付金额的1%，经山海造物公益基金捐赠给动植物保护、护林员关爱、国家公园建设、自然环境保护等相关公益组织，感谢您选择与我们同行。年度捐赠报告届时将通过私信转呈于您。' },
     css: 'body * { visibility: hidden !important; } .promise, .promise * { visibility: visible !important; } .promise { position: fixed !important; top: 20px; left: 16px; right: 16px; z-index: 9999; margin: 0 !important; }' },
   { name: 'detail-promise-open', h: 1100, wxml: 'subpackages/feature/detail/index', base: 'detail-promise', data: { ethicsExpanded: true, pledgeExpanded: true } },
+  { name: 'detail-soldout', h: 1624, wxml: 'subpackages/feature/detail/index', base: 'detail', css: 'html, body { height: 1624px; overflow: hidden; } .bottom-bar { bottom: auto !important; top: 1480px; z-index: 999; }', data: { isSinglePage: false, commerceReady: true, engagementReady: true, displayStock: 0, canPayBalance: false, inWishlist: false } },
   { name: 'detail-archive', h: 5600, wxml: 'subpackages/feature/detail/index', base: 'detail', data: {
       product: Object.assign({}, product, { title: '光明女神闪蝶标本', latinName: 'Morpho helena', category: '昆虫纲',
         taxonomy: { kingdom: '动物界', phylum: '节肢动物门', class: '昆虫纲', order: '鳞翅目', family: '蛱蝶科', genus: '闪蝶属' } }),
@@ -1256,8 +1257,8 @@ const SCENES = [
   // 2026-12-27 会员通行码 / 到店亮码（点名重做）：码由真源 qrcodeGen 生成，尺寸、底色、留白从页面 js 现读
   ...(() => {
     const passCss = (file, mask) => {
-      const m = read(join(MP, file)).match(/drawMemberQr\('#\w+', payload, this, (\d+), \{\s*bg: '(#\w+)',\s*fg: '(#\w+)',\s*margin: (\d+)/)
-      const [, size, bg, fg, margin] = m
+      const m = read(join(MP, file)).match(/drawMemberQr\('#\w+', [^,]+, this, (\d+), \{\s*bg: '(#\w+)',\s*fg: '(#\w+)',\s*margin: (\d+)/)
+      const [, size, bg, fg, margin] = m || [0, 200, '#FAF6ED', '#1A1814', 8] // 没写参数时即 qrCanvas.js 的默认值
       const qr = loadCjsModule(join(MP, 'subpackages/business/utils/qrcodeGen.js'))(0, 'M')
       qr.addData(JSON.stringify({ v: 1, token: '0123456789abcdef0123456789abcdef', memberNo: 'MT-8F2A-71C0' }))
       qr.make()
@@ -1267,7 +1268,7 @@ const SCENES = [
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${+margin + c * cell} ${+margin + r * cell}h${cell + 0.5}v${cell + 0.5}h-${cell + 0.5}z`
       const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="${bg}"/><path fill="${fg}" d="${d}"/></svg>`)
       // 右上角画出微信胶囊的位置，看弹层有没有压到它
-      return `.ui-pop-mask.${mask} { display: flex !important; position: fixed; inset: 0; } .pass-qr-canvas { background: url("data:image/svg+xml,${svg}") 0 0 / 100% 100%; }
+      return `.ui-pop-mask.${mask} { display: flex !important; position: fixed; inset: 0; } .pass-qr-canvas, .qr-code-img { background: url("data:image/svg+xml,${svg}") 0 0 / 100% 100%; }
         body::after { content: ''; position: fixed; top: 100px; right: 14px; width: 174px; height: 64px; border-radius: 32px; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35); z-index: 99999; }
         body > * { max-height: 1624px; } html, body { height: 1624px; overflow: hidden; }`
     }
@@ -1275,7 +1276,16 @@ const SCENES = [
     const base = { statusBarHeight: 88, navTop: 176, showQrModal: true, passState: 'ready', passCountdown: 47, memberNo: 'MT-8F2A-71C0', levelName: '星陨·守护者', discountText: '8折', currentLevelPerkItems: perks, passCouponHint: '', statistics: {} }
     const css = passCss('pages/user/index.js', 'qr-mask')
     const wcss = passCss('subpackages/business/components/WalletPanelCoupons/index.js', 'pass-mask')
+    const lv = loadCjsModule(join(MP, 'utils/profileConstants.js')).LEVEL_BENEFITS
+    const popCss = '.ui-pop-mask.statistics-mask, .ui-pop-mask.level-mask { display: flex !important; position: fixed; inset: 0; } html, body { height: 1624px; overflow: hidden; }'
     return [
+      // 2026-12-27 同类问题整改：我的数据 / 会员等级 / 积分兑换码 / 标本师合作底栏 / 售罄底栏
+      { name: 'user-stats', h: 1624, wxml: 'pages/user/index', css: popCss, data: { ...base, showQrModal: false, showStatisticsModal: true,
+        statistics: { viewCount: 326, collectCount: 41, shareCount: 12, searchCount: 58, totalConsumption: '4,440.00', orderCount: 9, avgOrderValue: '493.33', courseCount: 3, certificateCount: 2, collectionByType: { product: 28, activity: 8, course: 5 }, lastActiveText: '今天' } } },
+      { name: 'level-modal', h: 1624, wxml: 'subpackages/plays/components/MemberLevelModal/index', css: popCss, data: { visible: true, level: 3, levelName: '藏家', growthValue: 2680, nextThreshold: 5000, progressWidth: '54%', progressPercent: 54,
+        nextLevelPreview: { name: '守护者', discount: '88折' }, levelBenefits: lv.map((x) => ({ ...x, skinClass: `level-skin-${x.level}` })), selectedLevel: 3, cardSkinClass: 'level-skin-3', cardToneClass: 'skin-tone-dark', sheetStyle: 'height:1380px;max-height:1380px;', bodyStyle: 'height:1230px;' } },
+      { name: 'points-code', h: 1624, wxml: 'subpackages/business/components/WalletPanelPoints/index', css: passCss('subpackages/business/components/WalletPanelPoints/index.js', 'is-center'), data: { loading: false, showQrModal: true, currentTitle: '黄铜书签', currentCode: 'A7F3K2', points: 2680, rewards: [], myRewards: [] } },
+      { name: 'framer', h: 1624, wxml: 'subpackages/business/framer-recruit/index', css: 'html, body { height: 1624px; overflow: hidden; }', data: { headerBlockPx: 0, ctaPadBottom: 16, scrollHeightPx: 1500, benefits: [], steps: [], categoryOptions: [], intentOptions: [], phone: '1', form: {}, submitting: false, submitted: false } },
       { name: 'pass', h: 1624, wxml: 'pages/user/index', data: base, css },
       { name: 'pass-coupon', h: 1624, wxml: 'pages/user/index', data: { ...base, passCouponHint: '请店员核销 ¥50 门店礼券' }, css },
       { name: 'pass-error', h: 1624, wxml: 'pages/user/index', data: { ...base, passState: 'error', passErrorMsg: '会员码暂时无法刷新' }, css },
