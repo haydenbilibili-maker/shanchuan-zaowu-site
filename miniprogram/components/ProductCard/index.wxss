@@ -50,7 +50,7 @@
   align-items: center;
   justify-content: center;
 }
-.p-img-ph-mark { width: 56rpx; height: 44rpx; opacity: 0.32; }
+.p-img-ph-mark { width: 52rpx; height: 52rpx; opacity: 0.32; }
 .tag-new {
   position: absolute; top: 0; left: 0; background: var(--color-primary);
   color: var(--color-bg); font-size: var(--fs-18); padding: 4rpx 12rpx;
