@@ -7,6 +7,8 @@
 import { SHANHAI_PATHS as S, FANGCUN_PATHS as F } from './logoPaths.js'
 
 const p = (d, fill) => `<path d="${d}" fill="${fill}"/>`
+/** 山海造物的标志是一整条镂空轮廓，必须 evenodd，否则空腔会被填实 */
+const pe = (d, fill) => `<path d="${d}" fill="${fill}" fill-rule="evenodd"/>`
 const pin = (fill) => `<circle cx="120" cy="13" r="13" fill="${fill}"/>`
 const at = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`
 
@@ -16,7 +18,7 @@ const SHANHAI = {
   id: 'shanhai',
   name: '山海造物',
   en: "NATURE'S CREATIONS",
-  version: 'VIS 4.2',
+  version: 'VIS 4.2 · 新晶洞',
   slogan: '外素内美',
   role: '线下门店与标本馆。气质是当代自然博物馆：克制、有学识、带一点诗意。',
   // 界面用：深面与其上的强调色
@@ -37,21 +39,21 @@ const SHANHAI = {
     { role: '编号、尺寸', family: 'JetBrains Mono', css: "'JetBrains Mono','SF Mono',Menlo,monospace", weight: 400, sample: 'No. 0386　150×210×80' }
   ],
   logos: [
-    { id: 'horizontal', name: '横版组合', viewBox: '6 28 525.4 144', use: '首选。最小宽 36 mm，再小就改用 S 版图形', render: (c) => p(S.horizontal, c.main) + p(S.horizontalEn, c.sub) },
-    { id: 'vertical', name: '竖版组合', viewBox: '-2 30 204 216', use: '门头侧招、手提袋、方形封面', render: (c) => p(S.vertical, c.main) + p(S.verticalEn, c.sub) },
-    { id: 'mark-l', name: '图形 L', viewBox: '6 28 188 144', use: '30 mm 以上：门头、铜牌、礼盒盖', render: (c) => p(S.markL, c.main) },
-    { id: 'mark-m', name: '图形 M', viewBox: '6 28 188 144', use: '12–30 mm：名片、网页、盲压', render: (c) => p(S.markM, c.main) },
-    { id: 'mark-s', name: '图形 S', viewBox: '6 28 188 144', use: '6–12 mm：封签、图标、刺绣', render: (c) => p(S.markS, c.main) },
-    { id: 'word', name: '字标', viewBox: '219 48 308.4 96', use: '书脊、窄条、页脚', render: (c) => p(S.word, c.main) + p(S.wordEn, c.sub) }
+    { id: 'horizontal', name: '横版组合', viewBox: '20 20 632 200', use: '首选。最小宽 36 mm，再小就改用 S 版图形', render: (c) => pe(S.horizontal, c.main) },
+    { id: 'vertical', name: '竖版组合', viewBox: '-10 18 260 314', use: '门头侧招、手提袋、方形封面', render: (c) => pe(S.vertical, c.main) },
+    { id: 'mark-l', name: '图形 L', viewBox: '20 20 200 200', use: '30 mm 以上：门头、铜牌、礼盒盖', render: (c) => pe(S.markL, c.main) },
+    { id: 'mark-m', name: '图形 M', viewBox: '20 20 200 200', use: '12–30 mm：名片、网页、盲压', render: (c) => pe(S.markM, c.main) },
+    { id: 'mark-s', name: '图形 S', viewBox: '20 20 200 200', use: '12 mm 以下、屏幕上小于 48 px：封签、图标、刺绣', render: (c) => pe(S.markS, c.main) },
+    { id: 'word', name: '字标', viewBox: '256 48 396 132', use: '书脊、窄条、页脚', render: (c) => pe(S.word, c.main) }
   ],
   schemes: [
-    { id: 'ink', name: '正稿', bg: '#FAFAF5', main: '#1A1814', sub: '#6B5A24' },
-    { id: 'reverse', name: '反白', bg: '#1A1814', main: '#FAFAF5', sub: '#C4A76C' },
+    { id: 'ink', name: '正稿', bg: '#FAFAF5', main: '#1A1814', sub: '#1A1814' },
+    { id: 'reverse', name: '反白', bg: '#1A1814', main: '#FAFAF5', sub: '#FAFAF5' },
     { id: 'brass', name: '黄铜', bg: '#1A1814', main: '#C4A76C', sub: '#C4A76C' },
     { id: 'seal', name: '钤印', bg: '#FAFAF5', main: '#9E3B2E', sub: '#9E3B2E' }
   ],
   rules: [
-    ['安全区', '四周至少留出三分之一个石头高，区内不放其他元素。'],
+    ['安全区', '四周至少留出标志直径的三分之一，区内不放其他元素。'],
     ['空腔', '空腔永远露出底色，不填色、不叠图。'],
     ['一物一版', '一件物料只用一个颜色版本；照片上只用正稿或反白。'],
     ['吉祥物', '统一用黑马「马上有」，展示、交互、包装都只用它。鳌小山保留概念，现有形象暂不启用。吉祥物不替代主标。']

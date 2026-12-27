@@ -149,7 +149,7 @@ const ATLAS_SPECIES = [
   {
     id: '012',
     no: '012',
-    nameZh: '金斑蝶',
+    nameZh: '黑脉金斑蝶',
     nameLatin: 'Danaus plexippus',
     category: '昆虫',
     rarity: 'common',
@@ -157,24 +157,26 @@ const ATLAS_SPECIES = [
     habit: '以萝藦科为寄主，成虫作长距离迁徙',
     collectHint: '拍照识别，或收藏馆内对应藏品',
     seriesIds: ['overwinter'],
-    aliases: ['金斑蝶', '黑脉金斑蝶', 'Danaus plexippus', 'monarch'],
+    aliases: ['黑脉金斑蝶', '君主斑蝶', '帝王蝶', 'Danaus plexippus', 'monarch'],
+    // 金斑蝶是另一种（Danaus chrysippus），名字被本条包含，不能算作命中
+    notNames: ['金斑蝶'],
     essay:
       '橙色不是为了被注意，是为了在很长的路上还被认出来。翅脉把颜色分成一块一块，像迁徙时记下的站名。有些个体会飞过整个冬天还没到的地方。'
   },
   {
     id: '017',
     no: '017',
-    nameZh: '雅灰蝶',
+    nameZh: '琉璃灰蝶',
     nameLatin: 'Celastrina argiolus',
     category: '昆虫',
     rarity: 'common',
     origin: '古北界林缘与庭园',
-    habit: '霜降之后更常停在枯叶与墙根，翅背拟态树皮',
+    habit: '幼虫吃多种植物的花和嫩果，常有蚂蚁来访；翅背灰白，散布小黑点',
     collectHint: '拍照识别；霜降前后在馆中更容易被看见',
     seriesIds: ['frost'],
-    aliases: ['雅灰蝶', '霍氏灰蝶', 'Celastrina argiolus', '灰蝶'],
+    aliases: ['琉璃灰蝶', 'Celastrina argiolus'],
     essay:
-      '霜降之后，安静的颜色会落在枯叶上。这种灰蝶翅膀背面像树皮，正面却是很浅的蓝。十月末的清晨，露水重的时候，能看见它在墙边收着翅膀。'
+      '霜降前后，安静的颜色会落在枯叶上。这种灰蝶合起翅膀，是灰白底上撒着小黑点，张开来却是很浅的蓝。十月末的清晨，露水重的时候，能看见它在墙边收着翅膀。'
   },
   {
     id: '018',
@@ -239,18 +241,18 @@ const ATLAS_SPECIES = [
   {
     id: '023',
     no: '023',
-    nameZh: '血漪蛱蝶',
+    nameZh: '红锯蛱蝶',
     nameLatin: 'Cethosia biblis',
     category: '昆虫',
     rarity: 'rare',
     origin: '东南亚至中国南部林缘',
-    habit: '翅表朱红由外缘向内晕开；霜降前后飞得更慢',
+    habit: '幼虫取食西番莲科植物，体内留有毒素；翅表橙红，黑色外缘嵌白色齿纹',
     collectHint: '霜降当日到店，才会被写进这一页',
     seriesIds: ['frost'],
     season: 'frost',
-    aliases: ['血漪蛱蝶', '红锯蛱蝶', 'Cethosia biblis', '血斑蛱蝶'],
+    aliases: ['红锯蛱蝶', 'Cethosia biblis'],
     essay:
-      '十月的颜色，到它这里最深。红色不是夺目的那种，是从翅尖慢慢漫进去的。霜降前后，这种蝴蝶才安静下来，可以被慢慢看见。'
+      '十月的颜色，到它这里最深。翅面是一整片橙红，外缘镶着黑边，边上排着一圈白色的齿纹。霜降前后，这种蝴蝶才安静下来，可以被慢慢看见。'
   },
   {
     id: '028',
@@ -482,7 +484,7 @@ const ATLAS_SPECIES = [
   {
     id: '013',
     no: '013',
-    nameZh: '双尾褐凤蝶',
+    nameZh: '三尾褐凤蝶',
     nameLatin: 'Bhutanitis thaidina',
     category: '昆虫',
     rarity: 'legendary',
@@ -490,9 +492,9 @@ const ATLAS_SPECIES = [
     habit: '飞行缓慢，栖于高海拔林缘，幼虫取食马兜铃属植物',
     collectHint: '拍照识别',
     seriesIds: ['swallowtail'],
-    aliases: ['双尾褐凤蝶', 'Bhutanitis thaidina', '双尾凤蝶', '褐凤蝶', 'Bhutanitis'],
+    aliases: ['三尾褐凤蝶', '三尾凤蝶', 'Bhutanitis thaidina'],
     essay:
-      '黑褐的翅上画着一道道淡黄的细纹，后翅拖着两条长短不一的尾突，靠近臀角处有一抹红与蓝。它只生活在中国的高山上，被列为国家二级保护动物。这里只做记录，不作收藏与买卖。'
+      '黑褐的翅上画着一道道淡黄的细纹，后翅拖着三条长短不一的尾突，靠近臀角处有一抹红与蓝。它只生活在中国的高山上，被列为国家二级保护动物。这里只做记录，不作收藏与买卖。'
   },
   {
     id: '014',
@@ -1558,7 +1560,7 @@ const ATLAS_SPECIES = [
     seriesIds: ['wings'],
     aliases: ['白带锯蛱蝶', '锯蛱蝶', 'Leopard Lacewing', 'Cethosia cyane'],
     essay:
-      '翅缘一圈细密的锯齿，像被剪刀仔细修过。前翅的白带横在橙红与黑之间，把颜色分成了两半。它和血漪蛱蝶是近亲，花纹却是另一种安排。'
+      '翅缘一圈细密的锯齿，像被剪刀仔细修过。前翅的白带横在橙红与黑之间，把颜色分成了两半。它和红锯蛱蝶是近亲，花纹却是另一种安排。'
   },
   {
     id: '096',
@@ -2748,7 +2750,7 @@ const ATLAS_SPECIES = [
   {
     id: '175',
     no: '175',
-    nameZh: '笋螺',
+    nameZh: '笋锥螺',
     nameLatin: 'Turritella terebra',
     category: '海洋',
     rarity: 'common',
@@ -2756,7 +2758,7 @@ const ATLAS_SPECIES = [
     habit: '壳呈细长塔形，螺层多达二十层以上，滤食为生',
     collectHint: '收藏馆内对应藏品后自动落入',
     seriesIds: ['shellroad'],
-    aliases: ['笋螺', '锥螺', '塔螺', 'Screw Shell', 'Turritella terebra'],
+    aliases: ['笋锥螺', '锥螺', 'Screw Shell', 'Turritella terebra'],
     essay:
       '壳细长，一层一层盘上去，像一根剥了皮的笋，又像一座塔。数一数，螺层有二十多圈。它不太爬动，把自己埋在泥沙里，滤着海水过日子。'
   },
@@ -3161,7 +3163,9 @@ function matchSpeciesByNames(names) {
   let bestScore = 0
   ATLAS_SPECIES.forEach((sp) => {
     const aliases = (sp.aliases || []).map(normalizeName)
+    const notNames = (sp.notNames || []).map(normalizeName)
     list.forEach((n) => {
+      if (notNames.indexOf(n) !== -1) return
       aliases.forEach((a) => {
         if (!n || !a) return
         let score = 0

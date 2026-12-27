@@ -252,7 +252,7 @@ function bivalve(o = {}) {
   return s
 }
 
-/** 塔螺：mitre 笔螺 / turret 笋螺 / wentle 梯螺 / olive 榧螺 / strombus 凤螺 */
+/** 塔螺：mitre 笔螺 / turret 锥螺 / wentle 梯螺 / olive 榧螺 / strombus 凤螺 */
 function spire(o = {}) {
   let s = ''
   const k = o.k

@@ -2,7 +2,7 @@
 """Render and check WeChat miniapp iOS icons + splash.
 
 Source artwork: miniapp/ios/artwork/icon.html and splash.html
-(seal geometry from docs/品牌专项/vis3/seal-standard-brass.svg).
+(logo geometry from docs/品牌专项/标志_新晶洞/geode-*.svg).
 
 Usage:
   python3 miniprogram/scripts/render-ios-app-assets.py
@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -38,6 +39,7 @@ ICON_SIZES = {
 
 SPLASH_SIZE = (1125, 2436)
 CHROME_CANDIDATES = [
+    os.environ.get("CHROME_PATH", ""),
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
 ]
@@ -45,7 +47,7 @@ CHROME_CANDIDATES = [
 
 def chrome_bin() -> str:
     for path in CHROME_CANDIDATES:
-        if Path(path).is_file():
+        if path and Path(path).is_file():
             return path
     raise SystemExit("需要本机 Google Chrome 才能重绘图标。已提交的 PNG 可用 --check 校验。")
 

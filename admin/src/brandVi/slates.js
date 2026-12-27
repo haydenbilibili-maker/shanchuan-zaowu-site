@@ -43,7 +43,7 @@ export const SLATE_DEFAULTS = {
   }
 }
 
-const path = (d, fill, tf = '') => `<path d="${d}" fill="${fill}"${tf ? ` transform="${tf}"` : ''}/>`
+const path = (d, fill, tf = '') => `<path d="${d}" fill="${fill}" fill-rule="evenodd"${tf ? ` transform="${tf}"` : ''}/>`
 const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`
 
 /** 粗略文字宽：全角 1em，半角约 0.56em；只用于超长时自动缩字 */
@@ -110,8 +110,8 @@ function fangcunSlate(type, f, c) {
   }
 }
 
-const shMark = (x, y, w, c, d = S.markL) => path(d, c, `translate(${x} ${y}) scale(${w / 174}) translate(-13 -33)`)
-const shLock = (c, sub) => `<g transform="translate(86 262) scale(.8) translate(-13 -33)">${path(S.horizontal, c)}${path(S.horizontalEn, sub)}</g>`
+const shMark = (x, y, w, c, d = S.markL) => path(d, c, `translate(${x} ${y}) scale(${w / 188}) translate(-26 -26)`)
+const shLock = (c) => path(S.horizontal, c, 'translate(86 254) scale(.7) translate(-26 -26)')
 /** 主标的外轮廓（第一段子路径）：合上的石头，只用在下播板 */
 const STONE = S.markL.slice(0, S.markL.indexOf('Z') + 1)
 
@@ -121,30 +121,30 @@ function shanhaiSlate(type, f, c) {
   const head = (tx, sub) => [...text(f.title, 84, 720, 200, { fill: tx, font: 'serif', weight: 600, lh: 1.24, max: 840 }), ...text(f.sub, 90, 850, 50, { fill: sub, weight: 500, max: 830 })]
   if (type === 'live-open') {
     return {
-      art: rect(0, 0, SLATE_W, SLATE_H, K) + shLock(B, B) + rect(90, 930, 830, 3, B) + shMark(330, 1320, 1010, B) + seal(894, 918),
+      art: rect(0, 0, SLATE_W, SLATE_H, K) + shLock(B) + rect(90, 930, 830, 3, B) + shMark(330, 1320, 1010, B) + seal(894, 918),
       text: [...head(P, B), ...text(f.time, 86, 1190, 150, { fill: P, font: 'serif', weight: 600, max: 830 })]
     }
   }
   if (type === 'live-break') {
     return {
-      art: rect(0, 0, SLATE_W, SLATE_H, P) + shLock(K, D) + rect(90, 930, 830, 3, K) + shMark(330, 1320, 1010, K) + seal(894, 918),
+      art: rect(0, 0, SLATE_W, SLATE_H, P) + shLock(K) + rect(90, 930, 830, 3, K) + shMark(330, 1320, 1010, K) + seal(894, 918),
       text: [...head(K, D), ...text(f.time, 86, 1180, 110, { fill: K, font: 'serif', weight: 600, max: 830 })]
     }
   }
   if (type === 'live-close') {
     return {
-      art: rect(0, 0, SLATE_W, SLATE_H, K) + shLock(B, B) + rect(90, 930, 830, 3, B) + shMark(330, 1320, 1010, B, STONE) + seal(894, 918),
+      art: rect(0, 0, SLATE_W, SLATE_H, K) + shLock(B) + rect(90, 930, 830, 3, B) + shMark(330, 1320, 1010, B, STONE) + seal(894, 918),
       text: [...text(f.title, 84, 720, 200, { fill: P, font: 'serif', weight: 600, lh: 1.24, max: 840 }), ...text(f.sub, 90, 1040, 50, { fill: B, weight: 500, max: 830 }), ...text(f.time, 86, 1200, 120, { fill: P, font: 'serif', weight: 600, max: 830 })]
     }
   }
   if (type === 'clip-open') {
     return {
-      art: rect(0, 0, SLATE_W, SLATE_H, K) + shMark(-120, 250, 960, B) + rect(90, 1040, 830, 3, B) + seal(894, 1028),
+      art: rect(0, 0, SLATE_W, SLATE_H, K) + shMark(-60, 210, 760, B) + rect(90, 1040, 830, 3, B) + seal(894, 1028),
       text: [...text(f.kicker, 90, 1120, 44, { fill: B, weight: 500, max: 760 }), ...text(f.title, 84, 1290, 140, { fill: P, font: 'serif', weight: 600, lh: 1.22, max: 840 })]
     }
   }
   return {
-    art: rect(0, 0, SLATE_W, SLATE_H, P) + shMark(270, 330, 540, K) + rect(90, 1120, 830, 3, K) + seal(894, 1108),
+    art: rect(0, 0, SLATE_W, SLATE_H, P) + shMark(330, 300, 420, K) + rect(90, 1120, 830, 3, K) + seal(894, 1108),
     text: [...text(f.title, 84, 970, 180, { fill: K, font: 'serif', weight: 600, max: 840 }), ...text(f.sub, 90, 1220, 50, { fill: K, weight: 500, max: 830 }), ...text(f.time, 90, 1320, 50, { fill: D, weight: 500, max: 830 })]
   }
 }

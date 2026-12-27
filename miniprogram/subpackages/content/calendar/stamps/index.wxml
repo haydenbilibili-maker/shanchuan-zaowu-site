@@ -106,7 +106,7 @@
     </view>
     <view class="sheet-foot">
       <text class="foot-tx">{{page.full ? '这个月一天不落，钤一枚「月满」。' : '山海造物 · 博物日历集章册'}}</text>
-      <image class="foot-seal {{page.full ? 'is-full' : ''}}" src="/subpackages/content/calendar/assets/seal-cinnabar.png" mode="aspectFit" aria-label="方寸篆印" />
+      <image class="foot-seal {{page.full ? 'is-full' : ''}}" src="/subpackages/content/calendar/assets/seal-cinnabar.png" mode="aspectFit" aria-label="山海造物印章" />
     </view>
     <text class="demo-mark" wx:if="{{preview}}">示 例</text>
   </view>

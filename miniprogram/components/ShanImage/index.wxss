@@ -31,8 +31,8 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 56rpx;
-  height: 44rpx;
+  width: 52rpx;
+  height: 52rpx;
   opacity: 0.32;
 }
 @media (prefers-reduced-motion: reduce) {

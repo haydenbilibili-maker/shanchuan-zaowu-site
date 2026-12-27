@@ -40,7 +40,7 @@ const A = {
   '0512': bf.pie({ fore: 'round', s: 0.9, veins: [7, 6], dark: [{ w: 'fore', k: 'margin', f: 0.86, gap: 2.6 }], spots: [{ w: 'fore', n: 2, from: 0.3, to: 0.4, r: 1.6, k: 0.6 }] }),
   '0514': L({ fore: 'rounded', hind: 'longtail', s: 0.9, dark: [{ w: 'fore', k: 'margin', f: 0.82, gap: 2.4 }], spots: [{ w: 'hind', n: 4, from: 0.25, to: 0.5, r: 1.4, k: 0.84 }] }),
   '0515': bf.pap({ dark: [{ w: 'fore', k: 'all', gap: 1.5 }, { w: 'hind', k: 'all', gap: 1.5 }], eyes: [{ x: 50, y: 85, r: 2.4 }], spots: [{ w: 'hind', n: 5, from: 0.28, to: 0.6, r: 1, k: 0.86 }] }),
-  '0517': L({ fore: 'point', hind: 'twotail', dark: [{ w: 'fore', k: 'band', a: 8, b: 14, dir: [-1, -0.2] }, { w: 'fore', k: 'band', a: 24, b: 30, dir: [-1, -0.2] }, { w: 'hind', k: 'margin', f: 0.7 }] }),
+  '0517': L({ fore: 'point', hind: 'threetail', dark: [{ w: 'fore', k: 'band', a: 8, b: 14, dir: [-1, -0.2] }, { w: 'fore', k: 'band', a: 24, b: 30, dir: [-1, -0.2] }, { w: 'hind', k: 'margin', f: 0.7 }] }),
   '0519': L({ fore: 'falcate', hind: 'twotail', dark: [{ w: 'fore', k: 'margin', f: 0.72 }, { w: 'hind', k: 'margin', f: 0.78 }] }),
   '0523': bf.nym({ s: 1.04, dark: [{ w: 'fore', k: 'base', x: 38 }, { w: 'hind', k: 'base', x: 40 }], spots: [{ w: 'fore', n: 6, from: 0.2, to: 0.7, r: 1.3, k: 0.7 }, { w: 'hind', n: 4, from: 0.3, to: 0.6, r: 1.3, k: 0.78 }] }),
   '0525': bf.nym({ dark: [{ w: 'fore', k: 'apex', x: 28 }], spots: [{ w: 'fore', n: 5, from: 0.2, to: 0.45, r: 1.2, k: 0.84 }, { w: 'hind', n: 5, from: 0.3, to: 0.62, r: 1.2, k: 0.82 }] }),
