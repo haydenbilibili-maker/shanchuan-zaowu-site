@@ -483,7 +483,7 @@ async function runGoldCardChecks (mod, srcs) {
   if (load.length < 50) return out.concat(['[金卡] 找不到 loadOfflineStats 函数体（锚点失效）'])
   if (!/sumOfflineByStore\(storeLedger\.sumMonthOffline/.test(load) || /sumMonthOffline\(storeLedger\.FINANCE_STORE_ID\)/.test(load)) out.push('[金卡] loadOfflineStats 退回只统计主店（山川）')
   if (!/'stats\.offlineSplitText':\s*summary\.splitText/.test(load)) out.push('[金卡] loadOfflineStats 未写入各店拆分 stats.offlineSplitText')
-  const stats = srcs.managerPage.slice(srcs.managerPage.indexOf('async loadStats(offlineTotal = 0)'), srcs.managerPage.indexOf('async loadStats(offlineTotal = 0)') + 3000)
+  const stats = srcs.managerPage.slice(srcs.managerPage.indexOf('async loadStats(offlineInput = 0)'), srcs.managerPage.indexOf('async loadStats(offlineInput = 0)') + 3000)
   if (!/sumOfflineByStore\(storeLedger\.sumMonthOffline, prevYm\)/.test(stats)) out.push('[金卡] 上月对比仍只算主店（环比会拿两店本月比一店上月）')
   if (!/stats\.offlineSplitText/.test(srcs.managerWxml)) out.push('[金卡] 店长首页 wxml 未展示各店拆分')
   return out

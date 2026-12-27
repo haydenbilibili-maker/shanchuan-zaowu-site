@@ -90,9 +90,10 @@
     <view
       class="hub-row"
       wx:for="{{hubFound}}"
-      wx:key="id"
+      wx:key="key"
       bindtap="onHubFav"
       data-id="{{item.id}}"
+      data-child="{{item.child}}"
       hover-class="tap-press"
       hover-stay-time="80"
     >
@@ -104,7 +105,8 @@
     <view class="hub-found-empty" wx:if="{{!hubFound.length}}"><text>没找到「{{hubQuery}}」，换个说法试试</text></view>
   </view>
 
-  <!-- 状态条（2026-11-22 屏效）：左 = 待处理计数（清零时盖「清」印），右 = 信息流跑马灯；一行说完「有没有要处理的 + 最新动态」 -->
+  <!-- 状态条：左 = 待处理（读取中 / 有几项 / 没读到 / 全部处理完盖印），右 = 直播中这类不在待办里的动态。
+       2026-12-27：原跑马灯把待办又滚一遍，改为只说一次；没读到时明说并可重试，不再误盖「已全部处理」 -->
   <view class="hub-status {{hubTodo.items.length ? 'is-hot' : ''}}" wx:if="{{hubTodo.any || opsInfoFeed.length}}">
     <view class="hub-status-row">
     <view class="hub-status-todo {{hubTodo.items.length ? 'has' : ''}}" wx:if="{{hubTodo.any}}">
@@ -112,102 +114,60 @@
         <text class="hub-status-k">待处理</text>
         <text class="hub-badge">{{hubTodo.totalText}}</text>
       </block>
-      <block wx:else>
+      <text class="hub-status-k is-clear" wx:elif="{{hubTodo.waiting}}">正在读取待办</text>
+      <block wx:elif="{{hubTodo.clear}}">
         <!-- 小惊喜（2026-10-18）：待处理清零时盖一方小朱印；2026-12-07 印面由「清」字改为「处理完成」图标 -->
         <view class="hub-clear-seal" aria-hidden="true"><image class="hub-clear-seal-icon" src="/subpackages/manager/assets/icons/hub-clear.png" mode="aspectFit" /></view>
         <text class="hub-status-k is-clear">已全部处理</text>
       </block>
     </view>
-    <!-- 信息流跑马灯：仅有待办/异常时展示 -->
+    <view class="hub-status-retry" wx:if="{{hubTodo.failed && !hubTodo.waiting}}" bindtap="retryHubTodo" hover-class="tap-press" hover-stay-time="80">{{hubTodo.failed}} 项没读到 · 重试</view>
+    <!-- 信息流：只放待处理条里没有的动态（直播中），静止不滚 -->
     <view class="ops-info-feed ops-info-feed--status" wx:if="{{opsInfoFeed.length}}">
-      <view class="ops-info-feed-viewport">
-        <view
-          class="ops-info-feed-track {{opsInfoFeedAnimSec ? 'is-marquee' : ''}}"
-          style="{{opsInfoFeedAnimStyle}}"
-        >
-          <view
-            class="ops-info-feed-segment"
-            wx:for="{{opsInfoFeedSets}}"
-            wx:for-item="seg"
-            wx:for-index="segIdx"
-            wx:key="segIdx"
-          >
-            <view
-              class="ops-info-feed-chip"
-              wx:for="{{seg}}"
-              wx:key="id"
-              bindtap="goOpsSignal"
-              data-target="{{item.target}}"
-              hover-class="ops-signal-press"
-              hover-stay-time="80"
-            >
-              <view class="signal-light {{item.lamp}}"></view>
-              <text class="ops-info-feed-text">{{item.text}}</text>
-            </view>
-          </view>
-        </view>
+      <view
+        class="ops-info-feed-chip"
+        wx:for="{{opsInfoFeed}}"
+        wx:key="id"
+        bindtap="goOpsSignal"
+        data-target="{{item.target}}"
+        hover-class="ops-signal-press"
+        hover-stay-time="80"
+      >
+        <view class="signal-light {{item.lamp}}"></view>
+        <text class="ops-info-feed-text">{{item.text}}</text>
       </view>
     </view>
-    </view>
-    <!-- 商品评价提醒（2026-11-25）：来一条「收到用户商品评价」的工作信息就亮一行；点直达评价页回复。
-         与待处理横条里的「评价待回」同源（同读 commentNoticeUnread），语音播报见 workNoticeCatalog 的 comment 类型。 -->
-    <view
-      class="hub-comment-notice"
-      wx:if="{{commentNoticeUnread > 0}}"
-      bindtap="switchTab"
-      data-idx="17"
-      data-title="用户评价"
-      hover-class="tap-press"
-      hover-stay-time="80"
-      aria-role="button"
-      aria-label="收到 {{commentNoticeUnread}} 条商品评价，点此回复"
-    >
-      <view class="hub-comment-notice-lamp"></view>
-      <view class="hub-comment-notice-main">
-        <text class="hub-comment-notice-t">收到 {{commentNoticeUnread}} 条商品评价</text>
-        <text class="hub-comment-notice-s">记得及时回复 · 顾客在等馆员回信</text>
-      </view>
-      <text class="hub-comment-notice-go">去回复 ›</text>
     </view>
 
-    <!-- 待处理横条（2026-10-01 待办优先）：带角标入口的计数都汇总成一排红色数字（hubNav.HUB_TODOS，check:hub-entries 守），点按直达原入口；
-         2026-11-22 屏效：标题与合计并进上方状态条，这里只剩一排签；清零时不再单占一张卡 -->
+    <!-- 待处理横条（2026-10-01 待办优先）：带角标入口的计数都汇总成红色数字（hubNav.HUB_TODOS，check:hub-entries 守），点按直达原入口；
+         2026-12-27：折行铺开，不再藏在横滑里；评价待回也在这里，不另起一行 -->
     <view class="hub-todo" wx:if="{{hubTodo.items.length}}">
-      <scroll-view class="hub-todo-strip" scroll-x enhanced show-scrollbar="{{false}}">
-        <view
-          class="hub-todo-chip"
-          wx:for="{{hubTodo.items}}"
-          wx:key="id"
-          bindtap="onHubTodo"
-          data-id="{{item.id}}"
-          hover-class="tap-press"
-          hover-stay-time="80"
-        >
-          <text class="hub-todo-label">{{item.label}}</text>
-          <text class="hub-badge">{{item.count}}</text>
-        </view>
-      </scroll-view>
+      <view
+        class="hub-todo-chip"
+        wx:for="{{hubTodo.items}}"
+        wx:key="id"
+        bindtap="onHubTodo"
+        data-id="{{item.id}}"
+        hover-class="tap-press"
+        hover-stay-time="80"
+      >
+        <text class="hub-todo-label">{{item.label}}</text>
+        <text class="hub-badge">{{item.count}}</text>
+      </view>
     </view>
   </view>
 
-  <!-- 核心指标卡片 (金卡) -->
+  <!-- 本月营收：版面收敛成一张素底卡，首屏唯一的实心金留给扫码按钮 -->
   <view class="kpi-card gold-card" wx:if="{{menu.dashboardKpi}}">
      <view class="card-row top">
-       <view class="card-titles">
-         <text class="card-eyebrow">GMV · THIS MONTH</text>
-         <text class="card-label">本月营收</text>
-       </view>
-       <image class="card-icon-img" src="/assets/icons/medal_gold.png" mode="aspectFit" />
+       <text class="card-label">本月营收</text>
+       <text class="kpi-error-retry" wx:if="{{stats.error}}" catchtap="retryHubStats">{{stats.ready ? '没刷新成功 · 重试' : '没读到 · 重试'}}</text>
      </view>
-     <view wx:if="{{analyticsError}}" class="kpi-error-row">
-       <text class="kpi-error-text">经营数据未能刷新：{{analyticsError}}</text>
-       <text class="kpi-error-retry" catchtap="loadAnalyticsDashboard">重试</text>
-     </view>
-     <text class="card-value-lg">¥{{stats.displayGrand || '0'}}</text>
+     <text class="card-value-lg">{{stats.ready ? '¥' + stats.displayGrand : '—'}}</text>
      <view class="card-row bottom">
-        <view class="sub-metric"><text class="lbl">小程序｜GMV</text><text class="val">¥{{stats.onlineTotal}}</text></view>
+        <view class="sub-metric"><text class="lbl">小程序</text><text class="val">{{stats.ready ? '¥' + stats.onlineTotal : '—'}}</text></view>
         <view class="v-line"></view>
-        <view class="sub-metric"><text class="lbl">门店｜账本</text><text class="val">¥{{stats.offlineTotal}}</text><text class="split" wx:if="{{stats.offlineSplitText}}">{{stats.offlineSplitText}}</text></view>
+        <view class="sub-metric"><text class="lbl">门店账本</text><text class="val">{{stats.ready ? '¥' + stats.offlineTotal : '—'}}</text><text class="split" wx:if="{{stats.offlineSplitText}}">{{stats.offlineSplitText}}</text></view>
      </view>
   </view>
 
@@ -217,8 +177,6 @@
       <view class="ops-signal-title-row">
         <text class="ops-signal-title">经营信号</text>
         <view class="signal-light {{opsSignalSummary.worstLamp}}" wx:if="{{!opsSignalExpanded}}"></view>
-        <!-- 收起态一行说完（2026-11-22 屏效）：逐条信号已在顶部状态条滚动，这里只报「几项待关注 / 全部健康」，点「展开」看分区 -->
-        <text class="ops-signal-inline {{opsSignalSummary.attentionCount ? '' : 'is-ok'}}" wx:if="{{!opsSignalExpanded}}">{{opsSignalSummary.attentionCount ? opsSignalSummary.label : '全部健康'}}</text>
       </view>
       <view class="ops-signal-top-actions">
         <text
@@ -658,11 +616,6 @@
         </view>
         <text class="so-go">进入 ›</text>
       </view>
-      <view class="so-tags">
-        <text class="so-tag">问经营</text>
-        <text class="so-tag">一键巡检</text>
-        <text class="so-tag">团队备忘</text>
-      </view>
     </view>
 
     <!-- 数据图表：渠道占比 + 本月订单（并排，避免半空行） -->
@@ -676,8 +629,7 @@
           </view>
        </view>
        <view class="chart-empty" wx:else>
-          <text>暂无本月营收</text>
-          <text class="chart-empty-hint">账本或订单入账后显示占比</text>
+          <text>{{stats.ready ? '暂无本月营收' : (stats.error ? '没读到' : '读取中')}}</text>
        </view>
     </view>
 
@@ -698,7 +650,7 @@
                 <text class="kpi-mini-v">{{stats.visitCountFmt}}</text>
              </view>
           </view>
-          <text class="week-split-hint" wx:if="{{stats.ordersEmpty}}">本月尚无已支付线上单</text>
+          <text class="week-split-hint" wx:if="{{stats.ready && stats.ordersEmpty}}">本月尚无已支付线上单</text>
        </view>
     </view>
 
@@ -736,18 +688,18 @@
           </block>
        </view>
        <view class="chart-empty trend-empty" wx:else>
-          <text>{{trendMeta.error ? '趋势加载失败' : '近 7 日暂无入账'}}</text>
-          <text class="chart-empty-hint">下拉刷新重试</text>
+          <text>{{!trendMeta.ready ? '读取中' : (trendMeta.error ? '趋势没读到' : '近 7 日暂无入账')}}</text>
+          <view hover-class="tap-press" hover-stay-time="80" class="dash-retry" wx:if="{{trendMeta.error}}" catchtap="retryHubStats">重试</view>
        </view>
        <view class="trend-legend" wx:if="{{!trendMeta.empty}}">
-          <view class="legend-row"><view class="dot gold"></view><text>小程序GMV</text></view>
-          <view class="legend-row"><view class="dot forest"></view><text>门店账本</text></view>
+          <view class="legend-row"><view class="dot gold"></view><text>小程序 ¥{{trendMeta.weekOnlineFmt}}</text></view>
+          <view class="legend-row"><view class="dot forest"></view><text>门店 ¥{{trendMeta.weekOfflineFmt}}</text></view>
           <text class="trend-week-sum">近7日 ¥{{trendMeta.weekTotalFmt}}</text>
        </view>
     </view>
 
-    <!-- 库存速览 + 近7日渠道拆分 -->
-    <view class="grid-item" wx:if="{{menu.dashboardKpi && menu.products}}">
+    <!-- 库存速览（近 7 日的线上 / 门店拆分已并进趋势图图例） -->
+    <view class="grid-item full-width" wx:if="{{menu.dashboardKpi && menu.products}}">
        <view class="panel-title-row">
           <view class="panel-title flat"><text class="panel-en">STOCK</text><text class="panel-cn">库存</text></view>
           <view class="stock-signal-wrap" wx:if="{{opsSignals.stock}}">
@@ -779,35 +731,10 @@
        </view>
        <view class="chart-empty" wx:elif="{{dashStock.error}}">
           <text>库存加载失败</text>
-          <text class="chart-empty-hint">点此重试或下拉刷新</text>
           <view hover-class="tap-press" hover-stay-time="80" class="dash-retry" catchtap="loadDashboardStock">重试</view>
        </view>
        <view class="chart-empty" wx:else>
           <text>{{dashStock.loading ? '统计中…' : '暂无库存数据'}}</text>
-       </view>
-    </view>
-
-    <view class="grid-item {{menu.products ? '' : 'full-width'}}" wx:if="{{menu.dashboardKpi}}">
-       <view class="panel-title"><text class="panel-en">WEEK</text><text class="panel-cn">近 7 日</text></view>
-       <view class="week-split" wx:if="{{!trendMeta.empty}}">
-          <view class="week-split-row">
-             <text class="week-split-l">线上（小程序）</text>
-             <text class="week-split-v">¥{{trendMeta.weekOnlineFmt}}</text>
-          </view>
-          <view class="week-share-track">
-             <view class="week-share-fill gold" style="{{trendMeta.weekOnlineBar}}"></view>
-          </view>
-          <view class="week-split-row">
-             <text class="week-split-l">门店（账本）</text>
-             <text class="week-split-v">¥{{trendMeta.weekOfflineFmt}}</text>
-          </view>
-          <view class="week-share-track">
-             <view class="week-share-fill forest" style="{{trendMeta.weekOfflineBar}}"></view>
-          </view>
-          <text class="week-split-hint">线上 = 小程序已付 GMV · 门店 = 账本净额（不含小程序订单）</text>
-       </view>
-       <view class="chart-empty" wx:else>
-          <text>近 7 日暂无拆分</text>
        </view>
     </view>
 

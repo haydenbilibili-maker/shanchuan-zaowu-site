@@ -1,7 +1,11 @@
 <view class="page-boot" wx:if="{{!ready}}">
   <text class="boot-en">LEAVE</text>
   <text class="boot-cn">请假申请</text>
-  <text class="boot-hint">校验权限中…</text>
+  <block wx:if="{{bootError}}">
+    <text class="boot-hint">{{bootError}}</text>
+    <view class="btn-outline boot-retry" hover-class="btn-outline-press" hover-stay-time="100" bindtap="retryBoot">重试</view>
+  </block>
+  <text class="boot-hint" wx:else>校验权限中…</text>
 </view>
 
 <view class="container" wx:elif="{{ready}}">
@@ -59,7 +63,7 @@
       </view>
       <block wx:if="{{span}}">
         <text class="duration-range">{{span.rangeText}} · 合计 {{durationPreview}}</text>
-        <text class="duration-note">天数按每天 09:00–18:00 折算，仅供参考；记录与审批以时长为准</text>
+        <text class="duration-note">按每天 09:00 到 18:00 折算，审批以时长为准</text>
         <view class="span-strip">
           <view class="span-cell fill-{{item.fill}} {{item.weekend ? 'is-weekend' : ''}}" wx:for="{{span.cells}}" wx:key="key">
             <text class="span-dow">{{item.dow}}</text>
@@ -78,7 +82,7 @@
     </view>
 
     <view class="btn-primary {{submitting ? 'disabled' : ''}}" hover-class="btn-primary-press" hover-stay-time="100" bindtap="submit">{{submitting ? '提交中…' : '提交请假'}}</view>
-    <text class="section-note">店员 / 标本师 / 主播由店长审批；店长本人请假由超管审批；超管提交直通通过。</text>
+    <text class="section-note">由店长审批，店长请假由超管审批。通过的日期不算缺勤。</text>
   </view>
 
   <view class="section">
@@ -87,13 +91,13 @@
       <view class="record" wx:for="{{list}}" wx:key="_id">
         <view class="rec-top">
           <view class="rec-title-row">
-            <view class="signal-light {{item.lampClass}}"></view>
             <text class="rec-member">{{item.leaveTypeLabel || '请假'}} · {{item.durationLabel || ''}}</text>
           </view>
           <text class="tag-status {{item.status}}">{{item.statusLabel}}</text>
         </view>
         <text class="rec-meta">{{item.startKey}} ~ {{item.endKey}}{{item.reason ? ' · ' + item.reason : ''}}</text>
-        <text class="rec-meta soft">{{item.timeText}}</text>
+        <text class="rec-meta soft">提交于 {{item.timeText}}</text>
+        <text class="rec-meta soft" wx:if="{{item.status === 'rejected' && item.reviewNote}}">驳回说明：{{item.reviewNote}}</text>
         <view hover-class="tap-press" hover-stay-time="80"
           class="btn-ghost sm"
           wx:if="{{item.status === 'pending'}}"
@@ -102,9 +106,12 @@
         >撤销申请</view>
       </view>
     </view>
-    <view class="empty" wx:if="{{list.length === 0}}">
-      <text>还没有请假记录</text>
-      <text class="section-note">通过后，对应日期在考勤页将标记为「请假」，不计异常缺勤</text>
+    <view class="empty" wx:if="{{listError}}">
+      <text>记录没读到</text>
+      <view class="btn-outline empty-next" hover-class="btn-outline-press" hover-stay-time="100" bindtap="loadList">重新加载</view>
+    </view>
+    <view class="empty" wx:elif="{{list.length === 0}}">
+      <text>{{listLoaded ? '还没有请假记录' : '加载中…'}}</text>
     </view>
   </view>
 </view>

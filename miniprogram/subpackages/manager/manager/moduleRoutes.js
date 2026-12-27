@@ -17,7 +17,8 @@ const TAB_TITLES = {
   13: '数据报表',
   14: '标本师合作',
   15: '运费规则',
-  16: '内容开关'
+  16: '内容开关',
+  17: '用户评价'
 }
 
 function buildWorkspaceQuery(tabIdx, title, extra = '') {

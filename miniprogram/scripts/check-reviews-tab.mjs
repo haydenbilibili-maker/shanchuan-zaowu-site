@@ -137,11 +137,12 @@ function runChecks() {
     /text: '收到一条用户商品评价，请记得及时回复'/.test(commentType) &&
     /ROLE\.SUPER_ADMIN/.test(commentType) && /ROLE\.STORE_MANAGER/.test(commentType) &&
     /file: 'comment\.(mp3|m4a)'/.test(commentType) && /priority: 25/.test(commentType))
-  ok('R8 工作台消息提示：数据字段 + 拉未读 + 预取 + 提醒条 + 待处理项',
+  // 2026-12-27：独立提醒条与待处理条里的「评价待回」是同一件事，只留后者
+  ok('R8 工作台消息提示：数据字段 + 拉未读 + 预取 + 待处理项',
     /commentNoticeUnread: 0/.test(cfg) &&
     /getUnreadCount', queue: 'workflow', types: \['staff_comment_new'\]/.test(cfg) &&
     /safe\('commentNotice', \(\) => this\.loadCommentNoticeBadge\(\)\)/.test(cfg) &&
-    /hub-comment-notice/.test(hubWxml) && /去回复 ›/.test(hubWxml) &&
+    !/hub-comment-notice/.test(hubWxml) && /wx:for="\{\{hubTodo\.items\}\}"/.test(hubWxml) &&
     /id: 'comments', label: '评价待回', keys: \['reviews'\], badge: 'commentNoticeUnread'/.test(hubNav))
   ok('R8 店长也能进「评价」并听到播报（菜单 + 角色）',
     /STORE_MANAGER_MENUS = \[[\s\S]*?MENU_KEYS\.REVIEWS[\s\S]*?\]/.test(roles))

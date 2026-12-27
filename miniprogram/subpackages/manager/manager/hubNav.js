@@ -300,6 +300,11 @@ function badgeText(n) {
 }
 
 /** 全部功能里组合磁贴的角标文字：{ [组合 id]: '3' | '' } */
+function visibleChildren(kit, menu) {
+  const m = menu || {}
+  return (kit ? kit.children : []).filter((c) => c.keys.some((k) => m[k] === true))
+}
+
 function buildKitBadges(data) {
   const out = {}
   HUB_KITS.forEach((k) => { out[k.id] = badgeText(kitBadgeNum(k, data)) })
@@ -375,8 +380,10 @@ function toggleFav(ids, id) {
  * 分区磁贴上每一种计数角标都要在这里有对应项（badge 或 extra 同一数据源），由 check:hub-entries 校验。
  */
 const HUB_TODOS = [
-  // 新单未读与待发合并成一个数（产品负责人 2026-10-01：维持现状，不单独成项）
-  { id: 'orders', label: '待发订单', keys: ['orders'], badge: 'orders', merged: 'newOrderUnreadCount', tap: 'onOrdersMenuTap', idx: 2, tabTitle: '订单管理' },
+  // 新单未读与待发合并成一个数（产品负责人 2026-10-01：维持现状，不单独成项）；一次最多取 30 单，还有更多时数字后加「+」
+  { id: 'orders', label: '待发订单', keys: ['orders'], badge: 'orders', merged: 'newOrderUnreadCount', more: 'ordersHasMore', tap: 'onOrdersMenuTap', idx: 2, tabTitle: '订单管理' },
+  // 2026-12-27：售后与心愿补货原先只在跑马灯里滚动，并进待处理条，走经营信号的原跳转
+  { id: 'aftersale', label: '售后', keys: ['orders'], badge: 'opsOrderCounts.aftersale', tap: 'goOpsSignal', dataset: { target: 'aftersale' } },
   { id: 'support', label: '有信待回', keys: ['support'], badge: 'supportTickets', tap: 'switchTab', idx: 11, tabTitle: '山海有信' },
   { id: 'workOrders', label: '工单', keys: ['workOrders'], badge: 'customOrders', tap: 'switchTab', idx: 10, tabTitle: '工单' },
   { id: 'approvals', label: '审批', keys: ['approvals'], badge: 'approvalPendingCount', tap: 'goApprovals' },
@@ -384,24 +391,46 @@ const HUB_TODOS = [
   { id: 'gift', label: '礼赠', keys: ['giftOps'], badge: 'giftTodoCount', tap: 'goGiftOps' },
   { id: 'recruit', label: '合作申请', keys: ['framerRecruit'], badge: 'framerRecruitApps', tap: 'switchTab', idx: 14, tabTitle: '标本师合作' },
   // 2026-11-25：收到用户商品评价的「工作信息」提醒（超管 / 店长都收；点直达用户评价）
-  { id: 'comments', label: '评价待回', keys: ['reviews'], badge: 'commentNoticeUnread', tap: 'switchTab', idx: 17, tabTitle: '用户评价' }
+  { id: 'comments', label: '评价待回', keys: ['reviews'], badge: 'commentNoticeUnread', tap: 'switchTab', idx: 17, tabTitle: '用户评价' },
+  { id: 'wishlist', label: '心愿补货', keys: ['products'], badge: 'wishlistUnreadCount', tap: 'goOpsSignal', dataset: { target: 'wishlist' } }
 ]
 
+/**
+ * data.hubBadgeState = { [数据源字段]: 'ok' | 'fail' }（managerPageConfig.markHubSource 写）。
+ * 有这份记录时，没读完 = waiting、没读到 = failed；只有全部读到且为 0 才算 clear（盖「已全部处理」）。
+ */
 function buildTodos(data) {
   const d = data || {}
   const m = d.menu || {}
+  const state = d.hubBadgeState
   let total = 0
   let any = false
+  let failed = 0
+  let waiting = 0
+  let more = false
   const items = []
   HUB_TODOS.forEach((t) => {
     if (!t.keys.some((k) => m[k] === true)) return
     any = true
+    const st = state ? state[t.badge.split('.')[0]] : 'ok'
+    if (st === 'fail') failed += 1
+    else if (st !== 'ok') waiting += 1
     const n = Math.max(badgeValue(t.badge, d), t.merged ? badgeValue(t.merged, d) : 0)
     if (n <= 0) return
+    const plus = !!(t.more && d[t.more])
+    if (plus) more = true
     total += n
-    items.push({ id: t.id, label: t.label, count: n > 99 ? '99+' : String(n) })
+    items.push({ id: t.id, label: t.label, count: n > 99 ? '99+' : `${n}${plus ? '+' : ''}` })
   })
-  return { total, totalText: total > 999 ? '999+' : String(total), items, any }
+  return {
+    total,
+    totalText: total > 999 ? '999+' : `${total}${more ? '+' : ''}`,
+    items,
+    any,
+    failed,
+    waiting: waiting > 0,
+    clear: any && !items.length && !failed && !waiting
+  }
 }
 
 /* ── 全部功能：按大分类的扁平宫格（分类可收起，默认全部展开）+ 搜索 ── */
@@ -526,7 +555,17 @@ function searchEntries(query, data) {
     if (rank >= 0) scored.push({ rank, i, e })
   })
   scored.sort((x, y) => x.rank - y.rank || x.i - y.i)
-  return scored.map(({ e }) => ({ id: e.id, label: e.label, desc: e.desc, icon: e.icon, badge: entryBadge(e, d) }))
+  const out = []
+  scored.forEach(({ e }) => {
+    // 命中组合里的某个子功能：把子功能本身排在组合前面，点一下就到，不用先进组合页再找
+    if (e.kit) {
+      visibleChildren(findKit(e.kit), d.menu)
+        .filter((c) => [c.label, ...(c.alias || [])].some((w) => normText(w).indexOf(q) !== -1))
+        .forEach((c) => out.push({ id: e.id, child: c.id, key: `${e.id}.${c.id}`, label: c.label, desc: c.desc, icon: c.icon, badge: childBadge(c, d) }))
+    }
+    out.push({ id: e.id, child: '', key: e.id, label: e.label, desc: e.desc, icon: e.icon, badge: entryBadge(e, d) })
+  })
+  return out
 }
 
 function findTodo(id) {
@@ -544,7 +583,7 @@ function sectionFlags(menu) {
 
 function badgeValue(src, data) {
   if (!src) return 0
-  const v = (data || {})[src]
+  const v = String(src).split('.').reduce((o, k) => (o == null ? o : o[k]), data || {})
   if (Array.isArray(v)) return v.length
   return Number(v) || 0
 }
@@ -566,6 +605,7 @@ function invokeItem(page, item) {
 module.exports = {
   HUB_KITS,
   findKit,
+  visibleChildren,
   buildKitBadges,
   childBadge,
   HUB_SECTIONS,

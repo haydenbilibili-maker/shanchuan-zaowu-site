@@ -145,7 +145,9 @@ function hubWiringProblem(js) {
 
 function artisanWiringProblem(js) {
   if (js.indexOf('syncWorkNoticeVoice()') === -1) return '标本师工作台未接入声音'
-  if (js.indexOf('statsOk') === -1) return '标本师工作台未在统计成功后再生效（半截计数会误报）'
+  // 2026-12-27：各路待办分开读 —— 声音要等 Promise.all 全部有结果才判定，且从没读到过的几路不参与
+  if (!/Promise\.all\(keys\.map[\s\S]*?\.then\(\(\) => \{[\s\S]*?this\.syncWorkNoticeVoice\(\)/.test(js)) return '标本师工作台未在统计成功后再生效（半截计数会误报）'
+  if (!/this\._everOk \|\| \{\}\)\[src\]\) delete snapshot\[type\]/.test(js)) return '标本师工作台把没读到的待办记成 0（下次读到会误播）'
   if (js.indexOf("require('../utils/workNoticeVoice')") === -1) return '未引入 workNoticeVoice'
   return ''
 }

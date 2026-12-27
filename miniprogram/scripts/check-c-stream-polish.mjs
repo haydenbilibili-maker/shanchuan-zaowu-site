@@ -492,8 +492,9 @@ function check(src) {
   }
   ok(r5Bad.length === 0, `R5 同一行中英并列 ${r5Bad.length} 处（应改为英文小标题 + 中文主标两行，或只留中文）：${r5Bad.slice(0, 4).join(' / ')}`)
   const panelTitles = src.hubWxml.match(/<view class="panel-title[^"]*">[\s\S]*?<\/view>/g) || []
-  ok(panelTitles.length === 5 && panelTitles.every((t) => /<text class="panel-en">[A-Z ]+<\/text><text class="panel-cn">[^<A-Za-z]+<\/text>/.test(t)), 'R5 工作台面板标题不是「英文小标题 + 中文主标」两行结构')
-  ok(/<text class="card-eyebrow">[A-Z ·]+<\/text>\s*<text class="card-label">[^<A-Za-z]+<\/text>/.test(src.hubWxml), 'R5 工作台金卡标题不是两行结构')
+  // 2026-12-27：「近 7 日」并进趋势图图例，面板 5 → 4；营收卡去掉英文眉标
+  ok(panelTitles.length === 4 && panelTitles.every((t) => /<text class="panel-en">[A-Z ]+<\/text><text class="panel-cn">[^<A-Za-z]+<\/text>/.test(t)), 'R5 工作台面板标题不是「英文小标题 + 中文主标」两行结构')
+  ok(/<text class="card-label">[^<A-Za-z]+<\/text>/.test(src.hubWxml), 'R5 工作台营收卡标题须只留中文')
   ok(/<text class="footer-en">[^<]+<\/text>\s*<text class="footer-cn">[^<]+<\/text>/.test(src.hubWxml), 'R5 工作台页脚不是两行结构')
   ok(/\.panel-title \.panel-en \{[^}]*display: block/.test(src.hubWxss) && /\.lo-ptitle \{[^}]*flex-direction: column/.test(src.hubWxss) && /\.lo-kpi-title \{[^}]*flex-direction: column/.test(src.hubWxss), 'R5 两行标题的样式被改回同行（display: block / flex-direction: column）')
   const loTitles = src.subviews.match(/<view class="lo-(?:kpi-title|ptitle)">[\s\S]*?<\/view>/g) || []
@@ -805,7 +806,7 @@ function selftest() {
     ['审批 is-busy 仍可点', (s) => ({ ...s, apWxss: s.apWxss.replace(/(\.card-actions\.is-busy,\n\.btn-nudge\.is-busy \{[^}]*?)pointer-events:\s*none;/, '$1') }), /R1-4 is-busy 未禁止/],
     ['审批首屏留白', (s) => ({ ...s, apWxml: s.apWxml.replace('<view class="container ap-boot" wx:if="{{!ready}}"', '<view class="container ap-boot" wx:if="{{false}}"') }), /R1-4 审批首屏/],
     ['「通过」去掉按压态', (s) => ({ ...s, apWxml: s.apWxml.replace(/(catchtap="approveItem" data-id="\{\{item\._id\}\}") hover-class="ap-btn-press" hover-stay-time="80"/, '$1') }), /approveItem」按钮缺按压态/],
-    ['界面回到「不含mp」', (s) => ({ ...s, hubWxml: s.hubWxml.replace('（不含小程序订单）', '（不含mp）') }), /不含mp/],
+    ['界面回到「不含mp」', (s) => ({ ...s, hubWxml: s.hubWxml.replace('<text class="card-label">本月营收</text>', '<text class="card-label">本月营收（不含mp）</text>') }), /不含mp/],
     ['审批回到「SLA」', (s) => ({ ...s, apWxml: s.apWxml.replace('<text class="ov-lbl">时限内</text>', '<text class="ov-lbl">SLA 内</text>') }), /SLA/],
     ['店员工作台错字复活', (s) => ({ ...s, staffWxml: s.staffWxml.replace('暂时没有可用的现场功能', '暂无可用来现场场景') }), /暂无可用来/],
     ['核销「交付」去掉按压态', (s) => ({ ...s, fieldWxml: s.fieldWxml.replace('<view class="btn-outline" hover-class="btn-outline-press" hover-stay-time="100" catchtap="verifyPickupFromList"', '<view class="btn-outline" catchtap="verifyPickupFromList"') }), /verifyPickupFromList」按钮缺按压态/],
@@ -841,7 +842,7 @@ function selftest() {
     ['已删镜像重新登记', (s) => ({ ...s, mirrors: s.mirrors.replace('[', '[\n  { "source": "subpackages/extra/staff/scene.wxss", "mirror": "subpackages/manager/staff/scene.wxss", "identical": true },') }), /R4-6 subpackage-mirrors\.json 又登记了已删镜像/],
     ['已删镜像文件复活', (s) => ({ ...s, __existing: [`${MGR}/staff/scene.wxss`] }), /R4-6 已删除的无引用镜像又出现/],
     ['工作台面板标题回到「渠道 / RATIO」', (s) => ({ ...s, hubWxml: s.hubWxml.replace('<view class="panel-title"><text class="panel-en">RATIO</text><text class="panel-cn">渠道占比</text></view>', '<view class="panel-title">渠道 / RATIO</view>') }), /R5 工作台面板标题不是/],
-    ['金卡回到「GMV 本月营收」', (s) => ({ ...s, hubWxml: s.hubWxml.replace(/<view class="card-titles">[\s\S]*?<\/view>/, '<text class="card-label">GMV 本月营收</text>') }), /R5 工作台金卡标题不是两行/],
+    ['金卡回到「GMV 本月营收」', (s) => ({ ...s, hubWxml: s.hubWxml.replace('<text class="card-label">本月营收</text>', '<text class="card-label">GMV 本月营收</text>') }), /R5 工作台营收卡标题须只留中文/],
     ['页脚回到「- NATURE\'S ADMIN -」', (s) => ({ ...s, hubWxml: s.hubWxml.replace(/<view class="footer-logo">[\s\S]*?<\/view>/, '<view class="footer-logo">- NATURE\'S ADMIN -</view>') }), /R5 工作台页脚不是两行/],
     ['面板小标题样式改回同行', (s) => ({ ...s, hubWxss: s.hubWxss.replace('.panel-title .panel-en { display: block;', '.panel-title .panel-en { display: inline;') }), /R5 两行标题的样式被改回同行/],
     ['账本小标题回到「商场抽成｜MALL FEE」', (s) => ({ ...s, subviews: s.subviews.replace('<text class="lo-pt-en">MALL FEE</text><text class="lo-pt-cn">商场抽成</text>', '<text class="lo-pt-cn">商场抽成</text><text class="lo-pt-en">｜MALL FEE</text>') }), /R5 账本小标题不是/],

@@ -70,7 +70,64 @@ const apItem = (id, title, extra = {}) => ({
   metaLine: '店员 小林 · 今天 14:20', canDecide: true, canIgnore: false, detailLines: [], showAttachmentBlock: false, ...extra
 })
 
+/* ── 2026-12-27 员工后台升级：新旧两版 wxml 都能渲染（--root 指向旧检出时出「改前」），所以数据里两版字段都给 ── */
+const EX = 'subpackages/extra/staff'
+const DESK = 'subpackages/b2bdesk/artisan'
+const has = (rel) => { try { read(rel); return true } catch { return false } }
+const loadJs = (rel) => { const m = { exports: {} }; new Function('module', 'exports', 'require', read(rel))(m, m.exports, () => ({})); return m.exports }
+const deskPic = (n) => `file://${resolve(MP, '..', 'public/images/price-list', n)}`
+
+function staffHubData() {
+  const src = read(`${EX}/index.js`)
+  const s = src.indexOf('const SCENE_GROUPS = [')
+  const groups = new Function('FIELD', src.slice(s, src.indexOf('\n]\n', s) + 3) + '; return SCENE_GROUPS')('')
+  const st = { verify: ['3', '今日预约'], reimburseReview: ['2'], leaveReview: ['1'], attendance: ['', '未打卡'], todos: ['', '早班 5/8'] }
+  return {
+    ready: true, roleText: '店长', staffName: '小林', greetWord: '上午好', storeName: '山海造物', storeNames: [], showScanCta: true, hasScenes: true, failCount: 0,
+    groups: groups.map((g) => ({ ...g, items: g.items.map((it) => ({ ...it, badge: (st[it.key] || [])[0] || '', note: (st[it.key] || [])[1] || '' })) }))
+  }
+}
+
+function artisanData() {
+  const d = {
+    ready: true, roleText: '标本师', staffName: '周', artisanDisplayName: '周师傅', petOrderTodo: 1, plateTodo: 2, commissionNet: '1,286.00', commissionLoaded: true,
+    worksLoaded: true, workTotal: 46, workOnShelf: 38, workPendingShelf: 2, workRejected: 1, jobPendingMake: 3, jobInProgress: 1, jobPendingShip: 0,
+    depositTodo: 1, depositPaidCount: 1, depositBalanceCount: 0, statsLoading: false, todoTotal: 8, petOrderLamp: 'warn',
+    todoLamps: { pending: 'warn', make: 'warn', ship: 'lamp-muted', framing: 'lamp-info', deposit: 'warn', display: 'lamp-forest' },
+    depositPreview: [{ _id: 'd1', title: '长戟大兜虫 · 胡桃木框', previewMeta: '已付定金，待确认', depositAmount: '300' }],
+    jobPreview: [{ _id: 'j1', specimenTitle: '大蓝闪蝶 · 原木框', orderNo: 'DZ1226018', productionLabel: '待制作' }, { _id: 'j2', specimenTitle: '枯叶蝶 · 亚克力盒', orderNo: 'DZ1225007', productionLabel: '装裱中' }]
+  }
+  ;['canProducts', 'canProfile', 'canWorks', 'canPayslip', 'canAttendance', 'canConcept', 'canPlates', 'canPetOrders'].forEach((k) => { d[k] = true })
+  const T = 'subpackages/b2bdesk/utils/artisanTodos.js'
+  if (has(T)) d.todo = loadJs(T).buildTodoView(d, { works: 'ok', deposits: 'ok', jobs: 'ok', pet: 'ok', plates: 'ok' })
+  return d
+}
+
+const claimRows = () => [
+  { _id: 'r1', staffName: '小林', amountDisplay: '128.00', category: '门店物料', createTimeText: '12-27 10:20', remark: '展柜除湿剂与标签纸', images: [deskPic('blue-morpho-dome-single.jpg')] },
+  { _id: 'r2', staffName: '阿哲', amountDisplay: '46.50', category: '快递物流', createTimeText: '12-26 18:05', remark: '顾客自提改寄', images: [] }
+]
+const todoItems = () => ['开灯并检查展柜', '擦拭玻璃与台面', '清点收银备用金', '补齐价签与学名牌', '检查除湿机水位'].map((label, i) => ({ id: `i${i}`, label, checked: i < 3, checkedAtText: i < 3 ? '12-27 09:4' + i : '' }))
+
+const DESK_SCENES = [
+  { name: 'desk-staff-home', h: 1560, wxml: () => read(`${EX}/index.wxml`), wxss: [`${EX}/index.wxss`], get data() { return staffHubData() } },
+  { name: 'desk-artisan-home', h: 2300, wxml: () => read(`${DESK}/index.wxml`), wxss: [`${DESK}/index.wxss`], get data() { return artisanData() } },
+  {
+    name: 'desk-reimburse-review', h: 1000, wxml: () => read(`${EX}/reimburse-review/index.wxml`), wxss: [`${EX}/reimburse-review/index.wxss`],
+    get data() { return { ready: true, loading: false, reviewingId: '', rejectingId: 'r2', note: '', list: claimRows() } }
+  },
+  {
+    name: 'desk-artisan-fail', h: 900, wxml: () => read(`${DESK}/index.wxml`), wxss: [`${DESK}/index.wxss`],
+    get data() { const d = artisanData(); Object.keys(d).forEach((k) => { if (/^(job|deposit|plate|pet|work)/.test(k) && !Array.isArray(d[k])) d[k] = 0 }); d.depositPreview = []; d.jobPreview = []; d.worksLoaded = false; d.todo = has('subpackages/b2bdesk/utils/artisanTodos.js') ? loadJs('subpackages/b2bdesk/utils/artisanTodos.js').buildTodoView(d, { works: 'ok', jobs: 'fail', pet: 'fail' }) : {}; d.todoTotal = 0; return d }
+  },
+  {
+    name: 'desk-store-todos', h: 1000, wxml: () => read(`${EX}/store-todos/index.wxml`), wxss: [`${EX}/store-todos/index.wxss`],
+    get data() { return { ready: true, storeName: '山海造物', shift: 'morning', shiftStatus: 'in', shiftStatusLabel: '进行中 3 / 5', dateKey: '2026-12-27', progress: { done: 3, total: 5 }, items: todoItems(), dirty: true, saving: false } }
+  }
+]
+
 export const SCENES = [
+  ...DESK_SCENES,
   /* ── 2026-10-14 藏品库「风险管理」独立 tab（产品负责人：抽象成独立顶部 tab + 丰富能力）──
      ⚠️ 数字是**线上真数据**（2026-10-14 用只读探针 .tmp/probe-risk-tiers.mjs 从 products/categories 实测）：
         全库 255 / 高风险 11（三有 0 · 保护植物 1 · 保护动物 10，全部已下架）/

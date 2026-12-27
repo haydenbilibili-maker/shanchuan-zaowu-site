@@ -54,7 +54,13 @@
 }
 
 .btn {
-  padding: 12rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 144rpx;
+  height: 72rpx;
+  padding: 0 28rpx;
+  box-sizing: border-box;
   border-radius: var(--radius-md);
   font-size: var(--fs-26);
   border: 1rpx solid var(--color-border);
@@ -75,3 +81,11 @@
   opacity: 0.4;
   pointer-events: none;
 }
+
+.meta.is-warn { color: var(--color-warning); }
+.reject-box { margin-top: var(--space-3); }
+.boot-retry { margin-top: var(--space-4); }
+
+/* 凭证：点开看大图 */
+.receipts { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: var(--space-3); }
+.receipt { width: 120rpx; height: 120rpx; border-radius: var(--r-thumb-sm, 8rpx); background: var(--color-bg-elevated); }

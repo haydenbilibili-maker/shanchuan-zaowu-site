@@ -252,10 +252,10 @@
     <view class="section section-compact">
       <view class="section-title section-title-tight">
         <view class="st-left">
-          <view class="signal-light {{bookings.length > 0 ? 'warn' : 'lamp-muted'}}" wx:if="{{!bookingsLoading && !bookingsError}}"></view>
+          <view class="signal-light {{bookingsToday > 0 ? 'warn' : 'lamp-muted'}}" wx:if="{{!bookingsLoading && !bookingsError}}"></view>
           <text class="st-cn">待核销预约</text>
         </view>
-        <text class="st-count">{{bookings.length}}</text>
+        <text class="st-count" wx:if="{{!bookingsLoading && !bookingsError}}">今日 {{bookingsToday}}</text>
       </view>
       <view class="field-sk" wx:if="{{bookingsLoading}}" aria-label="待核销预约加载中"><view class="field-sk-row" wx:for="{{[1,2]}}" wx:key="*this"><view class="field-sk-line wide"></view><view class="field-sk-line"></view></view></view>
       <view class="empty empty-compact" wx:elif="{{bookingsError}}">
@@ -276,7 +276,7 @@
       </view>
       <view class="empty empty-compact" wx:else>
         <text>本店暂无待核销预约</text>
-        <text class="empty-hint">今天的预约会出现在这里，到店后点「核销」即可</text>
+        <text class="empty-hint">近 7 天和以后的预约会出现在这里</text>
       </view>
     </view>
   </block>

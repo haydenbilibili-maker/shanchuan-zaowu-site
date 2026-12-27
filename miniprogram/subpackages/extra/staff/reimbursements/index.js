@@ -1,4 +1,4 @@
-const { formatCloudFnError } = require('../../utils/storePoints')
+const { formatCloudFnError } = require('../../utils/memberScan')
 const { initStaffStores, applyStoreChange, formatTime, statusTextReimburse, resolveStoreFromQuery } = require('../utils/pageSetup')
 const { monthSummary, applyStamps, money } = require('./reimburseLedger')
 const { guardLeave } = require('../../../../utils/util')
@@ -6,22 +6,35 @@ const { guardLeave } = require('../../../../utils/util')
 Page({
   data: {
     ready: false,
+    bootError: '',
     storeOptions: [],
     storeNames: [],
     storeIndex: 0,
     storeId: '',
     storeName: '',
-    categories: [],
+    categories: ['交通差旅', '门店物料', '快递物流', '客情接待', '其他'],
     categoryIndex: 0,
     form: { amount: '', remark: '' },
     images: [],
     list: [],
+    listLoaded: false,
+    listError: false,
     /** 本月合计（reimburseLedger.monthSummary）；无本月记录时 count 为 0 → 整条不出现 */
     summary: null,
     submitting: false
   },
 
-  async onLoad(options) {
+  onLoad(options) {
+    this._options = options
+    return this.boot(options)
+  },
+
+  retryBoot() {
+    return this.boot(this._options)
+  },
+
+  async boot(options) {
+    this.setData({ bootError: '' })
     try {
       const setup = await initStaffStores('staff')
       if (!setup) return
@@ -34,11 +47,11 @@ Page({
         storeId: store.storeId,
         storeName: store.storeName
       })
-      await this.loadMeta()
+      this.loadMeta()
       this.loadList()
     } catch (e) {
       console.warn('reimbursements onLoad', e)
-      wx.showToast({ title: '报销页加载失败', icon: 'none' })
+      this.setData({ bootError: '没有打开，请重试' })
     }
   },
 
@@ -49,15 +62,20 @@ Page({
         data: { action: 'getMeta' }
       })
       const result = (res && res.result) || {}
-      const categories = result.reimburseCategories || ['其他']
-      this.setData({ categories, categoryIndex: 0 })
+      const categories = result.reimburseCategories
+      if (!categories || !categories.length) return
+      // 云端回来时可能已经选过类别：按名字保住
+      const kept = categories.indexOf(this.data.categories[this.data.categoryIndex])
+      this.setData({ categories, categoryIndex: Math.max(kept, 0) })
     } catch (e) {
-      this.setData({ categories: ['其他'] })
+      // 读不到就用页面自带的类别（与云端默认一致）
+      console.warn('reimbursements loadMeta', e)
     }
   },
 
   onPullDownRefresh() {
-    this.loadList().finally(() => wx.stopPullDownRefresh())
+    const job = this.data.ready ? this.loadList() : this.retryBoot()
+    job.finally(() => wx.stopPullDownRefresh())
   },
 
   onStoreChange(e) {
@@ -113,6 +131,12 @@ Page({
     })
   },
 
+  previewImage(e) {
+    const images = this.data.images || []
+    const current = images[parseInt(e.currentTarget.dataset.idx, 10)]
+    if (current) wx.previewImage({ current, urls: images })
+  },
+
   removeImage(e) {
     const idx = parseInt(e.currentTarget.dataset.idx, 10)
     const images = (this.data.images || []).slice()
@@ -128,6 +152,11 @@ Page({
         data: { action: 'reimburseList' }
       })
       const result = (res && res.result) || {}
+      // 云端读库失败时回 success + fallback + 空列表：保留上次的列表并说明，不显示成「没有记录」
+      if (!result.success || result.fallback) {
+        this.setData({ listLoaded: true, listError: true })
+        return
+      }
       const rows = (result.list || []).map((row) => ({
         ...row,
         amountText: money(row.amount),
@@ -135,9 +164,9 @@ Page({
         statusLabel: statusTextReimburse(row.status)
       }))
       const owner = (rows[0] && rows[0].staffOpenid) || ''
-      this.setData({ list: applyStamps(rows, wx, owner), summary: monthSummary(rows) })
+      this.setData({ list: applyStamps(rows, wx, owner), summary: monthSummary(rows), listLoaded: true, listError: false })
     } catch (e) {
-      wx.showToast({ title: formatCloudFnError(e, '列表加载失败'), icon: 'none' })
+      this.setData({ listLoaded: true, listError: true })
     }
   },
 

@@ -11,6 +11,7 @@ const { buildStaffCopyText, getStatusLabel, formatQuoteAmount } = require('../ut
 const { STATUS_LABELS: PET_STATUS_LABELS } = require('../utils/petMemorialDefaults');
 const { decoratePetOrder, sortPetOrders } = require('../utils/petMemorialNotice');
 const { createPetMemorialActions } = require('./petMemorialActions');
+const hubFreshness = require('./hubFreshness');
 const { buildCategoryDoc } = require('../utils/categoryDefaults');
 const { loadCategoryPickerTree, buildCategoryManageTree, resolveCanonicalRootName, fetchProductCountsByCategoryId } = require('../../../utils/categoryTree');
 const { parseTrackingFromScan, normalizeTrackingInput, trackingPatch } = require('../utils/shipHelper');
@@ -1407,15 +1408,11 @@ const managerPageConfig = {
       stock: LAMP.muted
     },
     /**
-     * Hub 信息流跑马灯：仅聚合工作台已有待办/异常（无假数据）。
-     * 空数组时整条隐藏。
-     * opsInfoFeedSets：双段副本供 -50% translate 无缝滚动（与 index.wxml 对齐）。
+     * Hub 状态条右侧的动态：只放待处理条没有的事（目前只有直播中）；空数组时整条隐藏。
      */
     opsInfoFeed: [],
-    opsInfoFeedSets: [],
-    opsInfoFeedLoop: [],
-    opsInfoFeedAnimSec: 18,
-    opsInfoFeedAnimStyle: '',
+    /** 各待办计数读到没有：{ [数据源字段]: 'ok' | 'fail' }；没有记录 = 还没读完。待处理条据此区分「没有待办」与「没读到」 */
+    hubBadgeState: {},
 
     // 数据源 (确保全量字段初始化)
     orders: [], ordersView: [], ordersLoading: false, ordersHasMore: false,
@@ -1510,15 +1507,16 @@ const managerPageConfig = {
     stats: { 
       totalSales: 0, displaySales: '0',
       offlineSales: 0, displayOffline: '0',
-      orderCount: 0, orderCountFmt: '0', stockCount: 0, totalProfit: '0',
-      visitCount: 0, visitCountFmt: '0',
-      onlineTotal: '0', onlineRatio: 0, offlineTotal: '0', offlineRatio: 0, displayGrand: '0', offlineSplitText: '',
+      orderCount: 0, orderCountFmt: '—', stockCount: 0, totalProfit: '0',
+      visitCount: 0, visitCountFmt: '—',
+      onlineTotal: '—', onlineRatio: 0, offlineTotal: '—', offlineRatio: 0, displayGrand: '—', offlineSplitText: '', ready: false, error: false,
       avgOrderFmt: '—', dailyAvgFmt: '—', momLabel: '—', momClass: 'flat',
       ratioEmpty: true, ordersEmpty: true,
       donutStyle: 'background: #262320;' 
     },
     trendData: [],
     trendMeta: {
+      ready: false,
       empty: true,
       error: false,
       weekTotalFmt: '0',
@@ -2079,6 +2077,7 @@ const managerPageConfig = {
     // 避免与 baseOnLoad 双重 openProductModal 清空概念预填
     if (
       fromArtisanEntry &&
+      !this._moduleTab &&
       this.data.curTab === 0 &&
       canAccessManagerTab(this.data.workspaceRole, 1)
     ) {
@@ -2089,8 +2088,6 @@ const managerPageConfig = {
       });
       this.refreshSubData(1);
     }
-
-    this.loadAtlasSpotsMeta().catch((e) => console.warn('atlasSpots', e));
   },
 
   /** 印记码列表：与 C 端图鉴同源（manageAtlas · spotsList） */
@@ -2157,8 +2154,10 @@ const managerPageConfig = {
       menuSectionOrg,
       menuSectionOnSite
     });
+    // 功能页（workspace/index，_moduleTab）只取自己那一个 Tab 的数据，由它的 onLoad 触发；看板数据不在那里加载
+    if (this._moduleTab) return;
     this.startClock();
-    // 角色就绪后立刻并行拉角标，不等待统计/分类等重链路
+    // 角色就绪后立刻并行拉角标，不等待统计等重链路
     this.prefetchHubTodoBadges({ force: true, menu });
     this.refreshData();
     if (menu.live) this.loadLiveDash();
@@ -2175,11 +2174,13 @@ const managerPageConfig = {
 
   onShow() {
     if (!this.data.workspaceReady) return;
+    if (this._moduleTab) {
+      this.refreshModuleOnShow();
+      return;
+    }
     this.startClock();
     // Hub：进子页返回时强制刷新角标；与 onLoad 短窗去重
-    if (this.data.curTab === 0) {
-      this.prefetchHubTodoBadges({ force: true });
-    }
+    this.prefetchHubTodoBadges({ force: true });
     this.refreshData();
     if (this.data.menu && this.data.menu.live) {
       this.loadLiveDash();
@@ -2313,7 +2314,7 @@ const managerPageConfig = {
       this.loadActivities().finally(() => wx.stopPullDownRefresh());
       return;
     }
-    this.refreshData().finally(() => wx.stopPullDownRefresh());
+    this.refreshData({ force: true }).finally(() => wx.stopPullDownRefresh());
   },
 
   onReachBottom() {
@@ -2695,7 +2696,7 @@ const managerPageConfig = {
       pageTitle: embed ? '本人藏品' : '藏品库',
       productLibTab: lib
     });
-    this.refreshSubData(1);
+    if (!this._moduleTab) this.refreshSubData(1);
   },
 
   /** 通用 tab 深链（?tab=16 等）：只放行角色可达的 tab，页面标题沿用既有 tabTitle 规则 */
@@ -2709,7 +2710,7 @@ const managerPageConfig = {
     let entry = null
     try { entry = require('./hubNav').HUB_ENTRIES.find((e) => Number(e.idx) === idx) } catch (e) { entry = null }
     this.setData({ curTab: idx, pageTitle: (entry && entry.tabTitle) || this.data.pageTitle })
-    this.refreshSubData(idx)
+    if (!this._moduleTab) this.refreshSubData(idx)
   },
 
   /** 带权限校验的外链入口 */
@@ -3271,6 +3272,8 @@ const managerPageConfig = {
     }
     if (menu.support) {
       jobs.push(safe('support', () => this.loadSupportTickets()));
+      // 语音播报按它的增量判断，要跟着每轮一起取
+      jobs.push(safe('supportPending', () => this.loadSupportPendingCount()));
     }
     if (menu.framerRecruit) {
       jobs.push(safe('recruit', () => this.loadFramerRecruitApps()));
@@ -3308,54 +3311,13 @@ const managerPageConfig = {
     return run;
   },
 
-  // 🟢 全量刷新
-  async refreshData() {
-    wx.showNavigationBarLoading();
-    const onHub = this.data.curTab === 0;
-    // Hub 角标与看板基础数据并行；force 与 onShow 短窗去重，在飞则复用
-    const badgePromise = onHub
-      ? this.prefetchHubTodoBadges({ force: true })
-      : Promise.resolve();
-    try {
-      await Promise.all([
-          this.loadCategoriesTree(),
-          this.loadFramers(),
-          this.loadBookingConfig(),
-          this.loadBanners(),
-          this.loadTrendData(),
-          badgePromise
-      ]);
-      // 核心统计刷新
-      const offlineTotal = await this.loadOfflineStats();
-      await this.loadStats(offlineTotal);
-      this.loadDashboardStock();
-
-      // 子模块页仍拉订单全量；Hub 角标已由 prefetchHubTodoBadges 覆盖
-      if (!onHub) {
-        await Promise.all([
-            this.loadOrders(),
-            this.loadShippedOrders(),
-            this.loadCompletedOrders(),
-            this.loadRefunds(),
-            this.loadOpsOrderCounts(),
-            this.loadBookings(),
-            this.loadSupportTickets(),
-            this.loadFramerRecruitApps()
-        ]);
-      }
-
-    } catch (err) { console.error(err); }
-    finally {
-      wx.hideNavigationBarLoading();
-      if (this.data.curTab === 0) this.scheduleChartLayout();
-    }
-  },
+  ...hubFreshness,
 
   async refreshSubData(idx) {
       if (!canAccessManagerTab(this.data.workspaceRole, idx)) return;
       if(idx === 1) {
-        await this.loadProducts();
-        await this.loadCategoriesTree();
+        // 分类、标本师是编辑表单里的选项，与列表互不依赖，一起取
+        await Promise.all([this.loadProducts(), this.loadCategoriesTree(), this.loadFramers()]);
         // 统计 / 分类管理按子 Tab 懒加载，避免一进藏品库就全拉
         if (this.data.productLibTab === 'stats') await this.loadProductStats();
         if (this.data.productLibTab === 'category') await this.loadCategoriesManage();
@@ -3366,7 +3328,7 @@ const managerPageConfig = {
           this.loadRefunds(), this.loadPendingPayOrders(), this.loadOpsOrderCounts()]);
       }
       if(idx === 3) await this.loadBookings();
-      if(idx === 4) await this.loadBanners();
+      if(idx === 4) await Promise.all([this.loadBanners(), this.loadBookingConfig()]);
       if(idx === 5) await this.loadFramers();
       if(idx === 6) await Promise.all([this.loadRewards(), this.loadVipLevels()]);
       if(idx === 7) await this.loadActivities();
@@ -3379,17 +3341,26 @@ const managerPageConfig = {
       if(idx === 10) await Promise.all([this.loadCustomOrders(), this.loadCustomConfigs(), this.loadCustomInquiries(), this.loadPetMemorialOrders()]);
       if(idx === 14) { await this.loadFramerRecruitApps(); }
       if(idx === 11) {
-        await this.loadYouxinSegments();
-        await this.refreshYouxinSegmentPicker();
-        await this.loadPushCampaigns();
-        await this.loadAutoMessageLogs();
-        await this.loadSupportTickets();
-        await this.estimatePushRecipients();
+        // 人群选项 → 选择器 → 预估人数有先后；其余三份各自取，留言最先看到
+        await Promise.all([
+          this.loadSupportTickets(),
+          this.loadPushCampaigns(),
+          this.loadAutoMessageLogs(),
+          this.loadYouxinSegments()
+            .then(() => this.refreshYouxinSegmentPicker())
+            .then(() => this.estimatePushRecipients())
+        ]);
       }
-      if(idx === 12) { await this.loadAdminStores(); await this.loadStoreVisitStats(); }
+      if(idx === 12) {
+        await Promise.all([
+          this.loadAdminStores(),
+          this.loadStoreVisitStats(),
+          this.loadAtlasSpotsMeta().catch((e) => console.warn('atlasSpots', e))
+        ]);
+      }
       if(idx === 13) { await this.loadAnalyticsDashboard(); }
       if(idx === 15) { await this.loadShippingRules(); }
-      if(idx === 16) { await this.loadContentDisplayFlags(); }
+      if(idx === 16) { await Promise.all([this.loadContentDisplayFlags(), this.loadCategoriesTree()]); }
       // 字段维护已并入「藏品库 → 分类管理」的子 Tab，不再有 curTab 17（见 setProductLibTab）
   },
 
@@ -3397,6 +3368,8 @@ const managerPageConfig = {
   async loadOfflineStats() {
     try {
         const summary = await sumOfflineByStore(storeLedger.sumMonthOffline, undefined, storeLedger.formatMoney);
+        // 两店都没取到 = 没读到，不当成 ¥0；只缺一店时由 splitText 写明「未取到」
+        if (summary.failedNames.length === summary.stores.length) return null;
         const offlineTotal = summary.total;
 
         this.setData({ 
@@ -3412,7 +3385,7 @@ const managerPageConfig = {
 
     } catch(e) { 
         console.error(e);
-        return 0; 
+        return null; 
     }
   },
 
@@ -3463,29 +3436,8 @@ const managerPageConfig = {
   },
 
   // 🟢 核心：加载全站统计（本月 = 小程序订单 GMV + 门店账本；二者不混入同一字段）
-  async loadStats(offlineTotal = 0) {
+  async loadStats(offlineInput = 0) {
     const fmtMoney = (n) => storeLedger.formatMoney(n);
-    const emptyPatch = {
-      'stats.displayGrand': '0',
-      'stats.onlineTotal': '0.00',
-      'stats.offlineTotal': fmtMoney(offlineTotal),
-      'stats.onlineRatio': 0,
-      'stats.offlineRatio': offlineTotal > 0 ? 100 : 0,
-      'stats.donutStyle': offlineTotal > 0
-        ? 'background: conic-gradient(#52B788 100%, #C4A76C 0);'
-        : 'background: #262320;',
-      'stats.visitCount': 0,
-      'stats.visitCountFmt': '0',
-      'stats.orderCount': 0,
-      'stats.orderCountFmt': '0',
-      'stats.avgOrderFmt': '—',
-      'stats.dailyAvgFmt': '—',
-      'stats.momLabel': '—',
-      'stats.momClass': 'flat',
-      'stats.ratioEmpty': offlineTotal <= 0,
-      'stats.ordersEmpty': true,
-      'trendMeta.momClass': 'flat',
-    };
     try {
       const startOfMonth = new Date();
       startOfMonth.setDate(1);
@@ -3496,12 +3448,14 @@ const managerPageConfig = {
       const prevMonthEnd = new Date(startOfMonth.getTime() - 1);
       const prevYm = `${prevMonthStart.getFullYear()}-${String(prevMonthStart.getMonth() + 1).padStart(2, '0')}`;
 
-      const [orderRows, prevOrderRows, visitRes, prevOfflineRes] = await Promise.all([
+      const [offlineTotal, orderRows, prevOrderRows, visitRes, prevOfflineRes] = await Promise.all([
+        offlineInput,
         this._fetchPaidOrderAmounts(startOfMonth.getTime()),
         this._fetchPaidOrderAmounts(prevMonthStart.getTime(), prevMonthEnd.getTime()),
         db.collection('bookings').where({ type: 'museum_visit', status: 'used' }).count(),
-        sumOfflineByStore(storeLedger.sumMonthOffline, prevYm).catch(() => ({ total: 0 })),
+        sumOfflineByStore(storeLedger.sumMonthOffline, prevYm).catch(() => null),
       ]);
+      if (offlineTotal == null) throw new Error('门店账本没读到');
 
       let onlineSales = 0;
       orderRows.forEach((o) => {
@@ -3513,8 +3467,9 @@ const managerPageConfig = {
       prevOrderRows.forEach((o) => {
         prevOnlineSales += this.parseOrderAmount(o);
       });
-      const prevOffline = Number(prevOfflineRes && prevOfflineRes.total) || 0;
-      const prevGrand = prevOnlineSales + prevOffline;
+      // 上月账本缺一店就不算环比：少算的基数会把环比抬得离谱
+      const prevOk = !!prevOfflineRes && !(prevOfflineRes.failedNames || []).length;
+      const prevGrand = prevOk ? prevOnlineSales + (Number(prevOfflineRes.total) || 0) : 0;
       
       const grandTotal = onlineSales + offlineTotal;
       const onlineRatio = grandTotal > 0 ? ((onlineSales / grandTotal) * 100) : 0;
@@ -3530,12 +3485,14 @@ const managerPageConfig = {
         const rounded = Math.round(pct * 10) / 10;
         momLabel = `${rounded > 0 ? '+' : ''}${rounded}%`;
         momClass = rounded > 0.5 ? 'up' : (rounded < -0.5 ? 'down' : 'flat');
-      } else if (grandTotal > 0) {
+      } else if (prevOk && grandTotal > 0) {
         momLabel = '新';
         momClass = 'up';
       }
 
       this.setData({
+        'stats.ready': true,
+        'stats.error': false,
         'stats.displayGrand': Math.floor(grandTotal).toLocaleString(),
         'stats.onlineTotal': fmtMoney(onlineSales),
         'stats.offlineTotal': fmtMoney(offlineTotal),
@@ -3559,7 +3516,9 @@ const managerPageConfig = {
       this.refreshOpsSignals();
     } catch (e) {
       console.error(e);
-      this.setData(emptyPatch);
+      // 没读到就保留上次的数并给重试，不显示 ¥0
+      this._hubStatsAt = 0;
+      this.setData({ 'stats.error': true });
     }
   },
 
@@ -3586,8 +3545,6 @@ const managerPageConfig = {
                   wx.hideLoading();
                   this.showHubTip('已删除', 'info');
                   await this.loadRevenues();
-                  const offlineTotal = await this.loadOfflineStats();
-                  await this.loadStats(offlineTotal);
               } catch (err) {
                   wx.hideLoading();
                   this.showHubTip(formatCloudFnError(err, '删除失败'), 'warn');
@@ -3672,6 +3629,7 @@ const managerPageConfig = {
         {
           trendData: chart,
           trendMeta: {
+            ready: true,
             empty: weekTotal <= 0,
             error: false,
             weekTotalFmt: storeLedger.formatMoney(weekTotal),
@@ -3690,6 +3648,7 @@ const managerPageConfig = {
       console.error(e);
       this.setData({
         trendMeta: {
+          ready: true,
           empty: true,
           error: true,
           weekTotalFmt: '0',
@@ -3904,6 +3863,14 @@ const managerPageConfig = {
       const role = this.data.workspaceRole || ''
       if (!role) return { announced: [], reason: 'no-role' }
       const snapshot = workNoticeCatalog.buildSnapshot(this.data, role)
+      // 从没读到过的计数不参与：把 0 记成基线，下次读到时会误播「有新的」
+      const state = this.data.hubBadgeState || {}
+      const everOk = this._hubEverOk || {}
+      Object.keys(snapshot).forEach((type) => {
+        const def = workNoticeCatalog.getType(type)
+        const field = String((def && def.source) || '').split('.')[0]
+        if (state[field] === 'fail' && !everOk[field]) delete snapshot[type]
+      })
       const res = workNoticeVoice.announce(snapshot, role)
       if (res && res.announced && res.announced.length) {
         this._lastVoiceAnnounced = res.announced
@@ -3924,18 +3891,10 @@ const managerPageConfig = {
     const aftersale = Number(counts.aftersale) || 0;
     const refunded = Number(counts.refunded) || 0;
     const giftTodo = Number(this.data.giftTodoCount) || 0;
-    const opsInfoFeed = this.buildOpsInfoFeed();
-    // 双段副本 + CSS -50% translate：有内容即跑马灯（含单条短文案，避免静止贴脸）
-    const hasFeed = opsInfoFeed.length > 0;
-    const opsInfoFeedSets = hasFeed ? [opsInfoFeed, opsInfoFeed] : [];
-    // 旧字段保留：扁平双份列表（若他处仍读）
-    const opsInfoFeedLoop = hasFeed
-      ? opsInfoFeed.concat(opsInfoFeed.map((it) => ({ ...it, id: `${it.id}__loop` })))
-      : [];
-    const opsInfoFeedAnimSec = hasFeed
-      ? Math.min(42, Math.max(14, opsInfoFeed.length * 5))
-      : 0;
-    const opsSignalSummary = this.buildOpsSignalSummary(opsInfoFeed);
+    const allSignals = this.buildOpsInfoFeed();
+    // 待发、售后、有信这些已经在下方待处理条里，状态条右侧只放直播中
+    const opsInfoFeed = allSignals.filter((it) => it.id === 'live');
+    const opsSignalSummary = this.buildOpsSignalSummary(allSignals);
     this.setData({
       opsSignals: {
         orders: countLamp((this.data.orders || []).length),
@@ -3951,10 +3910,6 @@ const managerPageConfig = {
         stock: stockReadyLamp(stock)
       },
       opsInfoFeed,
-      opsInfoFeedSets,
-      opsInfoFeedLoop,
-      opsInfoFeedAnimSec,
-      opsInfoFeedAnimStyle: opsInfoFeedAnimSec ? `animation-duration:${opsInfoFeedAnimSec}s;` : '',
       opsSignalSummary
     });
   },
@@ -3972,7 +3927,7 @@ const managerPageConfig = {
         data: { action: 'getSettings' }
       });
       const result = (res && res.result) || {};
-      if (!result.success) return;
+      if (!result.success) throw new Error(result.msg || '读取失败');
       const stats = result.stats || {};
       const todos = stats.todos || {};
       const awaiting_address = Number(todos.awaiting_address) || 0;
@@ -3985,9 +3940,12 @@ const managerPageConfig = {
         giftTodoCount: todoTotal,
         giftTodos: { awaiting_address, awaiting_ship, pickup_verify }
       });
+      this.markHubSource('giftTodoCount', true);
       this.refreshOpsSignals();
     } catch (err) {
       console.warn('loadGiftHubBadge', err);
+      this.markHubSource('giftTodoCount', false);
+      this.refreshOpsSignals();
     }
   },
 
@@ -4004,12 +3962,15 @@ const managerPageConfig = {
         data: { action: 'countPending' }
       });
       const result = (res && res.result) || {};
-      if (!result.success) return;
+      if (!result.success) throw new Error(result.msg || '读取失败');
       const n = Number(result.count != null ? result.count : result.pendingCount) || 0;
       this.setData({ approvalPendingCount: n });
+      this.markHubSource('approvalPendingCount', true);
       this.refreshOpsSignals();
     } catch (err) {
       console.warn('loadApprovalHubBadge', err);
+      this.markHubSource('approvalPendingCount', false);
+      this.refreshOpsSignals();
     }
   },
 
@@ -4026,16 +3987,19 @@ const managerPageConfig = {
         data: { action: 'overview' }
       });
       const result = (res && res.result) || {};
-      if (!result.success) return;
+      if (!result.success) throw new Error(result.msg || '读取失败');
       const n = Number(
         (result.pending && result.pending.count) != null
           ? result.pending.count
           : (result.status && result.status.pending)
       ) || 0;
       this.setData({ invoicePendingCount: n });
+      this.markHubSource('invoicePendingCount', true);
       this.refreshOpsSignals();
     } catch (err) {
       console.warn('loadInvoiceHubBadge', err);
+      this.markHubSource('invoicePendingCount', false);
+      this.refreshOpsSignals();
     }
   },
 
@@ -4097,7 +4061,7 @@ const managerPageConfig = {
         }
       });
       const result = (res && res.result) || {};
-      if (!result.success) return;
+      if (!result.success) throw new Error(result.msg || '读取失败');
       const messages = Array.isArray(result.messages) ? result.messages : [];
       const unread = messages.filter((m) => m && m.read !== true);
       const count = unread.length;
@@ -4105,12 +4069,15 @@ const managerPageConfig = {
         newOrderUnreadCount: count,
         newOrderUnreadIds: unread.map((m) => String((m && (m._id || m.id)) || '')).filter(Boolean)
       });
+      this.markHubSource('newOrderUnreadCount', true);
       this.refreshOpsSignals();
       if (options.showPopup && count > 0) {
         this.maybeShowNewOrderPopup(unread);
       }
     } catch (err) {
       console.warn('loadNewOrderAlerts', err);
+      this.markHubSource('newOrderUnreadCount', false);
+      this.refreshOpsSignals();
     }
   },
 
@@ -4267,12 +4234,15 @@ const managerPageConfig = {
         }
       });
       const result = (res && res.result) || {};
-      if (!result.success) return;
+      if (!result.success) throw new Error(result.msg || '读取失败');
       const n = Number(result.count) || 0;
       this.setData({ wishlistUnreadCount: n });
+      this.markHubSource('wishlistUnreadCount', true);
       this.refreshOpsSignals();
     } catch (err) {
       console.warn('loadWishlistAlerts', err);
+      this.markHubSource('wishlistUnreadCount', false);
+      this.refreshOpsSignals();
     }
   },
 
@@ -4301,8 +4271,10 @@ const managerPageConfig = {
           refunded: counts.refunded || 0
         }
       });
+      this.markHubSource('opsOrderCounts', true);
     } catch (err) {
       console.warn('loadOpsOrderCounts', err);
+      this.markHubSource('opsOrderCounts', false);
     } finally {
       this.refreshOpsSignals();
     }
@@ -5046,9 +5018,11 @@ const managerPageConfig = {
       const out = (res && res.result) || {};
       const count = Math.max(0, Number(out.count) || 0);
       if (count !== this.data.commentNoticeUnread) this.setData({ commentNoticeUnread: count });
+      this.markHubSource('commentNoticeUnread', out.success !== false);
     } catch (e) {
-      // 静默：角标取不到不影响工作台
+      this.markHubSource('commentNoticeUnread', false);
     }
+    this.refreshOpsSignals();
   },
 
   async loadReviewShelf(silent) {
@@ -7370,6 +7344,7 @@ const managerPageConfig = {
         },
         () => this.syncOmViews()
       )
+      if (tab === 'pending') this.markHubSource('orders', true)
     } catch (err) {
       console.error('loadOmTab', tab, err)
       if (!append) await this.loadOmTabFallback(tab)
@@ -7387,6 +7362,11 @@ const managerPageConfig = {
   async loadOmTabFallback(tab, msg) {
     const meta = OM_TAB_META[tab]
     if (!meta) return
+    // 看板上只用这份数据计数：保留上次的数，由待处理条统一提示「没读到」
+    if (!this._moduleTab) {
+      this.markHubSource('orders', false)
+      return
+    }
     const reason = msg || '网络异常'
     this.setData({
       [meta.dataKey]: [],
@@ -7710,10 +7690,12 @@ const managerPageConfig = {
         specimenTitle: item.customMeta && item.customMeta.specimen ? item.customMeta.specimen.title : (item.products && item.products[0] ? item.products[0].title : '')
       }));
       this.setData({ customOrders: list });
+      this.markHubSource('customOrders', true);
       this.refreshOpsSignals();
     } catch (e) {
       console.error('loadCustomOrders', e);
-      this.setData({ customOrders: [] });
+      this.markHubSource('customOrders', false);
+      if (this._moduleTab) this.showHubTip('工单没读到，下拉重试', 'warn');
       this.refreshOpsSignals();
     }
   },
@@ -7772,10 +7754,12 @@ const managerPageConfig = {
           formatTime: item.createTime ? new Date(item.createTime).toLocaleString() : ''
         }))
       });
+      this.markHubSource('framerRecruitApps', true);
       this.refreshOpsSignals();
     } catch (e) {
       console.error('loadFramerRecruitApps', e);
-      this.setData({ framerRecruitApps: [] });
+      this.markHubSource('framerRecruitApps', false);
+      if (this._moduleTab) this.showHubTip('合作申请没读到，下拉重试', 'warn');
       this.refreshOpsSignals();
     }
   },
@@ -8445,8 +8429,6 @@ parseRevenueText(e) {
         wx.hideLoading();
         this.setData({ showRevenueModal: false });
         this.loadRevenues();
-        const offlineTotal = await this.loadOfflineStats();
-        await this.loadStats(offlineTotal);
         const storeOpt = (this.data.ledgerStoreOptions || []).find((s) => s.storeId === sid);
         const storeLabel = (storeOpt && storeOpt.name) || '';
         this.showHubTip(storeLabel ? `已入账 · ${storeLabel}` : '入账成功', 'info');
@@ -11329,15 +11311,19 @@ bindSubCatChange(e) {
         name: 'messageAdmin',
         data: { action: 'listSupportTickets', status: 'pending' }
       });
-      const list = (res.result && res.result.list) || [];
+      if (!res.result || res.result.success !== true) throw new Error((res.result && res.result.msg) || '读取留言失败');
+      const list = res.result.list || [];
       const { buildTicketView } = require('../utils/supportTicketView');
       const fmt = (t) => (t ? new Date(t).toLocaleString() : '');
       this.setData({
         supportTickets: list.map((item) => buildTicketView(item, fmt))
       });
+      this.markHubSource('supportTickets', true);
       this.refreshOpsSignals();
     } catch (e) {
-      this.setData({ supportTickets: [] });
+      console.warn('loadSupportTickets', e);
+      this.markHubSource('supportTickets', false);
+      if (this._moduleTab) this.showHubTip('留言没读到，下拉重试', 'warn');
       this.refreshOpsSignals();
     }
   },

@@ -7,7 +7,8 @@ const {
   goArtisanConcept,
   WORKSPACE_SPECIMEN_ARTISAN
 } = require('../utils/staffAuth')
-const { LAMP } = require('../utils/signalLamp')
+const { petNeedsAccept, plateNeedsMe, buildTodoView } = require('../utils/artisanTodos')
+const { call: callPlates } = require('../utils/plateApi')
 // 工作通知声音（#29）：标本师工作台的「新增待办」播报
 const workNoticeCatalog = require('../utils/workNoticeCatalog')
 const workNoticeVoice = require('../utils/workNoticeVoice')
@@ -18,13 +19,15 @@ function jobPreviewRows(list, limit) {
   return active.slice(0, limit || 3)
 }
 
-function todoLamp(n, tone) {
-  const v = Number(n) || 0
-  if (v <= 0) return LAMP.muted
-  if (tone === 'info') return LAMP.info
-  if (tone === 'forest') return LAMP.forest
-  return 'warn'
+/** 云函数回了 success 才算读到；其余一律当失败抛出 */
+async function callOk(name, data) {
+  const res = await wx.cloud.callFunction({ name, data })
+  const result = (res && res.result) || {}
+  if (!result.success) throw new Error(result.msg || `${name} 读取失败`)
+  return result
 }
+
+const int = (v) => Number(v) || 0
 
 Page({
   data: {
@@ -42,10 +45,11 @@ Page({
     // 需求 14：伴宠工单入口。可见性只看能力；实际列表由服务端按 openid 反查决定
     canPetOrders: false,
     petOrderTodo: 0,
-    petOrderLamp: LAMP.muted,
+    plateTodo: 0,
     commissionNet: 0,
     commissionLoaded: false,
-    statsLoading: false,
+    todo: { items: [], total: 0, failed: 0, waiting: true, clear: false },
+    worksLoaded: false,
     workTotal: 0,
     workOnShelf: 0,
     workPendingShelf: 0,
@@ -57,16 +61,7 @@ Page({
     depositPaidCount: 0,
     depositBalanceCount: 0,
     depositPreview: [],
-    todoTotal: 0,
-    jobPreview: [],
-    todoLamps: {
-      pending: LAMP.muted,
-      make: LAMP.muted,
-      ship: LAMP.muted,
-      framing: LAMP.muted,
-      display: LAMP.muted,
-      deposit: LAMP.muted
-    }
+    jobPreview: []
   },
 
   onLoad() {
@@ -113,147 +108,122 @@ Page({
     }
   },
 
-  async refreshHomeStats() {
-    this.setData({ statsLoading: true })
-    let statsOk = false
-    try {
-      const profile = await this.refreshProfileName()
-      const framerId = (profile && profile.framerId) || ''
-      if (this.data.canPayslip) {
-        this.refreshCommissionSummary()
-      }
-      if (!this.data.canProducts && !this.data.canWorks && !this.data.canPetOrders) return
+  /**
+   * 首页计数：各路各自读、各自上屏，慢的一路不拖住别的；失败只影响自己那一项。
+   * 刷新期间保留上次的数，不闪「—」。
+   */
+  refreshHomeStats() {
+    if (this._statsInflight) return this._statsInflight
+    const { canProducts, canWorks, canPetOrders, canPlates, canPayslip } = this.data
+    const hasDesk = canProducts || canWorks || canPetOrders
+    const profile = this.refreshProfileName()
+    if (canPayslip) this.refreshCommissionSummary()
 
-      const productCall = wx.cloud.callFunction({
-        name: 'manageProducts',
-        data: {
-          action: 'list',
-          mineOnly: true,
-          framerId,
-          linkBackfill: true,
-          page: 1,
-          pageSize: 1,
-          sortBy: 'new'
-        }
-      })
-      let jobRes = { result: { success: true, list: [], counts: {} } }
-      let depositRes = { result: { success: true, list: [], counts: {}, todoTotal: 0 } }
-      const [prodRes, jobSettled, depositSettled, petSettled] = await Promise.all([
-        productCall,
-        this.data.canWorks
-          ? wx.cloud.callFunction({
-              name: 'managerShipOrder',
-              data: { action: 'listArtisanWorkOrders' }
-            }).catch((err) => {
-              console.warn('artisan jobs', err)
-              return { result: { success: false, list: [], counts: {} } }
-            })
-          : Promise.resolve({ result: { success: true, list: [], counts: {} } }),
-        wx.cloud.callFunction({
-          name: 'manageDeposit',
-          data: { action: 'listArtisanDeposits', framerId, limit: 20 }
-        }).catch((err) => {
-          console.warn('artisan deposits', err)
-          return { result: { success: false, list: [], counts: {}, todoTotal: 0 } }
-        }),
-        // 需求 14：伴宠工单待确认数（服务端按 openid 反查指派给自己的工单）
-        this.data.canPetOrders
-          ? wx.cloud.callFunction({
-              name: 'petMemorialOrder',
-              data: { action: 'listArtisan' }
-            }).catch((err) => {
-              console.warn('artisan pet orders', err)
-              return { result: { success: false, list: [] } }
-            })
-          : Promise.resolve({ result: { success: true, list: [] } })
-      ])
-      jobRes = jobSettled
-      depositRes = depositSettled
-      const petRes = (petSettled && petSettled.result) || {}
-      const petList = Array.isArray(petRes.list) ? petRes.list : []
-      const petOrderTodo = petList.filter((row) => row && !row.acceptedAt).length
-      this.setData({ petOrderTodo, petOrderLamp: todoLamp(petOrderTodo) })
-      const result = (prodRes && prodRes.result) || {}
-      const shelf = result.shelfCounts || {}
-      const rows = Array.isArray(result.list) ? result.list : []
-      const totalFromList = Number(result.total)
-      const workTotal = Number.isFinite(Number(shelf.all))
-        ? Number(shelf.all)
-        : (Number.isFinite(totalFromList) ? totalFromList : rows.length)
-      let onShelf = Number(shelf.on)
-      let pendingShelf = Number(shelf.pending)
-      let rejected = Number(shelf.rejected)
-      if (!result.shelfCounts) {
-        onShelf = 0
-        pendingShelf = 0
-        rejected = 0
-        rows.forEach((item) => {
-          if (item && item.isOffShelf === false) onShelf += 1
-          else if (item && item.shelfApprovalStatus === 'pending') pendingShelf += 1
-          else if (item && item.shelfApprovalStatus === 'rejected') rejected += 1
-        })
-      }
-      if (result.success) {
-        pendingShelf = Number.isFinite(pendingShelf) ? pendingShelf : 0
-        this.setData({
-          workTotal,
-          workOnShelf: Number.isFinite(onShelf) ? onShelf : 0,
-          workPendingShelf: pendingShelf,
-          workRejected: Number.isFinite(rejected) ? rejected : 0
-        })
-      } else {
-        pendingShelf = Number(this.data.workPendingShelf) || 0
-      }
+    const loaders = {}
+    if (hasDesk) {
+      // 作品与定金按标本师档案取，要等档案；其余三路不等
+      loaders.works = () => profile.then((p) => this.loadWorks((p && p.framerId) || ''))
+      loaders.deposits = () => profile.then((p) => this.loadDeposits((p && p.framerId) || ''))
+    }
+    if (canWorks) loaders.jobs = () => this.loadJobs()
+    if (canPetOrders) loaders.pet = () => this.loadPetTodo()
+    if (canPlates) loaders.plates = () => this.loadPlateTodo()
 
-      const jobs = (jobRes && jobRes.result) || {}
-      const counts = jobs.counts || {}
-      const pendingMake = Number(counts.pendingMake) || 0
-      const inProgress = Number(counts.inProgress) || 0
-      const pendingShip = Number(counts.pendingShip) || 0
-      const jobList = Array.isArray(jobs.list) ? jobs.list : []
+    const keys = Object.keys(loaders)
+    const prev = this._todoState || {}
+    this._everOk = this._everOk || {}
+    this._todoState = {}
+    // 上一轮读到过的先沿用，避免每次回到首页都闪一下「正在读取」
+    keys.forEach((k) => { this._todoState[k] = prev[k] === 'ok' ? 'ok' : undefined })
 
-      const dep = (depositRes && depositRes.result) || {}
-      const depCounts = dep.counts || {}
-      const depositPaidCount = Number(depCounts.deposit_paid) || 0
-      const depositBalanceCount = Number(depCounts.awaiting_balance) || 0
-      const depositTodo = Number(dep.todoTotal) || (depositPaidCount + depositBalanceCount)
-      const depositPreview = (Array.isArray(dep.list) ? dep.list : []).slice(0, 3).map((row) => ({
+    const run = Promise.all(keys.map(async (k) => {
+      try {
+        this.setData(await loaders[k]())
+        this._todoState[k] = 'ok'
+        this._everOk[k] = true
+      } catch (e) {
+        console.warn('artisan home', k, e)
+        this._todoState[k] = 'fail'
+      }
+      this.renderTodo()
+    })).then(() => {
+      this._statsInflight = null
+      this.renderTodo()
+      // 各路都有结果后才判断声音：半截计数会被误判成「新增」（#29）
+      this.syncWorkNoticeVoice()
+    })
+    this._statsInflight = run
+    return run
+  },
+
+  renderTodo() {
+    this.setData({ todo: buildTodoView(this.data, this._todoState) })
+  },
+
+  retryStats() {
+    wx.vibrateShort({ type: 'light' })
+    this.refreshHomeStats()
+  },
+
+  async loadWorks(framerId) {
+    const result = await callOk('manageProducts', {
+      action: 'list',
+      mineOnly: true,
+      framerId,
+      linkBackfill: true,
+      page: 1,
+      pageSize: 1,
+      sortBy: 'new'
+    })
+    const shelf = result.shelfCounts || {}
+    return {
+      worksLoaded: true,
+      workTotal: int(shelf.all != null ? shelf.all : result.total),
+      workOnShelf: int(shelf.on),
+      workPendingShelf: int(shelf.pending),
+      workRejected: int(shelf.rejected)
+    }
+  },
+
+  async loadJobs() {
+    const result = await callOk('managerShipOrder', { action: 'listArtisanWorkOrders' })
+    const counts = result.counts || {}
+    return {
+      jobPendingMake: int(counts.pendingMake),
+      jobInProgress: int(counts.inProgress),
+      jobPendingShip: int(counts.pendingShip),
+      jobPreview: jobPreviewRows(result.list, 3)
+    }
+  },
+
+  async loadDeposits(framerId) {
+    const result = await callOk('manageDeposit', { action: 'listArtisanDeposits', framerId, limit: 20 })
+    const counts = result.counts || {}
+    const depositPaidCount = int(counts.deposit_paid)
+    const depositBalanceCount = int(counts.awaiting_balance)
+    return {
+      depositPaidCount,
+      depositBalanceCount,
+      depositTodo: int(result.todoTotal) || (depositPaidCount + depositBalanceCount),
+      depositPreview: (Array.isArray(result.list) ? result.list : []).slice(0, 3).map((row) => ({
         ...row,
         previewMeta:
           row.status === 'awaiting_balance'
             ? (row.balanceDueLabel ? `待尾款 · 截止 ${row.balanceDueLabel}` : '待尾款')
             : '已付定金 · 待上架'
       }))
-
-      const todoTotal = pendingShelf + pendingMake + pendingShip + inProgress + depositTodo
-      const onShelfN = Number.isFinite(onShelf) ? onShelf : (Number(this.data.workOnShelf) || 0)
-      this.setData({
-        jobPendingMake: pendingMake,
-        jobInProgress: inProgress,
-        jobPendingShip: pendingShip,
-        depositTodo,
-        depositPaidCount,
-        depositBalanceCount,
-        depositPreview,
-        todoTotal,
-        jobPreview: jobPreviewRows(jobList, 3),
-        todoLamps: {
-          pending: todoLamp(pendingShelf),
-          make: todoLamp(pendingMake),
-          ship: todoLamp(pendingShip),
-          framing: todoLamp(inProgress, 'info'),
-          display: todoLamp(onShelfN, 'forest'),
-          deposit: todoLamp(depositTodo, 'info')
-        }
-      })
-      statsOk = true
-    } catch (e) {
-      console.warn('refreshHomeStats', e)
-    } finally {
-      this.setData({ statsLoading: false })
     }
-    // 统计完整拿到后才判断声音：半截计数会被误判成「新增」（#29）
-    if (statsOk) this.syncWorkNoticeVoice()
+  },
+
+  /** 需求 14：伴宠工单（服务端按 openid 反查指派给自己的）；已谢绝 / 取消 / 完成的不算待接单 */
+  async loadPetTodo() {
+    const result = await callOk('petMemorialOrder', { action: 'listArtisan' })
+    return { petOrderTodo: (result.list || []).filter(petNeedsAccept).length }
+  },
+
+  async loadPlateTodo() {
+    const { list } = await callPlates('mine')
+    return { plateTodo: (list || []).filter(plateNeedsMe).length }
   },
 
   /**
@@ -263,6 +233,12 @@ Page({
   syncWorkNoticeVoice() {
     try {
       const snapshot = workNoticeCatalog.buildSnapshot(this.data, workNoticeCatalog.ROLE.SPECIMEN_ARTISAN)
+      // 从没读到过的那几路不参与：把 0 记成基线，下次读到会误播「有新的」
+      const from = { jobPendingMake: 'jobs', jobPendingShip: 'jobs', workPendingShelf: 'works', petOrderTodo: 'pet', depositTodo: 'deposits' }
+      Object.keys(snapshot).forEach((type) => {
+        const src = from[(workNoticeCatalog.getType(type) || {}).source]
+        if (src && !(this._everOk || {})[src]) delete snapshot[type]
+      })
       const res = workNoticeVoice.announce(snapshot, workNoticeCatalog.ROLE.SPECIMEN_ARTISAN)
       if (res && res.announced && res.announced.length) this._lastVoiceAnnounced = res.announced
       return res
@@ -329,6 +305,13 @@ Page({
     } catch (e) {
       console.warn('artisan commission summary', e)
     }
+  },
+
+  /** 今日待办：每格走各自的原入口（带筛选） */
+  onTodo(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {}
+    const map = { goPetOrders: 1, goJobs: 1, goPlates: 1, goDeposit: 1, goWorks: 1 }
+    if (map[ds.tap]) this[ds.tap](e)
   },
 
   goUpload() {

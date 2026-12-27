@@ -723,7 +723,7 @@ function judgeLayout(src, nav, roles, tiles, secs, errs) {
     errs.push('N3 待处理横条须按 hubTodo.items 渲染、绑 onHubTodo、tap-press，计数用同一枚 hub-badge 红色数字')
   }
   const at = (re) => { const m = re.exec(src.wxml); return m ? m.index : -1 }
-  const feedAt = at(/<!-- 信息流跑马灯/)
+  const feedAt = at(/<!-- 信息流：/)
   const searchAt = at(/<view class="hub-search" wx:if="\{\{hubCat\.search\}\}">/)
   const todoAt = at(/<view class="hub-todo" wx:if="\{\{hubTodo\.items\.length\}\}">/)
   const kpiAt = at(/<view class="kpi-card gold-card"/)
@@ -736,6 +736,27 @@ function judgeLayout(src, nav, roles, tiles, secs, errs) {
     // 2026-11-22 屏效改版（产品负责人「顶部搜索、处理动态等效率较低」）：搜索收进标题行，信息流与待处理合成一张状态条
     errs.push('N3 首屏顺序须为「搜索（超管，标题行）→ 状态条（信息流）→ 待处理横条 → 金卡 → 经营信号 → 扫码主按钮 → 我的常用 → 全部功能」')
   }
+
+  // ── N8（2026-12-27 员工后台审计）没读到 ≠ 没有待办；功能页不跑看板那一套；组合里的子功能能直达 ──
+  try {
+    const m = menuOf(roles, SUPER)
+    const fields = uniq((nav.HUB_TODOS || []).map((t) => t.badge.split('.')[0]))
+    const st = (v) => Object.fromEntries(fields.map((f) => [f, v]))
+    const none = nav.buildTodos({ menu: m, hubBadgeState: {} })
+    if (none.clear || !none.waiting) errs.push('N8 计数还没读完时不得显示「已全部处理」')
+    const bad = nav.buildTodos({ menu: m, hubBadgeState: { ...st('ok'), [fields[0]]: 'fail' } })
+    if (bad.clear || bad.failed < 1) errs.push('N8 有计数没读到时不得显示「已全部处理」，须报出几项没读到')
+    if (!nav.buildTodos({ menu: m, hubBadgeState: st('ok') }).clear) errs.push('N8 全部读到且为 0 时应显示「已全部处理」')
+    for (const f of fields) {
+      if (!src.config.includes(`markHubSource('${f}', false)`)) errs.push(`N8 待办数据源 ${f} 读取失败时没有登记（markHubSource）`)
+    }
+    const hit = nav.searchEntries('包邮', { menu: m })[0] || {}
+    if (hit.child !== 'shipping') errs.push('N8 搜「包邮」首条须直达运费规则，不停在组合页')
+  } catch (e) {
+    errs.push(`N8 执行失败：${e.message}`)
+  }
+  if (!/wx:elif="\{\{hubTodo\.clear\}\}"/.test(src.wxml) || !/bindtap="retryHubTodo"/.test(src.wxml)) errs.push('N8 盖印须以 hubTodo.clear 为准，且「没读到」可点重试')
+  if (!/if \(this\._moduleTab\) return;\n    this\.startClock\(\);/.test(src.config)) errs.push('N8 功能页（_moduleTab）不得加载整套看板数据')
 
   // ── N4「编辑」是常用的显式入口 ──
   const favBlock = (src.wxml.match(/<view class="hub-fav">[\s\S]*?<!-- 瀑布流布局容器/) || [''])[0]
@@ -1128,14 +1149,18 @@ if (!selftest) {
     ['N3 待办漏掉发票', rep('hubNav', "  { id: 'invoice', label: '发票', keys: ['invoice'], badge: 'invoicePendingCount', tap: 'goInvoiceRequests' },\n", ''), /N3 待处理横条缺(组合「[^」]+」子功能)?「发票」的角标/],
     ['N3 新单未读不再合并进待发', rep('hubNav', " merged: 'newOrderUnreadCount',", ''), /N3 待处理横条缺「订单」的角标（数据源 newOrderUnreadCount）|新单未读合并/],
     ['N3 待办权限键写宽', rep('hubNav', "{ id: 'recruit', label: '合作申请', keys: ['framerRecruit']", "{ id: 'recruit', label: '合作申请', keys: ['framers', 'framerRecruit']"), /N3 待办「合作申请」权限键/],
+    ['N8 没读到也盖「已全部处理」', rep('hubNav', 'clear: any && !items.length && !failed && !waiting', 'clear: any && !items.length'), /N8 .*不得显示「已全部处理」/],
+    ['N8 失败不登记', rep('config', "      this.markHubSource('invoicePendingCount', false);\n", ''), /N8 待办数据源 invoicePendingCount/],
+    ['N8 功能页又跑整套看板', rep('config', '    if (this._moduleTab) return;\n    this.startClock();', '    this.startClock();'), /N8 功能页/],
+    ['N8 搜索只给组合', rep('hubNav', '    if (e.kit) {\n      visibleChildren', '    if (false) {\n      visibleChildren'), /N8 搜「包邮」/],
     ['N3 计数为 1 的项被吞', rep('hubNav', '    if (n <= 0) return\n', '    if (n <= 1) return\n'), /N3 .*待处理横条却没有/],
     ['N3 横条计数换成另一种标记', rep('wxml', '<text class="hub-badge">{{item.count}}</text>', '<text class="hub-todo-num">{{item.count}}</text>'), /N3 待处理横条须按 hubTodo\.items 渲染/],
     ['N3 搜索待办挪到金卡之后', (s) => {
-      const m = s.wxml.match(/  <!-- 功能搜索[\s\S]*?\n  <!-- 核心指标卡片/)
+      const m = s.wxml.match(/  <!-- 功能搜索[\s\S]*?\n  <!-- 本月营收：/)
       if (!m) throw new Error('注入锚点失效：搜索+待办块')
-      const block = m[0].replace(/\n  <!-- 核心指标卡片$/, '\n')
+      const block = m[0].replace(/\n  <!-- 本月营收：$/, '\n')
       // 把搜索+待办挪到经营信号之后，破坏「信息流 → 搜索 → 待处理 → 金卡」顺序
-      return { ...s, wxml: s.wxml.replace(m[0], '\n  <!-- 核心指标卡片').replace('  <!-- 首屏主 CTA', `${block}  <!-- 首屏主 CTA`) }
+      return { ...s, wxml: s.wxml.replace(m[0], '\n  <!-- 本月营收：').replace('  <!-- 首屏主 CTA', `${block}  <!-- 首屏主 CTA`) }
     }, /N3 首屏顺序须为/],
     // N4「编辑」入口
     ['N4 编辑按钮被删', rep('wxml', '<view class="hub-fav-edit" bindtap="openFavEditor" hover-class="tap-press" hover-stay-time="80">编辑</view>', ''), /N4 常用区右上角须有「编辑」按钮/],

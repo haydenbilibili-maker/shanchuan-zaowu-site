@@ -12,6 +12,7 @@ const { collectCurrentPerkItems, formatDiscount } = require('../../../../utils/p
 const { RULE_TEXT_FALLBACK, PURCHASE_STATUS_TEXT, IDENTIFY_METHOD_TEXT } = require('../../utils/storePoints');
 const { initStaffStores, applyStoreChange, resolveStoreFromQuery } = require('../utils/pageSetup');
 const { openAppModal } = require('../../../../utils/appModal')
+const { loadBookingQueue } = require('../utils/bookingQueue')
 
 const EMPTY_GRANT_FORM = {
   amount: '',
@@ -176,6 +177,7 @@ Page({
     bookings: [],
     bookingsLoading: false,
     bookingsError: '',
+    bookingsToday: 0,
     showMemberPassResult: false,
     memberPassClosing: false,
     memberPassResult: {},
@@ -298,14 +300,13 @@ Page({
     this.refreshAll().finally(() => wx.stopPullDownRefresh());
   },
 
-  async refreshAll() {
-    await this.loadSummary();
-    if (this.data.curTab === TAB_VERIFY) {
-      this.loadBookings();
-      this.loadPendingPickups();
-    }
-    if (this.data.curTab === TAB_RECORDS) this.loadRecords();
-    if (this.data.curTab === TAB_VISIT) this.loadVisitStats();
+  /** 汇总和当前页签同时读：以前要等汇总回来才开始读列表 */
+  refreshAll() {
+    const jobs = [this.loadSummary()];
+    if (this.data.curTab === TAB_VERIFY) jobs.push(this.loadBookings(), this.loadPendingPickups());
+    if (this.data.curTab === TAB_RECORDS) jobs.push(this.loadRecords());
+    if (this.data.curTab === TAB_VISIT) jobs.push(this.loadVisitStats());
+    return Promise.all(jobs);
   },
 
   switchTab(e) {
@@ -378,7 +379,7 @@ Page({
     const people = item.people ? `${item.people}人` : '';
     return {
       ...item,
-      timeText: `${item.date || ''} ${item.time || ''}`.trim(),
+      timeText: `${item.dayText || item.date || ''} ${item.time || ''}`.trim(),
       guestText: [guest, people].filter(Boolean).join(' · '),
       statusLabel,
       statusClass
@@ -386,40 +387,22 @@ Page({
   },
 
   async loadBookings() {
-    this.setData({ bookingsLoading: true, bookingsError: '' });
-    const storeId = this.data.storeId || '';
+    // 换店 / 连续刷新时只认最后一次，免得上一家的预约盖过来
+    const seq = (this._bookingSeq || 0) + 1;
+    this._bookingSeq = seq;
+    this.setData({ bookingsLoading: !(this.data.bookings || []).length, bookingsError: '' });
     try {
-      let rows = [];
-      try {
-        const res = await db.collection('bookings')
-          .where({ status: db.command.in(['confirmed', 'pending']) })
-          .orderBy('createTime', 'desc')
-          .limit(40)
-          .get();
-        rows = res.data || [];
-      } catch (inner) {
-        const res = await db.collection('bookings')
-          .where({ status: 'confirmed' })
-          .orderBy('createTime', 'desc')
-          .limit(30)
-          .get();
-        rows = res.data || [];
-      }
-      const filtered = rows.filter((item) => {
-        if (!storeId || !item.storeId) return true;
-        return item.storeId === storeId;
-      });
+      const queue = await loadBookingQueue(db, this.data.storeId || '');
+      if (seq !== this._bookingSeq) return;
       this.setData({
         bookingsLoading: false,
-        bookingsError: '',
-        bookings: filtered.map((item) => this.mapBookingRow(item))
+        bookingsToday: queue.todayCount,
+        bookings: queue.list.map((item) => this.mapBookingRow(item))
       });
     } catch (e) {
-      this.setData({
-        bookingsLoading: false,
-        bookings: [],
-        bookingsError: '预约列表加载失败，请下拉刷新'
-      });
+      if (seq !== this._bookingSeq) return;
+      console.warn('loadBookings', e);
+      this.setData({ bookingsLoading: false, bookings: [], bookingsToday: 0, bookingsError: '预约列表没读到' });
     }
   },
 

@@ -1,10 +1,11 @@
-const { formatCloudFnError } = require('../../utils/storePoints')
+const { formatCloudFnError } = require('../../utils/memberScan')
 const { initStaffStores, applyStoreChange, formatTime, statusTextAttendance, resolveStoreFromQuery } = require('../utils/pageSetup')
 const { buildWeek, weekSummary, mergeRecords } = require('./punchCard')
 
 Page({
   data: {
     ready: false,
+    bootError: '',
     storeOptions: [],
     storeNames: [],
     storeIndex: 0,
@@ -21,13 +22,25 @@ Page({
     leaveHint: '',
     recent: [],
     loading: false,
+    loaded: false,
+    loadError: false,
     clocking: false,
     week: buildWeek([], new Date()),
     weekSummary: '',
     justPunched: ''
   },
 
-  async onLoad(options) {
+  onLoad(options) {
+    this._options = options
+    return this.boot(options)
+  },
+
+  retryBoot() {
+    return this.boot(this._options)
+  },
+
+  async boot(options) {
+    this.setData({ bootError: '' })
     try {
       const setup = await initStaffStores('staff')
       if (!setup) return
@@ -43,7 +56,7 @@ Page({
       this.refresh()
     } catch (e) {
       console.warn('attendance onLoad', e)
-      wx.showToast({ title: '考勤页加载失败', icon: 'none' })
+      this.setData({ bootError: '没有打开，请重试' })
     }
   },
 
@@ -52,11 +65,13 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.refresh().finally(() => wx.stopPullDownRefresh())
+    const job = this.data.ready ? this.refresh() : this.retryBoot()
+    job.finally(() => wx.stopPullDownRefresh())
   },
 
   onStoreChange(e) {
     applyStoreChange(this, parseInt(e.detail.value, 10) || 0)
+    this.setData({ loaded: false })
     this.refresh()
   },
 
@@ -88,6 +103,11 @@ Page({
       ])
       const todayR = (todayRes && todayRes.result) || {}
       const listR = (listRes && listRes.result) || {}
+      // 云端读库失败时回 fallback + 空数据：不能说成「今日尚未打卡」
+      if (!todayR.success || todayR.fallback || !listR.success || listR.fallback) {
+        this.setData({ loading: false, loadError: true })
+        return
+      }
       const onLeave = !!todayR.onLeave
       const leave = todayR.leave || null
       const today = (todayR.today || []).map((row) => ({
@@ -120,6 +140,8 @@ Page({
       const week = buildWeek(mergeRecords(today, recent), new Date())
       this.setData({
         loading: false,
+        loadError: false,
+        loaded: true,
         today,
         recent,
         week,
@@ -133,8 +155,7 @@ Page({
         todayStatusHint
       })
     } catch (e) {
-      this.setData({ loading: false })
-      wx.showToast({ title: formatCloudFnError(e, '加载失败'), icon: 'none' })
+      this.setData({ loading: false, loadError: true })
     }
   },
 

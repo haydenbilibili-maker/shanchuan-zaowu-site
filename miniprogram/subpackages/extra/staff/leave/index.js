@@ -1,4 +1,4 @@
-const { formatCloudFnError } = require('../../utils/storePoints')
+const { formatCloudFnError } = require('../../utils/memberScan')
 const { openAppModal } = require('../../../../utils/appModal')
 const {
   initStaffStores,
@@ -9,6 +9,14 @@ const {
 } = require('../utils/pageSetup')
 const { buildSpan } = require('./leaveSpan')
 const { guardLeave } = require('../../../../utils/util')
+
+const DEFAULT_LEAVE_TYPES = [
+  { key: 'personal', label: '事假' },
+  { key: 'sick', label: '病假' },
+  { key: 'annual', label: '年假' },
+  { key: 'comp', label: '调休' },
+  { key: 'other', label: '其他' }
+]
 
 function todayKey() {
   const d = new Date()
@@ -36,13 +44,14 @@ function durationLabel(hours) {
 Page({
   data: {
     ready: false,
+    bootError: '',
     storeOptions: [],
     storeNames: [],
     storeIndex: 0,
     storeId: '',
     storeName: '',
-    leaveTypes: [],
-    leaveTypeLabels: [],
+    leaveTypes: DEFAULT_LEAVE_TYPES,
+    leaveTypeLabels: DEFAULT_LEAVE_TYPES.map((t) => t.label),
     leaveTypeIndex: 0,
     form: {
       startDate: '',
@@ -55,11 +64,23 @@ Page({
     /** 天数 + 日历条预览（leaveSpan.js）；起止无效时为 null */
     span: null,
     list: [],
+    listLoaded: false,
+    listError: false,
     submitting: false,
     cancellingId: ''
   },
 
-  async onLoad(options) {
+  onLoad(options) {
+    this._options = options
+    return this.boot(options)
+  },
+
+  retryBoot() {
+    return this.boot(this._options)
+  },
+
+  async boot(options) {
+    this.setData({ bootError: '' })
     try {
       const setup = await initStaffStores('staff')
       if (!setup) return
@@ -81,11 +102,11 @@ Page({
         }
       })
       this.updateDurationPreview()
-      await this.loadMeta()
+      this.loadMeta()
       this.loadList()
     } catch (e) {
       console.warn('leave onLoad', e)
-      wx.showToast({ title: '请假页加载失败', icon: 'none' })
+      this.setData({ bootError: '没有打开，请重试' })
     }
   },
 
@@ -96,29 +117,27 @@ Page({
         data: { action: 'getMeta' }
       })
       const result = (res && res.result) || {}
-      const leaveTypes = result.leaveTypes || [
-        { key: 'personal', label: '事假' },
-        { key: 'sick', label: '病假' },
-        { key: 'annual', label: '年假' },
-        { key: 'comp', label: '调休' },
-        { key: 'other', label: '其他' }
-      ]
-      this.setData({
-        leaveTypes,
-        leaveTypeLabels: leaveTypes.map((t) => t.label),
-        leaveTypeIndex: 0
-      })
+      if (result.leaveTypes && result.leaveTypes.length) this.applyLeaveTypes(result.leaveTypes)
     } catch (e) {
-      this.setData({
-        leaveTypes: [{ key: 'personal', label: '事假' }],
-        leaveTypeLabels: ['事假'],
-        leaveTypeIndex: 0
-      })
+      // 读不到就用页面自带的五类（与云端默认一致），不影响提交
+      console.warn('leave loadMeta', e)
     }
   },
 
+  /** 先显示自带类型、云端回来再换；已经选过的类型按 key 保住 */
+  applyLeaveTypes(leaveTypes) {
+    const cur = (this.data.leaveTypes || [])[this.data.leaveTypeIndex]
+    const kept = cur ? leaveTypes.findIndex((t) => t.key === cur.key) : 0
+    this.setData({
+      leaveTypes,
+      leaveTypeLabels: leaveTypes.map((t) => t.label),
+      leaveTypeIndex: Math.max(kept, 0)
+    })
+  },
+
   onPullDownRefresh() {
-    this.loadList().finally(() => wx.stopPullDownRefresh())
+    const job = this.data.ready ? this.loadList() : this.retryBoot()
+    job.finally(() => wx.stopPullDownRefresh())
   },
 
   onStoreChange(e) {
@@ -166,23 +185,20 @@ Page({
         data: { action: 'leaveList', limit: 30 }
       })
       const result = (res && res.result) || {}
+      // 云端读库失败时回 success + fallback + 空列表：保留上次的列表并说明，不显示成「没有记录」
+      if (!result.success || result.fallback) {
+        this.setData({ listLoaded: true, listError: true })
+        return
+      }
       const list = (result.list || []).map((row) => ({
         ...row,
         timeText: formatTime(row.createTime),
         rangeText: `${row.startKey || ''} ${String(row.startAt).slice(11, 16) || ''} ~ ${row.endKey || ''}`.trim(),
-        statusLabel: row.statusLabel || statusTextLeave(row.status),
-        lampClass:
-          row.status === 'pending'
-            ? 'lamp-warn'
-            : row.status === 'approved'
-              ? 'lamp-forest'
-              : row.status === 'rejected'
-                ? 'lamp-error'
-                : 'lamp-muted'
+        statusLabel: row.statusLabel || statusTextLeave(row.status)
       }))
-      this.setData({ list })
+      this.setData({ list, listLoaded: true, listError: false })
     } catch (e) {
-      wx.showToast({ title: formatCloudFnError(e, '列表加载失败'), icon: 'none' })
+      this.setData({ listLoaded: true, listError: true })
     }
   },
 

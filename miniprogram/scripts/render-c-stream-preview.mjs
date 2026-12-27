@@ -99,15 +99,16 @@ async function shoot(scene) {
   const missing = new Set()
   let body = renderWxml(scene.wxml(), scene.data, { lenient: true, onMissing: (k) => missing.add(k) })
   body = body.replace(/src="\/(assets|subpackages)\//g, (_, d) => `src="file://${MP}/${d}/`)
-  const css = scene.wxss.map((rel) => rpx2px(loadWxss(join(MP, rel)))).join('\n')
+  // wxss 的 image 标签选择器在预览里对应 img
+  const css = scene.wxss.map((rel) => rpx2px(loadWxss(join(MP, rel)))).join('\n').replace(/(?<=[\s>])image(?=\s*[{,])/g, 'img')
   /** app.wxss 的全局类（ui-sk-* / tap-press 等）页面拿得到，预览也要带上；page 选择器换成 body */
-  const appCss = rpx2px(readFileSync(join(MP, 'app.wxss'), 'utf8')).replace(/\bpage\s*\{/g, 'body {')
+  const appCss = rpx2px(readFileSync(join(MP, 'app.wxss'), 'utf8')).replace(/(?<![\w.#-])page\s*\{/g, 'body {')
   const html = (tail) => `<!doctype html><html><head><meta charset="utf-8"><style>
 :root { --font-mono: "SF Mono", Menlo, monospace; ${appTokens()} }
 </style><style>${appCss}</style><style>
 html, body { margin: 0; padding: 0; width: 750px; background: #1a1814; color: #fff; font-family: -apple-system, "PingFang SC", sans-serif; }
 img:not([src]), img[src=""] { visibility: hidden; }
-</style><style>${css.replace(/\bpage\s*\{/g, 'body {')}</style><style>${scene.extraCss || ''}</style></head><body>${body}${tail}</body></html>`
+</style><style>${css.replace(/(?<![\w.#-])page\s*\{/g, 'body {')}</style><style>${scene.extraCss || ''}</style></head><body>${body}${tail}</body></html>`
   const htmlPath = join(tmpdir(), `c-stream-${scene.name}-${process.pid}.html`)
   const flags = ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--allow-file-access-from-files', '--virtual-time-budget=3000', `--window-size=750,${scene.h || 1334}`]
   if (measure) {

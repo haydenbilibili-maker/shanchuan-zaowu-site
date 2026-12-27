@@ -4,11 +4,14 @@
 const { hasPermission } = require('../utils/staffAuth')
 const { openWorkspaceMemberScan } = require('../utils/memberScan')
 const { initStaffStores, applyStoreChange } = require('./utils/pageSetup')
+const { loadBookingQueue } = require('./utils/bookingQueue')
 
 const db = wx.cloud.database()
 
 const FIELD = '/subpackages/extra/staff/field/index'
+const REFRESH_GAP = 3000
 
+/** 待审批排在现场服务之后：店长进来先看有没有人在等自己 */
 const SCENE_GROUPS = [
   {
     key: 'onsite',
@@ -18,8 +21,6 @@ const SCENE_GROUPS = [
       {
         key: 'verify',
         title: '核销验票',
-        desc: '会员码 · 预约票 · 门店礼券 · 礼赠自提',
-        en: 'TICKET',
         icon: '/assets/icons/qrcode.png',
         path: `${FIELD}?tab=verify`,
         anyOf: ['verifyBooking', 'verifyMemberPass', 'verifyStoreCoupon', 'verifyGiftPickup']
@@ -27,8 +28,6 @@ const SCENE_GROUPS = [
       {
         key: 'grant',
         title: '消费赠分',
-        desc: '扫会员码录入消费并赠分',
-        en: 'GRANT',
         icon: '/assets/icons/coin_gold.png',
         path: `${FIELD}?tab=grant`,
         permission: 'grantStorePoints'
@@ -36,8 +35,6 @@ const SCENE_GROUPS = [
       {
         key: 'visit',
         title: '到店签到',
-        desc: '查看今日到店人数',
-        en: 'VISIT',
         icon: '/assets/icons/checkin.png',
         path: `${FIELD}?tab=visit`,
         anyOf: ['viewStoreVisits', 'grantStorePoints', 'verifyBooking', 'verifyStoreCoupon', 'verifyGiftPickup'],
@@ -46,8 +43,6 @@ const SCENE_GROUPS = [
       {
         key: 'records',
         title: '赠分流水',
-        desc: '本人或本店今日赠分记录',
-        en: 'LEDGER',
         icon: '/assets/icons/list.png',
         path: `${FIELD}?tab=records`,
         anyOf: ['viewOwnRecords', 'grantStorePoints', 'revokeStorePoints']
@@ -55,33 +50,41 @@ const SCENE_GROUPS = [
     ]
   },
   {
+    key: 'review',
+    title: '待我审批',
+    en: 'APPROVAL',
+    items: [
+      {
+        key: 'reimburseReview',
+        title: '报销审批',
+        icon: '/subpackages/manager/assets/icons/edit.png',
+        path: '/subpackages/extra/staff/reimburse-review/index',
+        permission: 'reimburseReview'
+      },
+      {
+        key: 'leaveReview',
+        title: '请假审批',
+        icon: '/assets/icons/user.png',
+        path: '/subpackages/extra/staff/leave-review/index',
+        permission: 'leaveReview'
+      }
+    ]
+  },
+  {
     key: 'shift',
-    title: '班次日常',
+    title: '今日班次',
     en: 'SHIFT',
     items: [
       {
         key: 'attendance',
         title: '考勤打卡',
-        desc: '上下班打卡，记录门店与时间',
-        en: 'ATTENDANCE',
         icon: '/subpackages/manager/assets/icons/clock.png',
         path: '/subpackages/extra/staff/attendance/index',
         permission: 'staffAttendance'
       },
       {
-        key: 'leave',
-        title: '请假申请',
-        desc: '事假病假年假调休，提交后待审批',
-        en: 'LEAVE',
-        icon: '/assets/icons/list.png',
-        path: '/subpackages/extra/staff/leave/index',
-        permission: 'staffAttendance'
-      },
-      {
         key: 'todos',
-        title: '早晚门店清单',
-        desc: '开闭店陈列、收银与安防核对',
-        en: 'CHECKLIST',
+        title: '早晚清单',
         icon: '/assets/icons/done.png',
         path: '/subpackages/extra/staff/store-todos/index',
         permission: 'storeTodo'
@@ -90,48 +93,48 @@ const SCENE_GROUPS = [
   },
   {
     key: 'hr',
-    title: '人事与薪酬',
-    en: 'PAYROLL',
+    title: '我的人事',
+    en: 'PERSONNEL',
     items: [
       {
-        key: 'payslip',
-        title: '工资条明细',
-        desc: '应发实发 · 所属门店销售分成 1%',
-        en: 'PAYSLIP',
-        icon: '/assets/icons/wallet_gold.png',
-        path: '/subpackages/extra/staff/payslips/index',
-        permission: 'viewPayslip'
+        key: 'leave',
+        title: '请假申请',
+        icon: '/assets/icons/calendar_gold.png',
+        path: '/subpackages/extra/staff/leave/index',
+        permission: 'staffAttendance'
       },
       {
         key: 'reimburse',
         title: '报销申请',
-        desc: '提交费用报销并跟踪审核',
-        en: 'EXPENSE',
         icon: '/assets/icons/pay.png',
         path: '/subpackages/extra/staff/reimbursements/index',
         permission: 'submitReimbursement'
       },
       {
-        key: 'reimburseReview',
-        title: '报销审批',
-        desc: '审核店员提交的报销申请',
-        en: 'REVIEW',
-        icon: '/subpackages/manager/assets/icons/edit.png',
-        path: '/subpackages/extra/staff/reimburse-review/index',
-        permission: 'reimburseReview'
-      },
-      {
-        key: 'leaveReview',
-        title: '请假审批',
-        desc: '审核同事请假；店长请假需超管',
-        en: 'LEAVE REVIEW',
-        icon: '/subpackages/manager/assets/icons/edit.png',
-        path: '/subpackages/extra/staff/leave-review/index',
-        permission: 'leaveReview'
+        key: 'payslip',
+        title: '工资条',
+        icon: '/assets/icons/wallet_gold.png',
+        path: '/subpackages/extra/staff/payslips/index',
+        permission: 'viewPayslip'
       }
     ]
   }
 ]
+
+async function callWorkspace(data) {
+  const res = await wx.cloud.callFunction({ name: 'manageStaffWorkspace', data })
+  const result = (res && res.result) || {}
+  // 云端读库失败时回 success + fallback + 空数据：按「没读到」处理，不当成 0
+  if (!result.success || result.fallback) throw new Error(result.msg || 'manageStaffWorkspace')
+  return result
+}
+
+/** 打卡格子上的一句状态 */
+function clockNote(r) {
+  if (r.onLeave) return '今日请假'
+  if (r.canClockOut) return '已上班'
+  return (r.today || []).length ? '已下班' : '未打卡'
+}
 
 function sceneVisible(role, scene) {
   if (scene.permission) return hasPermission(role, scene.permission)
@@ -179,16 +182,24 @@ Page({
     storeIndex: 0,
     storeId: '',
     storeName: '',
+    bootError: '',
+    failCount: 0,
     groups: [],
     hasScenes: false,
     showScanCta: false
   },
 
-  async onLoad() {
+  onLoad() {
+    return this.boot()
+  },
+
+  async boot() {
+    this.setData({ bootError: '' })
     try {
       const setup = await initStaffStores('staff')
       if (!setup) return
       this._role = setup.role
+      this._state = {}
       const groups = this.buildGroups(setup.role)
       this.setData({
         ready: true,
@@ -205,83 +216,93 @@ Page({
         hasScenes: groups.some((g) => g.items && g.items.length),
         showScanCta: canShowScanCta(setup.role)
       })
-      this.loadBadges()
+      this.loadBadges({ force: true })
     } catch (e) {
-      console.warn('staff hub onLoad', e)
-      wx.showToast({ title: '工作台加载失败', icon: 'none' })
+      console.warn('staff hub boot', e)
+      this.setData({ bootError: '工作台没有打开，请重试' })
     }
   },
 
-  buildGroups(role, counts) {
-    const badges = counts || {}
+  buildGroups(role) {
+    const state = this._state || {}
     return SCENE_GROUPS.map((group) => ({
       key: group.key,
       title: group.title,
       en: group.en,
-      items: (group.items || []).filter((s) => sceneVisible(role, s)).map((s) => {
-        const n = Number(badges[s.key]) || 0
+      items: group.items.filter((s) => sceneVisible(role, s)).map((s) => {
+        const cur = state[s.key] || {}
+        const n = Number(cur.count) || 0
         return {
-          ...s,
+          key: s.key,
+          title: s.title,
+          icon: s.icon,
+          path: s.path,
+          note: cur.note || '',
           badge: n > 99 ? '99+' : (n > 0 ? String(n) : '')
         }
       })
     })).filter((g) => g.items.length)
   },
 
-  async loadBadges() {
+  /** 各项同时读；读不到的保留上次的值并在页面上说明，不显示成 0 */
+  async loadBadges({ force = false } = {}) {
     const role = this._role
     if (!role) return
+    if (!force && Date.now() - (this._badgeAt || 0) < REFRESH_GAP) return
+    this._badgeAt = Date.now()
+    const seq = (this._badgeSeq || 0) + 1
+    this._badgeSeq = seq
     const storeId = this.data.storeId || ''
-    const counts = {}
-    try {
-      let rows = []
-      try {
-        const res = await db.collection('bookings')
-          .where({ status: db.command.in(['confirmed', 'pending']) })
-          .limit(40)
-          .get()
-        rows = res.data || []
-      } catch (e) {
-        const res = await db.collection('bookings')
-          .where({ status: 'confirmed' })
-          .limit(30)
-          .get()
-        rows = res.data || []
-      }
-      counts.verify = rows.filter((item) => !storeId || !item.storeId || item.storeId === storeId).length
-    } catch (e) {
-      counts.verify = 0
+    const jobs = []
+    if (hasPermission(role, 'verifyBooking')) {
+      jobs.push(['verify', () => loadBookingQueue(db, storeId, { todayOnly: true })
+        .then((q) => ({ count: q.todayCount, note: q.todayCount ? '今日预约' : '' }))])
     }
     if (hasPermission(role, 'reimburseReview')) {
-      try {
-        const res = await wx.cloud.callFunction({
-          name: 'manageStaffWorkspace',
-          data: { action: 'reimbursePendingList', limit: 30 }
-        })
-        counts.reimburseReview = (((res && res.result) || {}).list || []).length
-      } catch (e) {
-        counts.reimburseReview = 0
-      }
+      jobs.push(['reimburseReview', () => callWorkspace({ action: 'reimbursePendingList', limit: 30 })
+        .then((r) => ({ count: (r.list || []).length }))])
     }
     if (hasPermission(role, 'leaveReview')) {
-      try {
-        const res = await wx.cloud.callFunction({
-          name: 'manageStaffWorkspace',
-          data: { action: 'leavePendingList', limit: 30 }
-        })
-        counts.leaveReview = (((res && res.result) || {}).list || []).length
-      } catch (e) {
-        counts.leaveReview = 0
-      }
+      jobs.push(['leaveReview', () => callWorkspace({ action: 'leavePendingList', limit: 30 })
+        .then((r) => ({ count: (r.list || []).length }))])
     }
-    const groups = this.buildGroups(role, counts)
-    this.setData({ groups, hasScenes: groups.some((g) => g.items && g.items.length) })
+    if (storeId && hasPermission(role, 'staffAttendance')) {
+      jobs.push(['attendance', () => callWorkspace({ action: 'attendanceToday', storeId })
+        .then((r) => ({ note: clockNote(r) }))])
+    }
+    if (storeId && hasPermission(role, 'storeTodo')) {
+      const evening = new Date().getHours() >= 15
+      jobs.push(['todos', () => callWorkspace({ action: 'todoGet', storeId, shift: evening ? 'evening' : 'morning' })
+        .then((r) => {
+          const p = r.progress || {}
+          return { note: p.total ? `${evening ? '晚班' : '早班'} ${p.done || 0}/${p.total}` : '' }
+        })])
+    }
+    let failCount = 0
+    await Promise.all(jobs.map(async ([key, run]) => {
+      try {
+        const next = await run()
+        if (seq === this._badgeSeq) this._state[key] = next
+      } catch (e) {
+        failCount += 1
+        console.warn('staff hub', key, e)
+      }
+    }))
+    if (seq !== this._badgeSeq) return
+    this.setData({ groups: this.buildGroups(role), failCount })
+  },
+
+  retryBadges() {
+    this.loadBadges({ force: true })
   },
 
   onStoreChange(e) {
     const index = parseInt(e.detail.value, 10) || 0
     applyStoreChange(this, index)
-    this.loadBadges()
+    // 换店后，跟门店走的几项先清掉，免得把上一家的数字当成这一家的
+    ;['verify', 'attendance', 'todos'].forEach((k) => { delete this._state[k] })
+    this.setData({ groups: this.buildGroups(this._role) })
+    this.loadBadges({ force: true })
   },
 
   openScene(e) {
@@ -324,8 +345,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    const jobs = []
-    if (this.data.ready) jobs.push(this.loadBadges())
-    Promise.all(jobs).finally(() => wx.stopPullDownRefresh())
+    const job = this.data.ready ? this.loadBadges({ force: true }) : this.boot()
+    job.finally(() => wx.stopPullDownRefresh())
   }
 })

@@ -8,7 +8,8 @@ const hubNav = require('./hubNav')
 const baseOnLoad = managerPageConfig.onLoad
 const baseApplyWorkspaceRole = managerPageConfig.applyWorkspaceRole
 const baseRefreshOpsSignals = managerPageConfig.refreshOpsSignals
-const HUB_TODO_EMPTY = { total: 0, totalText: '0', items: [], any: false }
+const baseOnUnload = managerPageConfig.onUnload
+const HUB_TODO_EMPTY = { total: 0, totalText: '0', items: [], any: false, failed: 0, waiting: false, clear: false }
 const HUB_FAV_EDIT_CLOSED = { open: false, ids: [], selected: [], groups: [], full: false, count: 0, max: hubNav.FAV_MAX }
 const HUB_CAT_EMPTY = { total: 0, search: false }
 
@@ -97,7 +98,6 @@ Page({
       hubFound: []
     })
     await baseOnLoad.call(this, options)
-    if (typeof this.loadSupportPendingCount === 'function') this.loadSupportPendingCount()
     redirectEmbeddedModule(this, options)
   },
 
@@ -109,8 +109,22 @@ Page({
     this.setData({ ...view, hubCollapsed: collapsed, hubAllCollapsed: hubNav.allCollapsed(collapsed, view.hubSec), hubQuery: '', hubFound: [] })
   },
 
-  /** 角标计数每次变化后都会走这里，顺带汇总顶部待办条 */
+  onUnload() {
+    clearTimeout(this._opsTimer)
+    baseOnUnload.call(this)
+  },
+
+  /** 角标计数每次变化后都会走这里。一轮刷新有十几路计数先后到，100 毫秒内的合成一次重绘 */
   refreshOpsSignals() {
+    if (this._opsTimer) return
+    this._opsTimer = setTimeout(() => {
+      this._opsTimer = null
+      this.renderOpsSignals()
+    }, 100)
+  },
+
+  /** 汇总经营信号、顶部待办条、常用与宫格角标 */
+  renderOpsSignals() {
     baseRefreshOpsSignals.call(this)
     const patch = { hubTodo: hubNav.buildTodos(this.data), hubFav: hubNav.buildFavView(this._favIds || [], this.data), hubSecMeta: hubNav.buildSecMeta(this.data), hubKitBadge: hubNav.buildKitBadges(this.data) }
     if (this.data.hubQuery) patch.hubFound = hubNav.searchEntries(this.data.hubQuery, this.data)
@@ -119,8 +133,14 @@ Page({
 
   /* ── 我的常用 ── */
   onHubFav(e) {
-    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || '')
-    const entry = hubNav.findEntry(id)
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {}
+    const entry = hubNav.findEntry(String(ds.id || ''))
+    // 搜索结果可能直接是组合里的子功能：按子功能自己的权限判，再走它的原入口
+    const child = entry && entry.kit && ds.child ? hubNav.visibleChildren(hubNav.findKit(entry.kit), this.data.menu).find((c) => c.id === ds.child) : null
+    if (child) {
+      hubNav.invokeItem(this, child)
+      return
+    }
     if (!entry || !entry.keys.some((k) => this.data.menu && this.data.menu[k])) {
       if (typeof this.showHubTip === 'function') this.showHubTip('无此功能权限', 'warn')
       return
@@ -189,6 +209,12 @@ Page({
   openHubKitPage(e) {
     const kit = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.kit) || '')
     if (!kit || !hubNav.findKit(kit)) return
+    // 当前角色只看得到一个子功能：直接进，不让人多点一页
+    const own = hubNav.visibleChildren(hubNav.findKit(kit), this.data.menu)
+    if (own.length === 1) {
+      hubNav.invokeItem(this, own[0])
+      return
+    }
     wx.vibrateShort({ type: 'light' })
     wx.navigateTo({ url: '/subpackages/manager/group/index?kit=' + kit })
   },
@@ -219,6 +245,7 @@ Page({
       else wx.showToast({ title: '无此功能权限', icon: 'none' })
       return
     }
+    if (idx === 8) this._hubStatsAt = 0 // 账本里可能补录营收，回来时重算
     goManagerModule(idx, title)
   },
 
