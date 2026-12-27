@@ -26,7 +26,7 @@
     <!-- 今天的物种：线描、名字、一句可以直接问的话。点图与名字翻开当天的日签 -->
     <view class="mg-cal" wx:if="{{cal && !hasAsked && !closed}}">
       <view class="mg-cal-head" bindtap="onOpenCalendar" hover-class="tap-press-soft" hover-stay-time="80" aria-role="button" aria-label="翻开{{cal.name}}的日签">
-        <view class="mg-cal-plate" aria-hidden="true"><image wx:if="{{cal.plate}}" class="mg-cal-img" src="{{cal.plate}}" mode="aspectFit"></image></view>
+        <view class="mg-cal-plate" aria-hidden="true"><image wx:if="{{cal.plate}}" class="mg-cal-img" src="{{cal.plate}}" mode="aspectFit" binderror="onPlateError"></image></view>
         <text class="mg-cal-k">{{cal.when}}</text>
         <text class="mg-cal-n">{{cal.name}}</text>
         <text class="mg-cal-la">{{cal.latin}}</text>

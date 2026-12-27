@@ -438,5 +438,8 @@ Page({
     }, this)
   },
 
+  /** 线描画不出来就空着，不留破图 */
+  onPlateError() { this.setData({ 'cal.plate': '' }) },
+
   noop() {}
 })

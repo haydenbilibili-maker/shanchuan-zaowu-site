@@ -36,6 +36,7 @@ const SLACK = 30
 /** 纯数据 / 语料：随内容增长，不算「逻辑巨型文件」 */
 const EXEMPT = {
   'cloudfunctions/askMuseumGuide/atlasDigest.js': '图鉴语料摘要（数据）',
+  'cloudfunctions/askMuseumGuide/calendarDigest.js': '博物日历物种摘要（数据，build-museum-guide-atlas.mjs 生成）',
   'cloudfunctions/seedCommunityContent/rewrite2026.js': '社区种子文案（数据）',
   'cloudfunctions/seedCategories/community/rewrite2026.js': '社区种子文案（数据，与上同源）',
   'subpackages/feature/config/atlasCatalog.js': '图鉴物种目录（数据）',
