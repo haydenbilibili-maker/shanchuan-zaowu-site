@@ -292,7 +292,7 @@
 
   <view class="ui-pop-mask lbs-mask" wx:if="{{lbsSheetOpen}}" bindtap="dismissLbsSheet" catchtouchmove="true"></view>
   <view class="lbs-sheet {{lbsSheetOpen ? 'open' : ''}}" wx:if="{{lbsSuggestStore}}">
-    <text class="ui-pop-kicker lbs-title">NEARBY</text>
+    <text class="lbs-title">离你更近的门店</text>
     <text class="lbs-store-name">{{lbsSuggestStore.name}}</text>
     <text class="lbs-meta">{{lbsSuggestStore.locationLabel}} · {{lbsSuggestStore.distanceText}}</text>
     <text class="lbs-desc">切换到该门店？</text>

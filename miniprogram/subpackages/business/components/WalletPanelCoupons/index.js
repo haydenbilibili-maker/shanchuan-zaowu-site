@@ -722,10 +722,10 @@ const _pageCfg = {
    */
   drawPassQr(payload, attempt = 0) {
     if (!payload || !this.data.showPassModal || this.data.passState === 'redeemed') return
-    drawMemberQr('#couponPassQrCanvas', payload, this, 300, {
-      bg: '#F2EDE4',
+    drawMemberQr('#couponPassQrCanvas', payload, this, 400, {
+      bg: '#FAF6ED',
       fg: '#1A1814',
-      margin: 14
+      margin: 8
     }).then((ok) => {
       if (ok || !this.data.showPassModal || this.data.passState === 'redeemed') return
       if (attempt < DRAW_RETRY_MAX) {

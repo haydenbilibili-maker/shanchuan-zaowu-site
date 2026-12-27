@@ -149,14 +149,19 @@ export const NON_POPUP = {
 
 /** 不计入：祈福墙 / 心愿签（另一流的纸感语言，自带设计语言） */
 const OUT_OF_SCOPE = /^(subpackages\/feature\/wish-wall\/|subpackages\/feature\/components\/WallFeed\/|subpackages\/feature\/wish-labels\/)/
+/**
+ * 弹层里只翻译中文标题的英文眉标（2026-12-27 产品负责人反对重复表达）：顾客侧弹层不再挂 ui-pop-kicker。
+ * 员工侧（approvals / manager 等）、礼赠与 AI 鉴定由各自的升级线程处理，处理完把目录从这里去掉。
+ */
+const KICKER_EXEMPT = /^subpackages\/(extra\/approvals|staff|manager|b2bdesk|feature\/(gift|identify))\//
 const SKIP_DIRS = new Set(['node_modules', 'cloudfunctions', 'scripts', 'docs', 'minitest'])
 
-function walk(dir, out = []) {
+function walk(dir, out = [], ext = '.wxss') {
   for (const n of readdirSync(dir)) {
     if (SKIP_DIRS.has(n)) continue
     const p = join(dir, n)
-    if (statSync(p).isDirectory()) walk(p, out)
-    else if (p.endsWith('.wxss')) out.push(relative(MP, p))
+    if (statSync(p).isDirectory()) walk(p, out, ext)
+    else if (p.endsWith(ext)) out.push(relative(MP, p))
   }
   return out
 }
@@ -297,6 +302,11 @@ export function run(read = (f) => readFileSync(join(MP, f), 'utf8'), files = nul
     }
   }
 
+  for (const f of walk(MP, [], '.wxml')) {
+    if (KICKER_EXEMPT.test(f)) continue
+    if (/\bui-pop-kicker\b/.test(read(f))) fails.push(`${f}：弹层又挂了英文眉标 ui-pop-kicker（中文标题已经说清，不再说第二遍）`)
+  }
+
   const list = files || walk(MP)
   for (const f of list) {
     if (OUT_OF_SCOPE.test(f) || f === 'app.wxss') continue
@@ -319,7 +329,8 @@ function selftest() {
     ['丢掉一个令牌', (f) => f === 'app.wxss' ? real(f).replace('  --pop-hairline:', '  --pop-hairline-x:') : real(f), '--pop-hairline'],
     ['openAppModal 丢掉红色 → danger 映射', (f) => f === 'utils/appModal.js' ? real(f).replace("danger: !!o.danger || DANGER_COLOR.test(String(o.confirmColor || ''))", 'danger: !!o.danger') : real(f), 'danger'],
     ['openAppModal 回调里调用需要手势的 openSetting', (f) => f === 'subpackages/feature/custom/inquiry/index.js' ? real(f).replace('openAppModal({', "openAppModal({ success: () => wx.openSetting({}), ") : real(f), '手势'],
-    ['openAppModal 丢掉无宿主兜底', (f) => f === 'utils/appModal.js' ? real(f).replace('  if (!host) return nativeModal(o)', '  if (!host) return undefined') : real(f), '系统弹窗']
+    ['openAppModal 丢掉无宿主兜底', (f) => f === 'utils/appModal.js' ? real(f).replace('  if (!host) return nativeModal(o)', '  if (!host) return undefined') : real(f), '系统弹窗'],
+    ['顾客弹层重新挂上英文眉标', (f) => f === 'pages/cart/index.wxml' ? `${real(f)}\n<text class="ui-pop-kicker">COUPONS</text>` : real(f), '英文眉标']
   ]
   let bad = 0
   const base = run()

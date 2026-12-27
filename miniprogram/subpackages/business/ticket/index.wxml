@@ -11,12 +11,11 @@
         <view class="ticket-header">
           <text class="header-eyebrow">MUSEUM PASS</text>
           <text class="header-main">入馆券</text>
-          <text class="sub">山海造物 · 把山海带回家</text>
         </view>
 
         <view class="qr-section">
           <view class="qr-plate">
-            <canvas type="2d" id="ticketQrCanvas" class="qr-img" style="width: 280rpx; height: 280rpx;"></canvas>
+            <canvas type="2d" id="ticketQrCanvas" class="qr-img" style="width: 400rpx; height: 400rpx;"></canvas>
           </view>
           <view class="qr-live-row" wx:if="{{booking.status === 'confirmed'}}">
             <view class="live-dot"></view>
@@ -63,8 +62,7 @@
     <view class="footer-btn outline" bindtap="showCancel" hover-class="tap-press-soft" hover-stay-time="80">
       <text>取消预约</text>
     </view>
-    <view class="footer-btn primary" bindtap="showReschedule" hover-class="tap-press-soft" hover-stay-time="80">
-      <view class="icon-calendar"></view>
+    <view class="footer-btn outline" bindtap="showReschedule" hover-class="tap-press-soft" hover-stay-time="80">
       <text>改期</text>
     </view>
   </view>
@@ -73,7 +71,6 @@
   <view class="ui-pop-mask is-center is-toggle {{showRescheduleModal ? 'is-open' : ''}}" bindtap="closeRescheduleModal" catchtouchmove="true">
     <view class="ui-pop-dialog modal-content" catchtap="stopPropagation">
       <view class="ui-pop-head">
-        <text class="ui-pop-kicker">RESCHEDULE</text>
         <text class="ui-pop-title">改期预约</text>
       </view>
       <view class="ui-pop-close" bindtap="closeRescheduleModal" hover-class="tap-press" hover-stay-time="80">✕</view>

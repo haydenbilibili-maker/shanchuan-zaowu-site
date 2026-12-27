@@ -41,7 +41,6 @@ const {
   formatCompactCount,
   formatGrowthDisplay,
   buildLevelBenefitsUI,
-  collectCurrentPerkItems,
   getNextLevelBenefit,
   mergeLevelLadderWithDefaults,
   buildGrowthMilestoneHint,
@@ -602,7 +601,6 @@ Page(withAppModal({
     redeemValue: 0,
     redeemValueText: '',
     redeemAnimating: false,
-    currentLevelPerkItems: [],
 
     showOnboardingBanner: false,
     onboardingResumeStep: 1,
@@ -613,7 +611,6 @@ Page(withAppModal({
     showLevelUp: false,
     levelUpName: '',
     levelUpLevel: 0,
-    currentLevelPerks: [],
     nextLevelPreview: null,
 
     cardFlipped: false,
@@ -976,7 +973,6 @@ Page(withAppModal({
       onboardingDone: true,
       showGiftRepairBanner: false,
       giftRepairing: false,
-      currentLevelPerkItems: [],
       cardFlipped: false,
       cardBirthday: { hasBirthday: false, headline: '填写生日', subline: '解锁生日礼券与专属祝福' },
       cardInterestTags: [],
@@ -1685,7 +1681,6 @@ Page(withAppModal({
     const list = this.data.levelBenefits.length
       ? this.data.levelBenefits
       : buildLevelBenefitsUI(source);
-    const perkItems = collectCurrentPerkItems(source, level);
     const nextLevelPreview = getNextLevelBenefit(list, level);
     const milestone = buildGrowthMilestoneHint({
       level,
@@ -1696,8 +1691,6 @@ Page(withAppModal({
       nextPreview: nextLevelPreview
     });
     this.setData({
-      currentLevelPerks: perkItems.map((item) => item.label || item.title),
-      currentLevelPerkItems: perkItems,
       nextLevelPreview,
       ...milestone
     });
@@ -2207,10 +2200,10 @@ Page(withAppModal({
       });
     };
     const runDraw = (drawMemberQr) => {
-      drawMemberQr('#memberPassQrCanvas', payload, this, 264, {
-        bg: '#F2EDE4',
+      drawMemberQr('#memberPassQrCanvas', payload, this, 400, {
+        bg: '#FAF6ED',
         fg: '#1A1814',
-        margin: 12
+        margin: 8
       }).then((ok) => {
         if (ok || !this.data.showQrModal || this.data.passState === 'redeemed') return;
         failDraw();

@@ -166,8 +166,8 @@ page {
 
 .qr-img {
   display: block;
-  width: 280rpx;
-  height: 280rpx;
+  width: 400rpx;
+  height: 400rpx;
   background: #FAF6ED;
 }
 
@@ -315,45 +315,8 @@ page {
   color: var(--color-text-body, #D5D1C8);
 }
 
-.footer-btn.primary {
-  background: var(--brass-400);
-  color: #1A1814;
-  font-weight: 600;
-}
 
-/* CSS 日历图标（避免大图溢出） */
-.icon-calendar {
-  width: 28rpx;
-  height: 24rpx;
-  border: 2rpx solid currentColor;
-  border-radius: 4rpx;
-  position: relative;
-  box-sizing: border-box;
-  flex-shrink: 0;
-}
 
-.icon-calendar::before {
-  content: '';
-  position: absolute;
-  top: -7rpx;
-  left: 5rpx;
-  width: 3rpx;
-  height: 7rpx;
-  background: currentColor;
-  border-radius: 1rpx;
-  box-shadow: 11rpx 0 0 currentColor;
-}
-
-.icon-calendar::after {
-  content: '';
-  position: absolute;
-  top: 2rpx;
-  left: 3rpx;
-  right: 3rpx;
-  height: 2rpx;
-  background: currentColor;
-  opacity: 0.6;
-}
 
 /* ===== 改期弹窗 ===== */
 /* 改期：确认框形态（ui-pop-mask is-center is-toggle + ui-pop-dialog），这里只排表单（docs/弹层视觉规范_2026-10-13.md） */

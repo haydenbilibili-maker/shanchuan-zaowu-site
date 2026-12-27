@@ -40,7 +40,6 @@
     <view class="ui-pop-sheet" catchtap="true" data-close="closeManualForm" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
-        <text class="ui-pop-kicker">ADDRESS</text>
         <text class="ui-pop-title">手动填写地址</text>
         <view aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeManualForm" hover-class="tap-press" hover-stay-time="80">✕</view>
       </view>

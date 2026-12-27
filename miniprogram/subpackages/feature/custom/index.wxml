@@ -324,18 +324,13 @@ module.exports.priceDelta = function(item) {
   </scroll-view>
 
   <view class="footer-bar safe-area" wx:if="{{!loading}}">
-    <view class="support-strip" bindtap="goToSupport" hover-class="tap-press-soft" hover-stay-time="80">
-      <view class="support-strip-main">
-        <text class="support-strip-title">需要专员协助？</text>
-        <text class="support-strip-desc">非标尺寸 · 特殊物料 · 交期</text>
-      </view>
-      <text class="support-strip-cta">联系专员 ›</text>
-    </view>
-    <view class="footer-top" wx:if="{{selectedProduct && currentStep > 1}}">
-      <view class="footer-price">
-        <text class="footer-label">当前方案预估</text>
+    <!-- 一行：左预估、右专员（第 5 步正文已有「联系专员」，此处不再重复） -->
+    <view class="footer-top" wx:if="{{currentStep < 5 || selectedProduct}}">
+      <view class="footer-price" wx:if="{{selectedProduct && currentStep > 1}}">
+        <text class="footer-label">预估</text>
         <text class="footer-val">¥{{totalPreview}}</text>
       </view>
+      <text class="footer-support" wx:if="{{currentStep < 5}}" bindtap="goToSupport" hover-class="tap-press-soft" hover-stay-time="80">联系专员 ›</text>
     </view>
     <view class="footer-actions">
       <button class="btn-ghost" bindtap="goPrev" hover-class="tap-press" hover-stay-time="80" wx:if="{{currentStep > 1}}">上一步</button>

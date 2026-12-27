@@ -1,7 +1,5 @@
 const { getPageNavInsets } = require('../utils/pageNav')
-const { getDefaultStore } = require('../../../utils/storeHelper')
 const { trackBehavior } = require('../../../utils/trackBehavior')
-const { buildSessionFrom } = require('../utils/supportHelper')
 const { ensureSession } = require('../../../utils/userSession')
 const { FRAMER_RECRUIT_BANNER_FILE_ID } = require('../../../config/cdn')
 const { pageShareTimeline } = require('../../../utils/brandShareCard')
@@ -10,7 +8,6 @@ const { guardLeave } = require('../../../utils/util')
 const SUPPORT_TOPIC = 'framer_recruit'
 const RECRUIT_PATH = '/subpackages/business/framer-recruit/index'
 const HERO_IMAGE = FRAMER_RECRUIT_BANNER_FILE_ID
-const DEFAULT_SUPPORT_PHONE = '19917242871'
 const PHONE_RE = /^1[3-9]\d{9}$/
 
 const BENEFITS = [
@@ -125,10 +122,6 @@ Page({
     heroImage: HERO_IMAGE,
     benefits: BENEFITS,
     steps: STEPS,
-    phone: '',
-    sessionFrom: '',
-    sendMessageTitle: '标本师合作意向 · 山海造物',
-    sendMessagePath: RECRUIT_PATH,
     categoryOptions: withSelected(CATEGORY_OPTIONS, []),
     intentOptions: withSelected(INTENT_OPTIONS, []),
     form: {
@@ -146,32 +139,16 @@ Page({
   },
 
   onLoad(options) {
-    const store = getDefaultStore() || {}
-    const nav = getPageNavInsets({ footerRpx: 248, nativeNav: true })
+    const nav = getPageNavInsets({ footerRpx: 160, nativeNav: true })
     this.setData({
       headerBlockPx: nav.headerBlockPx,
       safeBottom: nav.safeBottom,
       ctaPadBottom: nav.safeBottom + 16,
-      scrollHeightPx: nav.scrollHeightPx,
-      // 客服热线优先 support_configs；缺省回退默认号（门店电话仅作次级兜底）
-      phone: DEFAULT_SUPPORT_PHONE || store.phone || '',
-      sessionFrom: buildSessionFrom({ topic: SUPPORT_TOPIC })
+      scrollHeightPx: nav.scrollHeightPx
     })
     trackBehavior('framer_recruit_enter', 'from', options.from || 'direct')
     ensureSession().catch(() => {})
     this.hydrateHeroImage()
-    this.hydrateSupportPhone()
-  },
-
-  async hydrateSupportPhone() {
-    try {
-      if (!wx.cloud || typeof wx.cloud.callFunction !== 'function') return
-      const res = await wx.cloud.callFunction({ name: 'getSupportConfig' })
-      const phone = String((((res || {}).result || {}).config || {}).phone || '').trim()
-      if (phone) this.setData({ phone })
-    } catch (e) {
-      console.warn('framer-recruit getSupportConfig failed:', e)
-    }
   },
 
   async hydrateHeroImage() {
@@ -233,23 +210,6 @@ Page({
         fail: () => wx.showToast({ title: '无法打开伴宠记忆', icon: 'none' })
       })
     }
-  },
-
-  callPhone() {
-    const phone = this.data.phone
-    if (!phone) {
-      wx.showToast({ title: '暂未配置服务电话', icon: 'none' })
-      return
-    }
-    trackBehavior('framer_recruit_cta', 'channel', 'phone')
-    wx.makePhoneCall({
-      phoneNumber: phone,
-      fail: () => wx.showToast({ title: '无法拨打电话', icon: 'none' })
-    })
-  },
-
-  onContactTap() {
-    trackBehavior('framer_recruit_cta', 'channel', 'wechat')
   },
 
   scrollToForm() {

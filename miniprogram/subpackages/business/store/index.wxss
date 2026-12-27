@@ -884,7 +884,7 @@ page {
   pointer-events: auto;
 }
 
-.lbs-title { display: block; }
+.lbs-title { display: block; margin-bottom: 10rpx; font-size: var(--fs-24); color: var(--brass-400); }
 
 .lbs-store-name {
   display: block;

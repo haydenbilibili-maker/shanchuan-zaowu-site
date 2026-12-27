@@ -380,22 +380,17 @@
     </view>
   </view>
 
-  <!-- 会员码与权益（核销成功态与券夹亮码共用 PassRedeemCard） -->
+  <!-- 会员码（2026-12-27 产品负责人点名重做）：码是唯一主角；权益收成底部一行，点开看等级详情。
+       核销成功态与券夹亮码共用 PassRedeemCard；版式与券夹「到店亮码」保持一致 -->
   <!-- catchtouchmove 仅挡遮罩穿透；弹层本体可滚，勿绑在父级 -->
   <view class="ui-pop-mask is-center is-deep qr-mask" wx:if="{{showQrModal}}" bindtap="closeMemberCode">
     <view class="qr-mask-blocker" catchtouchmove="preventPassClose" catchtap="closeMemberCode"></view>
     <view class="ui-pop-dialog qr-content {{passState === 'redeemed' ? 'is-redeemed' : ''}}" catchtap="preventPassClose">
 
       <view class="qr-header">
-        <text class="ui-pop-kicker">{{passState === 'redeemed' ? 'REDEEMED' : 'MEMBER PASS'}}</text>
         <text class="ui-pop-title">{{passState === 'redeemed' ? '核销成功' : '会员通行码'}}</text>
-        <view class="qr-level-badge" wx:if="{{passState !== 'redeemed'}}">{{levelName}}</view>
+        <text class="qr-sub" wx:if="{{passState !== 'redeemed' && passCouponHint}}">{{passCouponHint}}</text>
         <view aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeMemberCode" hover-class="tap-press" hover-stay-time="80">✕</view>
-      </view>
-
-      <view class="pass-coupon-banner" wx:if="{{passState !== 'redeemed' && passCouponHint}}">
-        <view class="signal-light lamp-brass blink"></view>
-        <text class="pass-coupon-banner-text">{{passCouponHint}}</text>
       </view>
 
       <!-- 核销成功结果卡 -->
@@ -410,8 +405,11 @@
       </view>
 
       <block wx:else>
+        <!-- 纯色底：码四周留白 ≥ 4 个码元，不铺纹理 -->
         <view class="pass-qr-stage">
-          <view class="pass-qr-empty" wx:if="{{passState === 'guest'}}">登录后可生成动态会员码</view>
+          <view class="pass-qr-empty-wrap" wx:if="{{passState === 'guest'}}">
+            <text class="pass-qr-empty">登录后可生成动态会员码</text>
+          </view>
           <view class="pass-qr-empty-wrap" wx:elif="{{passState === 'error'}}">
             <text class="pass-qr-empty">{{passErrorMsg || '会员码暂时无法生成'}}</text>
             <text class="pass-qr-retry" catchtap="refreshMemberPass" hover-class="tap-press" hover-stay-time="80">重新获取</text>
@@ -421,37 +419,25 @@
               type="2d"
               id="memberPassQrCanvas"
               class="pass-qr-canvas"
-              style="width: 264rpx; height: 264rpx;"
+              style="width: 400rpx; height: 400rpx;"
             ></canvas>
+            <text class="pass-qr-wait" wx:if="{{passState === 'loading'}}">正在生成会员码</text>
           </view>
-          <view class="pass-qr-plate" wx:if="{{memberNo && memberNo !== 'MT-0000-0000'}}">
-            <text class="pass-qr-id">{{memberNo}}</text>
-            <view class="pass-qr-meta" wx:if="{{passState === 'ready'}}">
-              <view class="signal-light {{passCountdown <= 0 ? '' : (passCountdown <= 10 ? 'danger blink' : (passCountdown <= 30 ? 'warn blink' : 'blink'))}}"></view>
-              <text class="pass-qr-timer">{{passCountdown}}s</text>
-            </view>
+          <text class="pass-qr-id" wx:if="{{memberNo && memberNo !== 'MT-0000-0000'}}">{{memberNo}}</text>
+          <view class="pass-qr-meta" wx:if="{{passState === 'ready'}}">
+            <view class="signal-light {{passCountdown <= 0 ? '' : (passCountdown <= 10 ? 'danger blink' : (passCountdown <= 30 ? 'warn blink' : 'blink'))}}"></view>
+            <text class="pass-qr-timer">{{passCountdown}} 秒后换新码</text>
           </view>
         </view>
 
-        <scroll-view scroll-y class="qr-privileges" enhanced show-scrollbar="{{false}}">
-          <view class="privilege-head">
-            <text class="privilege-overline">CURRENT BENEFIT</text>
-            <text class="privilege-title">当前权益</text>
-          </view>
-          <view class="pass-perk-grid">
-            <view class="pass-perk-chip" wx:for="{{currentLevelPerkItems}}" wx:key="label">
-              <view class="pass-perk-icon-wrap">
-                <image class="pass-perk-icon icon-gold" src="{{item.icon}}" mode="aspectFit"></image>
-              </view>
-              <text class="pass-perk-label">{{item.label}}</text>
-            </view>
-            <view class="pass-perk-empty" wx:if="{{currentLevelPerkItems.length === 0}}">暂无已解锁权益</view>
-          </view>
-          <view class="pass-level-link" catchtap="openLevelFromPass" hover-class="tap-press" hover-stay-time="80">查看等级详情</view>
-          <view class="qr-tips">{{passCouponHint ? '请专员扫码核销礼券' : '出示此码以享受门店权益'}}</view>
-          <view class="qr-tips sub">动态验证码，请勿截图转发</view>
-          <view class="qr-tips sub" wx:if="{{passCouponHint}}">专员核销后，本页将自动提示成功</view>
-        </scroll-view>
+        <text class="pass-foot" wx:if="{{passState === 'ready' || passState === 'loading'}}">{{passCouponHint ? '店员扫码后，本页会自动提示结果' : '动态码，请勿截图转发'}}</text>
+
+        <view aria-role="button" aria-label="查看等级权益" class="pass-level-row" catchtap="openLevelFromPass" hover-class="tap-press" hover-stay-time="80">
+          <text class="pass-level-name">{{levelName}}</text>
+          <text class="pass-level-rate" wx:if="{{discountText && discountText !== '无折扣'}}">{{discountText}}</text>
+          <text class="pass-level-more">等级权益</text>
+          <view class="pass-level-arrow"></view>
+        </view>
       </block>
 
     </view>
@@ -462,105 +448,27 @@
     <view class="ui-pop-dialog statistics-content" catchtap="true">
       <!-- 头部 -->
       <view class="ui-pop-head is-center statistics-header">
-        <text class="ui-pop-kicker">STATISTICS</text>
         <text class="ui-pop-title">我的数据</text>
         <view aria-role="button" aria-label="关闭" class="ui-pop-close" catchtap="closeStatistics" hover-class="tap-press" hover-stay-time="80">✕</view>
       </view>
 
-      <!-- 内容区域 -->
+      <!-- 内容区域：四个数一排，其余是一张清单（2026-12-27：去掉重复图标、五个分区标题、顾客用不上的客单价与最后活跃） -->
       <scroll-view scroll-y="true" class="statistics-body">
-        <!-- 我的数据 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">ACTIVITY</text><text class="mu-cn">浏览互动</text></view></view>
-          <view class="stat-grid">
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/eye.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.viewCount || 0}}</text>
-              <text class="card-label">浏览数</text>
-            </view>
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/heart.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.collectCount || 0}}</text>
-              <text class="card-label">收藏数</text>
-            </view>
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/share.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.shareCount || 0}}</text>
-              <text class="card-label">分享数</text>
-            </view>
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/search.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.searchCount || 0}}</text>
-              <text class="card-label">搜索数</text>
-            </view>
+          <view class="stat-nums">
+            <view class="stat-num"><text class="card-val">{{statistics.viewCount || 0}}</text><text class="card-label">浏览</text></view>
+            <view class="stat-num"><text class="card-val">{{statistics.collectCount || 0}}</text><text class="card-label">收藏</text></view>
+            <view class="stat-num"><text class="card-val">{{statistics.shareCount || 0}}</text><text class="card-label">分享</text></view>
+            <view class="stat-num"><text class="card-val">{{statistics.searchCount || 0}}</text><text class="card-label">搜索</text></view>
           </view>
-        </view>
-
-        <!-- 消费统计 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">CONSUMPTION</text><text class="mu-cn">消费统计</text></view></view>
           <view class="stat-list">
-            <view class="stat-row">
-              <text class="row-label">总消费</text>
-              <text class="row-value gold">¥{{statistics.totalConsumption || '0.00'}}</text>
-            </view>
-            <view class="stat-row">
-              <text class="row-label">订单数</text>
-              <text class="row-value">{{statistics.orderCount || 0}} 笔</text>
-            </view>
-            <view class="stat-row">
-              <text class="row-label">平均客单价</text>
-              <text class="row-value">¥{{statistics.avgOrderValue || '0.00'}}</text>
-            </view>
+            <view class="stat-row"><text class="row-label">累计消费</text><text class="row-value gold">¥{{statistics.totalConsumption || '0.00'}}</text></view>
+            <view class="stat-row"><text class="row-label">订单</text><text class="row-value">{{statistics.orderCount || 0}} 笔</text></view>
+            <view class="stat-row"><text class="row-label">收藏的藏品</text><text class="row-value">{{statistics.collectionByType.product || 0}} 件</text></view>
+            <view class="stat-row"><text class="row-label">收藏的活动</text><text class="row-value">{{statistics.collectionByType.activity || 0}} 个</text></view>
+            <view class="stat-row"><text class="row-label">收藏的课程</text><text class="row-value">{{statistics.collectionByType.course || 0}} 门</text></view>
+            <view class="stat-row"><text class="row-label">完成课程</text><text class="row-value">{{statistics.courseCount || 0}} 门</text></view>
+            <view class="stat-row"><text class="row-label">获得证书</text><text class="row-value">{{statistics.certificateCount || 0}} 张</text></view>
           </view>
-        </view>
-
-        <!-- 学习记录 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">LEARNING</text><text class="mu-cn">学习记录</text></view></view>
-          <view class="stat-grid">
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/knowledge.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.courseCount || 0}}</text>
-              <text class="card-label">完成课程</text>
-            </view>
-            <view class="stat-card">
-              <view class="card-icon"><image src="/assets/icons/medal_gold.png" mode="aspectFit" class="icon-gold"></image></view>
-              <text class="card-val">{{statistics.certificateCount || 0}}</text>
-              <text class="card-label">获得证书</text>
-            </view>
-          </view>
-        </view>
-
-        <!-- 收藏分类 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">COLLECTIONS</text><text class="mu-cn">收藏分类</text></view></view>
-          <view class="stat-list">
-            <view class="stat-row">
-              <text class="row-label">藏品</text>
-              <text class="row-value">{{statistics.collectionByType.product || 0}} 件</text>
-            </view>
-            <view class="stat-row">
-              <text class="row-label">活动</text>
-              <text class="row-value">{{statistics.collectionByType.activity || 0}} 个</text>
-            </view>
-            <view class="stat-row">
-              <text class="row-label">课程</text>
-              <text class="row-value">{{statistics.collectionByType.course || 0}} 门</text>
-            </view>
-          </view>
-        </view>
-
-        <!-- 活跃度 -->
-        <view class="stat-section">
-          <view class="mu-head"><view class="mu-head-t"><text class="mu-en">ACTIVITY</text><text class="mu-cn">活跃度</text></view></view>
-          <view class="stat-list">
-            <view class="stat-row">
-              <text class="row-label">最后活跃</text>
-              <text class="row-value">{{formattedLastActive}}</text>
-            </view>
-          </view>
-        </view>
       </scroll-view>
     </view>
   </view>
@@ -584,10 +492,10 @@
   <view class="ui-pop-mask is-center is-deep level-up-mask" wx:if="{{showLevelUp}}" bindtap="closeLevelUp" catchtouchmove="true">
     <view class="ui-pop-dialog level-up-plate" catchtap="true">
       <view class="level-up-shine"></view>
-      <text class="ui-pop-kicker level-up-overline">LEVEL UP</text>
+      <text class="level-up-overline">等级提升</text>
       <text class="level-up-lv">Lv{{levelUpLevel}}</text>
       <text class="level-up-name">{{levelUpName}}</text>
-      <text class="level-up-hint">新权益已解锁，可在会员码中查看</text>
+      <text class="level-up-hint">新权益已解锁，可在会员等级中查看</text>
       <view class="ui-pop-btn is-primary level-up-btn" bindtap="closeLevelUp" hover-class="tap-press" hover-stay-time="80">继续探索</view>
     </view>
   </view>
@@ -597,7 +505,6 @@
     <view class="ui-pop-dialog birthday-card-plate" catchtap="true">
       <view class="birthday-card-rule" aria-hidden="true"></view>
       <view class="ui-pop-head is-center">
-        <text class="ui-pop-kicker">BIRTHDAY NOTE</text>
         <text class="ui-pop-title">生日快乐</text>
       </view>
       <text class="birthday-card-body" wx:if="{{birthdayGiftInfo.alreadyGranted}}">

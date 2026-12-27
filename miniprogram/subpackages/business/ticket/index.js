@@ -55,7 +55,7 @@ Page(withAppModal({
       const qrPayload = booking.qrData
         || (ticketCode ? `BOOKING:${ticketCode}` : String(booking._id));
       this.setData({ booking, bookingShortId: displayNo, usedDate: postmarkDate(booking.verifiedAt), loadError: false }, () => {
-        drawMemberQr('#ticketQrCanvas', qrPayload, this, 150).catch(() => {});
+        drawMemberQr('#ticketQrCanvas', qrPayload, this, 400, { margin: 32 }).catch(() => {});
       });
     } catch (err) {
       console.warn('[ticket] loadBooking', err);

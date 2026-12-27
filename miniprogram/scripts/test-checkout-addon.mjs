@@ -128,6 +128,21 @@ const INJECTIONS = {
     from: 'class="freeship-row"',
     to: 'class="freeship-row-off"'
   },
+  'nudge-before-select': {
+    file: MODULE,
+    from: '  if (!(selectedCount > 0)) return null',
+    to: ''
+  },
+  'both-items-shown': {
+    file: MODULE,
+    from: 'const item = filler || (pick && pick.item)',
+    to: 'const item = (pick && pick.item) || filler'
+  },
+  'coupon-tab-back': {
+    file: CART_WXML,
+    from: 'class="coupon-entry ',
+    to: 'class="coupon-chip '
+  },
   'page-no-shelf-filter': {
     file: CART_JS,
     from: 'isOffShelf: _.neq(true)',
@@ -240,11 +255,14 @@ const P = (id, price, extra) => Object.assign({ _id: id, title: id, price, stock
 
 {
   const pick = addon.pickAddon(addon.listCandidates([P('s', 9.5)]))
-  const text = addon.buildAddonText(pick)
-  eq('标题固定为「顺手带走一件」', text.title, '顺手带走一件')
-  eq('文案带档位标签（让运营看得出命中哪一档）', text.tierLabel, '10 元以下')
+  const filler = addon.listCandidates([P('f', 12)])[0]
+  const text = addon.buildCounterItem({ pick, freeShip: null, selectedCount: 1 })
+  eq('★ 标题是商品名，不是一句招呼', text.title, pick.item.title)
   eq('文案带两位小数价格', text.priceText, '¥9.50')
-  eq('无推荐 → 无文案（UI 据此整块不渲染）', addon.buildAddonText(null), null)
+  eq('没有凑单件时给顺手件', text.source, 'addon')
+  eq('★ 能凑到免邮时只给凑单件（两件不同时出现）', addon.buildCounterItem({ pick, freeShip: { filler }, selectedCount: 1 }).id, 'f')
+  eq('★ 一件没勾选时不推荐', addon.buildCounterItem({ pick, freeShip: { filler }, selectedCount: 0 }), null)
+  eq('无推荐 → null（UI 据此整块不渲染）', addon.buildCounterItem({ pick: null, freeShip: null, selectedCount: 2 }), null)
 }
 
 /* ------------------------------------------------------------------ *
@@ -336,7 +354,13 @@ const fakeShipping = (over) => Object.assign({
 
   const attached = addon.attachGapFiller(near, addon.listCandidates([P('a', 9.9), P('b', 48)]))
   eq('attachGapFiller 写入 filler', attached.filler.id, 'a')
-  check('attachGapFiller 生成可读文案', /加 ¥9\.90「a」即免邮/.test(attached.fillerText))
+  const L = (o, over, c) => addon.buildShipLine(addon.computeFreeShipping({ goodsAmount: o, selectedItems: [{}], shipping: fakeShipping(over), shippingCoveredByCoupon: !!c }))
+  eq('运费一句话：还差多少 + 现在的运费', JSON.stringify(L(492)), JSON.stringify({ text: '再买 ¥8.00 免运费', note: '运费 ¥18' }))
+  eq('运费一句话：没勾选时只说门槛', JSON.stringify(L(0)), JSON.stringify({ text: '全场满 ¥500 免运费', note: '' }))
+  eq('运费一句话：已达门槛', L(520).text, '本单免运费')
+  eq('运费一句话：活动期', L(20, { isCampaignActive: () => true }).text, '当前全场免邮')
+  eq('运费一句话：免邮券', L(492, {}, true).text, '免邮券已抵运费')
+  eq('运费配置缺失 → 不渲染', addon.buildShipLine(null), null)
   eq('无合格凑单件时 filler 为 null 且无文案', addon.attachGapFiller(far, addon.listCandidates([P('a', 9.9)])).filler, null)
 }
 
@@ -356,12 +380,12 @@ const fakeShipping = (over) => Object.assign({
     /shippingCoveredByCoupon: !!\(currentCoupon && currentCoupon\.type === 'freeShipping'\)/.test(js)
   )
   check('候选就绪后重算一次（凑单件要从候选池里挑）', /this\.calculateTotal\(\)\n\s*this\.remeasureScroll\(\)/.test(js))
-  check('未达门槛渲染免邮行', /class="freeship-row" wx:if="\{\{freeShip && !freeShip\.reached\}\}"/.test(wxml))
-  check('已包邮回落到规则文案（两行不重复出现）', /class="shipping-hint-row" wx:elif="\{\{shippingHint\}\}"/.test(wxml))
-  check('凑单件可一次点按加购', /catchtap="takeGapFiller"/.test(wxml) && /\{\{freeShip\.fillerText\}\}/.test(wxml))
+  check('★ 运费只有一行（没勾选、未达、已达都是它）', (wxml.match(/shipLine\.text/g) || []).length === 1 && /class="freeship-row" wx:if="\{\{shipLine\}\}"/.test(wxml) && !/shippingHint/.test(wxml))
   check('进度条宽度绑定 progress', /style="width: \{\{freeShip\.progress\}\}%;"/.test(wxml))
+  check('结算栏能跳到凑单件', /bindtap="goCounterItem"/.test(wxml) && /id="cart-counter"/.test(wxml) && /scrollAnchor: 'cart-counter'/.test(js) && /scroll-into-view="\{\{scrollAnchor\}\}"/.test(wxml))
+  check('★ 没有浮在结算栏外的礼券页签', !/coupon-chip/.test(wxml + wxss) && /class="coupon-entry/.test(wxml))
 
-  const cls = ['freeship-row', 'freeship-head', 'freeship-gap', 'freeship-rule', 'freeship-track', 'freeship-fill', 'freeship-filler', 'freeship-filler-text', 'freeship-filler-cta']
+  const cls = ['freeship-row', 'freeship-gap', 'freeship-fee', 'freeship-track', 'freeship-fill', 'freeship-go', 'coupon-entry', 'bar-info', 'total-empty']
   const miss = cls.filter((c) => !wxss.includes('.' + c))
   check('免邮行样式齐备', miss.length === 0, miss.join(','))
 }
@@ -394,9 +418,8 @@ const fakeShipping = (over) => Object.assign({
     /const excludeIds = items\.map\(\(i\) => i\.productId\)/.test(js) &&
       /listCandidates\(res\.data \|\| \[\], \{ excludeIds \}\)/.test(js)
   )
-  check('挑选用 pickAddon + buildAddonText（判定不散落在页面里）', /checkoutAddon\.pickAddon\(candidates\)/.test(js) && /checkoutAddon\.buildAddonText\(pick\)/.test(js))
+  check('挑选用 pickAddon + buildCounterItem（判定不散落在页面里）', /checkoutAddon\.pickAddon\(candidates\)/.test(js) && /checkoutAddon\.buildCounterItem\(\{/.test(js))
   check('清单就绪后触发加载（依赖 cartList 做排除）', /this\.loadCheckoutAddon\(\)/.test(js))
-  check('用户关掉后不再自动冒出（addonDismissed 守卫）', /this\.data\.addonDismissed/.test(js))
 
   // 页面里 toggleCollection 共 4 处调用（改数量 / 删除 / 清理失效 / 结账台加购），
   // 必须**只在本方法体内**判断写路径，否则改名注入会被别处的合法调用掩盖（E7：判据要精确）
@@ -413,18 +436,15 @@ const fakeShipping = (over) => Object.assign({
   check('顺手件与凑单件共用这一条写路径（不各写一份）', /takeCheckoutAddon\(\)[\s\S]{0,120}_addCheapItem\(this\.data\.addonPick, 'addon'\)/.test(js))
   check('凑单件也走同一路径并标记 source=gap（便于报表区分两种加购）', /takeGapFiller\(\)[\s\S]{0,160}_addCheapItem\(filler, 'gap'\)/.test(js))
 
-  check('★ 顺手件挂在结算栏内部（随结算栏固定，不随清单滚走）', (() => {
-    const barTop = wxml.indexOf('class="checkout-bar safe-area"')
+  check('★ 推荐的那一件在清单末尾、结算栏之外（2026-12-27 产品负责人点名重构底部）', (() => {
     const strip = wxml.indexOf('class="addon-strip"')
-    const barMain = wxml.indexOf('class="bar-main"')
-    return barTop > -1 && strip > barTop && barMain > strip
+    return strip > wxml.indexOf('class="slot-list"') && strip < wxml.indexOf('class="checkout-bar safe-area"')
   })())
-  check('整块由 addonPick 门控（无候选时不渲染空壳）', /class="addon-strip" wx:if="\{\{addonPick && addonText\}\}"/.test(wxml))
-  check('CTA 绑定 takeCheckoutAddon', /catchtap="takeCheckoutAddon"/.test(wxml))
-  check('可关闭（dismissCheckoutAddon）', /catchtap="dismissCheckoutAddon"/.test(wxml))
-  check('缩略图/标题可进详情（沿用 goToDetail）', (wxml.match(/bindtap="goToDetail" data-id="\{\{addonPick\.id\}\}"/g) || []).length === 2)
+  check('整块由 counterItem 门控（无候选时不渲染空壳）', /class="addon-strip" id="cart-counter" wx:if="\{\{counterItem\}\}"/.test(wxml))
+  check('按钮按来源走顺手件或凑单件', /catchtap="\{\{counterItem\.source === 'gap' \? 'takeGapFiller' : 'takeCheckoutAddon'\}\}"/.test(wxml))
+  check('缩略图/标题可进详情（沿用 goToDetail）', (wxml.match(/bindtap="goToDetail" data-id="\{\{counterItem\.id\}\}"/g) || []).length === 2)
 
-  const classes = ['addon-strip', 'addon-thumb-wrap', 'addon-thumb', 'addon-copy', 'addon-title', 'addon-reason', 'addon-price', 'addon-cta', 'addon-close']
+  const classes = ['addon-strip', 'addon-thumb-wrap', 'addon-thumb', 'addon-copy', 'addon-title', 'addon-note', 'addon-price', 'addon-cta']
   const missing = classes.filter((c) => !wxss.includes('.' + c))
   check('新增样式齐备（不留无样式 class）', missing.length === 0, missing.join(','))
 

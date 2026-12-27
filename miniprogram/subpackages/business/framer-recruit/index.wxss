@@ -394,6 +394,8 @@ page {
 .scroll-pad { height: 24rpx; }
 
 .cta-bar {
+  display: flex;
+  gap: 16rpx;
   position: fixed;
   left: 0;
   right: 0;
@@ -406,6 +408,7 @@ page {
 }
 
 .cta-primary {
+  flex: 1;
   height: 88rpx;
   display: flex;
   align-items: center;
@@ -425,15 +428,9 @@ page {
   color: #6B6560;
 }
 
-.cta-row {
-  display: flex;
-  gap: 12rpx;
-  margin-top: 16rpx;
-}
-
 .cta-ghost {
-  flex: 1;
-  height: 72rpx;
+  flex: 0 0 200rpx;
+  height: 88rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -448,6 +445,3 @@ page {
   width: auto;
   box-sizing: border-box;
 }
-
-.cta-ghost::after { border: none; }
-

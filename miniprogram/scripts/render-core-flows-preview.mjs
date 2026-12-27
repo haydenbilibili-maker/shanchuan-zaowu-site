@@ -781,6 +781,7 @@ const SCENES = [
       onePercentPledgeNote: '山海造物承诺将您在小程序实付金额的1%，经山海造物公益基金捐赠给动植物保护、护林员关爱、国家公园建设、自然环境保护等相关公益组织，感谢您选择与我们同行。年度捐赠报告届时将通过私信转呈于您。' },
     css: 'body * { visibility: hidden !important; } .promise, .promise * { visibility: visible !important; } .promise { position: fixed !important; top: 20px; left: 16px; right: 16px; z-index: 9999; margin: 0 !important; }' },
   { name: 'detail-promise-open', h: 1100, wxml: 'subpackages/feature/detail/index', base: 'detail-promise', data: { ethicsExpanded: true, pledgeExpanded: true } },
+  { name: 'detail-soldout', h: 1624, wxml: 'subpackages/feature/detail/index', base: 'detail', css: 'html, body { height: 1624px; overflow: hidden; } .bottom-bar { bottom: auto !important; top: 1480px; z-index: 999; }', data: { isSinglePage: false, commerceReady: true, engagementReady: true, displayStock: 0, canPayBalance: false, inWishlist: false } },
   { name: 'detail-archive', h: 5600, wxml: 'subpackages/feature/detail/index', base: 'detail', data: {
       product: Object.assign({}, product, { title: '光明女神闪蝶标本', latinName: 'Morpho helena', category: '昆虫纲',
         taxonomy: { kingdom: '动物界', phylum: '节肢动物门', class: '昆虫纲', order: '鳞翅目', family: '蛱蝶科', genus: '闪蝶属' } }),
@@ -948,7 +949,7 @@ const SCENES = [
       framers: [{ id: 'm1', name: '门店标本师', type: 'store', priceDelta: 0, extraDays: 0 }, { id: 'm2', name: '林师傅', type: 'partner', bio: '十二年鳞翅目装裱', priceDelta: 120, extraDays: 3 }], selectedFramerId: 'm1',
       previewLines: [{ label: '藏品', value: '光明女神闪蝶' }, { label: '学名', value: 'Morpho helena', latin: true }, { label: '框型', value: '胡桃木 · 浅框' }, { label: '规格', value: '20×25' }, { label: '包装', value: '礼盒包装' }, { label: '祝福卡', value: '生日快乐，愿你一直闪闪发光' }],
       unitPrice: 680, customExtraPrice: 188, displayEstimatedDays: 7 } },
-  { name: 'custom-2', h: 2000, wxml: 'subpackages/feature/custom/index', base: 'custom', data: { currentStep: 2, currentStepMeta: { title: '选装裱', desc: '框型、规格与标本师，决定装裱气质与交期' } } },
+  { name: 'custom-2', h: 2160, wxml: 'subpackages/feature/custom/index', base: 'custom', data: { currentStep: 2, currentStepMeta: { title: '选装裱', desc: '框型、规格与标本师，决定装裱气质与交期' } } },
   { name: 'custom-5', h: 2400, wxml: 'subpackages/feature/custom/index', base: 'custom', data: { currentStep: 5, currentStepMeta: { title: '定制预览', desc: '核对方案与预估价格，满意后下单制作' } } },
   // 2026-10-17 联系专员「专员服务台」
   { name: 'support', h: 3000, wxml: 'subpackages/extra/user/support/index', data: { loading: false, navPaddingRight: 32, headerHeight: 64, scrollTop: 64,
@@ -1217,23 +1218,81 @@ const SCENES = [
       { name: 'home-cast-scrolled', h: 300, wxml: 'pages/index/index', data: mk('令狐冲大哥', null, { isScrolled: true }) }
     ]
   })(),
-  // 2026-11-23 购物车（产品负责人点名：顶部上移、清单多出空间、质感细节）。px 按 2 倍代入（预览 1rpx = 1px）
-  { name: 'cart', h: 1624, wxml: 'pages/cart/index', data: (() => {
-    const items = [
-      ['光明女神闪蝶 · 单只玻璃罩', 'Morpho helena', 1280, 1, true, ''],
-      ['血漪蝶 · 玻璃穹顶摆件（含底座与铭牌，适合书房陈列）', 'Cethosia biblis', 468, 2, true, '胡桃木底座'],
-      ['蓝闪蝶 · 胡桃木框', 'Morpho menelaus', 880, 1, false, ''],
-      ['蒲公英 · 玻璃穹顶', 'Taraxacum mongolicum', 168, 1, false, ''],
-      ['国产蝶类混装框', '', 398, 1, false, '']
-    ].map(([title, latinName, price, count, selected, skuLabel], i) => ({ _id: 'c' + i, productId: 'p' + i, title, latinName, price, count, selected, skuLabel, stock: 9, image: P[i % P.length] }))
-    return {
-      loading: false, loadError: false, statusBarHeight: 88, navBarHeight: 80, capsulePad: 200, scrollTopPx: 256, scrollHeightPx: 1000,
-      cartList: items, folders: [], currentFolder: 'all', currentFolderName: '全部', invalidCount: 0, collectionRecommendations: [],
-      allSelected: false, selectedCount: 2, finalPrice: '2,216.00', vipSaved: 0, couponSaved: 0, selectedCoupon: null, coupons: [], showCouponModal: false,
-      addonPick: { id: 'a1', image: P[3] }, addonText: { title: '蒲公英书签 · 押花', reason: '结账台顺手带走一件', priceText: '¥9.9', cta: '带走' },
-      freeShip: null, shippingHint: '全场满 ¥299 免运费 · 当前已包邮'
+  // 2026-11-23 购物车（产品负责人点名：顶部上移、清单多出空间、质感细节）；2026-12-27 结算栏重构后分三态出图。
+  // px 按 2 倍代入（预览 1rpx = 1px）；运费与推荐件由真源 checkoutAddon + config/shipping 现算
+  ...(() => {
+    const addon = loadCjsModule(join(MP, 'utils/checkoutAddon.js'))
+    const shipping = loadCjsModule(join(MP, 'config/shipping.js'))
+    const products = [
+      { _id: 'a1', title: '蒲公英书签 · 押花', price: 9.9, stock: 9, images: [P[3]] },
+      { _id: 'a2', title: '银杏押花明信片', price: 39, stock: 9, images: [P[5]] }
+    ]
+    const cartScene = (name, picked, extra) => {
+      const items = [
+        ['蓝闪蝶 · 胡桃木框', 'Morpho menelaus', 268, '胡桃木底座'],
+        ['蒲公英 · 玻璃穹顶', 'Taraxacum mongolicum', 168, ''],
+        ['光明女神闪蝶 · 单只玻璃罩', 'Morpho helena', 1280, '']
+      ].map(([title, latinName, price, skuLabel], k) => ({ _id: 'c' + k, productId: 'p' + k, title, latinName, price, count: 1, selected: picked.includes(k), skuLabel, stock: 9, image: P[[2, 3, 0][k]], craftType: 'frame' }))
+      const sel = items.filter((x) => x.selected)
+      const amount = sel.reduce((n, x) => n + x.price, 0)
+      const candidates = addon.listCandidates(products, {})
+      const pick = addon.pickAddon(candidates)
+      const freeShip = addon.attachGapFiller(addon.computeFreeShipping({ goodsAmount: amount, selectedItems: sel, shipping }), candidates)
+      return { name, h: 1624, wxml: 'pages/cart/index', css: '.cart-scroll { overflow: hidden !important; }',
+        data: {
+          loading: false, loadError: false, statusBarHeight: 88, navBarHeight: 80, capsulePad: 200, scrollTopPx: 256, scrollHeightPx: 1130,
+          cartList: items, folders: [], currentFolder: 'all', currentFolderName: '全部', invalidCount: 0, collectionRecommendations: [],
+          allSelected: false, selectedCount: sel.length, finalPrice: amount.toFixed(2), vipSaved: 0, couponSaved: 0, selectedCoupon: null, coupons: [{ _id: 'q1' }], showCouponModal: false,
+          freeShip,
+          shipLine: addon.buildShipLine(freeShip), counterItem: addon.buildCounterItem({ pick, freeShip, selectedCount: sel.length }), scrollAnchor: '',
+          ...extra
+        } }
     }
-  })() },
+    return [
+      cartScene('cart-none', []),
+      cartScene('cart-under', [0]),
+      cartScene('cart-reached', [0, 1], { vipSaved: 21.8, finalPrice: '414.20' })
+    ]
+  })(),
+  // 2026-12-27 会员通行码 / 到店亮码（点名重做）：码由真源 qrcodeGen 生成，尺寸、底色、留白从页面 js 现读
+  ...(() => {
+    const passCss = (file, mask) => {
+      const m = read(join(MP, file)).match(/drawMemberQr\('#\w+', [^,]+, this, (\d+), \{\s*bg: '(#\w+)',\s*fg: '(#\w+)',\s*margin: (\d+)/)
+      const [, size, bg, fg, margin] = m || [0, 200, '#FAF6ED', '#1A1814', 8] // 没写参数时即 qrCanvas.js 的默认值
+      const qr = loadCjsModule(join(MP, 'subpackages/business/utils/qrcodeGen.js'))(0, 'M')
+      qr.addData(JSON.stringify({ v: 1, token: '0123456789abcdef0123456789abcdef', memberNo: 'MT-8F2A-71C0' }))
+      qr.make()
+      const n = qr.getModuleCount()
+      const cell = (size - margin * 2) / n
+      let d = ''
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${+margin + c * cell} ${+margin + r * cell}h${cell + 0.5}v${cell + 0.5}h-${cell + 0.5}z`
+      const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="${bg}"/><path fill="${fg}" d="${d}"/></svg>`)
+      // 右上角画出微信胶囊的位置，看弹层有没有压到它
+      return `.ui-pop-mask.${mask} { display: flex !important; position: fixed; inset: 0; } .pass-qr-canvas, .qr-code-img { background: url("data:image/svg+xml,${svg}") 0 0 / 100% 100%; }
+        body::after { content: ''; position: fixed; top: 100px; right: 14px; width: 174px; height: 64px; border-radius: 32px; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35); z-index: 99999; }
+        body > * { max-height: 1624px; } html, body { height: 1624px; overflow: hidden; }`
+    }
+    const perks = loadCjsModule(join(MP, 'utils/profileHelper.js')).collectCurrentPerkItems(loadCjsModule(join(MP, 'utils/profileConstants.js')).LEVEL_BENEFITS, 5)
+    const base = { statusBarHeight: 88, navTop: 176, showQrModal: true, passState: 'ready', passCountdown: 47, memberNo: 'MT-8F2A-71C0', levelName: '星陨·守护者', discountText: '8折', currentLevelPerkItems: perks, passCouponHint: '', statistics: {} }
+    const css = passCss('pages/user/index.js', 'qr-mask')
+    const wcss = passCss('subpackages/business/components/WalletPanelCoupons/index.js', 'pass-mask')
+    const lv = loadCjsModule(join(MP, 'utils/profileConstants.js')).LEVEL_BENEFITS
+    const popCss = '.ui-pop-mask.statistics-mask, .ui-pop-mask.level-mask { display: flex !important; position: fixed; inset: 0; } html, body { height: 1624px; overflow: hidden; }'
+    return [
+      // 2026-12-27 同类问题整改：我的数据 / 会员等级 / 积分兑换码 / 标本师合作底栏 / 售罄底栏
+      { name: 'user-stats', h: 1624, wxml: 'pages/user/index', css: popCss, data: { ...base, showQrModal: false, showStatisticsModal: true,
+        statistics: { viewCount: 326, collectCount: 41, shareCount: 12, searchCount: 58, totalConsumption: '4,440.00', orderCount: 9, avgOrderValue: '493.33', courseCount: 3, certificateCount: 2, collectionByType: { product: 28, activity: 8, course: 5 }, lastActiveText: '今天' } } },
+      { name: 'level-modal', h: 1624, wxml: 'subpackages/plays/components/MemberLevelModal/index', css: popCss, data: { visible: true, level: 3, levelName: '藏家', growthValue: 2680, nextThreshold: 5000, progressWidth: '54%', progressPercent: 54,
+        nextLevelPreview: { name: '守护者', discount: '88折' }, levelBenefits: lv.map((x) => ({ ...x, skinClass: `level-skin-${x.level}` })), selectedLevel: 3, cardSkinClass: 'level-skin-3', cardToneClass: 'skin-tone-dark', sheetStyle: 'height:1380px;max-height:1380px;', bodyStyle: 'height:1230px;' } },
+      { name: 'points-code', h: 1624, wxml: 'subpackages/business/components/WalletPanelPoints/index', css: passCss('subpackages/business/components/WalletPanelPoints/index.js', 'is-center'), data: { loading: false, showQrModal: true, currentTitle: '黄铜书签', currentCode: 'A7F3K2', points: 2680, rewards: [], myRewards: [] } },
+      { name: 'framer', h: 1624, wxml: 'subpackages/business/framer-recruit/index', css: 'html, body { height: 1624px; overflow: hidden; } .cta-bar { bottom: 120px !important; }', data: { headerBlockPx: 0, ctaPadBottom: 16, scrollHeightPx: 1500, benefits: [], steps: [], categoryOptions: [], intentOptions: [], phone: '1', form: {}, submitting: false, submitted: false } },
+      { name: 'pass', h: 1624, wxml: 'pages/user/index', data: base, css },
+      { name: 'pass-coupon', h: 1624, wxml: 'pages/user/index', data: { ...base, passCouponHint: '请店员核销 ¥50 门店礼券' }, css },
+      { name: 'pass-error', h: 1624, wxml: 'pages/user/index', data: { ...base, passState: 'error', passErrorMsg: '会员码暂时无法刷新' }, css },
+      { name: 'pass-wallet', h: 1624, wxml: 'subpackages/business/components/WalletPanelCoupons/index', css: wcss,
+        data: { loading: false, coupons: [], lockedCoupons: [], closedCoupons: [], showPassModal: true, passState: 'ready', passCountdown: 47, memberNo: 'MT-8F2A-71C0', passCouponTitle: '门店礼券', passCouponTip: '请店员核销 · ¥50 · 满 ¥299 可用' } }
+    ]
+  })(),
   // 2026-10-18 采购商工作台（员工 / 合作方端，点名）
   { name: 'supplier-desk', h: 1700, wxml: 'subpackages/b2bdesk/supplier/index', data: { ready: true, staffName: '长白山店 · 王店长', isPreview: false, modeLabel: '采购商', demoOn: false, roleHint: '向总部采购价目内藏品；下单后在「我的采购单」支付与跟进。', features: null, cartCount: 2,
       buyerModules: [{ key: 'catalog', title: '价目选购', desc: '按总部价目挑选，可加入采购车', icon: '/assets/icons/tab-collection.png' }, { key: 'buyer-cart', title: '采购车', desc: '确认数量与收货信息后下单', icon: '/assets/icons/cart.png', badge: 2 }, { key: 'buyer-orders', title: '我的采购单', desc: '待支付 1 · 已发货 3', icon: '/assets/icons/order.png' }],

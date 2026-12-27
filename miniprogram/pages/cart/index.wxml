@@ -52,6 +52,8 @@
       scroll-y
       class="cart-scroll scroll-panel"
       wx:if="{{cartList.length > 0}}"
+      scroll-into-view="{{scrollAnchor}}"
+      scroll-with-animation
       show-scrollbar="{{false}}"
       style="top: {{scrollTopPx}}px; height: {{scrollHeightPx}}px;"
     >
@@ -130,6 +132,24 @@
             </view>
           </view>
         </block>
+      </view>
+
+      <!-- 需求 1–3：清单末尾只推荐一件 —— 能凑到免邮就给凑单件，否则给顺手件；没勾选时不出现 -->
+      <view class="addon-strip" id="cart-counter" wx:if="{{counterItem}}">
+        <view aria-role="button" aria-label="查看商品详情" class="addon-thumb-wrap" bindtap="goToDetail" data-id="{{counterItem.id}}" hover-class="tap-press" hover-stay-time="80">
+          <shan-img ext-class="addon-thumb" wx:if="{{counterItem.image}}" src="{{counterItem.image}}" mode="aspectFill" mark="{{false}}" />
+          <view class="addon-thumb-ph" wx:else>
+            <image class="addon-thumb-ph-icon icon-gold" src="/assets/icons/box.png" mode="aspectFit"></image>
+          </view>
+        </view>
+        <view class="addon-copy" bindtap="goToDetail" data-id="{{counterItem.id}}" hover-class="tap-press" hover-stay-time="80">
+          <text class="addon-note">{{counterItem.note}}</text>
+          <text class="addon-title">{{counterItem.title}}</text>
+        </view>
+        <text class="addon-price">{{counterItem.priceText}}</text>
+        <view aria-role="button" class="addon-cta" catchtap="{{counterItem.source === 'gap' ? 'takeGapFiller' : 'takeCheckoutAddon'}}" hover-class="tap-press" hover-stay-time="80">
+          <text>带走</text>
+        </view>
       </view>
 
       <!-- 推荐 -->
@@ -229,32 +249,26 @@
     </view>
   </block>
 
-  <!-- 底部结算栏 -->
+  <!-- 底部结算栏（2026-12-27 产品负责人点名重构）：一整块面板，上行说运费与礼券，下行付款；
+       顶边细线就是包邮进度。付款是唯一的实色按钮 -->
   <view class="checkout-bar safe-area" wx:if="{{!loading && cartList.length > 0}}">
-    <!-- 需求 1：结账台「顺手带走一件」——像吧台口香糖，一次点按带走（¥10 以下优先，其次 ¥50 以下） -->
-    <view class="addon-strip" wx:if="{{addonPick && addonText}}">
-      <view aria-role="button" aria-label="查看商品详情" class="addon-thumb-wrap" bindtap="goToDetail" data-id="{{addonPick.id}}" hover-class="tap-press" hover-stay-time="80">
-        <shan-img ext-class="addon-thumb" wx:if="{{addonPick.image}}" src="{{addonPick.image}}" mode="aspectFill" mark="{{false}}" />
-        <view class="addon-thumb-ph" wx:else>
-          <image class="addon-thumb-ph-icon icon-gold" src="/assets/icons/box.png" mode="aspectFit"></image>
-        </view>
-      </view>
-      <view class="addon-copy" bindtap="goToDetail" data-id="{{addonPick.id}}" hover-class="tap-press" hover-stay-time="80">
-        <text class="addon-title">{{addonText.title}}</text>
-        <text class="addon-reason">{{addonText.reason}}</text>
-      </view>
-      <text class="addon-price">{{addonText.priceText}}</text>
-      <view class="addon-cta" catchtap="takeCheckoutAddon" hover-class="tap-press" hover-stay-time="80">
-        <text>{{addonText.cta}}</text>
-      </view>
-      <view aria-role="button" aria-label="关闭" class="addon-close" catchtap="dismissCheckoutAddon" hover-class="tap-press" hover-stay-time="80">×</view>
+    <view class="freeship-track" wx:if="{{freeShip}}" aria-hidden="true">
+      <view class="freeship-fill" style="width: {{freeShip.progress}}%;"></view>
     </view>
-    <view class="coupon-chip" bindtap="openCouponModal" hover-class="tap-press" hover-stay-time="80">
-      <image class="coupon-icon" src="/assets/icons/coupon.png" mode="aspectFit"></image>
-      <text wx:if="{{selectedCoupon && selectedCoupon.type === 'freeShipping'}}">免邮券</text>
-      <text wx:elif="{{selectedCoupon && couponSaved > 0}}">已减 ¥{{couponSaved}}</text>
-      <text wx:elif="{{selectedCoupon}}">已选礼券</text>
-      <text wx:else>选择礼券</text>
+
+    <view class="bar-info">
+      <view class="freeship-row" wx:if="{{shipLine}}">
+        <text class="freeship-gap">{{shipLine.text}}</text>
+        <text class="freeship-fee" wx:if="{{shipLine.note}}">{{shipLine.note}}</text>
+        <view aria-role="button" class="freeship-go" wx:if="{{counterItem.source === 'gap'}}" bindtap="goCounterItem" hover-class="tap-press" hover-stay-time="80">凑一件</view>
+      </view>
+      <view aria-role="button" class="coupon-entry {{selectedCoupon ? 'is-on' : ''}}" wx:if="{{selectedCount > 0 && coupons.length > 0}}" bindtap="openCouponModal" hover-class="tap-press" hover-stay-time="80">
+        <text wx:if="{{selectedCoupon && selectedCoupon.type === 'freeShipping'}}">免邮券</text>
+        <text wx:elif="{{selectedCoupon && couponSaved > 0}}">礼券 -¥{{couponSaved}}</text>
+        <text wx:elif="{{selectedCoupon}}">已选礼券</text>
+        <text wx:else>选礼券</text>
+        <view class="coupon-arrow"></view>
+      </view>
     </view>
 
     <view class="bar-main">
@@ -265,44 +279,19 @@
         <text class="select-label">全选</text>
       </view>
 
-      <view class="total-block">
-        <view class="total-row" wx:if="{{vipSaved > 0 || couponSaved > 0}}">
-          <text class="total-hint" wx:if="{{vipSaved > 0}}">会员 -¥{{vipSaved}}</text>
-          <text class="total-hint" wx:if="{{couponSaved > 0}}">礼券 -¥{{couponSaved}}</text>
-        </view>
+      <view class="total-block" wx:if="{{selectedCount > 0}}">
         <view class="total-main">
           <text class="total-label">合计</text>
           <text class="total-val"><text class="price-sym">¥</text>{{finalPrice}}</text>
         </view>
+        <text class="total-hint" wx:if="{{vipSaved > 0}}">会员已减 ¥{{vipSaved}}</text>
       </view>
+      <text class="total-empty" wx:else>勾选要带走的藏品</text>
 
       <view class="checkout-btn {{selectedCount === 0 ? 'disabled' : ''}}" bindtap="handleCheckout" hover-class="{{selectedCount === 0 ? '' : 'checkout-btn-hover'}}" hover-stay-time="80">
         <text>付款入藏</text>
-        <text class="checkout-count" wx:if="{{selectedCount > 0}}">({{selectedCount}})</text>
+        <text class="checkout-count" wx:if="{{selectedCount > 0}}">{{selectedCount}} 件</text>
       </view>
-    </view>
-    <!-- 需求 2/3：免邮凑单 —— 未达包邮门槛时把「还差多少 + 加哪一件」说清；已包邮则回落到规则文案 -->
-    <view class="freeship-row" wx:if="{{freeShip && !freeShip.reached}}">
-      <view class="freeship-head">
-        <text class="freeship-gap">{{freeShip.gapTitle}}</text>
-        <text class="freeship-rule">{{freeShip.detailText}}</text>
-      </view>
-      <view class="freeship-track">
-        <view class="freeship-fill" style="width: {{freeShip.progress}}%;"></view>
-      </view>
-      <view
-        class="freeship-filler"
-        wx:if="{{freeShip.filler}}"
-        catchtap="takeGapFiller"
-        hover-class="freeship-filler-press"
-        hover-stay-time="80"
-      >
-        <text class="freeship-filler-text">{{freeShip.fillerText}}</text>
-        <text class="freeship-filler-cta">加购 →</text>
-      </view>
-    </view>
-    <view class="shipping-hint-row" wx:elif="{{shippingHint}}">
-      <text class="shipping-hint">{{shippingHint}}</text>
     </view>
   </view>
 
@@ -311,7 +300,6 @@
     <view class="ui-pop-sheet" catchtap="true" data-close="closeCouponModal" bindtouchstart="{{sheetDrag.start}}" bindtouchmove="{{sheetDrag.move}}" bindtouchend="{{sheetDrag.end}}" bindtouchcancel="{{sheetDrag.cancel}}">
       <view class="ui-pop-grip"></view>
       <view class="ui-pop-head">
-        <text class="ui-pop-kicker">COUPONS</text>
         <text class="ui-pop-title">选择礼券</text>
         <text aria-role="button" aria-label="关闭" class="ui-pop-close" bindtap="closeCouponModal" hover-class="tap-press" hover-stay-time="80">✕</text>
       </view>

@@ -302,19 +302,13 @@
   <view class="ui-pop-mask is-center is-deep qr-mask" wx:if="{{showQrModal}}" bindtap="closeCode" catchtouchmove="true">
     <view class="ui-pop-dialog qr-content" catchtap="true">
       <view class="ui-pop-head is-center">
-        <view class="qr-live-row">
-          <view class="signal-light blink"></view>
-          <text class="ui-pop-kicker">REDEEM CODE</text>
-        </view>
         <text class="ui-pop-title">{{currentTitle}}</text>
       </view>
       <view class="ui-pop-close" bindtap="closeCode" hover-class="tap-press" hover-stay-time="80">✕</view>
       <view class="qr-box">
         <canvas type="2d" id="redeemQrCanvas" class="qr-code-img" style="width: 400rpx; height: 400rpx;"></canvas>
       </view>
-      <view class="qr-footer">
-        <text class="hint">请向店员出示此码核销权益</text>
-      </view>
+      <text class="hint">请向店员出示此码核销</text>
     </view>
   </view>
 
@@ -322,7 +316,6 @@
   <view class="ui-pop-mask is-center ex-mask" wx:if="{{showExchangeConfirm}}" bindtap="closeExchangeConfirm" catchtouchmove="true">
     <view class="ui-pop-dialog ex-modal" catchtap="noop">
       <view class="ui-pop-head">
-        <text class="ui-pop-kicker">CONFIRM EXCHANGE</text>
         <text class="ui-pop-title">确认兑换礼券</text>
       </view>
       <view class="ex-body" wx:if="{{exchangeTarget}}">

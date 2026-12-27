@@ -182,7 +182,6 @@
   <view class="ui-pop-mask is-center is-deep unlock-mask" wx:if="{{unlockSheet.show}}" catchtouchmove="onUnlockStay">
     <view class="ui-pop-dialog unlock-sheet">
       <view class="ui-pop-head is-center">
-        <text class="ui-pop-kicker">PAGE TURNED</text>
         <text class="ui-pop-title">这一页被翻开了</text>
       </view>
       <text class="unlock-name">{{unlockSheet.nameZh}}</text>

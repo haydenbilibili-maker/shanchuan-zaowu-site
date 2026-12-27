@@ -185,24 +185,12 @@
   </scroll-view>
 
   <view class="cta-bar" style="padding-bottom: {{ctaPadBottom}}px;">
+    <view class="cta-ghost" hover-class="tap-press" hover-stay-time="80" bindtap="goSupport">联系专员</view>
     <view
       class="cta-primary {{submitting || submitted ? 'cta-disabled' : ''}}"
       hover-class="{{submitted || submitting ? '' : 'cta-primary-press'}}"
       hover-stay-time="80"
       bindtap="submitApplication"
     >{{submitted ? '已提交合作意向' : (submitting ? '提交中…' : '提交合作意向')}}</view>
-    <view class="cta-row">
-      <button
-        class="cta-ghost"
-        open-type="contact"
-        session-from="{{sessionFrom}}"
-        send-message-title="{{sendMessageTitle}}"
-        send-message-path="{{sendMessagePath}}"
-        show-message-card="{{true}}"
-        bindcontact="onContactTap"
-      >微信咨询</button>
-      <view class="cta-ghost" wx:if="{{phone}}" hover-class="tap-press" hover-stay-time="80" bindtap="callPhone">电话沟通</view>
-      <view class="cta-ghost" hover-class="tap-press" hover-stay-time="80" bindtap="goSupport">联系专员</view>
-    </view>
   </view>
 </view>

@@ -310,7 +310,6 @@
     <view class="ui-pop-dialog modal-sheet" catchtap="true">
       <view hover-class="tap-press" hover-stay-time="80" class="modal-close" bindtap="closeCommunity">✕</view>
       <text class="modal-title">官方社群</text>
-      <text class="modal-sub">COMMUNITY</text>
       <shan-img ext-class="community-qr" src="{{config.communityQr}}" mode="aspectFit" show-menu-by-longpress="{{true}}" />
       <text class="modal-tip">长按识别添加微信助手，随后拉入官方服务微信群</text>
     </view>
@@ -321,7 +320,6 @@
     <view class="ui-pop-sheet op-sheet" catchtap="true">
       <view class="op-head">
         <view class="op-head-t">
-          <text class="op-overline">TOPICS</text>
           <text class="op-title-main">钱包与券 · 具体问题</text>
         </view>
         <view class="op-close" hover-class="tap-press" hover-stay-time="80" catchtap="closeAssetPicker">✕</view>
@@ -348,7 +346,6 @@
     <view class="ui-pop-sheet op-sheet" catchtap="true">
       <view class="op-head">
         <view class="op-head-t">
-          <text class="op-kicker">ORDERS</text>
           <text class="op-title-main">选择要咨询的订单</text>
         </view>
         <view class="op-close" hover-class="tap-press" hover-stay-time="80" catchtap="closeOrderPicker">✕</view>

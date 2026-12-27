@@ -9,7 +9,7 @@ const { navigateToProductDetail } = require('../../utils/productDetailNav');
 const { navigateToConfirmOrder } = require('../../utils/checkout');
 const { trackBehavior } = require('../../utils/trackBehavior');
 const { ensureOpenId, markCartDirty, updateCartTabBadge } = require('../../utils/cartHelper');
-const { measureFixedScroll, estimateTabBarPx, rpxToPx } = require('../../utils/scrollArea')
+const { measureFixedScroll, estimateTabBarPx } = require('../../utils/scrollArea')
 const { couponDiscountMultiplier, clampCouponAgainstOriginal, MIN_PAY_RATIO } = require('../../utils/couponHelper')
 const { fetchMyCoupons } = require('../../utils/couponService')
 const shippingConfig = require('../../config/shipping')
@@ -69,7 +69,6 @@ Page(withAppModal({
     vipSaved: 0,
     couponSaved: 0,
     couponBaseAmount: 0,
-    shippingHint: shippingConfig.getRuleText(),
     discountRate: 1.0,
     levelName: '会员',
     selectedCount: 0,
@@ -94,13 +93,15 @@ Page(withAppModal({
     loadingRecommendations: false, // 推荐加载状态
     collectionTrend: null // 收藏趋势数据
     ,
-    /** 需求 1：结账台顺手件（pick = 选中商品，text = 文案，dismissed = 本次会话内用户关掉了） */
+    /** 需求 1：结账台顺手件（选中的那件商品） */
     addonPick: null,
-    addonText: null,
     addonTierLabel: '',
-    addonDismissed: false,
     /** 需求 2/3：免邮凑单（缺口 / 进度 / 可凑的那一件），null = 运费配置不可用 */
     freeShip: null,
+    /** 结算栏上的运费一句话；清单末尾推荐的那一件（凑单件优先，没勾选时为 null） */
+    shipLine: null,
+    counterItem: null,
+    scrollAnchor: '',
     /** 统一主视觉轻提示（AppToast）：原生 wx.showToast 与本产品视觉脱节 */
     toastShow: false,
     toastOverline: '',
@@ -147,14 +148,11 @@ Page(withAppModal({
   async remeasureScroll() {
     const tabPx = estimateTabBarPx()
     const hasCheckout = this.data.cartList.length > 0 && !this.data.loading
-    // 礼券 chip absolute top:-44rpx，测量底栏 top 时需额外避让
-    const bottomOverhangPx = hasCheckout ? rpxToPx(52) : 0
     const statusPad = this.data.statusBarHeight || 20
     const area = await measureFixedScroll(this, {
       topSelector: '.cart-top',
       bottomSelector: hasCheckout ? '.checkout-bar' : '',
       bottomPx: hasCheckout ? 0 : tabPx,
-      bottomOverhangPx,
       fallbackTop: statusPad + 140,
       fallbackBottom: tabPx
     })
@@ -178,8 +176,6 @@ Page(withAppModal({
     ensureShippingRules().then(() => {
       if (this.data.cartList && this.data.cartList.length) {
         this.calculateTotal();
-      } else {
-        this.setData({ shippingHint: shippingConfig.getRuleText() });
       }
     }).catch(() => {});
 
@@ -302,10 +298,12 @@ Page(withAppModal({
       couponSaved: couponSavedAmount > 0 ? parseFloat(couponSavedAmount.toFixed(2)) : 0,
       couponBaseAmount: Math.round(vipTotalNum * 100) / 100,
       freeShip,
-      // 包邮门槛按优惠前合计（与确认页 / makeOrder 一致），勿传折后应付
-      shippingHint: count > 0 && typeof shippingConfig.getHint === 'function'
-        ? shippingConfig.getHint(total, selectedItems)
-        : shippingConfig.getRuleText()
+      shipLine: checkoutAddon.buildShipLine(freeShip),
+      counterItem: checkoutAddon.buildCounterItem({
+        pick: this.data.addonPick && { item: this.data.addonPick },
+        freeShip,
+        selectedCount: count
+      })
     });
   },
 
@@ -405,8 +403,8 @@ Page(withAppModal({
    */
   async loadCheckoutAddon() {
     const items = this.data.cartList || []
-    if (!items.length || this.data.addonDismissed) {
-      if (this.data.addonPick) this.setData({ addonPick: null, addonText: null, addonTierLabel: '' })
+    if (!items.length) {
+      if (this.data.addonPick) this.setData({ addonPick: null, addonTierLabel: '', counterItem: null })
       return
     }
     if (this._addonLoading) return
@@ -435,8 +433,7 @@ Page(withAppModal({
       this._addonCandidates = candidates
       this.setData({
         addonPick: pick ? pick.item : null,
-        addonTierLabel: pick && pick.tier ? pick.tier.label : '',
-        addonText: checkoutAddon.buildAddonText(pick)
+        addonTierLabel: pick && pick.tier ? pick.tier.label : ''
       }, () => {
         // 候选就绪后重算一次：免邮凑单的「那一件」要从候选池里挑
         this.calculateTotal()
@@ -444,7 +441,7 @@ Page(withAppModal({
       })
     } catch (e) {
       console.warn('[cart] 顺手带走候选加载失败', e)
-      if (this.data.addonPick) this.setData({ addonPick: null, addonText: null, addonTierLabel: '' })
+      if (this.data.addonPick) this.setData({ addonPick: null, addonTierLabel: '', counterItem: null })
     } finally {
       this._addonLoading = false
     }
@@ -469,12 +466,9 @@ Page(withAppModal({
     this.setData({ toastShow: false })
   },
 
-  /** 关掉本次结账的顺手件（不落库：下次进购物车还会按优先级重新挑） */
-  dismissCheckoutAddon() {
-    this.setData(
-      { addonDismissed: true, addonPick: null, addonText: null, addonTierLabel: '' },
-      () => this.remeasureScroll()
-    )
+  /** 结算栏「凑一件」：滚到清单末尾的凑单件；先清空锚点，连点两次也会再滚 */
+  goCounterItem() {
+    this.setData({ scrollAnchor: '' }, () => this.setData({ scrollAnchor: 'cart-counter' }))
   },
 
   /** 需求 1：顺手件（结账台吧台位） */

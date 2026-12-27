@@ -9,7 +9,6 @@
     <text aria-role="button" aria-label="关闭" class="ui-pop-close" wx:if="{{closeBtn}}" bindtap="onCancel" hover-class="tap-press" hover-stay-time="80">✕</text>
 
     <view class="ui-pop-head is-center">
-      <text class="ui-pop-kicker" wx:if="{{overline}}">{{overline}}</text>
       <text class="ui-pop-title">{{title}}</text>
     </view>
     <text class="am-content" wx:if="{{content}}" user-select>{{content}}</text>

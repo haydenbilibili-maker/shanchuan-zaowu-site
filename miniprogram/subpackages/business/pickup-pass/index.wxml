@@ -100,7 +100,7 @@
 
   <view class="pass-actions">
     <view class="pass-btn ghost" wx:if="{{showRefundEntry}}" bindtap="requestRefund" hover-class="tap-press" hover-stay-time="80">申请退款</view>
-    <view class="pass-btn primary" bindtap="goOrderDetail" hover-class="tap-press" hover-stay-time="80">订单详情</view>
+    <view class="pass-btn ghost" bindtap="goOrderDetail" hover-class="tap-press" hover-stay-time="80">订单详情</view>
   </view>
   <view class="pass-support" bindtap="goSupport" hover-class="tap-press" hover-stay-time="80">需要帮助？联系专员 →</view>
 

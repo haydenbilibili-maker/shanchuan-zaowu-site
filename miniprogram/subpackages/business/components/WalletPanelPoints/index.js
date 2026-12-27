@@ -521,7 +521,7 @@ const _pageCfg = {
     const code = e.currentTarget.dataset.id;
     const title = e.currentTarget.dataset.title;
     this.setData({ showQrModal: true, currentCode: code, currentTitle: title }, () => {
-      drawMemberQr('#redeemQrCanvas', `REDEEM:${code}`, this, 200).catch(() => {});
+      drawMemberQr('#redeemQrCanvas', `REDEEM:${code}`, this, 400, { bg: '#FAF6ED', fg: '#1A1814', margin: 8 }).catch(() => {});
     });
   },
   closeCode() { this.setData({ showQrModal: false }); },
