@@ -4,7 +4,7 @@
     <view class="hero-plate">
       <view class="hero-content">
         <text class="title">礼赠</text>
-        <text class="desc">先选人生节点，柜中会按场景备妥藏品；也可直接去馆藏慢慢挑。</text>
+        <text class="desc">选一个时刻，柜中为你备好。</text>
       </view>
     </view>
 
@@ -106,8 +106,6 @@
                   data-index="{{index}}"
                 ></image>
               </sensitive-blur-gate>
-              <text class="product-badge scene" wx:if="{{item.matchSource === 'scene'}}">场景</text>
-              <text class="product-badge fallback" wx:else>荐</text>
               <protected-badge
                 wx:if="{{item.isProtected}}"
                 show="{{true}}"

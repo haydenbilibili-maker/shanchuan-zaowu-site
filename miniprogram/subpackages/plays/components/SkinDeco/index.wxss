@@ -11,7 +11,7 @@
 .skd-hero-duanwu,
 .skd-hero-qixi { height: 150rpx; }
 .skd-hero-zhongqiu { height: 160rpx; }
-.skd-hero-season { height: 72rpx; }
+.skd-hero-season { height: 100rpx; }
 .skd-hero-midyear,
 .skd-hero-double11 { height: 160rpx; }
 .skd-hero-earthday,
@@ -41,14 +41,16 @@
   position: relative;
   opacity: 0.95;
   transform-origin: 50% 0;
-  animation: skd-enter 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both, skd-breeze 6.4s ease-in-out 1s infinite alternate;
+  animation: skd-enter 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both, skd-breeze 7s ease-in-out 1s 1 both;
 }
 /* 门楣与宫灯可点（从点按处绽开一簇）；照片其余部分照常可点 */
 .skd-hero.is-over .skd-hero-img,
 .skd-hero.is-over .skd-lantern { pointer-events: auto; }
 @keyframes skd-breeze {
-  0% { transform: rotate(-0.5deg) translate3d(0, 0, 0); }
-  100% { transform: rotate(0.5deg) translate3d(0, 2rpx, 0); }
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(0.5deg); }
+  45% { transform: rotate(-0.35deg); }
+  70% { transform: rotate(0.2deg); }
 }
 .skd-hero.is-over .skd-fx { height: 480rpx; opacity: 0.7; }
 .skd-pill {
@@ -70,22 +72,6 @@
   -webkit-backdrop-filter: blur(10px);
   pointer-events: auto;
   animation: skd-enter 0.8s 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-/* 玻璃小签出场时一道光掠过 */
-.skd-pill::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -40%;
-  width: 30%;
-  background: linear-gradient(100deg, rgba(255, 244, 220, 0), rgba(255, 244, 220, 0.28), rgba(255, 244, 220, 0));
-  animation: skd-sheen 1.4s 1.2s ease-out both;
-  pointer-events: none;
-}
-@keyframes skd-sheen {
-  0% { transform: translate3d(0, 0, 0); opacity: 1; }
-  100% { transform: translate3d(520%, 0, 0); opacity: 0; }
 }
 .skd-pill-art {
   width: 48rpx;
@@ -127,10 +113,10 @@
   background: linear-gradient(180deg, rgba(241, 221, 168, 0.16), rgba(241, 221, 168, 0));
   clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
   pointer-events: none;
-  animation: skd-beam 6s ease-in-out infinite alternate;
+  animation: skd-beam 2.4s ease-out both;
 }
 @keyframes skd-beam {
-  0% { opacity: 0.6; }
+  0% { opacity: 0; }
   100% { opacity: 1; }
 }
 .skd-hero-chunjie .skd-hero-img {
@@ -147,7 +133,7 @@
   height: 104rpx;
   margin-left: -26rpx;
   transform-origin: 50% 0;
-  animation: skd-sway 3.6s ease-in-out infinite alternate;
+  animation: skd-sway 8s ease-in-out 1 both;
   pointer-events: none;
 }
 .skd-strip {
@@ -174,7 +160,9 @@
 .skd-p {
   position: absolute;
   top: -24rpx;
-  animation-iteration-count: infinite;
+  /* 走两遍即止：进页时有动静，随后画面安静下来 */
+  animation-iteration-count: 2;
+  animation-fill-mode: both;
   animation-timing-function: linear;
   will-change: transform, opacity;
 }
@@ -227,7 +215,7 @@
   width: 100%;
   height: 100%;
   clip-path: polygon(50% 45%, 20% 5%, 0 30%, 15% 55%, 5% 85%, 35% 95%, 50% 60%, 65% 95%, 95% 85%, 85% 55%, 100% 30%, 80% 5%);
-  animation: skd-flap 0.5s ease-in-out infinite alternate;
+  animation: skd-flap 0.5s ease-in-out 110 alternate both;
 }
 .skd-p.is-flutter.f0::before { background: #8FA3C8; }
 .skd-p.is-flutter.f1::before { background: #C98AA0; }
@@ -274,7 +262,7 @@
   100% { transform: translate3d(-10rpx, -190rpx, 0) scale(1.1); opacity: 0; }
 }
 @keyframes skd-twinkle {
-  0%, 100% { opacity: 0.15; transform: scale(0.6); }
+  0%, 100% { opacity: 0; transform: scale(0.6); }
   50% { opacity: 0.95; transform: scale(1); }
 }
 @keyframes skd-rise {
@@ -283,7 +271,7 @@
   100% { transform: translate3d(-12rpx, -170rpx, 0) scale(0.4); opacity: 0; }
 }
 @keyframes skd-wander {
-  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.2; }
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0; }
   25% { transform: translate3d(30rpx, -20rpx, 0); opacity: 1; }
   50% { transform: translate3d(10rpx, 30rpx, 0); opacity: 0.4; }
   75% { transform: translate3d(-24rpx, 10rpx, 0); opacity: 0.95; }
@@ -300,19 +288,21 @@
   100% { transform: scaleX(0.3); }
 }
 @keyframes skd-sway {
-  0% { transform: rotate(-3deg); }
-  100% { transform: rotate(3deg); }
+  /* 挂上去摆几下，慢慢停稳 */
+  0%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(3deg); }
+  32% { transform: rotate(-2.2deg); }
+  52% { transform: rotate(1.4deg); }
+  72% { transform: rotate(-0.7deg); }
+  88% { transform: rotate(0.3deg); }
 }
 
 /* ———— 景深：远处淡、近处略虚 ———— */
 .skd-p.d0 { filter: opacity(0.5); }
 .skd-p.d2 { filter: blur(0.6px); }
 
-/* ———— 夜色：宫灯透光、雪与星更亮 ———— */
-.skd-hero.is-night .skd-lantern { filter: drop-shadow(0 0 12rpx rgba(255, 150, 90, 0.75)); }
-.skd-hero.is-night.is-over .skd-fx { opacity: 0.95; }
-.skd-hero.is-night .skd-p.is-snow,
-.skd-hero.is-night .skd-p.is-spark { box-shadow: 0 0 8rpx rgba(255, 244, 220, 0.75); }
+/* ———— 夜色：宫灯透光 ———— */
+.skd-hero.is-night .skd-lantern { filter: drop-shadow(0 0 10rpx rgba(255, 150, 90, 0.4)); }
 .skd-hero.is-night.is-over::before { background: linear-gradient(180deg, rgba(12, 11, 9, 0.45), rgba(12, 11, 9, 0)); }
 
 /* ———— 摇一摇：一阵粒子雨 ———— */
@@ -389,7 +379,6 @@
   .skd-hero-img,
   .skd-hero.is-over .skd-hero-img,
   .skd-pill,
-  .skd-pill::after,
   .skd-tip,
   .skd-sp,
   .skd-card {

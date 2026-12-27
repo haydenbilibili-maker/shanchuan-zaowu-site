@@ -191,33 +191,106 @@ function lanternStrip(w = 750, h = 54) {
 }
 
 // ———————————— 节气四季 ————————————
-const SEASON = {
-  春: { stem: '#7A8F5E', leaf: '#9DBB86', bloom: '#E3A3A0' },
-  夏: { stem: '#4F7A6E', leaf: '#6FA897', bloom: '#E8B7C8' },
-  秋: { stem: '#8C6A4A', leaf: '#D9A24E', bloom: '#C9773A' },
-  冬: { stem: '#7C6F62', leaf: '#A8B6C4', bloom: '#E8E2D6' }
+/**
+ * 四季各一枝，从右上角探入，左侧留白（2026-12-27 重画：原来是整条等距的小点，像彩灯不像花木）。
+ * 每季六个节气，枝上的样子跟着走 —— stage 0–5 对应该季第一到第六个节气：
+ *   春 桃 Prunus persica          立春 花芽 → 惊蛰 初开（一候桃始华）→ 春分 盛 → 清明 花叶同在 → 谷雨 满枝新叶
+ *   夏 石榴 Punica granatum       立夏 新叶 → 小满 蕾 → 芒种 初开 → 夏至 盛 → 小暑 残花幼果 → 大暑 果
+ *   秋 银杏 Ginkgo biloba         立秋 全绿 → 白露 边缘转黄 → 寒露 多黄 → 霜降 金黄、叶渐疏
+ *   冬 蜡梅 Chimonanthus praecox  立冬 芽 → 小雪 蕾 → 大雪 初开 → 冬至 半开 → 小寒 盛 → 大寒 盛
+ */
+const BARK = '#A08763'
+const LEAF_GREEN = '#8FA67C'
+const LEAF_YOUNG = '#A9BB86'
+const GINKGO_GOLD = '#DDB04F'
+const PEACH = '#E6B3AE'
+const POMEGRANATE = '#C9573F'
+const WAX = '#E3C56A'
+const INK = 'rgba(38,32,24,.55)'
+
+const tf = (x, y, rot, s) => `transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s * 10) / 10})"`
+/** 披针形叶：叶尖朝 +y，带中脉 */
+const lanceLeaf = (x, y, rot, s, fill) => `<g ${tf(x, y, rot, s)}><path d="M0 0C-5 7 -4 17 0 25C4 17 5 7 0 0Z" fill="${fill}" stroke="${INK}" stroke-width=".6"/><path d="M0 2V22" stroke="${INK}" stroke-width=".5"/></g>`
+/** 银杏叶：扇形、中裂、二叉脉 */
+const fanLeaf = (x, y, rot, s, fill) => `<g ${tf(x, y, rot, s)}><path d="M0 0V9" stroke="${BARK}" stroke-width="1"/><path d="M0 9C-4 13 -10 16 -13 21C-10 26 -5 26 -1.5 25L0 19L1.5 25C5 26 10 26 13 21C10 16 4 13 0 9Z" fill="${fill}" stroke="${INK}" stroke-width=".6"/><path d="M0 10L-9 22M0 10L-4.5 23.5M0 10L9 22M0 10L4.5 23.5" stroke="${INK}" stroke-width=".4"/></g>`
+/** 芽 / 蕾：萼托着一粒 */
+const bud = (x, y, rot, s, fill) => `<g ${tf(x, y, rot, s)}><path d="M0 0C-4 3 -4 9 0 12C4 9 4 3 0 0Z" fill="${fill}" stroke="${INK}" stroke-width=".6"/><path d="M-2.6 1.6L0 5L2.6 1.6L0 -1Z" fill="${BARK}"/></g>`
+/** 桃花：五瓣、瓣尖微凹、一圈雄蕊 */
+function peachFlower(x, y, rot, s) {
+  let g = ''
+  for (let i = 0; i < 5; i++) g += `<path transform="rotate(${i * 72})" d="M0 0C-7 -4 -6.5 -12 -1.4 -12.4L0 -11.2L1.4 -12.4C6.5 -12 7 -4 0 0Z" fill="${PEACH}" stroke="${INK}" stroke-width=".5"/>`
+  for (let i = 0; i < 8; i++) g += `<path transform="rotate(${i * 45 + 20})" d="M0 -1V-5" stroke="${POMEGRANATE}" stroke-width=".6"/>`
+  return `<g ${tf(x, y, rot, s)}>${g}<circle r="1.5" fill="${POMEGRANATE}"/></g>`
+}
+/** 蜡梅：外轮长瓣蜡黄、内轮短瓣紫褐，花朝下 */
+function waxFlower(x, y, rot, s) {
+  let g = ''
+  for (let i = 0; i < 9; i++) g += `<path transform="rotate(${i * 40})" d="M0 0C-3.6 -4 -3 -10 0 -12.5C3 -10 3.6 -4 0 0Z" fill="${WAX}" stroke="${INK}" stroke-width=".5"/>`
+  for (let i = 0; i < 6; i++) g += `<path transform="rotate(${i * 60 + 15})" d="M0 0C-2 -2 -1.6 -4.6 0 -5.6C1.6 -4.6 2 -2 0 0Z" fill="#8A4A3E"/>`
+  return `<g ${tf(x, y, rot, s)}>${g}<circle r="1.3" fill="${WAX}"/></g>`
+}
+/** 石榴花：厚萼筒 + 皱瓣 */
+const pomFlower = (x, y, rot, s) => `<g ${tf(x, y, rot, s)}><path d="M-5 12C-11 13 -11 21 -6 21C-6 25 -1 25 0 22C1 25 6 25 6 21C11 21 11 13 5 12Z" fill="#D9705A" stroke="${INK}" stroke-width=".5"/><path d="M-1.6 0H1.6L4 6C6 9 6 12 6 14L3 11L0 14L-3 11L-6 14C-6 12 -6 9 -4 6Z" fill="${POMEGRANATE}" stroke="${INK}" stroke-width=".6"/></g>`
+/** 石榴果：圆果 + 宿存萼 */
+const pomFruit = (x, y, rot, s, fill) => `<g ${tf(x, y, rot, s)}><path d="M0 0V3" stroke="${BARK}" stroke-width="1.2"/><circle cy="12" r="9" fill="${fill}" stroke="${INK}" stroke-width=".6"/><path d="M-3.4 20L-4.4 25L-1.4 22.6L0 26L1.4 22.6L4.4 25L3.4 20Z" fill="${fill}" stroke="${INK}" stroke-width=".5"/></g>`
+
+/** 一个节点上长什么：k 为节点序号（0 靠枝基、大靠枝梢），down 为朝下的角度 */
+function seasonNode(label, st, k, x, y, rot, s) {
+  if (label === '夏') {
+    const lf = lanceLeaf(x, y, rot + 26, s, k % 3 ? LEAF_GREEN : LEAF_YOUNG) + lanceLeaf(x, y, rot - 30, s * 0.85, LEAF_GREEN)
+    if (k % 3 !== 1) return lf
+    if (st === 1) return lf + bud(x, y, rot, s, POMEGRANATE)
+    if (st === 2) return lf + (k === 1 ? pomFlower(x, y, rot, s) : bud(x, y, rot, s, POMEGRANATE))
+    if (st === 3) return lf + pomFlower(x, y, rot, s)
+    if (st === 4) return lf + (k === 1 ? pomFruit(x, y, rot * 0.3, s * 0.7, '#A9A05A') : pomFlower(x, y, rot, s))
+    if (st === 5) return lf + pomFruit(x, y, rot * 0.3, s * (k === 1 ? 1 : 0.8), '#C08A55')
+    return lf
+  }
+  if (label === '秋') {
+    if (st === 5 && k % 3 === 2) return ''
+    const gold = (k * 5) % 6 < [0, 0, 2, 3, 5, 6][st]
+    return fanLeaf(x, y, rot, s, gold ? GINKGO_GOLD : st < 2 ? LEAF_GREEN : LEAF_YOUNG) + (k % 2 ? '' : fanLeaf(x, y, rot + 38, s * 0.8, gold ? GINKGO_GOLD : LEAF_GREEN))
+  }
+  if (label === '冬') {
+    const open = (k * 5) % 7 < [0, 0, 2, 3, 5, 6][st]
+    return open ? waxFlower(x, y + 5 * s, rot, s * 0.9) : bud(x, y, rot, s * (st ? 0.8 : 0.55), st ? WAX : BARK)
+  }
+  if (st === 5) return lanceLeaf(x, y, rot + 20, s, LEAF_GREEN) + lanceLeaf(x, y, rot - 26, s * 0.85, LEAF_YOUNG)
+  const open = (k * 5) % 7 < [0, 0, 2, 6, 3][st]
+  const young = st >= 3 && k % 2 ? lanceLeaf(x, y, rot + 34, s * (st === 4 ? 0.8 : 0.5), LEAF_YOUNG) : ''
+  return young + (open ? peachFlower(x, y + 4 * s, rot, s) : st === 4 ? lanceLeaf(x, y, rot, s * 0.7, LEAF_YOUNG) : bud(x, y, rot, s * (st ? 0.85 : 0.55), st ? PEACH : BARK))
 }
 
-/** 四季一枝（横向细枝）：春 柳与桃花 / 夏 荷叶 / 秋 银杏 / 冬 梅与雪点 */
-function seasonSprig(label, w = 750, h = 80) {
-  const c = SEASON[label] || SEASON.春
-  let body = `<path d="M0 18C150 26 300 30 420 34S640 40 ${w} 36" stroke="${c.stem}" stroke-width="1.8"/>`
-  for (let x = 30, i = 0; x < w; x += 54, i++) {
-    const y = 18 + (x / w) * 16
-    if (label === '秋') {
-      body += `<path d="M${x} ${r1(y)}l${i % 2 ? 6 : -6} 12" stroke="${c.stem}" stroke-width="1"/><path d="M${r1(x + (i % 2 ? 6 : -6))} ${r1(y + 12)}c-8 4 -10 12 -4 18c4 -4 8 -4 12 0c6 -6 4 -14 -4 -18z" fill="${i % 3 ? c.leaf : c.bloom}" stroke="${c.stem}" stroke-width="0.6"/>`
-    } else if (label === '夏') {
-      if (i % 2) body += `<path d="M${x} ${r1(y)}v10" stroke="${c.stem}" stroke-width="1"/><ellipse cx="${x}" cy="${r1(y + 18)}" rx="14" ry="7" fill="${c.leaf}" stroke="${c.stem}" stroke-width="0.8"/><path d="M${x} ${r1(y + 18)}l-10 -3M${x} ${r1(y + 18)}l10 -3M${x} ${r1(y + 18)}v6" stroke="${c.stem}" stroke-width="0.5"/>`
-      else body += `<path d="M${x} ${r1(y)}v6" stroke="${c.stem}" stroke-width="1"/><path d="M${x} ${r1(y + 6)}c-5 2 -6 10 0 14c6 -4 5 -12 0 -14z" fill="${c.bloom}" stroke="${c.stem}" stroke-width="0.5"/>`
-    } else if (label === '冬') {
-      body += `<circle cx="${x}" cy="${r1(y + 2)}" r="3.6" fill="${i % 2 ? c.bloom : '#B23A2E'}" stroke="${c.stem}" stroke-width="0.5"/><circle cx="${x + 20}" cy="${r1(y + 22)}" r="1.4" fill="${c.leaf}"/><circle cx="${x - 12}" cy="${r1(y + 32)}" r="1.1" fill="${c.bloom}"/>`
-    } else {
-      body += `<path d="M${x} ${r1(y)}q${i % 2 ? 4 : -4} 14 ${i % 2 ? 2 : -2} 30" stroke="${c.leaf}" stroke-width="1"/>`
-      if (i % 2 === 0) body += `<g fill="${c.bloom}"><circle cx="${x + 3}" cy="${r1(y - 2)}" r="2.6"/><circle cx="${x + 7}" cy="${r1(y + 1)}" r="2.6"/><circle cx="${x + 3}" cy="${r1(y + 4)}" r="2.6"/></g>`
-    }
+/** 二次贝塞尔上一点 */
+const quad = (p, t) => [0, 1].map((i) => (1 - t) * (1 - t) * p[0][i] + 2 * t * (1 - t) * p[1][i] + t * t * p[2][i])
+
+/** 横枝：w×h 画布，枝从右上角探入到画布约六成处（左侧留给小签与照片）。stage 见上 */
+function seasonSprig(label, stage = 3, w = 750, h = 130) {
+  const lb = SEASON_NAMES.indexOf(label) >= 0 ? label : '春'
+  const k = h / 130
+  const main = [[w + 6, 20 * k], [w * 0.83, 60 * k], [w * 0.6, 48 * k]]
+  const twig = [quad(main, 0.36), [w * 0.8, 76 * k], [w * 0.71, 92 * k]]
+  const d = (p) => `M${r1(p[0][0])} ${r1(p[0][1])}Q${r1(p[1][0])} ${r1(p[1][1])} ${r1(p[2][0])} ${r1(p[2][1])}`
+  let nodes = ''
+  ;[0.16, 0.32, 0.5, 0.67, 0.83, 0.99].forEach((t, i) => {
+    const [x, y] = quad(main, t)
+    nodes += seasonNode(lb, stage, i, x, y, (i % 2 ? 24 : -18) + i * 3, k * (1.5 - i * 0.1))
+  })
+  if (h > 60) {
+    [0.62, 0.98].forEach((t, i) => {
+      const [x, y] = quad(twig, t)
+      nodes += seasonNode(lb, stage, i + 3, x, y, i % 2 ? 26 : -12, k * (1.25 - i * 0.2))
+    })
   }
-  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round">${body}</svg>`)
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d(main)}" stroke="${BARK}" stroke-width="${r1(2.6 * k)}"/>${h > 60 ? `<path d="${d(twig)}" stroke="${BARK}" stroke-width="${r1(1.7 * k)}"/>` : ''}${nodes}</svg>`)
 }
+
+/** 节气小签 / 节日卡上的一小枝：只画一朵（或两片叶） */
+function seasonBadge(label, stage = 3) {
+  const lb = SEASON_NAMES.indexOf(label) >= 0 ? label : '春'
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M60 6Q40 8 22 18" stroke="${BARK}" stroke-width="2.4"/>${seasonNode(lb, stage, lb === '夏' ? 1 : 0, 32, lb === '冬' || lb === '春' ? 18 : 13, 6, 1.7)}</svg>`)
+}
+const SEASON_NAMES = ['春', '夏', '秋', '冬']
 
 // ———————————— 端午 ————————————
 const AI = '#7E9C6A'
@@ -464,7 +537,7 @@ function pinStrip(w = 750, h = 44) {
 }
 
 module.exports = {
-  garland, holly, fireworks, clock, sparkleStrip, lantern, plum, chunjieCard, lanternStrip, seasonSprig,
+  garland, holly, fireworks, clock, sparkleStrip, lantern, plum, chunjieCard, lanternStrip, seasonSprig, seasonBadge,
   duanwu, duanwuCard, silkStrip, qixi, qixiCard, starStrip, zhongqiu, zhongqiuCard, guiStrip,
   earthday, earthCard, grassStrip, seedStrip, museumday, museumCard, labelStrip, kidsday, kidsCard, bugStrip,
   midyear, midyearCard, tagStrip, double11, double11Card, pinStrip

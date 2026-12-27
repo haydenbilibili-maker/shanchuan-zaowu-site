@@ -3,11 +3,11 @@
  */
 
 const STEPS = [
-  { id: 1, key: 'specimen', label: '藏品', en: 'SPECIMEN', title: '选藏品', desc: '从馆藏中挑选可定制藏品，每件配有物种信息' },
-  { id: 2, key: 'frame', label: '装裱', en: 'FRAMING', title: '选装裱', desc: '框型、规格与标本师，决定装裱气质与交期' },
-  { id: 3, key: 'packaging', label: '包装', en: 'PACKAGING', title: '选包装', desc: '标准保护或礼盒包装，随单附品牌物种卡' },
-  { id: 4, key: 'gift', label: '赠礼', en: 'GIFTING', title: '赠礼与卡片', desc: '手写祝福与仪式卡，把藏品变成可送出的礼物' },
-  { id: 5, key: 'preview', label: '确认', en: 'PREVIEW', title: '定制预览', desc: '核对方案与预估价格，满意后下单制作' }
+  { id: 1, key: 'specimen', label: '藏品', en: 'SPECIMEN', title: '选藏品', desc: '' },
+  { id: 2, key: 'frame', label: '装裱', en: 'FRAMING', title: '选装裱', desc: '框型、规格与标本师，决定交期' },
+  { id: 3, key: 'packaging', label: '包装', en: 'PACKAGING', title: '选包装', desc: '随单附物种卡' },
+  { id: 4, key: 'gift', label: '赠礼', en: 'GIFTING', title: '赠礼与卡片', desc: '写一句祝福，随藏品送达' },
+  { id: 5, key: 'preview', label: '确认', en: 'PREVIEW', title: '定制预览', desc: '核对方案与预估价格' }
 ]
 
 const CATEGORY_PILLS = [

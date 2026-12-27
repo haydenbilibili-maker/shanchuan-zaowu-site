@@ -14,7 +14,7 @@
     </view>
     <text class="cover-hint" wx:if="{{!loading && nextHint}}">{{nextHint}}</text>
     <!-- 博物日历（2026-12-06）：165 页图鉴物种分布在 2027 年的日签里，当天打开即点亮 -->
-    <text class="cover-calendar" bindtap="onOpenCalendar" hover-class="tap-press" hover-stay-time="80">博物日历 · 每天翻一页，遇见当天的物种 ›</text>
+    <text class="cover-calendar" bindtap="onOpenCalendar" hover-class="tap-press" hover-stay-time="80">去博物日历 ›</text>
   </view>
 
   <!-- 藏家成长线（2026-11-30 审计 J）：图鉴只是六站中的一站，这里给一行称号与下一步 -->
@@ -31,7 +31,7 @@
     <!-- 2026-11-22：三章并排成一排书脊卡（原三行列表）；每章一排小格表示翻开几页；章简介在选中后显示于门类下方 -->
     <view class="chapter-row">
       <view
-        class="chapter {{seriesFilter === item.id ? 'is-on' : ''}} {{item.complete ? 'is-done' : ''}}"
+        class="chapter {{seriesFilter === item.id ? 'is-on' : ''}} {{item.complete ? 'is-done' : ''}} {{item.got ? '' : 'is-blank'}}"
         wx:for="{{stats.series}}"
         wx:key="id"
         bindtap="onSeries"
@@ -43,7 +43,7 @@
       >
         <text class="chapter-no">第 {{index + 1}} 章</text>
         <text class="chapter-name">{{item.name}}</text>
-        <view class="chapter-pips" aria-hidden="true">
+        <view class="chapter-pips" aria-hidden="true" wx:if="{{item.got}}">
           <view class="chapter-pip {{p.lit ? 'is-lit' : ''}}" wx:for="{{item.pips}}" wx:for-item="p" wx:key="i"></view>
         </view>
         <text class="chapter-done" wx:if="{{item.complete}}">已齐</text>

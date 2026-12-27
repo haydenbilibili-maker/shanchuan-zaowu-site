@@ -216,7 +216,6 @@
             <view class="orb-shadow"></view>
             <view class="orb-meta">
               <text class="cn">{{item.displayName}}</text>
-              <text class="en">{{item.enName}}</text>
             </view>
           </view>
         </block>

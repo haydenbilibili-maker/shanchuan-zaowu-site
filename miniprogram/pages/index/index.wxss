@@ -384,13 +384,13 @@ page {
 .orb-highlight { position: absolute; top: 15%; left: 20%; width: 20rpx; height: 10rpx; background: rgba(242, 237, 228, 0.45); border-radius: 50%; transform: rotate(-45deg); opacity: 0.7; }
 
 /* 灵动球只留浮动一条动画（原先每颗 7 条常转，2026-12-24 减法） */
-.floating { animation: float 6s ease-in-out infinite; }
+/* 2026-12-27：进页浮动两回就停稳，不常转（VI §10.3 装饰性动画不无限） */
+.floating { animation: float 6s ease-in-out 2; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12rpx); } }
 .orb-shadow { width: 60rpx; height: 10rpx; background: rgba(26, 24, 20, 0.7); border-radius: 50%; position: absolute; top: 140rpx; z-index: -1; }
 
 .orb-meta { text-align: center; }
 .orb-meta .cn { font-size: var(--fs-26); color: var(--color-text-body); font-weight: 600; display: block; letter-spacing: 2rpx; }
-.orb-meta .en { font-size: var(--fs-16); color: var(--color-text-secondary); font-family: var(--font-mono); letter-spacing: 1rpx; margin-top: 6rpx; display: block; text-transform: uppercase; font-weight: bold; }
 
 /* 灵动球展开面板 */
 .orb-expansion-panel { width: 100%; height: 0; opacity: 0; overflow: hidden; transition: height var(--dur-base) var(--ease-standard), opacity var(--dur-base) var(--ease-standard), margin var(--dur-base) var(--ease-standard); margin-top: 20rpx; background: rgba(31, 29, 26, 0.6); border-radius: var(--radius-md); }

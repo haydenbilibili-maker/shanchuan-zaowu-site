@@ -187,6 +187,14 @@ page {
   letter-spacing: 0.1em;
 }
 
+/* 还没翻开的章：退到墙面，只留名字与页数；翻开过的才有卡底与刻度 */
+.chapter.is-blank {
+  background: transparent;
+  border-color: rgba(196, 167, 108, 0.1);
+}
+.chapter.is-blank .chapter-name { color: var(--color-text-secondary); }
+.chapter.is-blank .chapter-count { margin-top: auto; }
+
 /* 选中的一章：铜框 + 金字；整章翻齐：浅铜底 */
 .chapter.is-on {
   border-color: var(--brass-400);
