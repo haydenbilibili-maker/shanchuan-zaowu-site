@@ -2785,6 +2785,10 @@ const managerPageConfig = {
     goHonoraryCurators();
   },
 
+  goDonationOpsGuarded() {
+    if (canSeeMenu(this.data.workspaceRole, MENU_KEYS.DONATION_OPS)) wx.navigateTo({ url: '/subpackages/extra/donation-ops/index' });
+  },
+
   goMemberCrmGuarded() {
     if (!canSeeMenu(this.data.workspaceRole, MENU_KEYS.MEMBER_CRM)) {
       this.showHubTip('仅超管可进入会员 CRM', 'warn');

@@ -2,7 +2,7 @@
   <ModuleHub
     hub-id="4"
     title="会员经营"
-    subtitle="CRM · 画像 · 人群 · 等级 · 荣誉馆长"
+    subtitle="CRM · 画像 · 人群 · 等级 · 荣誉馆长 · 1% 捐赠"
     :tabs="tabs"
     :initial-section="initialSection"
   />
@@ -17,6 +17,7 @@ import CohortCompare from './CohortCompare.vue'
 import MemberLevelConfig from './MemberLevelConfig.vue'
 import MemberLevelAdjust from './MemberLevelAdjust.vue'
 import HonoraryCurators from './HonoraryCurators.vue'
+import DonationOps from './DonationOps.vue'
 
 defineProps({
   initialSection: { type: String, default: 'crm' }
@@ -29,6 +30,7 @@ const tabs = [
   { name: 'cohort', label: '人群对比', comp: CohortCompare },
   { name: 'levels', label: '等级体系', comp: MemberLevelConfig },
   { name: 'adjust', label: '等级调整', comp: MemberLevelAdjust },
-  { name: 'honorary', label: '荣誉馆长', comp: HonoraryCurators }
+  { name: 'honorary', label: '荣誉馆长', comp: HonoraryCurators },
+  { name: 'donation', label: '1% 捐赠', comp: DonationOps }
 ]
 </script>

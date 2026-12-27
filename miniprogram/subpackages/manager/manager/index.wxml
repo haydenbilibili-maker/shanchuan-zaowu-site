@@ -590,6 +590,10 @@
               <view class="hub-ico"><image class="hub-ico-img" src="/assets/icons/tab-collection.png" mode="aspectFit" /></view>
               <text class="hub-cell-name">荣誉馆长</text>
             </view>
+            <view class="hub-cell" hover-class="tap-press" hover-stay-time="80" data-fid="donationOps" wx:if="{{menu.donationOps}}" bindtap="goDonationOpsGuarded">
+              <view class="hub-ico"><image class="hub-ico-img" src="/assets/icons/heart.png" mode="aspectFit" /></view>
+              <text class="hub-cell-name">1% 捐赠</text>
+            </view>
             <view class="hub-cell" hover-class="tap-press" hover-stay-time="80" data-fid="points" wx:if="{{menu.points}}" bindtap="goStorePoints">
               <view class="hub-ico"><image class="hub-ico-img" src="/assets/icons/star.png" mode="aspectFit" /></view>
               <text class="hub-cell-name">积分</text>

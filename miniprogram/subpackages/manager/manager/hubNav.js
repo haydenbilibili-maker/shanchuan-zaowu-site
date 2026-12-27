@@ -32,7 +32,7 @@ const HUB_SECTIONS = [
       'stores', 'verify', 'staffConsole', 'staffDirectory', 'staffPermissions', 'shareholderConfig', 'payslipAdmin', 'myPayslip'
     ]
   },
-    { id: 'members', title: '会员与礼遇', short: '会员', keys: ['memberCrm', 'vip', 'support', 'memberLevelAdjust', 'honoraryCurators', 'points', 'welcomeGift', 'walletConfig'] },
+    { id: 'members', title: '会员与礼遇', short: '会员', keys: ['memberCrm', 'vip', 'support', 'memberLevelAdjust', 'honoraryCurators', 'points', 'welcomeGift', 'walletConfig', 'donationOps'] },
   { id: 'system', title: '系统与设置', short: '系统', keys: ['shipping', 'bookingRules', 'supportConfig', 'orders', 'aiIdentifyMonitor', 'museumGuideMonitor'] }
 ]
 
@@ -191,6 +191,7 @@ const HUB_ENTRIES = [
   kitEntry('memberLevelKit'),
   { id: 'support', label: '有信', desc: '回复顾客的留言', alias: ['留言', '客服', '回复', '山海有信'], icon: ICON + 'message.png', sec: 'members', keys: ['support'], tap: 'switchTab', idx: 11, tabTitle: '山海有信', badge: 'supportTickets' },
   { id: 'curators', label: '荣誉馆长', desc: '荣誉馆长名单', alias: ['馆长', '荣誉'], icon: ICON + 'tab-collection.png', sec: 'members', keys: ['honoraryCurators'], tap: 'goHonoraryCurators' },
+  { id: 'donationOps', label: '1% 捐赠', desc: '应捐金额、捐款证明与私信', alias: ['捐赠', '公益', '捐款', '1%'], icon: ICON + 'heart.png', sec: 'members', keys: ['donationOps'], tap: 'goDonationOpsGuarded' },
   { id: 'points', label: '积分', desc: '发积分、换礼品', alias: ['积分', '兑换'], icon: ICON + 'star.png', sec: 'members', keys: ['points'], tap: 'goStorePoints' },
   kitEntry('giftPackKit'),
   { id: 'studioDashboard', label: '仪表盘', desc: '工作室整体情况', alias: ['工作室', '总览'], icon: ICON + 'studio-dashboard.png', sec: 'studio', keys: ['studioDashboard'], tap: 'goStudioDashboard' },

@@ -560,6 +560,16 @@ const SCENES = [
     }
   },
   { name: 'donations', h: 3900, wxml: 'subpackages/business/donations/index', data: dnData },
+  // 2026-12-27 1% 捐赠年底兑现：顾客看到的捐款证明，超管工作台列表与登记表
+  { name: 'donations-given', h: 2900, wxml: 'subpackages/business/donations/index', data: { ...dnData, given: dnViewMod.buildGiven([{ id: 'd1', year: 2025, recipient: '（示例）某某自然保护基金会', amountFen: 7570, paidDate: '2026-01-05', note: '用于湿地候鸟栖息地巡护。', proofs: [P[0], P[1]] }]).rows } },
+  { name: 'donation-ops', h: 2100, wxml: 'subpackages/extra/donation-ops/index', data: {
+      ready: true, yearNames: ['2026 年度', '2025 年度', '历年累计'], yearIndex: 0, tipText: '', customerTotal: 72, customerMore: true, customerLoading: false, customerError: false, keyword: '', sendingId: '', toggling: '', showForm: false,
+      summary: { pledge: '8,210.30', net: '821,030.00', orderCount: 512, customerCount: 72, donated: '5,000.00', gapLabel: '还差', gap: '3,210.30', notes: ['本年度还没结束，金额会随新订单和退款变动。', '有 2 笔订单认不出顾客，应捐 ¥1.20，已计入合计。'] },
+      donations: [{ id: 'd1', recipient: '（示例）某某自然保护基金会', amountText: '5,000.00', year: 2026, paidDate: '2026-12-26', note: '用于湿地候鸟栖息地巡护。', proofs: [{ fileID: 'a', url: P[0] }, { fileID: 'b', url: P[1] }], showOnPage: true, letterText: '私信还没发', canSend: true, sendLabel: '发私信', letterStarted: false }],
+      customers: [{ key: '1', name: '林间拾蝶', phone: '138****5678', orderCount: 6, net: '12,860.00', pledge: '128.60' }, { key: '2', name: '未留昵称', phone: '', orderCount: 1, net: '680.00', pledge: '6.80' }] } },
+  { name: 'donation-ops-form', h: 1700, wxml: 'subpackages/extra/donation-ops/index', base: 'donation-ops', data: {
+      showForm: true, editingId: '', locked: false, formTip: '', maxProofs: 9, uploading: false, saving: false, formYearNames: ['2026 年度'], proofs: [{ key: 'a', url: P[0] }],
+      form: { year: 2026, recipient: '', amount: '', paidDate: '2026-12-27', note: '', showOnPage: true, sendLetter: false } }, css: '.ui-pop-mask.ui-pop-mask { display: block !important; }' },
   { name: 'donations-guest', h: 1500, wxml: 'subpackages/business/donations/index', data: { ...dnData, phase: 'guest', faqOpen: -1 } },
   {
     name: 'wallet-points', h: 1600, wxml: 'subpackages/business/components/WalletPanelPoints/index', data: {

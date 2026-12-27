@@ -13,7 +13,7 @@ const copy = {
   ...baseCopy,
   DIRECTIONS: baseCopy.DIRECTIONS.map((d) => ({ ...d, icon: DONATION_ICONS[d.key] || '' }))
 }
-const { buildView, pickRows, PAGE_ROWS } = require('./donationView')
+const { buildView, buildGiven, pickRows, PAGE_ROWS } = require('./donationView')
 /** 首屏只出 3 笔，其余点「查看更多」 */
 const FIRST_ROWS = 3
 const { isLocalLoggedOut } = require('../../../utils/userSession')
@@ -40,6 +40,8 @@ Page({
     hero: null,
     heroAmount: '0.00',
     years: [],
+    /** 已公示的捐款（未登录也能看） */
+    given: [],
     yearTabs: [],
     yearKey: 'all',
     rows: [],
@@ -54,6 +56,7 @@ Page({
     this._rows = []
     if (isLocalLoggedOut()) {
       this.setData({ phase: 'guest' })
+      this.loadGiven()
       return
     }
     // 本机快照先画（同账号），云端回来后再以云端为准
@@ -70,7 +73,7 @@ Page({
   onPullDownRefresh() {
     if (isLocalLoggedOut()) {
       this.setData({ phase: 'guest' })
-      wx.stopPullDownRefresh()
+      this.loadGiven().finally(() => wx.stopPullDownRefresh())
       return
     }
     this.load().finally(() => wx.stopPullDownRefresh())
@@ -100,6 +103,24 @@ Page({
     }
   },
 
+  /** 未登录：只取已公示的捐款；取不到就不出这一段 */
+  async loadGiven() {
+    try {
+      const res = await wx.cloud.callFunction({ name: 'getMyDonations', data: { publicOnly: true } })
+      const r = (res && res.result) || {}
+      if (this._unloaded || !r.success || !r.data) return
+      this.setData({ given: buildGiven(r.data.donations).rows })
+    } catch (e) {
+      console.warn('[donations] 已公示的捐款未取到', e)
+    }
+  },
+
+  onProofTap(e) {
+    const { id, url } = e.currentTarget.dataset
+    const row = this.data.given.find((x) => x.id === id)
+    if (row && row.proofs.length) wx.previewImage({ urls: row.proofs, current: url })
+  },
+
   applyView(view, { animate }) {
     this._rows = view.rows
     const pick = pickRows(view.rows, 'all', FIRST_ROWS)
@@ -107,6 +128,7 @@ Page({
       phase: 'ready',
       hero: view.hero,
       years: view.years,
+      given: view.given || [],
       yearTabs: view.yearTabs,
       yearKey: 'all',
       rowLimit: FIRST_ROWS,
@@ -192,7 +214,8 @@ Page({
     const id = openidOf()
     if (!id) return
     try {
-      wx.setStorageSync(CACHE_KEY, { openid: id, at: Date.now(), view })
+      // 证明图是限时地址，不进快照
+      wx.setStorageSync(CACHE_KEY, { openid: id, at: Date.now(), view: { ...view, given: [] } })
     } catch (e) {
       console.warn('[donations] 快照写入失败', e)
     }

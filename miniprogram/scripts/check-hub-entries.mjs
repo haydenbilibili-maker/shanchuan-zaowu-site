@@ -86,6 +86,7 @@ const ORIGINAL = [
   // 2026-09-30 产品负责人：「会员调级」「荣誉馆长」从合并入口重新拆开，恢复合并前各自的权限键
   { name: '会员调级', handlers: ['goMemberLevelAdjust', 'goMemberLevelAdjustGuarded'], keys: ['memberLevelAdjust'] },
   { name: '荣誉馆长', handlers: ['goHonoraryCurators', 'goHonoraryCuratorsGuarded'], keys: ['honoraryCurators'] },
+  { name: '1% 捐赠', handlers: ['goDonationOpsGuarded'], keys: ['donationOps'] },
   { name: 'AI 鉴定', handlers: ['goIdentifyMonitorGuarded'], keys: ['aiIdentifyMonitor'] },
   // 2026-11-23 产品负责人点名：超管「博物君」开关与监测（仅超管）
   { name: '博物君', handlers: ['goMuseumGuideMonitorGuarded'], keys: ['museumGuideMonitor'] },

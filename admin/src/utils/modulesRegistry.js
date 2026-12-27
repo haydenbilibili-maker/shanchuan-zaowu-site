@@ -105,7 +105,7 @@ export const MODULES = [
   { id: '39', name: '伴宠记忆订单', group: 'BUSINESS', subgroup: '定制工坊', icon: 'Avatar', keywords: 'pet memorial bcjy 宠物' },
 
   // 客户经营 — 会员资产
-  { id: '4',  name: '会员经营', group: 'CUSTOMER', subgroup: '会员资产', icon: 'UserFilled', keywords: 'crm member hycrm 会员 画像 人群 等级 荣誉馆长' },
+  { id: '4',  name: '会员经营', group: 'CUSTOMER', subgroup: '会员资产', icon: 'UserFilled', keywords: 'crm member hycrm 会员 画像 人群 等级 荣誉馆长 捐赠 公益 1% donation manageDonations' },
   { id: '45', name: '用户画像', group: 'CUSTOMER', subgroup: '会员资产', icon: 'MagicStick', keywords: 'profile rfm yhhx 画像 已并入会员经营' },
   { id: '46', name: '人群包', group: 'CUSTOMER', subgroup: '会员资产', icon: 'Promotion', keywords: 'audience rqb cohort 已并入会员经营' },
   { id: '47', name: '人群对比', group: 'CUSTOMER', subgroup: '会员资产', icon: 'DataBoard', keywords: 'cohort compare rqdb 已并入会员经营' },

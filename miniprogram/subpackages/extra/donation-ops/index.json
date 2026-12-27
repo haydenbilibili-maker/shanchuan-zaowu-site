@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "1% 捐赠",
+  "navigationBarBackgroundColor": "#1A1814",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1A1814",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "shan-img": "/components/ShanImage/index",
+    "app-modal": "/components/AppModal/index"
+  }
+}

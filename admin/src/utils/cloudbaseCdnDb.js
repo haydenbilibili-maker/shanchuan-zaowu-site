@@ -170,6 +170,8 @@ const ADMIN_PROXY_FUNCTIONS = new Set([
   'manageWelcomeGift',
   // 2026-12-26：博物日历一分钟影片登记（须与 functions/_lib/cloudbaseCallFn.mjs 对齐）
   'manageCalendarFilms',
+  // 2026-12-27：1% 捐赠汇总（只看应捐与切换公示；发私信在小程序超管工作台）
+  'manageDonations',
   // 2026-09-16：预约核销（须与 functions/_lib/cloudbaseCallFn.mjs 的 ALLOWED_FUNCTIONS 对齐）。
   // 只加 verifyBooking：updateBooking/cancelBooking 是顾客本人通道（认 wxContext.OPENID），
   // ERP 走代理没有 openid，加进来也会被它们拒。

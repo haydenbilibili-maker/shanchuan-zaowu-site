@@ -1,0 +1,10 @@
+{
+  "name": "manageDonations",
+  "version": "1.0.0",
+  "description": "1% 捐赠：汇总应捐金额与每位顾客应捐，登记捐款证明，公示与私信（仅超管）",
+  "main": "index.js",
+  "dependencies": {
+    "sax": "1.6.0",
+    "wx-server-sdk": "~3.0.1"
+  }
+}

@@ -94,6 +94,26 @@
     </view>
   </view>
 
+  <!-- 捐款证明：超管登记并打开公示的才出现 -->
+  <view class="dn-sec" wx:if="{{given.length}}">
+    <view class="dn-sec-head">
+      <text class="dn-overline">PROOF</text>
+      <text class="dn-sec-title">捐款证明</text>
+    </view>
+    <text class="dn-note">{{copy.GIVEN_NOTE}}</text>
+    <view class="dn-given" wx:for="{{given}}" wx:key="id">
+      <view class="dn-year-top">
+        <text class="dn-given-to">{{item.recipient}}</text>
+        <text class="dn-year-amt">¥{{item.amount}}</text>
+      </view>
+      <text class="dn-year-sub">{{item.year}} 年度 · {{item.date}} 捐出</text>
+      <text class="dn-given-note" wx:if="{{item.note}}">{{item.note}}</text>
+      <view class="dn-proofs" wx:if="{{item.proofs.length}}">
+        <shan-img wx:for="{{item.proofs}}" wx:for-item="url" wx:key="*this" ext-class="dn-proof" src="{{url}}" mode="aspectFill" data-id="{{item.id}}" data-url="{{url}}" bindtap="onProofTap" aria-role="button" aria-label="查看捐款证明大图" mark="{{false}}" />
+      </view>
+    </view>
+  </view>
+
   <!-- ⑥ 逐笔明细 -->
   <view class="dn-sec" wx:if="{{phase === 'ready' && shownRows.length}}">
     <view class="dn-sec-head">
