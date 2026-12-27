@@ -4418,7 +4418,6 @@
   >
     <view class="ui-pop-dialog comment-reply-dialog" catchtap="noop">
       <view class="ui-pop-head">
-        <text class="ui-pop-kicker">REPLY</text>
         <text class="ui-pop-title">{{tempCommentReply.editing ? '修改回复' : '回复评价'}}</text>
       </view>
       <view class="comment-reply-quote" wx:if="{{tempCommentReply.excerpt}}">
