@@ -231,7 +231,7 @@ const NAV_CURATION = {
         title: '品牌视觉',
         overline: 'BRAND',
         entries: [
-          { id: '53', desc: '双品牌标志、色彩与直播短视频开关板' },
+          { id: '53', desc: '两个品牌的全部 VI：标志、色彩、系列、包装、账号形象和素材下载' },
         ],
       },
     ],
