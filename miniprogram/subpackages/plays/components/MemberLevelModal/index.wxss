@@ -371,14 +371,6 @@
   border-top: 1px solid rgba(77, 64, 26, 0.28);
   text-align: center;
 }
-.growth-foot-main {
-  display: block;
-  font-size: var(--fs-24);
-  color: var(--color-primary);
-  font-family: var(--font-mono, monospace);
-  letter-spacing: 0.04em;
-  margin-bottom: 6rpx;
-}
 .growth-foot-sub {
   display: block;
   font-size: var(--fs-20);

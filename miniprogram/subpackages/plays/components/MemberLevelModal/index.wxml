@@ -115,9 +115,8 @@
         <text class="perk-locked-hint" wx:if="{{selectedStatus === 'locked'}}">达成后解锁本档权益</text>
       </view>
 
-      <!-- 4. 成长值脚注（一行，非卡片墙） -->
+      <!-- 4. 成长值规则（一行；当前数值已在英雄牌上） -->
       <view class="growth-foot">
-        <text class="growth-foot-main">当前成长值 {{growthValue}}</text>
         <text class="growth-foot-sub">每消费 ¥1 = 1 成长值</text>
       </view>
       <!-- scroll-view 的 padding-bottom 真机不可靠；spacer 高度由 JS（含 safe-area）写入 -->

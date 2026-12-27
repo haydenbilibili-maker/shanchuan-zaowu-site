@@ -949,7 +949,7 @@ const SCENES = [
       framers: [{ id: 'm1', name: '门店标本师', type: 'store', priceDelta: 0, extraDays: 0 }, { id: 'm2', name: '林师傅', type: 'partner', bio: '十二年鳞翅目装裱', priceDelta: 120, extraDays: 3 }], selectedFramerId: 'm1',
       previewLines: [{ label: '藏品', value: '光明女神闪蝶' }, { label: '学名', value: 'Morpho helena', latin: true }, { label: '框型', value: '胡桃木 · 浅框' }, { label: '规格', value: '20×25' }, { label: '包装', value: '礼盒包装' }, { label: '祝福卡', value: '生日快乐，愿你一直闪闪发光' }],
       unitPrice: 680, customExtraPrice: 188, displayEstimatedDays: 7 } },
-  { name: 'custom-2', h: 2000, wxml: 'subpackages/feature/custom/index', base: 'custom', data: { currentStep: 2, currentStepMeta: { title: '选装裱', desc: '框型、规格与标本师，决定装裱气质与交期' } } },
+  { name: 'custom-2', h: 2160, wxml: 'subpackages/feature/custom/index', base: 'custom', data: { currentStep: 2, currentStepMeta: { title: '选装裱', desc: '框型、规格与标本师，决定装裱气质与交期' } } },
   { name: 'custom-5', h: 2400, wxml: 'subpackages/feature/custom/index', base: 'custom', data: { currentStep: 5, currentStepMeta: { title: '定制预览', desc: '核对方案与预估价格，满意后下单制作' } } },
   // 2026-10-17 联系专员「专员服务台」
   { name: 'support', h: 3000, wxml: 'subpackages/extra/user/support/index', data: { loading: false, navPaddingRight: 32, headerHeight: 64, scrollTop: 64,
@@ -1285,7 +1285,7 @@ const SCENES = [
       { name: 'level-modal', h: 1624, wxml: 'subpackages/plays/components/MemberLevelModal/index', css: popCss, data: { visible: true, level: 3, levelName: '藏家', growthValue: 2680, nextThreshold: 5000, progressWidth: '54%', progressPercent: 54,
         nextLevelPreview: { name: '守护者', discount: '88折' }, levelBenefits: lv.map((x) => ({ ...x, skinClass: `level-skin-${x.level}` })), selectedLevel: 3, cardSkinClass: 'level-skin-3', cardToneClass: 'skin-tone-dark', sheetStyle: 'height:1380px;max-height:1380px;', bodyStyle: 'height:1230px;' } },
       { name: 'points-code', h: 1624, wxml: 'subpackages/business/components/WalletPanelPoints/index', css: passCss('subpackages/business/components/WalletPanelPoints/index.js', 'is-center'), data: { loading: false, showQrModal: true, currentTitle: '黄铜书签', currentCode: 'A7F3K2', points: 2680, rewards: [], myRewards: [] } },
-      { name: 'framer', h: 1624, wxml: 'subpackages/business/framer-recruit/index', css: 'html, body { height: 1624px; overflow: hidden; }', data: { headerBlockPx: 0, ctaPadBottom: 16, scrollHeightPx: 1500, benefits: [], steps: [], categoryOptions: [], intentOptions: [], phone: '1', form: {}, submitting: false, submitted: false } },
+      { name: 'framer', h: 1624, wxml: 'subpackages/business/framer-recruit/index', css: 'html, body { height: 1624px; overflow: hidden; } .cta-bar { bottom: 120px !important; }', data: { headerBlockPx: 0, ctaPadBottom: 16, scrollHeightPx: 1500, benefits: [], steps: [], categoryOptions: [], intentOptions: [], phone: '1', form: {}, submitting: false, submitted: false } },
       { name: 'pass', h: 1624, wxml: 'pages/user/index', data: base, css },
       { name: 'pass-coupon', h: 1624, wxml: 'pages/user/index', data: { ...base, passCouponHint: '请店员核销 ¥50 门店礼券' }, css },
       { name: 'pass-error', h: 1624, wxml: 'pages/user/index', data: { ...base, passState: 'error', passErrorMsg: '会员码暂时无法刷新' }, css },
