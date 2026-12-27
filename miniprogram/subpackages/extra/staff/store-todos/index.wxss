@@ -92,3 +92,5 @@
   .ceremony.is-live .cer-lamp { animation: none; }
   .ceremony.is-live .cer-door { opacity: 0; }
 }
+
+.boot-retry { margin-top: var(--space-4); }

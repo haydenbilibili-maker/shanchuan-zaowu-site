@@ -100,3 +100,5 @@
 @media (prefers-reduced-motion: reduce) {
   .punch-hole.just { animation: none; }
 }
+
+.boot-retry { margin-top: var(--space-4); }

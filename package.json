@@ -468,6 +468,8 @@
     "check:supplier-desk:selftest": "node miniprogram/scripts/test-supplier-desk.mjs --selftest",
     "check:supplier-desk-images": "node miniprogram/scripts/check-supplier-desk-images.mjs",
     "check:supplier-desk-images:selftest": "node miniprogram/scripts/check-supplier-desk-images.mjs --selftest",
+    "check:staff-desk": "node miniprogram/scripts/check-staff-desk.mjs",
+    "check:staff-desk:selftest": "node miniprogram/scripts/check-staff-desk.mjs --selftest",
     "check:c-stream-polish": "node miniprogram/scripts/check-c-stream-polish.mjs",
     "check:c-stream-polish:selftest": "node miniprogram/scripts/check-c-stream-polish.mjs --selftest",
     "test:payslip-social-insurance": "node miniprogram/scripts/test-payslip-social-insurance.mjs",

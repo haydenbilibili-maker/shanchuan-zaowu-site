@@ -1,4 +1,4 @@
-const { formatCloudFnError } = require('../../utils/storePoints')
+const { formatCloudFnError } = require('../../utils/memberScan')
 const { guardStaffPage } = require('../../utils/staffAuth')
 const { openAppModal } = require('../../../../utils/appModal')
 

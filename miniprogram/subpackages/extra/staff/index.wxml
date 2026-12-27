@@ -1,7 +1,11 @@
 <view class="page-boot" wx:if="{{!ready}}">
   <text class="boot-en">STAFF WORKSPACE</text>
   <text class="boot-cn">店员工作台</text>
-  <text class="boot-hint">校验权限中…</text>
+  <block wx:if="{{bootError}}">
+    <text class="boot-hint">{{bootError}}</text>
+    <view class="btn-outline boot-retry" hover-class="btn-outline-press" hover-stay-time="100" bindtap="boot">重试</view>
+  </block>
+  <text class="boot-hint" wx:else>校验权限中…</text>
 </view>
 
 <view class="container" wx:elif="{{ready}}">
@@ -12,17 +16,10 @@
         <text class="cn">店员工作台</text>
       </view>
       <view class="role-badge">
-        <text>{{roleText}}{{staffName ? ' · ' + staffName : ''}}</text>
+        <text>{{roleText}}</text>
       </view>
     </view>
     <text class="scene-greet" wx:if="{{greetWord}}">{{greetWord}}{{staffName ? '，' + staffName : ''}}</text>
-    <text class="scene-note">现场常用：核销、到店、班次与人事。</text>
-    <view class="signal-legend header-legend">
-      <view class="signal-legend-item"><view class="signal-light blink"></view><text class="signal-legend-text">绿 · 成功</text></view>
-      <view class="signal-legend-item"><view class="signal-light warn"></view><text class="signal-legend-text">黄 · 待核销</text></view>
-      <view class="signal-legend-item"><view class="signal-light danger"></view><text class="signal-legend-text">红 · 失败</text></view>
-      <view class="signal-legend-item"><view class="signal-light lamp-muted"></view><text class="signal-legend-text">灰 · 空闲</text></view>
-    </view>
 
     <picker class="store-picker" mode="selector" range="{{storeNames}}" value="{{storeIndex}}" bindchange="onStoreChange">
       <view class="picker-inner">
@@ -33,6 +30,11 @@
     </picker>
   </view>
 
+  <view class="hub-fail" wx:if="{{failCount}}" hover-class="tap-press-soft" hover-stay-time="80" bindtap="retryBadges">
+    <text>{{failCount}} 项没读到</text>
+    <text class="hub-fail-act">重试</text>
+  </view>
+
   <!-- 首屏主 CTA：立刻开相机，成功后再进现场服务 -->
   <view class="scan-cta hub-scan-cta" wx:if="{{showScanCta}}">
     <view
@@ -41,7 +43,7 @@
       hover-stay-time="120"
       bindtap="goScanMember"
     >扫顾客会员码</view>
-    <text class="scan-cta-hint">核验权益 · 预约票 · 门店礼券 · 礼赠自提</text>
+    <text class="scan-cta-hint">预约票、门店礼券、礼赠自提码也在这里扫</text>
   </view>
 
   <block wx:if="{{hasScenes}}">
@@ -58,23 +60,21 @@
           hover-class="link-btn-press"
           hover-stay-time="80"
         >
-          <view class="link-btn-head">
-            <view class="icon-box">
-              <image class="menu-icon-img" src="{{scene.icon}}" mode="aspectFit" />
-              <text class="scene-badge" wx:if="{{scene.badge}}">{{scene.badge}}</text>
-            </view>
-            <text class="lb-en">{{scene.en}}</text>
+          <view class="icon-box">
+            <image class="menu-icon-img" src="{{scene.icon}}" mode="aspectFit" />
           </view>
-          <text class="lb-cn">{{scene.title}}</text>
-          <text class="lb-desc">{{scene.desc}}</text>
-          <text class="lb-arrow" aria-hidden="true">›</text>
+          <view class="lb-main">
+            <text class="lb-cn">{{scene.title}}</text>
+            <text class="lb-note" wx:if="{{scene.note}}">{{scene.note}}</text>
+          </view>
+          <text class="scene-badge" wx:if="{{scene.badge}}">{{scene.badge}}</text>
         </view>
       </view>
     </view>
   </block>
   <view class="empty scene-empty" wx:else>
     <text>暂时没有可用的现场功能</text>
-    <text class="section-note">请联系店长或超管开通核销、考勤等权限，开通后下拉刷新即可</text>
+    <text class="section-note">请联系店长或超管开通权限，开通后下拉刷新</text>
   </view>
 
   <view class="footer">

@@ -1,4 +1,4 @@
-const { formatCloudFnError } = require('../utils/storePoints')
+const { formatCloudFnError } = require('../utils/memberScan')
 const { initStaffStores } = require('../staff/utils/pageSetup')
 const {
   guardArtisanWorkspace,

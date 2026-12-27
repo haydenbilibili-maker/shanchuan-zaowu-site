@@ -1,7 +1,11 @@
 <view class="page-boot" wx:if="{{!ready}}">
   <text class="boot-en">EXPENSE</text>
   <text class="boot-cn">报销申请</text>
-  <text class="boot-hint">校验权限中…</text>
+  <block wx:if="{{bootError}}">
+    <text class="boot-hint">{{bootError}}</text>
+    <view class="btn-outline boot-retry" hover-class="btn-outline-press" hover-stay-time="100" bindtap="retryBoot">重试</view>
+  </block>
+  <text class="boot-hint" wx:else>校验权限中…</text>
 </view>
 
 <view class="container" wx:elif="{{ready}}">
@@ -33,7 +37,10 @@
 
     <text class="field-label">凭证照片</text>
     <view class="image-thumb-row">
-      <shan-img ext-class="thumb" wx:for="{{images}}" wx:key="*this" src="{{item}}" mode="aspectFill" bindtap="removeImage" data-idx="{{index}}" mark="{{false}}" />
+      <view class="thumb-wrap" wx:for="{{images}}" wx:key="*this">
+        <shan-img ext-class="thumb" src="{{item}}" mode="aspectFill" bindtap="previewImage" data-idx="{{index}}" mark="{{false}}" />
+        <view class="thumb-del" aria-role="button" aria-label="删除这张凭证" hover-class="tap-press" hover-stay-time="80" catchtap="removeImage" data-idx="{{index}}">✕</view>
+      </view>
       <view class="thumb-add" wx:if="{{images.length < 5}}" hover-class="btn-outline-press" hover-stay-time="100" bindtap="chooseImage">添加</view>
     </view>
 
@@ -65,9 +72,12 @@
         <view class="reim-stamp {{item.stampLive ? 'is-live' : ''}}" wx:if="{{item.stamped}}" aria-hidden="true">核准</view>
       </view>
     </view>
-    <view class="empty" wx:if="{{list.length === 0}}">
-      <text>还没有报销申请</text>
-      <text class="section-note">填写金额、类别与凭证后提交，店长审批通过前可在此跟踪状态</text>
+    <view class="empty" wx:if="{{listError}}">
+      <text>记录没读到</text>
+      <view class="btn-outline empty-next" hover-class="btn-outline-press" hover-stay-time="100" bindtap="loadList">重新加载</view>
+    </view>
+    <view class="empty" wx:elif="{{list.length === 0}}">
+      <text>{{listLoaded ? '还没有报销申请' : '加载中…'}}</text>
     </view>
   </view>
 </view>

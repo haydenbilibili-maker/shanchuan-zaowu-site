@@ -1,37 +1,42 @@
 <view class="page-boot" wx:if="{{!ready}}">
   <text class="boot-en">LEAVE REVIEW</text>
   <text class="boot-cn">请假审批</text>
-  <text class="boot-hint">校验权限中…</text>
+  <block wx:if="{{bootError}}">
+    <text class="boot-hint">{{bootError}}</text>
+    <view class="btn-outline boot-retry" hover-class="btn-outline-press" hover-stay-time="100" bindtap="boot">重试</view>
+  </block>
+  <text class="boot-hint" wx:else>校验权限中…</text>
 </view>
 
-<view class="container" wx:elif="{{ready}}">
-  <view class="section">
-    <text class="section-note">店员 / 标本师 / 主播请假由店长处理；店长本人请假仅超管可见并审批。</text>
-    <text class="last-feedback" wx:if="{{lastReview}}">{{lastReview}}</text>
-  </view>
-
-  <view class="section" wx:if="{{list.length}}">
-    <view class="card" wx:for="{{list}}" wx:key="_id">
-      <view class="card-head">
-        <view class="name-row">
-          <view class="signal-light {{item.lampClass}}"></view>
-          <text class="name">{{item.staffName || '同事'}}</text>
-        </view>
-        <text class="amount">{{item.leaveTypeLabel}}</text>
-      </view>
-      <text class="meta">{{item.rangeText}} · {{item.durationLabel}}</text>
-      <text class="meta soft" wx:if="{{item.storeName}}">{{item.storeName}} · {{item.createTimeText}}</text>
-      <text class="remark" wx:if="{{item.reason}}">{{item.reason}}</text>
+<view class="container" wx:else>
+  <view class="card" wx:for="{{list}}" wx:key="_id">
+    <view class="card-head">
+      <text class="name">{{item.staffName || '同事'}}</text>
+      <text class="amount">{{item.leaveTypeLabel}} {{item.durationLabel}}</text>
+    </view>
+    <text class="meta">{{item.rangeText}}{{item.storeName ? ' · ' + item.storeName : ''}}</text>
+    <text class="remark" wx:if="{{item.reason}}">{{item.reason}}</text>
+    <text class="meta">提交于 {{item.createTimeText}}</text>
+    <!-- 驳回先写理由：申请人在自己的记录里看得到 -->
+    <view class="reject-box" wx:if="{{rejectingId === item._id}}">
+      <input class="input" maxlength="200" placeholder="驳回理由（选填，同事看得到）" placeholder-class="ph" value="{{note}}" bindinput="onNote" focus />
       <view class="actions">
-        <view class="btn reject {{reviewingId ? 'disabled' : ''}}" hover-class="btn-outline-press" hover-stay-time="100" data-id="{{item._id}}" bindtap="review" data-decision="rejected">驳回</view>
-        <view class="btn approve {{reviewingId ? 'disabled' : ''}}" hover-class="btn-primary-press" hover-stay-time="100" data-id="{{item._id}}" bindtap="review" data-decision="approved">{{reviewingId === item._id ? '处理中…' : '通过'}}</view>
+        <view class="btn {{reviewingId ? 'disabled' : ''}}" hover-class="btn-outline-press" hover-stay-time="100" bindtap="cancelReject">取消</view>
+        <view class="btn reject {{reviewingId ? 'disabled' : ''}}" hover-class="btn-outline-press" hover-stay-time="100" data-id="{{item._id}}" bindtap="review" data-decision="rejected">{{reviewingId === item._id ? '处理中…' : '确认驳回'}}</view>
       </view>
+    </view>
+    <view class="actions" wx:else>
+      <view class="btn reject {{reviewingId ? 'disabled' : ''}}" hover-class="btn-outline-press" hover-stay-time="100" data-id="{{item._id}}" bindtap="startReject">驳回</view>
+      <view class="btn approve {{reviewingId ? 'disabled' : ''}}" hover-class="btn-primary-press" hover-stay-time="100" data-id="{{item._id}}" bindtap="review" data-decision="approved">{{reviewingId === item._id ? '处理中…' : '通过'}}</view>
     </view>
   </view>
 
-  <view class="empty" wx:else>
-    <text>{{loading ? '加载中…' : '暂无待审批请假'}}</text>
-    <text class="section-note" wx:if="{{!loading}}">新申请提交后会出现在这里；处理完成后本页会自动刷新</text>
+  <view class="empty" wx:if="{{loadError}}">
+    <text>{{loadError}}</text>
+    <view class="btn-outline empty-next" hover-class="btn-outline-press" hover-stay-time="100" bindtap="reload">重新加载</view>
+  </view>
+  <view class="empty" wx:elif="{{!list.length}}">
+    <text>{{loading ? '加载中…' : '没有待审批的请假'}}</text>
   </view>
 </view>
 

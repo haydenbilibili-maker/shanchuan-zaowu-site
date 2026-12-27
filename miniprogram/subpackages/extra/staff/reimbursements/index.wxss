@@ -48,3 +48,21 @@
 @media (prefers-reduced-motion: reduce) {
   .reim-stamp.is-live { animation: none; }
 }
+
+.boot-retry { margin-top: var(--space-4); }
+
+/* 凭证：点图看大图，删除是单独的角钮（以前点一下图就删掉了） */
+.thumb-wrap { position: relative; width: 160rpx; height: 160rpx; }
+.thumb-del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: var(--fs-22);
+  color: var(--mat-paper-tone);
+  background: rgba(26, 24, 20, 0.78);
+  border-radius: 0 var(--radius-md) 0 var(--radius-md);
+}

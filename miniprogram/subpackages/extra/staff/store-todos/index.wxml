@@ -1,7 +1,11 @@
 <view class="page-boot" wx:if="{{!ready}}">
   <text class="boot-en">CHECKLIST</text>
   <text class="boot-cn">早晚门店清单</text>
-  <text class="boot-hint">校验权限中…</text>
+  <block wx:if="{{bootError}}">
+    <text class="boot-hint">{{bootError}}</text>
+    <view class="btn-outline boot-retry" hover-class="btn-outline-press" hover-stay-time="100" bindtap="retryBoot">重试</view>
+  </block>
+  <text class="boot-hint" wx:else>校验权限中…</text>
 </view>
 
 <view class="container" wx:elif="{{ready}}">
@@ -47,7 +51,14 @@
         <text class="check-meta" wx:if="{{item.checkedAtText}}">完成于 {{item.checkedAtText}}</text>
       </view>
     </view>
-    <view class="empty" wx:if="{{!items.length}}">本班次暂无清单项，请下拉刷新或联系店长</view>
-    <view class="btn-primary {{saving ? 'disabled' : ''}}" hover-class="btn-primary-press" hover-stay-time="100" bindtap="saveTodo">{{saving ? '保存中…' : '保存清单'}}</view>
+    <view class="empty" wx:if="{{loadError}}">
+      <text>清单没读到</text>
+      <view class="btn-outline empty-next" hover-class="btn-outline-press" hover-stay-time="100" bindtap="loadTodo">重新加载</view>
+    </view>
+    <view class="empty" wx:elif="{{!items.length}}">{{loading ? '加载中…' : '本班次没有清单项'}}</view>
+    <view class="btn-primary {{saving || !dirty ? 'disabled' : ''}}" wx:if="{{items.length}}" hover-class="btn-primary-press" hover-stay-time="100" bindtap="saveTodo">{{saving ? '保存中…' : (dirty ? '保存清单' : '没有新勾选')}}</view>
   </view>
 </view>
+
+<!-- 全站样式化弹窗宿主（utils/appModal.js 的 withAppModal 在此查找） -->
+<app-modal id="appModal" />

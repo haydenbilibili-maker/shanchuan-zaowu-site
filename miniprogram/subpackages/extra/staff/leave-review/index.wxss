@@ -20,12 +20,6 @@
   align-items: baseline;
 }
 
-.name-row {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
 .name {
   font-size: var(--fs-30);
   color: var(--color-text-primary);
@@ -41,10 +35,6 @@
   margin-top: 8rpx;
   font-size: var(--fs-24);
   color: var(--color-text-secondary);
-}
-
-.meta.soft {
-  color: var(--color-text-secondary, #A09A90);
 }
 
 .remark {
@@ -63,7 +53,13 @@
 }
 
 .btn {
-  padding: 12rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 144rpx;
+  height: 72rpx;
+  padding: 0 28rpx;
+  box-sizing: border-box;
   border-radius: var(--radius-md);
   font-size: var(--fs-26);
   border: 1rpx solid var(--color-border);
@@ -84,3 +80,7 @@
   opacity: 0.4;
   pointer-events: none;
 }
+
+.meta.is-warn { color: var(--color-warning); }
+.reject-box { margin-top: var(--space-3); }
+.boot-retry { margin-top: var(--space-4); }
