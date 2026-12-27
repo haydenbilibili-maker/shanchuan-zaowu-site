@@ -172,10 +172,12 @@
 
       <!-- 山海造物：包装 -->
       <el-tab-pane v-if="lib.packaging" label="包装" name="packaging">
-        <el-alert type="warning" :closable="false" show-icon title="待定" :description="lib.packaging.pending" />
+        <p class="vis-lead">{{ lib.packaging.lead }}</p>
+        <el-alert type="warning" :closable="false" show-icon title="待办" :description="lib.packaging.todo" />
         <BrandVisAssets v-for="g in lib.packaging.groups" :key="g.title" :title="g.title" :items="g.items" />
-        <template v-for="t in [{ title: '三个档位', ...lib.packaging.tiers }, { title: 'V3.0 尺寸（待定）', ...lib.packaging.sizes }]" :key="t.title">
+        <template v-for="t in lib.packaging.tables" :key="t.title">
           <h3 class="vis-h3">{{ t.title }}</h3>
+          <p v-if="t.note" class="vis-note">{{ t.note }}</p>
           <div class="vis-table-wrap">
             <table class="vis-table">
               <thead><tr><th v-for="h in t.head" :key="h">{{ h }}</th></tr></thead>
@@ -185,7 +187,7 @@
             </table>
           </div>
         </template>
-        <p class="vis-note">盒是外尺寸，袋是宽 × 高 × 厚。刀版和询价表不放在这里，向负责人取。</p>
+        <p class="vis-note">1:1 刀版、打样询价表和采购清单不放在这里，存放在项目文件「包装系统V3.0」文件夹，向负责人取。</p>
       </el-tab-pane>
 
       <!-- 山海造物：小程序与启动页 -->
