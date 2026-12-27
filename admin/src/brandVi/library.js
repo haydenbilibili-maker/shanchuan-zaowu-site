@@ -182,6 +182,17 @@ const PACKAGING = {
 const TOUCHPOINTS = {
   groups: [
     {
+      title: '小程序物料',
+      status: 'live',
+      note: '带字头像只给小程序用，2026-12-27 由负责人选定。定稿标志没有变，不要从头像里裁标志。',
+      items: [
+        card('小程序', '头像', '四个字刻在晶洞石台上，圆形裁切不会切到字', 'shanhai/mini/avatar.png', { files: [['1024 PNG', 'shanhai/mini/avatar.png'], ['144 PNG', 'shanhai/mini/avatar-144.png'], ['SVG', 'shanhai/mini/avatar.svg']] }),
+        card('小程序', '头像 显示效果', '圆形裁切和各个显示尺寸', 'shanhai/mini/avatar-use.jpg', { wide: true }),
+        card('小程序', '二十四节气花枝', '首页右上角一枝花木：春桃、夏石榴、秋银杏、冬蜡梅，随节气开合', 'shanhai/mini/seasons.jpg', { wide: true }),
+        card('小程序', '博物日历 月历页', '夜墨底、黄铜点缀的页面示例', 'shanhai/mini/almanac-month.jpg')
+      ]
+    },
+    {
       title: '企业微信启动页',
       status: 'pending',
       note: '两版选一版上线，还没有定。1080 × 1920。',
@@ -191,12 +202,12 @@ const TOUCHPOINTS = {
       ]
     },
     {
-      title: '账号头像',
+      title: '其他账号头像',
       status: 'live',
-      note: '小程序、企业微信和山海造物名下的账号都用这一套。圆形裁切不会切到标志。',
+      note: '企业微信、公众号和山海造物名下的其他账号用这一套，小程序用上面的带字头像。圆形裁切不会切到标志。',
       items: [
         card(SH, '头像', '显示较大时用', 'shanhai/avatar/avatar.png'),
-        card(SH, '头像 小号图形', '微信头像用这张', 'shanhai/avatar/avatar-s.png')
+        card(SH, '头像 小号图形', '显示较小时用', 'shanhai/avatar/avatar-s.png')
       ]
     }
   ],
@@ -204,10 +215,12 @@ const TOUCHPOINTS = {
   mini: [
     ['底色', '默认夜墨。宣纸只用于证书、礼笺这类纸品画面。'],
     ['黄铜', '不超过画面的 5%，只用于细线和主按钮。'],
+    ['头像', '用带字头像，旁边一般有完整名称，缩到很小时不要求认出字。'],
     ['标志', '首页顶栏用 22 px 高的 S 版，另用于页脚、占位和出错页。'],
     ['钤印', '朱砂方印内刻新晶洞，用于礼笺、凭证、证书、日签。'],
     ['圆角', '8、16、24、32 rpx 四档。'],
-    ['动效', '80、160、240、400 毫秒四档。'],
+    ['动效', '80、160、240、400 毫秒四档。进页动一阵就停，不无限循环。'],
+    ['节气', '首页右上角一枝花木，随二十四节气开合。节日另有皮肤。'],
     ['字体', '用手机系统字体，不另外加载。'],
     ['吉祥物', '只用黑马。']
   ]
@@ -322,7 +335,7 @@ export const LIBRARY = {
       { title: '直播与短视频', desc: '开关板、封面、贴条、片头片尾', status: 'live', tab: 'slates' },
       { title: '吉祥物', desc: '黑马「马上有」，四个版本', status: 'live', tab: 'mascot' },
       { title: '包装 V3.0', desc: '盒型、购物袋和三个档位，2026-12-27 确认', status: 'live', tab: 'packaging' },
-      { title: '小程序与启动页', desc: '小程序界面规则、企业微信启动页、头像', status: 'pending', tab: 'touch' }
+      { title: '小程序与启动页', desc: '小程序头像和界面规则、企业微信启动页', status: 'pending', tab: 'touch' }
     ],
     pending: [
       ['商标近似', '新晶洞的商标查询还没有结论。招牌、烫金版和压凹版先不要做。'],
