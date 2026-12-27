@@ -149,7 +149,7 @@ const ATLAS_SPECIES = [
   {
     id: '012',
     no: '012',
-    nameZh: '金斑蝶',
+    nameZh: '黑脉金斑蝶',
     nameLatin: 'Danaus plexippus',
     category: '昆虫',
     rarity: 'common',
@@ -157,7 +157,9 @@ const ATLAS_SPECIES = [
     habit: '以萝藦科为寄主，成虫作长距离迁徙',
     collectHint: '拍照识别，或收藏馆内对应藏品',
     seriesIds: ['overwinter'],
-    aliases: ['金斑蝶', '黑脉金斑蝶', 'Danaus plexippus', 'monarch'],
+    aliases: ['黑脉金斑蝶', '君主斑蝶', '帝王蝶', 'Danaus plexippus', 'monarch'],
+    // 金斑蝶是另一种（Danaus chrysippus），名字被本条包含，不能算作命中
+    notNames: ['金斑蝶'],
     essay:
       '橙色不是为了被注意，是为了在很长的路上还被认出来。翅脉把颜色分成一块一块，像迁徙时记下的站名。有些个体会飞过整个冬天还没到的地方。'
   },
@@ -2748,7 +2750,7 @@ const ATLAS_SPECIES = [
   {
     id: '175',
     no: '175',
-    nameZh: '笋螺',
+    nameZh: '笋锥螺',
     nameLatin: 'Turritella terebra',
     category: '海洋',
     rarity: 'common',
@@ -2756,7 +2758,7 @@ const ATLAS_SPECIES = [
     habit: '壳呈细长塔形，螺层多达二十层以上，滤食为生',
     collectHint: '收藏馆内对应藏品后自动落入',
     seriesIds: ['shellroad'],
-    aliases: ['笋螺', '锥螺', '塔螺', 'Screw Shell', 'Turritella terebra'],
+    aliases: ['笋锥螺', '锥螺', 'Screw Shell', 'Turritella terebra'],
     essay:
       '壳细长，一层一层盘上去，像一根剥了皮的笋，又像一座塔。数一数，螺层有二十多圈。它不太爬动，把自己埋在泥沙里，滤着海水过日子。'
   },
@@ -3161,7 +3163,9 @@ function matchSpeciesByNames(names) {
   let bestScore = 0
   ATLAS_SPECIES.forEach((sp) => {
     const aliases = (sp.aliases || []).map(normalizeName)
+    const notNames = (sp.notNames || []).map(normalizeName)
     list.forEach((n) => {
+      if (notNames.indexOf(n) !== -1) return
       aliases.forEach((a) => {
         if (!n || !a) return
         let score = 0

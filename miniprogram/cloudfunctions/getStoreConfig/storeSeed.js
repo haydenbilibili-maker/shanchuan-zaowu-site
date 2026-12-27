@@ -58,7 +58,7 @@ const DEFAULT_ZONES = [
     longDesc: '柜内按目科分区陈列：闪蝶与鸟翼蝶占据视觉中心，甲虫与螳螂则藏在意想不到的角度。每件标本配有铜牌标注——中文名、拉丁学名与产地，像博物馆里被认真阅读的一页。若你第一次来，建议先找一只闪蝶，换个角度看翅面的结构色。',
     featuredSpecies: [
       { nameZh: '大蓝闪蝶', nameLatin: 'Morpho menelaus' },
-      { nameZh: '金斑蝶', nameLatin: 'Danaus plexippus' }
+      { nameZh: '金斑蝶', nameLatin: 'Danaus chrysippus' }
     ],
     relatedProductIds: [],
     relatedWikiIds: [],

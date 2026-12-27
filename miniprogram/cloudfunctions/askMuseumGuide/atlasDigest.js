@@ -101,7 +101,7 @@ module.exports = {
     },
     {
       "no": "012",
-      "zh": "金斑蝶",
+      "zh": "黑脉金斑蝶",
       "latin": "Danaus plexippus",
       "category": "昆虫",
       "origin": "美洲；迁徙种群随季节跨越大陆",
@@ -111,9 +111,10 @@ module.exports = {
         "越冬者"
       ],
       "aliases": [
-        "金斑蝶",
-        "Danaus plexippus",
         "黑脉金斑蝶",
+        "Danaus plexippus",
+        "君主斑蝶",
+        "帝王蝶",
         "monarch"
       ]
     },
@@ -3281,7 +3282,7 @@ module.exports = {
     },
     {
       "no": "175",
-      "zh": "笋螺",
+      "zh": "笋锥螺",
       "latin": "Turritella terebra",
       "category": "海洋",
       "origin": "印度—西太平洋，中国东海、南海的泥沙底",
@@ -3291,10 +3292,9 @@ module.exports = {
         "贝壳之路"
       ],
       "aliases": [
-        "笋螺",
+        "笋锥螺",
         "Turritella terebra",
         "锥螺",
-        "塔螺",
         "Screw Shell"
       ]
     },
