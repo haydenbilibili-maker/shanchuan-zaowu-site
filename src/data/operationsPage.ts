@@ -341,7 +341,7 @@ export const operationsYearPlans: YearPlanDetail[] = [
       { label: '全年营收目标（双店合计）', value: '80 - 150 万人民币' },
       { label: '全年到访人次（双店合计）', value: '6000 - 16000 人次' },
       { label: '内容产出', value: '公众号 4-6 篇 / 小红书 50-80 条' },
-      { label: '1% 承诺金额', value: '8000 - 15000 元（首年捐赠 · 双店口径）' },
+      { label: '1% 承诺金额', value: '按小程序实付的 1% 核算，以年度报告为准' },
     ],
     avoid: [
       '不在双店模型未跑通前开第三家',
@@ -398,7 +398,7 @@ export const operationsYearPlans: YearPlanDetail[] = [
       { label: '全年营收目标', value: '300 - 600 万人民币' },
       { label: '员工人数', value: '约 15-25 人 → 25-30 人（随第三店与 Max 落地）' },
       { label: '投资人接触', value: '5-10 家深度沟通 → 2-3 家 termsheet' },
-      { label: '1% 承诺金额', value: '30000 - 60000 元' },
+      { label: '1% 承诺金额', value: '按小程序实付的 1% 核算，以年度报告为准' },
       { label: '首份年度报告', value: '2027 年 4 月' },
     ],
     avoid: [
@@ -441,7 +441,7 @@ export const operationsYearPlans: YearPlanDetail[] = [
       { label: '全年营收目标', value: '1500 - 2500 万人民币' },
       { label: '员工人数', value: '25-30 → 60-80 人' },
       { label: '加盟店', value: '0 → 3-5 家' },
-      { label: '1% 承诺金额', value: '150000 - 250000 元' },
+      { label: '1% 承诺金额', value: '按小程序实付的 1% 核算，以年度报告为准' },
       { label: '国际化启动', value: '英文 web + 海外社交' },
     ],
     avoid: [

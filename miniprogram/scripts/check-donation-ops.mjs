@@ -31,7 +31,14 @@ const REPO_FILES = {
   sensitive: 'cloudbase/sensitive-collections.json',
   proxy: 'functions/_lib/cloudbaseCallFn.mjs',
   cdn: 'admin/src/utils/cloudbaseCdnDb.js',
-  erpCsv: 'admin/src/utils/donationOps.js'
+  erpCsv: 'admin/src/utils/donationOps.js',
+  siteViews: 'src/data/foundationSixViews.ts',
+  siteStrategy: 'src/data/foundationStrategy.ts',
+  siteHome: 'src/pages/index.astro',
+  siteFranchise: 'src/pages/for-franchise.astro',
+  siteInvestors: 'src/pages/for-investors.astro',
+  pledgeNote: 'miniprogram/subpackages/business/utils/onePercentPledge.js',
+  erpMetrics: 'admin/src/components/Dashboard.vue'
 }
 
 function loadSrc() {
@@ -241,6 +248,12 @@ async function run(s) {
     const csv = m.donationCsv([{ name: '=cmd()', phone: '', orderCount: 1, netFen: 100000, pledgeFen: 1000 }])
     add(csv.includes(`"'=cmd()"`) && csv.includes(',1000.00,10.00'), 'D9 导出要防公式注入、金额两位小数')
   })
+  // 产品负责人 2026-12-27：1% 按小程序的实付计算。对外文案与 ERP 总览不得再写成门店 / 全部营收
+  for (const k of ['siteViews', 'siteStrategy', 'siteHome', 'siteFranchise', 'siteInvestors', 'pledgeNote']) {
+    const text = s[k].replace(/<[^>]+>/g, '')
+    add(!/(营收|营业收入)\s*的\s*1%|1%\s*营收/.test(text) && /实付/.test(text), `D10 ${k} 的 1% 须按小程序实付表述`)
+  }
+  add(/donationDue = donationFrom\(headline\.netOnline\)/.test(s.erpMetrics), 'D10 ERP 总览应捐须按小程序净实付')
   return errs
 }
 
@@ -257,7 +270,9 @@ const INJECT = [
   ['固定 _id 丢失', 'core', (c) => c.replace('`${LETTER_TYPE}_${donationId}_${openid}`', '`${LETTER_TYPE}_${Math.random()}`'), /D6/],
   ['没公示也说已捐', 'view', (c) => c.replace('if (givenFen > 0)', 'if (true)'), /D7/],
   ['证明地址进快照', 'pageJs', (c) => c.replace('{ ...view, given: [] }', 'view'), /D7/],
-  ['集合放开读取', 'rule', (c) => c.replace('"read": false', '"read": true'), /D9/]
+  ['集合放开读取', 'rule', (c) => c.replace('"read": false', '"read": true'), /D9/],
+  ['官网改回门店营收', 'siteViews', (c) => c.replace('顾客在小程序实付金额的 1%', '每家城市门店年营收的 1%'), /D10/],
+  ['ERP 总览改回账本', 'erpMetrics', (c) => c.replace('donationFrom(headline.netOnline)', 'donationFrom(headline.ledgerNet)'), /D10/]
 ]
 
 const src = loadSrc()

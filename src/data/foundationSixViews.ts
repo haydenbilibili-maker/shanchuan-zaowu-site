@@ -49,7 +49,7 @@ export const foundationViews: FoundationViewData[] = [
 <p class="text-sm leading-relaxed">不会用「全球只有 X 只」作为卖点；<br />不会用「野外捕获」作为故事；<br />不会让任何一件标本看上去像「猎获的战利品」。</p>
 <p class="text-sm leading-relaxed mt-3">如果让顾客觉得「啊，好酷，能找到这么稀有的东西」——<br />我们就失败了。</p>`,
     positive: `<p><strong class="text-brass-bright">1% 承诺</strong>：</p>
-<p>每家城市门店年营收的 1%，<br />捐赠给本地动物园或动植物保护基金，<br />用于动物权益保护。</p>
+<p>顾客在小程序实付金额的 1%，<br />捐赠给本地动物园或动植物保护基金，<br />用于动物权益保护。</p>
 <p class="mt-3">第一份《1% 承诺年度透明报告》将于 2027 年 4 月发布。</p>`,
     closing: '<strong class="text-cream">自然不需要我们去守护</strong>——它需要的是，我们做这件事时，不要让自然受到伤害。',
   },
@@ -171,7 +171,7 @@ export const foundationViews: FoundationViewData[] = [
       '我们的承诺有四个标准：',
       '<ol class="list-decimal pl-6 space-y-2 text-sm text-text-soft"><li><strong class="text-cream">写下来</strong>——白纸黑字在我们的官网/文档上</li><li><strong class="text-cream">有数字</strong>——具体到捐多少 / 给谁 / 什么时候</li><li><strong class="text-cream">可查证</strong>——年度发布透明报告</li><li><strong class="text-cream">会赔偿</strong>——做不到时主动公开 + 主动赔偿</li></ol>',
       '<p><strong class="text-cream">当下我们的三个承诺</strong></p>',
-      '<p><strong class="text-brass-bright">一 · 1% 营收捐赠承诺</strong><br />每家城市门店年营收的 1%，捐赠给本地动物园或动植物保护基金。<br />2027 年 4 月发布首份《1% 承诺年度透明报告》。</p>',
+      '<p><strong class="text-brass-bright">一 · 1% 捐赠承诺</strong><br />顾客在小程序实付金额的 1%（退款扣回），捐赠给本地动物园或动植物保护基金。<br />2027 年 4 月发布首份《1% 承诺年度透明报告》。</p>',
       '<p><strong class="text-brass-bright">二 · AED 设备与急救能力</strong><br />每家正式门店常备 AED 设备 + 至少 2 名员工持有急救证书。<br />不只是装样子——是真的能用、真的会用。</p>',
       '<p><strong class="text-brass-bright">三 · 应急求助服务</strong><br />我们的门店对<strong class="text-cream">所有需要短暂避雨/避雪/休息/借电话</strong>的人开放。<br />不消费也可以进来坐一会儿。<br />这是城市里「陌生人的客厅」的小小一部分。</p>',
       '<p><strong class="text-cream">承诺会被违反吗</strong></p>',

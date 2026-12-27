@@ -778,7 +778,7 @@ const SCENES = [
       originEn: 'ORIGIN', originZh: '取材', givingEn: 'GIVING', givingZh: '回馈', givingSummary: '取自山海，还于自然。',
       animalEthicsSummary: '来源可溯，尽量自然。', animalEthicsNote: '动物类藏品以自然死亡或合法养殖个体为主要来源，具体来源见各藏品说明。',
       onePercentPledgeSummary: '取自山海，还于自然。您的1%心意将由山海造物公益基金代为捐赠。',
-      onePercentPledgeNote: '山海造物承诺将本平台营收的1%，经山海造物公益基金捐赠给动植物保护、护林员关爱、国家公园建设、自然环境保护等相关公益组织，感谢您选择与我们同行。年度捐赠报告届时将通过私信转呈于您。' },
+      onePercentPledgeNote: '山海造物承诺将您在小程序实付金额的1%，经山海造物公益基金捐赠给动植物保护、护林员关爱、国家公园建设、自然环境保护等相关公益组织，感谢您选择与我们同行。年度捐赠报告届时将通过私信转呈于您。' },
     css: 'body * { visibility: hidden !important; } .promise, .promise * { visibility: visible !important; } .promise { position: fixed !important; top: 20px; left: 16px; right: 16px; z-index: 9999; margin: 0 !important; }' },
   { name: 'detail-promise-open', h: 1100, wxml: 'subpackages/feature/detail/index', base: 'detail-promise', data: { ethicsExpanded: true, pledgeExpanded: true } },
   { name: 'detail-archive', h: 5600, wxml: 'subpackages/feature/detail/index', base: 'detail', data: {
