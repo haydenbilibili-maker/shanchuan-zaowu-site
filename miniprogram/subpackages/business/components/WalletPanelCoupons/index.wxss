@@ -364,119 +364,88 @@ view, text { box-sizing: border-box; }
   margin-bottom: 20rpx;
 }
 
-.pass-coupon-tip {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 12rpx;
-  padding: 18rpx 20rpx;
-  margin-bottom: 24rpx;
-  border-radius: var(--radius-md);
-  border: 1rpx solid var(--brass-800);
-  background: rgba(196, 167, 108, 0.1);
-  box-sizing: border-box;
-}
-.pass-coupon-tip .signal-light {
+.pass-sub {
+  display: block;
   margin-top: 8rpx;
-  width: 10rpx;
-  height: 10rpx;
+  font-size: var(--fs-26);
+  line-height: 1.5;
+  color: var(--brass-400);
+}
+.pass-sub.is-quiet {
+  margin-top: 2rpx;
+  font-size: var(--fs-22);
+  color: var(--color-text-secondary);
 }
 
-.pass-tip-copy {
-  flex: 1;
-  min-width: 0;
-}
-.pass-tip-main {
-  display: block;
-  font-size: var(--fs-24);
-  color: var(--color-primary);
-  line-height: 1.4;
-}
-.pass-tip-sub {
-  display: block;
-  margin-top: 4rpx;
-  font-size: var(--fs-20);
-  color: #A09A90;
-}
-
+/* 码底板：与「我的」会员通行码同一版式（2026-12-27）。纯色 #FAF6ED 与画布同色，码外留白由内边距给足 */
 .pass-qr-stage {
   width: 100%;
+  padding: 56rpx 0 36rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 28rpx 20rpx;
-  background: #F2EDE4;
+  flex-shrink: 0;
+  background: #FAF6ED;
   border-radius: var(--radius-md);
-  border: 1rpx solid #E0CFA3;
   box-sizing: border-box;
 }
-.pass-qr-frame {
-  width: 300rpx;
-  height: 300rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.pass-qr-frame,
 .pass-qr-canvas {
-  width: 300rpx;
-  height: 300rpx;
+  display: block;
+  width: 400rpx;
+  height: 400rpx;
 }
 .pass-qr-empty-wrap,
 .pass-qr-empty {
-  min-height: 240rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 24rpx;
   text-align: center;
-  color: #6B6560;
-  font-size: var(--fs-24);
-  padding: 24rpx;
+  color: #6B5636;
+  font-size: var(--fs-26);
+  line-height: 1.5;
 }
+/* 直接挂在底板上的状态（生成中 / 失败）占满码的位置，出码时版面不跳 */
+.pass-qr-stage > .pass-qr-empty,
+.pass-qr-empty-wrap { height: 400rpx; padding: 0 40rpx; box-sizing: border-box; }
 .pass-qr-retry {
-  margin-top: 16rpx;
-  color: #8A7530;
-  font-size: var(--fs-24);
-  padding: 8rpx 16rpx;
-}
-.pass-qr-plate {
-  margin-top: 20rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8rpx;
+  font-size: var(--fs-26);
+  color: #6B5636;
+  border: 1rpx solid #C4A76C;
+  border-radius: var(--radius-sm);
+  padding: 16rpx 32rpx;
 }
 .pass-qr-id {
+  margin-top: 40rpx;
+  font-size: var(--fs-30);
+  line-height: 1.3;
   font-family: var(--font-mono);
-  font-size: var(--fs-26);
-  color: #33302C;
+  color: #1A1814;
   letter-spacing: 0.08em;
 }
 .pass-qr-meta {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
+  margin-top: 10rpx;
 }
-.pass-qr-meta .signal-light {
-  width: 10rpx;
-  height: 10rpx;
-}
+.pass-qr-meta .signal-light { width: 10rpx; height: 10rpx; flex-shrink: 0; }
 .pass-qr-timer {
-  font-size: var(--fs-20);
-  color: #6B6560;
-  font-family: var(--font-mono);
+  font-size: var(--fs-22);
+  color: #6B5636;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
 .pass-foot {
+  display: block;
   margin-top: 24rpx;
-  font-size: var(--fs-20);
-  color: #A09A90;
   text-align: center;
-  letter-spacing: 0.04em;
-}
-.pass-foot.sub {
-  margin-top: 8rpx;
-  color: #6B6560;
+  font-size: var(--fs-22);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
 }
 
 /* —— 核销成功结果卡样式见 components/PassRedeemCard —— */

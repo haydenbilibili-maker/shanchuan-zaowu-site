@@ -237,19 +237,13 @@
     <view class="pass-mask-blocker" catchtouchmove="preventClose" catchtap="closePassModal"></view>
     <view class="ui-pop-dialog pass-panel {{passState === 'redeemed' ? 'is-redeemed' : ''}}" catchtap="preventClose">
       <view class="ui-pop-head is-center pass-head">
-        <text class="ui-pop-kicker">{{passState === 'redeemed' ? 'REDEEMED' : 'MEMBER PASS'}}</text>
         <text class="ui-pop-title">{{passState === 'redeemed' ? '核销成功' : '到店亮码'}}</text>
+        <block wx:if="{{passState !== 'redeemed' && passCouponTip}}">
+          <text class="pass-sub" wx:if="{{passCouponTitle}}">{{passCouponTitle}}</text>
+          <text class="pass-sub is-quiet">{{passCouponTip}}</text>
+        </block>
       </view>
       <view class="ui-pop-close" bindtap="closePassModal" hover-class="tap-press" hover-stay-time="80">✕</view>
-
-      <!-- 等待核销提示 -->
-      <view class="pass-coupon-tip" wx:if="{{passState !== 'redeemed' && passCouponTip}}">
-        <view class="signal-light lamp-brass blink"></view>
-        <view class="pass-tip-copy">
-          <text class="pass-tip-main">{{passCouponTip}}</text>
-          <text class="pass-tip-sub" wx:if="{{passCouponTitle}}">{{passCouponTitle}}</text>
-        </view>
-      </view>
 
       <!-- 核销成功结果卡（与会员卡亮码共用 PassRedeemCard） -->
       <pass-redeem-card
@@ -272,15 +266,13 @@
             type="2d"
             id="couponPassQrCanvas"
             class="pass-qr-canvas"
-            style="width: 300rpx; height: 300rpx;"
+            style="width: 400rpx; height: 400rpx;"
           ></canvas>
         </view>
-        <view class="pass-qr-plate" wx:if="{{memberNo}}">
-          <text class="pass-qr-id">{{memberNo}}</text>
-          <view class="pass-qr-meta" wx:if="{{passState === 'ready'}}">
-            <view class="signal-light {{passCountdown <= 0 ? '' : (passCountdown <= 10 ? 'danger blink' : (passCountdown <= 30 ? 'warn blink' : 'blink'))}}"></view>
-            <text class="pass-qr-timer">{{passCountdown}}s</text>
-          </view>
+        <text class="pass-qr-id" wx:if="{{memberNo}}">{{memberNo}}</text>
+        <view class="pass-qr-meta" wx:if="{{passState === 'ready'}}">
+          <view class="signal-light {{passCountdown <= 0 ? '' : (passCountdown <= 10 ? 'danger blink' : (passCountdown <= 30 ? 'warn blink' : 'blink'))}}"></view>
+          <text class="pass-qr-timer">{{passCountdown}} 秒后换新码</text>
         </view>
       </view>
 
@@ -288,8 +280,7 @@
         <view class="pass-done-btn" hover-class="pass-done-btn-press" hover-stay-time="80" bindtap="closePassModal">完成</view>
       </block>
       <block wx:else>
-        <text class="pass-foot">动态会员码 · 请勿截图转发</text>
-        <text class="pass-foot sub">店员扫码核销后，本页将自动提示成功</text>
+        <text class="pass-foot">店员扫码后，本页会自动提示结果</text>
       </block>
     </view>
   </view>

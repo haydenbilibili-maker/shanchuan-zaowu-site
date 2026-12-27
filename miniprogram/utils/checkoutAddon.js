@@ -2,7 +2,7 @@
  * 结账台「顺手带走一件」+ 免邮凑单 —— **纯逻辑**（不碰 UI、不碰数据库、不碰 wx）
  *
  * 业务口径（2026-09-18 产品负责人）：
- *   1. 结账时在结算栏上方摆一件低价品，像超市吧台的口香糖，**一次点按就带走**；
+ *   1. 结账时摆一件低价品，像超市吧台的口香糖，**一次点按就带走**（2026-12-27 起放在清单末尾）；
  *      第一优先级：**¥10 以下**（低价植物标本）；
  *      第二优先级：**¥50 以下**（低价植物果实手链）。
  *   2/3. 未达包邮门槛时给「免邮凑单」建议。
@@ -129,19 +129,37 @@ function pickAddon(candidates) {
 }
 
 /**
- * 结算栏文案（把「为什么是它」说清楚：档位 + 价格）
- * @param {{item:object, tier:object}|null} pick
+ * 清单末尾的那一件（2026-12-27：同一时刻只推荐一件，顺手件与凑单件不再各占一行）。
+ *
+ * 能凑到免邮就给凑单件，否则给顺手件；一件都没勾选时不推荐 —— 还没决定买什么，不劝加购。
+ * @returns {null|{source:'gap'|'addon', id:string, image:string, title:string, priceText:string, note:string}}
  */
-function buildAddonText(pick) {
-  if (!pick || !pick.item) return null
+function buildCounterItem(args) {
+  const { pick, freeShip, selectedCount } = args || {}
+  if (!(selectedCount > 0)) return null
+  const filler = freeShip && freeShip.filler
+  const item = filler || (pick && pick.item)
+  if (!item) return null
   return {
-    overline: 'ADD ONE',
-    title: '顺手带走一件',
-    tierLabel: pick.tier ? pick.tier.label : '',
-    priceText: `¥${pick.item.priceText}`,
-    cta: '带走',
-    reason: pick.tier ? `${pick.tier.label} · 结账台上随手带一件` : '结账台上随手带一件'
+    source: filler ? 'gap' : 'addon',
+    id: item.id,
+    image: item.image,
+    title: item.title,
+    priceText: `¥${item.priceText}`,
+    note: filler ? '加上这件，本单免运费' : '顺手带走一件'
   }
+}
+
+/**
+ * 结算栏上的运费一句话：满多少、还差多少只说一次。
+ * @returns {null|{text:string, note:string}}
+ */
+function buildShipLine(freeShip) {
+  if (!freeShip) return null
+  if (freeShip.campaignActive) return { text: freeShip.detailText, note: '' }
+  if (freeShip.coveredByCoupon) return { text: '免邮券已抵运费', note: '' }
+  if (freeShip.reached) return { text: '本单免运费', note: '' }
+  return { text: freeShip.gapTitle, note: freeShip.nothingSelected ? '' : `运费 ¥${freeShip.fee}` }
 }
 
 /**
@@ -156,7 +174,7 @@ function buildAddonText(pick) {
  *   一边还在劝「再买 ¥x 免运费」，两个提示互相打架（券的节省额 = 运费，见 `couponSaveFor`）。
  * @returns {null|{campaignActive:boolean, coveredByCoupon:boolean, reached:boolean, gap:number,
  *   gapText:string, fee:number, threshold:number, kindLabel:string, detailText:string,
- *   progress:number, filler:object|null, fillerText:string}}
+ *   progress:number, filler:object|null}}
  */
 function computeFreeShipping(args) {
   const opts = args || {}
@@ -190,8 +208,7 @@ function computeFreeShipping(args) {
       kindLabel,
       detailText: typeof cfg.getCampaignLabel === 'function' ? cfg.getCampaignLabel() : '当前全场免邮',
       progress: 100,
-      filler: null,
-      fillerText: ''
+      filler: null
     }
   }
 
@@ -218,8 +235,7 @@ function computeFreeShipping(args) {
       gapTitle: '本单免运费',
       detailText: `${carrier} · 本单免运费（不含相框/玻璃罩类）`,
       progress: 100,
-      filler: null,
-      fillerText: ''
+      filler: null
     }
   }
 
@@ -250,7 +266,7 @@ function computeFreeShipping(args) {
     coveredByCoupon,
     reached,
     gap,
-    // 与 formatPrice / buildAddonText 同口径：金额一律两位小数（勿只吃 .00，否则 ¥7.5 与 ¥7.00 两种形态并存）
+    // 与 formatPrice / buildCounterItem 同口径：金额一律两位小数（勿只吃 .00，否则 ¥7.5 与 ¥7.00 两种形态并存）
     gapText: gap.toFixed(2),
     fee: applicableFee,
     baseFee,
@@ -267,8 +283,7 @@ function computeFreeShipping(args) {
         ? `${carrier} · 已包邮（${kindLabel}满 ¥${threshold}）`
         : `${carrier} · ${kindLabel}满 ¥${threshold} 包邮，当前运费 ¥${applicableFee}`),
     progress: reached ? 100 : progress,
-    filler: null,
-    fillerText: ''
+    filler: null
   }
 }
 
@@ -297,13 +312,7 @@ function pickGapFiller(candidates, freeShip) {
 /** 把凑单件写进 freeShip（返回新对象，便于 setData） */
 function attachGapFiller(freeShip, candidates) {
   if (!freeShip) return null
-  const filler = pickGapFiller(candidates, freeShip)
-  return Object.assign({}, freeShip, {
-    filler,
-    fillerText: filler
-      ? `凑单：加 ¥${filler.priceText}「${filler.title}」即免邮`
-      : ''
-  })
+  return Object.assign({}, freeShip, { filler: pickGapFiller(candidates, freeShip) })
 }
 
 module.exports = {
@@ -313,7 +322,8 @@ module.exports = {
   listCandidates,
   tierIndexOfPrice,
   pickAddon,
-  buildAddonText,
+  buildCounterItem,
+  buildShipLine,
   computeFreeShipping,
   pickGapFiller,
   attachGapFiller

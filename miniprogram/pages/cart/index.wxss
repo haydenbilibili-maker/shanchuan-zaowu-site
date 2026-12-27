@@ -23,7 +23,7 @@ page {
 }
 
 .page-cart.has-items {
-  /* 结算栏 + 礼券凸起 + 运费行；真正避让由 scrollHeight 测量保证 */
+  /* 结算栏；真正避让由 scrollHeight 测量保证 */
   padding-bottom: calc(var(--tabbar-offset) + 220rpx);
 }
 
@@ -651,96 +651,106 @@ page {
 /* 推荐流滚到底时的呼吸留白（礼券 overhang 已计入 scrollBottom） */
 .scroll-spacer { height: 48rpx; }
 
+/* 结算栏（2026-12-27 重构）：通栏一整块，顶边 2rpx 细线兼作包邮进度；整栏只有付款是实色 */
 .checkout-bar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: var(--tabbar-offset);
   z-index: 100;
-  padding: 0 var(--space-4) 16rpx;
-  /* 实色底：运费行与结算区同属一块，不再像挤在底栏与 tabBar 缝里 */
-  background: var(--color-bg);
+  padding: 0 var(--space-4) 20rpx;
+  background: var(--color-bg-card);
   box-sizing: border-box;
 }
 
-.coupon-chip {
+.freeship-track {
   position: absolute;
-  top: -44rpx;
-  /* 结算条改胶囊形（2026-11-23）：礼券页签往里收，落在直边上而不是圆角上 */
-  right: calc(var(--space-4) + 56rpx);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  padding: 8rpx 20rpx;
-  background: var(--color-bg-card);
-  border: 1rpx solid var(--brass-800);
-  border-bottom: none;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  font-size: var(--fs-20);
-  color: var(--brass-400);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2rpx;
+  background: rgba(196, 167, 108, 0.2);
 }
 
-.coupon-icon { width: 24rpx; height: 24rpx; }
-
-.bar-main {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 14rpx 14rpx 14rpx var(--space-4);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--r-pill);
-  box-shadow: 0 -8rpx 32rpx rgba(0, 0, 0, 0.28);
+.freeship-fill {
+  height: 100%;
+  background: var(--brass-400);
+  transition: width var(--dur-slow) var(--ease-standard);
 }
 
-.select-all { display: flex; align-items: center; flex-shrink: 0; }
+/* 高度固定：勾选前后、有没有礼券，结算栏都不跳 */
+.bar-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  height: 72rpx;
+}
+
+.freeship-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  font-size: var(--fs-22);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.freeship-gap { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-body); }
+.freeship-fee { flex-shrink: 0; }
+
+.freeship-go,
+.coupon-entry {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  font-size: var(--fs-22);
+  color: var(--brass-300);
+}
+
+.coupon-entry { gap: 10rpx; padding-left: 24rpx; color: var(--color-text-secondary); }
+.coupon-entry.is-on { color: var(--brass-300); }
+
+.coupon-arrow {
+  width: 10rpx;
+  height: 10rpx;
+  border-top: 2rpx solid currentColor;
+  border-right: 2rpx solid currentColor;
+  transform: rotate(45deg);
+}
+
+.bar-main { display: flex; align-items: center; gap: var(--space-3); }
+
+.select-all { display: flex; align-items: center; flex-shrink: 0; height: 88rpx; }
 .select-label { font-size: var(--fs-24); color: var(--color-text-body); }
-.total-block { flex: 1; min-width: 0; text-align: right; }
-.total-row { margin-bottom: 4rpx; }
-.total-hint { font-size: var(--fs-20); color: var(--color-primary); font-family: var(--font-mono); margin-left: 8rpx; }  /* VIS3 纪律 05：减免为金色（原弱化色 #6B6560 也低于说明文字下限 #A09A90） */
 
-.total-main {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 8rpx;
-}
-
+.total-block { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; }
+.total-main { display: flex; align-items: baseline; gap: 8rpx; white-space: nowrap; }
 .total-label { font-size: var(--fs-22); color: var(--color-text-secondary); }
 
 .total-val {
   font-family: var(--font-mono);
-  font-size: var(--fs-34);
+  font-size: 40rpx;
+  line-height: 1.15;
   font-weight: 600;
-  color: var(--brass-400);
+  color: var(--color-text-primary);
 }
 
-.shipping-hint-row {
-  margin-top: 10rpx;
-  padding: 0 8rpx 4rpx;
-  text-align: center;
-}
-
-.shipping-hint {
-  display: block;
-  font-size: var(--fs-20);
-  color: var(--brass-400);
-  letter-spacing: 0.02em;
-  line-height: 1.45;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
+.total-hint { margin-top: 2rpx; font-size: var(--fs-20); color: var(--color-primary); }  /* VIS3 纪律 05：减免为金色 */
+.total-empty { flex: 1; min-width: 0; text-align: right; font-size: var(--fs-22); color: var(--color-text-secondary); }
 
 .checkout-btn {
   flex-shrink: 0;
   display: flex;
-  align-items: center;
-  gap: 4rpx;
-  height: 80rpx;
-  padding: 0 36rpx;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  padding: 0 40rpx;
   box-sizing: border-box;
   background: var(--brass-400);
   color: var(--color-bg);
@@ -748,18 +758,14 @@ page {
   font-size: var(--fs-28);
   font-weight: 500;
   letter-spacing: 0.04em;
-  transition: background var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
+  transition: background var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
 }
 
-.checkout-btn.disabled {
-  background: var(--color-bg-elevated);
-  color: var(--color-text-muted);
-}
-
+.checkout-btn.disabled { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
 .checkout-btn-hover { background: var(--brass-500); transform: scale(0.97); }
 .checkout-btn:active { background: var(--brass-500); }
-
-.checkout-count { font-size: var(--fs-22); opacity: 0.85; }
+.checkout-btn.disabled:active { background: var(--color-bg-elevated); }
+.checkout-count { font-size: var(--fs-22); opacity: 0.8; letter-spacing: 0; }
 
 /* 选券抽屉：形态 / 头部 / 行 / 单选全取 app.wxss 的 ui-pop-*（docs/弹层视觉规范_2026-10-13.md）；高度在 wxml 按条数给 */
 .sheet-list { width: 100%; box-sizing: border-box; }
@@ -767,185 +773,64 @@ page {
    原先给 TabBar 让 120rpx 会在底栏下方留一截被截断的面板。 */
 .coupon-mask .ui-pop-sheet { padding-bottom: calc(24rpx + env(safe-area-inset-bottom)); }
 
-/* === 需求 1：结账台「顺手带走一件」（吧台口香糖位） ===
- * 放在 .checkout-bar 内部 → 随结算栏一起固定在底部，不随清单滚走；
- * 配色沿用馆藏铜金语言（与礼券 chip / 结算按钮同一层），不复用推荐位卡片以免混淆「推荐」与「顺手件」。 */
+/* === 需求 1–3：清单末尾推荐的那一件（顺手件 / 凑单件） ===
+ * 一行、无底色、描边按钮：是清单的余韵，不与商品卡和付款抢。 */
 .addon-strip {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  margin-bottom: 12rpx;
-  padding: 12rpx 14rpx;
-  border: 1rpx solid var(--brass-800);
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(196, 167, 108, 0.12) 0%, rgba(196, 167, 108, 0.03) 100%);
+  gap: 20rpx;
+  margin: 0 var(--space-4) var(--space-4);
+  padding: 20rpx 4rpx;
+  border-top: 1rpx solid rgba(196, 167, 108, 0.16);
+  border-bottom: 1rpx solid rgba(196, 167, 108, 0.16);
   box-sizing: border-box;
 }
 
 .addon-thumb-wrap {
   flex-shrink: 0;
-  width: 76rpx;
-  height: 76rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-bg-elevated);
 }
 
-.addon-thumb {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+.addon-thumb { display: block; width: 100%; height: 100%; }
+.addon-thumb-ph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.addon-thumb-ph-icon { width: 40rpx; height: 40rpx; opacity: 0.5; }
 
-.addon-thumb-ph {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-
-.addon-thumb-ph-icon {
-  width: 40rpx;
-  height: 40rpx;
-  opacity: 0.5;
-}
-
-.addon-copy {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-}
+.addon-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6rpx; }
+.addon-note { font-size: var(--fs-20); color: var(--color-text-secondary); }
 
 .addon-title {
-  font-size: var(--fs-24);
+  font-size: var(--fs-26);
   color: var(--color-text-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.addon-reason {
-  font-size: var(--fs-20);
-  color: var(--brass-300);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.addon-price {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-26);
-  color: var(--color-primary);
-}
+.addon-price { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--fs-26); color: var(--color-text-body); }
 
 .addon-cta {
   flex-shrink: 0;
-  padding: 10rpx 24rpx;
+  height: 60rpx;
+  line-height: 58rpx;
+  padding: 0 26rpx;
+  border: 1rpx solid rgba(196, 167, 108, 0.5);
   border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: #1A1814;
-  font-size: var(--fs-22);
-  font-weight: 500;
-}
-
-.addon-close {
-  flex-shrink: 0;
-  padding: 0 6rpx 0 2rpx;
-  font-size: var(--fs-32);
-  line-height: 1;
-  color: var(--color-text-secondary);
-}
-
-/* === 需求 2/3：免邮凑单行（未达包邮门槛时替代纯规则文案） === */
-.freeship-row {
-  margin-top: 10rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 10rpx;
-}
-
-.freeship-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16rpx;
-}
-
-.freeship-gap {
-  flex-shrink: 0;
-  font-size: var(--fs-24);
-  color: var(--color-primary);
-  letter-spacing: 0.02em;
-}
-
-.freeship-rule {
-  flex: 1;
-  min-width: 0;
-  text-align: right;
-  font-size: var(--fs-20);
-  color: var(--color-text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 进度轨：复用成长里程的语言（细轨 + 铜金填充），不用原生 progress */
-.freeship-track {
-  position: relative;
-  width: 100%;
-  height: 6rpx;
-  border-radius: 3rpx;
-  background: rgba(196, 167, 108, 0.16);
-  overflow: hidden;
-}
-
-.freeship-fill {
-  height: 100%;
-  border-radius: 3rpx;
-  background: linear-gradient(90deg, rgba(196, 167, 108, 0.6) 0%, var(--color-primary) 100%);
-  transition: width var(--dur-base) var(--ease-standard);
-}
-
-.freeship-filler {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-  padding: 12rpx 16rpx;
-  border: 1rpx dashed rgba(196, 167, 108, 0.45);
-  border-radius: var(--radius-md);
-  background: rgba(196, 167, 108, 0.06);
-}
-
-.freeship-filler-press {
-  background: rgba(196, 167, 108, 0.16);
-}
-
-.freeship-filler-text {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--fs-22);
-  color: var(--color-text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.freeship-filler-cta {
-  flex-shrink: 0;
-  font-size: var(--fs-22);
+  box-sizing: border-box;
   color: var(--brass-300);
+  font-size: var(--fs-24);
 }
 
 /* 减弱动效（契约 C7 §5.3 / VI 规范 v1 §10.3）：系统开启「减少动态效果」时，无限循环动画停在静止态 */
 @media (prefers-reduced-motion: reduce) {
   .gold-checkbox.checked {
     animation: none;
+  }
+  .freeship-fill {
+    transition: none;
   }
 }
 
